@@ -111,3 +111,8 @@ assert names.count("test_l0_report_card.py") == 1
 assert "test_l0_report_card.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_l0_report_card.py"))
 print("1/1 run_all registers L0 report card exactly once on quick and full paths")
+assert names.count("test_shell_recycle.py") == 1
+assert "test_shell_recycle.py" in names, "shell-recycle suite must run on the full path"
+assert "test_shell_recycle.py" in run_all.QUICK_SKIP, "shell-recycle boots QEMU; pinned to the full path like test_shell_boot"
+assert os.path.isfile(os.path.join(HERE, "test_shell_recycle.py"))
+print("1/1 run_all registers shell-recycle exactly once on the full path, quick-skipped with the other QEMU suites")

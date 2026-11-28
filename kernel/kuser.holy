@@ -210,6 +210,35 @@ def payload_addr(s):
     Ptr p = as_ptr(s)
     return as_int(p + 16)
 
+def elf_loadable(mod_base, size):
+  # cheap ELF sanity before the old session is released: a refused exec
+  # must fail the syscall, never kill the shell that issued it
+  if mod_base == 0 or size < 128:
+    return false
+  if not elf_magic_ok(mod_base):
+    return false
+  n = ph_num(mod_base)
+  if n <= 0 or n > 64:
+    return false
+  return true
+
+def release_session():
+  # free every frame the current user session mapped: its segments, its
+  # stack, and the brk/mmap heap held in ksyscall. Runs at sys_exit through
+  # the release_fn hook and at exec before the new image loads; without it
+  # each session leaks its frames (~16 MB per shell start) and kpmm's
+  # from-zero bitmap scan degrades until the pool runs dry. The globals are
+  # zeroed after release so a failed reload can never double-free them.
+  global seg_count, stack_top
+  if seg_count > 0:
+    ksyscall.release_range(seg_base, seg_end)
+    seg_count = 0
+  if stack_top > 0:
+    ksyscall.release_range(stack_top - STACK_PAGES * PAGE, stack_top)
+    stack_top = 0
+  ksyscall.release_heap()
+  return true
+
 def sys_exec(path_ptr, path_len, args_ptr, args_len):
   # exec(path, args) over the current image; one-shot, no return on success.
   # Uses exec_enter (not run): run would record a continuation over the
@@ -227,6 +256,9 @@ def sys_exec(path_ptr, path_len, args_ptr, args_len):
   data = kvfs.read(path)
   if data == null:
     return -2
+  if not elf_loadable(payload_addr(data), len(data)):
+    return -12
+  release_session()
   if load_image(payload_addr(data), len(data)) == 0:
     return -12
   ksyscall.last_exec = path
@@ -236,4 +268,5 @@ def sys_exec(path_ptr, path_len, args_ptr, args_len):
 def enable_exec():
   # ksyscall cannot import kuser (cycle), so it calls exec through this hook
   ksyscall.exec_fn = sys_exec
+  ksyscall.release_fn = release_session
   return true
