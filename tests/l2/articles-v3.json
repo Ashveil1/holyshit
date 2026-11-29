@@ -1,0 +1,46 @@
+{
+ "label": "AI-authored / not human-validated",
+ "note": "v3: fresh held-out, frozen before calibration; includes no-title questions.",
+ "articles": [
+  {
+   "lang": "simple",
+   "title": "Mars",
+   "split": "heldout3"
+  },
+  {
+   "lang": "simple",
+   "title": "Great Wall of China",
+   "split": "heldout3"
+  },
+  {
+   "lang": "simple",
+   "title": "Cat",
+   "split": "heldout3"
+  },
+  {
+   "lang": "simple",
+   "title": "Penguin",
+   "split": "heldout3"
+  },
+  {
+   "lang": "th",
+   "title": "ทุเรียน",
+   "split": "heldout3"
+  },
+  {
+   "lang": "th",
+   "title": "จังหวัดอุบลราชธานี",
+   "split": "heldout3"
+  },
+  {
+   "lang": "th",
+   "title": "กล้วย",
+   "split": "heldout3"
+  },
+  {
+   "lang": "th",
+   "title": "แม่น้ำมูล",
+   "split": "heldout3"
+  }
+ ]
+}
