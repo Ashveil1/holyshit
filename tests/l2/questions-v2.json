@@ -1,0 +1,224 @@
+{
+ "label": "AI-authored / not human-validated",
+ "version": "v2",
+ "frozen": "fresh held-out; frozen before tuning against it",
+ "items": [
+  {
+   "id": "l2v2-01",
+   "article": "Tiger",
+   "split": "heldout2",
+   "q": "How long can male Siberian tigers grow?",
+   "gold": "2.7 m"
+  },
+  {
+   "id": "l2v2-02",
+   "article": "Tiger",
+   "split": "heldout2",
+   "q": "What colour is the tip of a tiger's tail?",
+   "gold": "black"
+  },
+  {
+   "id": "l2v2-03",
+   "article": "Tiger",
+   "split": "heldout2",
+   "q": "Which country has the Bengal tiger as its national animal?",
+   "gold": "Bangladesh"
+  },
+  {
+   "id": "l2v2-04",
+   "article": "Tiger",
+   "split": "heldout2",
+   "q": "How many cubs does a tiger have in a litter?",
+   "gold": null
+  },
+  {
+   "id": "l2v2-05",
+   "article": "Pacific Ocean",
+   "split": "heldout2",
+   "q": "What process is slowly making the Pacific shrink?",
+   "gold": "subduction"
+  },
+  {
+   "id": "l2v2-06",
+   "article": "Pacific Ocean",
+   "split": "heldout2",
+   "q": "What does a quick jerk under the sea cause?",
+   "gold": "tsunami"
+  },
+  {
+   "id": "l2v2-07",
+   "article": "Pacific Ocean",
+   "split": "heldout2",
+   "q": "How deep is the Mariana Trench?",
+   "gold": null
+  },
+  {
+   "id": "l2v2-08",
+   "article": "Albert Einstein",
+   "split": "heldout2",
+   "q": "When was Albert Einstein born?",
+   "gold": "14 March 1879"
+  },
+  {
+   "id": "l2v2-09",
+   "article": "Albert Einstein",
+   "split": "heldout2",
+   "q": "In which year did Einstein win the Nobel Prize in Physics?",
+   "gold": "1921"
+  },
+  {
+   "id": "l2v2-10",
+   "article": "Albert Einstein",
+   "split": "heldout2",
+   "q": "When did Einstein become an American citizen?",
+   "gold": "1940"
+  },
+  {
+   "id": "l2v2-11",
+   "article": "Albert Einstein",
+   "split": "heldout2",
+   "q": "What was the name of Einstein's first wife?",
+   "gold": null
+  },
+  {
+   "id": "l2v2-12",
+   "article": "Volcano",
+   "split": "heldout2",
+   "q": "What are volcanoes formed by?",
+   "gold": "tectonic plates"
+  },
+  {
+   "id": "l2v2-13",
+   "article": "Volcano",
+   "split": "heldout2",
+   "q": "What is an example of a volcano on Mars?",
+   "gold": "Olympus Mons"
+  },
+  {
+   "id": "l2v2-14",
+   "article": "Volcano",
+   "split": "heldout2",
+   "q": "What are scientists who study volcanoes called?",
+   "gold": "Volcanologists"
+  },
+  {
+   "id": "l2v2-15",
+   "article": "Volcano",
+   "split": "heldout2",
+   "q": "What is the temperature of lava in Celsius?",
+   "gold": null
+  },
+  {
+   "id": "l2v2-16",
+   "article": "มะม่วง",
+   "split": "heldout2",
+   "q": "มะม่วงเป็นพืชในวงศ์อะไร",
+   "gold": "Anacardiaceae"
+  },
+  {
+   "id": "l2v2-17",
+   "article": "มะม่วง",
+   "split": "heldout2",
+   "q": "ประเทศไทยส่งออกมะม่วงเป็นอันดับที่เท่าไร",
+   "gold": "อันดับ 3"
+  },
+  {
+   "id": "l2v2-18",
+   "article": "มะม่วง",
+   "split": "heldout2",
+   "q": "มะม่วงมีกี่สายพันธุ์",
+   "gold": "49"
+  },
+  {
+   "id": "l2v2-19",
+   "article": "มะม่วง",
+   "split": "heldout2",
+   "q": "มะม่วงมีกี่แคลอรี",
+   "gold": null
+  },
+  {
+   "id": "l2v2-20",
+   "article": "แม่น้ำโขง",
+   "split": "heldout2",
+   "q": "แม่น้ำโขงมีความยาวทั้งหมดเท่าไร",
+   "gold": "4,909"
+  },
+  {
+   "id": "l2v2-21",
+   "article": "แม่น้ำโขง",
+   "split": "heldout2",
+   "q": "แม่น้ำโขงไหลลงสู่ทะเลอะไร",
+   "gold": "ทะเลจีนใต้"
+  },
+  {
+   "id": "l2v2-22",
+   "article": "แม่น้ำโขง",
+   "split": "heldout2",
+   "q": "แม่น้ำโขงมีต้นกำเนิดจากที่ไหน",
+   "gold": "หิมาลัย"
+  },
+  {
+   "id": "l2v2-23",
+   "article": "แม่น้ำโขง",
+   "split": "heldout2",
+   "q": "แม่น้ำโขงมีความลึกเท่าไร",
+   "gold": null
+  },
+  {
+   "id": "l2v2-24",
+   "article": "จังหวัดเชียงใหม่",
+   "split": "heldout2",
+   "q": "จังหวัดเชียงใหม่มีพื้นที่เท่าไร",
+   "gold": "22,436"
+  },
+  {
+   "id": "l2v2-25",
+   "article": "จังหวัดเชียงใหม่",
+   "split": "heldout2",
+   "q": "จังหวัดเชียงใหม่แบ่งเป็นกี่อำเภอ",
+   "gold": "25 อำเภอ"
+  },
+  {
+   "id": "l2v2-26",
+   "article": "จังหวัดเชียงใหม่",
+   "split": "heldout2",
+   "q": "ใครเป็นผู้ก่อตั้งเมืองเชียงใหม่",
+   "gold": "พญามังราย"
+  },
+  {
+   "id": "l2v2-27",
+   "article": "จังหวัดเชียงใหม่",
+   "split": "heldout2",
+   "q": "เชียงใหม่มีโรงแรมกี่แห่ง",
+   "gold": null
+  },
+  {
+   "id": "l2v2-28",
+   "article": "จังหวัดภูเก็ต",
+   "split": "heldout2",
+   "q": "ต้นไม้ประจำจังหวัดภูเก็ตคืออะไร",
+   "gold": "ประดู่บ้าน"
+  },
+  {
+   "id": "l2v2-29",
+   "article": "จังหวัดภูเก็ต",
+   "split": "heldout2",
+   "q": "คำว่าภูเก็ตเพี้ยนมาจากภาษาอะไร",
+   "gold": "มลายู"
+  },
+  {
+   "id": "l2v2-30",
+   "article": "จังหวัดภูเก็ต",
+   "split": "heldout2",
+   "q": "ภูเก็ตติดกับจังหวัดใดทางทิศเหนือ",
+   "gold": "พังงา"
+  },
+  {
+   "id": "l2v2-31",
+   "article": "จังหวัดภูเก็ต",
+   "split": "heldout2",
+   "q": "ภูเก็ตมีสนามกอล์ฟกี่แห่ง",
+   "gold": null
+  }
+ ]
+}

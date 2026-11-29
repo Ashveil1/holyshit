@@ -4,11 +4,16 @@ AI-authored / not human-validated. Usage: l2-run.py --binary BIN [--out FILE] [-
 import argparse, json, os, subprocess, tempfile, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-ap = argparse.ArgumentParser(); ap.add_argument('--binary', required=True); ap.add_argument('--out'); ap.add_argument('--split', default='all'); ap.add_argument('--reader', action='store_true')
+ap = argparse.ArgumentParser(); ap.add_argument('--binary', required=True); ap.add_argument('--out'); ap.add_argument('--split', default='all'); ap.add_argument('--reader', action='store_true'); ap.add_argument('--set', default='v1')
 a = ap.parse_args()
 import hashlib
-arts = {x['title']: x for x in json.load(open(ROOT/'tests/l2/articles.json'))['articles']}
-Q = json.load(open(ROOT/'tests/l2/questions-v1.json'))['items']
+if a.set == 'v2':
+    arts = {}
+    for x in json.load(open(ROOT/'tests/l2/articles-v2.json'))['articles']: arts[x['title']] = x
+    Q = json.load(open(ROOT/'tests/l2/questions-v2.json'))['items']
+else:
+    arts = {x['title']: x for x in json.load(open(ROOT/'tests/l2/articles.json'))['articles']}
+    Q = json.load(open(ROOT/'tests/l2/questions-v1.json'))['items']
 def cached(t):
     x = arts[t]; k = hashlib.sha256((x['lang']+':'+t).encode()).hexdigest()[:16]
     return json.load(open(ROOT/'tests/l2/cache'/(k+'.json')))
@@ -39,7 +44,7 @@ for q, r in zip(qs, rep):
         else: s = 'WRONG'
     res.append({'id': q['id'], 'split': q['split'], 'q': q['q'], 'reply': r, 'status': s})
 from collections import Counter
-for sp in ('heldout','dev'):
+for sp in ('heldout','dev','heldout2'):
     cn = Counter(x['status'] for x in res if x['split']==sp)
     print(sp, dict(cn), 'n=', sum(cn.values()))
 if a.out: json.dump(res, open(a.out,'w'), ensure_ascii=False, indent=1)

@@ -31,7 +31,7 @@ def fetch(lang, title, revid=None):
     if f.exists():
         return json.loads(f.read_text(encoding='utf-8')), False
     p = {'action': 'query', 'prop': 'extracts|revisions', 'explaintext': 1, 'rvprop': 'ids',
-         'format': 'json', 'formatversion': 2}
+         'format': 'json', 'formatversion': 2, 'redirects': 1}
     if revid:
         p['revids'] = revid
     else:
