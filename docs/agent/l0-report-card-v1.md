@@ -1,7 +1,7 @@
 # L0 report card v1
 
 Label: AI-authored / not human-validated. Baseline before any L1 work; three separate tracks, never one blended score.
-Binary: fcf3214664f1a3b7
+Binary: c13a2ae7ddcbe442
 
 ## 1. Mechanics (sentence to triple, triple + polarity)
 
@@ -30,7 +30,7 @@ Corrected-gold view (two obsolete "unmatched" fixtures relabelled via tests/l0/m
 
 ## 2. Understanding (frozen Thai eval, class match from reply opening)
 
-Build: l11. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.
+Build: r9. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.
 
 | category | turns | parse rate | class match | unparsed | honest abstain miss | wrong answer | wrong class |
 |---|---|---|---|---|---|---|---|

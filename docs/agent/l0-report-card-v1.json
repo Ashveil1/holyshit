@@ -1,6 +1,6 @@
 {
  "label": "AI-authored / not human-validated",
- "binary_id": "fcf3214664f1a3b7",
+ "binary_id": "c13a2ae7ddcbe442",
  "mechanics": {
   "in_sample": {
    "tp": 52,
@@ -131,7 +131,7 @@
   }
  },
  "understanding": {
-  "examinee_build": "l11",
+  "examinee_build": "r9",
   "corpus_sha256": "923dfd3d1ea48a80aacacd38ec24bb1da8c26879cddb95104a0338ff9e6606e2",
   "overall": {
    "turns": 90,

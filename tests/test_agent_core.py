@@ -389,6 +389,28 @@ def slot_match(slot, v):
     return False
 
 
+def teach_body(m):
+    for pre in ('จำไว้ว่า', 'จำว่า'):
+        if m.startswith(pre):
+            return m[len(pre):]
+        k = m.find(' ' + pre)
+        if k > 0:
+            return m[k + len(' ' + pre):]
+    return None
+
+
+def thai_quoted_pred(body):
+    q1 = body.find('“')
+    q2 = body.find('”')
+    if q1 <= 0 or q2 <= q1 + 1:
+        return None
+    key = body[:q2 + 1]
+    pred = body[q2 + 1:].lstrip(' ')
+    if not pred or any(qm in pred for qm in THAI_QMARK) or pred.startswith('ไม่'):
+        return None
+    return [key, '', pred]
+
+
 def thai_line(s):
     if not nonascii(s):
         return False
@@ -1022,6 +1044,8 @@ class Oracle:
 
     def _thai_teach(self, key, rel, obj):
         value = rel + ' ' + obj
+        if rel == '':
+            value = obj
         new = key not in self.facts
         known = (not new) and value in self.facts[key]
         if not new and not known:
@@ -2430,8 +2454,20 @@ class Oracle:
                     kj = m.find(' จำว่า')
                     if kj > 0:
                         tp = thai_prop_split(m[kj + len(' จำว่า'):])
+            if tp is not None and tp[1] == 'มี':
+                kq = tp[0].find('”')
+                if kq >= 0 and kq + 1 < len(tp[0]):
+                    tb0 = teach_body(m)
+                    qp0 = thai_quoted_pred(tb0) if tb0 is not None else None
+                    if qp0 is not None:
+                        tp = qp0
             if tp is not None:
                 return self._thai_teach(tp[0], tp[1], tp[2])
+            tbody = teach_body(m)
+            if tbody is not None:
+                qp = thai_quoted_pred(tbody)
+                if qp is not None:
+                    return self._thai_teach(qp[0], qp[1], qp[2])
             fr = thai_forget(self, m)
             if fr is not None:
                 return fr
@@ -4251,6 +4287,11 @@ R8_SCENARIOS = [
      'จำไว้ว่ากล่องเก็บของลาย “ดอกฝ้าย” คือกล่องหมายเลข “ฟ้าหนึ่ง”',
      'มันคือกล่องหมายเลขอะไร', 'มันมีรสอะไร'],
 ]
+R9_SCENARIOS = [
+    ['จำไว้ว่านกฮูกชื่อ “ขนนุ่ม” ล่าหนูตอนกลางคืน', 'นกฮูกชื่อ “ขนนุ่ม” ทำอะไรเป็นประจำ',
+     'จำไว้ว่านกฮูกชื่อ “ขนนุ่ม” ล่าหนูตอนกลางคืน', 'จำไว้ว่าหนูชื่อ “เมล็ดถั่ว” ไม่กินแมลง',
+     'จำไว้ว่าปลาชื่อ “ครีบทอง” ว่ายหนีเมื่อมีเสียงดัง', 'ปลาชื่อ “ครีบทอง” ทำอะไรได้'],
+]
 L11_SCENARIOS = [
     # unspaced Thai reader: free relation tokens extract
     ['read ผีเสื้อเป็นแมลง', 'read กระรอกไม่เป็นปลา', 'read เกาะสมุยอยู่ประเทศไทย',
@@ -4309,7 +4350,7 @@ for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
             R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
-            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS + R7_SCENARIOS + R8_SCENARIOS + L11_SCENARIOS):
+            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS + R7_SCENARIOS + R8_SCENARIOS + L11_SCENARIOS + R9_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))
