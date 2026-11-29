@@ -21,6 +21,13 @@ Misses in mechanics-heldout-v2 (harder) (gold triples not produced):
 - ลำไยเป็นผลไม้ -> ลำไย/is-a/ผลไม้/pos
 - ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม. ลำไยเป็นผลไม้ -> ลำไย/is-a/ผลไม้/pos
 
+Corrected-gold view (two obsolete "unmatched" fixtures relabelled via tests/l0/mechanics-corrected-gold-v1.txt; frozen/pinned files untouched):
+
+| set | P | R | F1 | false-extraction fixtures |
+|---|---|---|---|---|
+| in_sample (corrected gold) | 1.0 | 1.0 | 1.0 | 0 |
+| heldout-v1 (corrected gold) | 1.0 | 1.0 | 1.0 | 0 |
+
 ## 2. Understanding (frozen Thai eval, class match from reply opening)
 
 Build: l11. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.

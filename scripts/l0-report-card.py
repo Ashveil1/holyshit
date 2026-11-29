@@ -33,7 +33,8 @@ FROZEN = ['tests/selfeval/thai-core-ai-v1/thai-core-ai-v1.corpus.json',
           'tests/reader_eval.txt']
 MECH = {'heldout-v1': 'tests/l0/mechanics-heldout-v1.txt', 'heldout-v2 (harder)': 'tests/l0/mechanics-heldout-v2.txt', 'v3 (post-L1.1 spec set)': 'tests/l0/mechanics-heldout-v3.txt'}
 QA = {'v1': 'tests/l0/knowledge-qa-v1.json', 'v2 (harder)': 'tests/l0/knowledge-qa-v2.json', 'v3 (R8 targets, written after R8 frames existed)': 'tests/l0/knowledge-qa-v3.json'}
-PINNED = list(MECH.values()) + list(QA.values())
+CORR = 'tests/l0/mechanics-corrected-gold-v1.txt'
+PINNED = list(MECH.values()) + list(QA.values()) + [CORR]
 
 
 def sha(p):
@@ -259,6 +260,26 @@ def manifest():
     return {'label': LABEL, 'sha256': {p: sha(p) for p in FROZEN + PINNED}}
 
 
+def corrected_view(binary):
+    """Same sets with the corrected-gold relabel applied (old-gold stays in the main table)."""
+    import tempfile
+    corr = {}
+    for ln in (ROOT / CORR).read_text(encoding='utf-8').split('\n'):
+        if ln and not ln.startswith('#'):
+            corr[ln.split(' | ')[1]] = ln
+    out = {}
+    for name, path in (('in_sample', 'tests/reader_eval.txt'), ('heldout-v1', MECH['heldout-v1'])):
+        lines = []
+        for ln in (ROOT / path).read_text(encoding='utf-8').split('\n'):
+            parts = ln.split(' | ')
+            lines.append(corr.get(parts[1], ln) if len(parts) > 1 and parts[1] in corr and not ln.startswith('#') else ln)
+        with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as f:
+            f.write('\n'.join(lines))
+        r = mechanics(binary, f.name)
+        out[name] = {k: r[k] for k in ('precision', 'recall', 'f1', 'false_extraction_fixtures')}
+    return out
+
+
 def md(card):
     L = ['# L0 report card v1', '', 'Label: ' + LABEL + '. Baseline before any L1 work; three separate tracks, never one blended score.',
          'Binary: ' + card['binary_id'], '']
@@ -277,6 +298,12 @@ def md(card):
             L += ['', 'Misses in mechanics-' + k + ' (gold triples not produced):']
             for s, g in m[k]['misses']:
                 L.append('- ' + s + ' -> ' + '; '.join('/'.join(x) for x in g))
+    cv = card.get('corrected_gold_view')
+    if cv:
+        L += ['', 'Corrected-gold view (two obsolete "unmatched" fixtures relabelled via tests/l0/mechanics-corrected-gold-v1.txt; frozen/pinned files untouched):', '',
+              '| set | P | R | F1 | false-extraction fixtures |', '|---|---|---|---|---|']
+        for k, r in cv.items():
+            L.append('| %s (corrected gold) | %s | %s | %s | %s |' % (k, r['precision'], r['recall'], r['f1'], r['false_extraction_fixtures']))
     u = card['understanding']
     L += ['', '## 2. Understanding (frozen Thai eval, class match from reply opening)', '',
           'Build: %s. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.' % u['examinee_build'], '',
@@ -319,6 +346,7 @@ def main():
             'mechanics': dict([('in_sample', mechanics(a.binary, 'tests/reader_eval.txt'))] +
                               [(k, mechanics(a.binary, v)) for k, v in MECH.items()]),
             'understanding': understanding(a.replies)}
+    card['corrected_gold_view'] = corrected_view(a.binary)
     card['knowledge'], card['knowledge_detail'] = {}, []
     for k, v in QA.items():
         kn, dt = knowledge(a.binary, v)
