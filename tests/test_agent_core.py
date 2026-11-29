@@ -212,7 +212,7 @@ def strip_particle(t):
 
 
 THAI_RELS = [' เป็น ', ' คือ ', ' อยู่ที่ ', ' อยู่ใน ', ' อยู่ ', ' มี ',
-             'เป็น', 'คือ', 'อยู่', 'มี']
+             'เป็น', 'คือ', 'อยู่', 'มี', ' อายุ ']
 
 
 def thai_prop_split(t):
@@ -544,10 +544,137 @@ class Oracle:
     def _particle(self):
         return 'ครับ'
 
+    # R5: mirrors the contradiction block in agent/core.holy.
+    @staticmethod
+    def _digit_at(s):
+        for i, c in enumerate(s):
+            if '0' <= c <= '9':
+                return i
+        return -1
+
+    @staticmethod
+    def _num_tail(s, i):
+        while i < len(s) and '0' <= s[i] <= '9':
+            i += 1
+        return s[i:]
+
+    def _slot_conflict(self, rel, a, b):
+        if a == b:
+            return False
+        if rel == 'อยู่':
+            return True
+        if rel == 'เป็น':
+            ka = a.find('ของผม') > 0 or a.find('ของฉัน') > 0
+            kb = b.find('ของผม') > 0 or b.find('ของฉัน') > 0
+            return ka and kb
+        if a.startswith('สี') and b.startswith('สี'):
+            return True
+        qa = a.find('“')
+        qb = b.find('“')
+        if qa > 0 and qb > 0 and a[:qa] == b[:qb]:
+            return True
+        da = self._digit_at(a)
+        db = self._digit_at(b)
+        if da >= 0 and db >= 0 and a[:da] == b[:db]:
+            if da > 0 or self._num_tail(a, da) == self._num_tail(b, db):
+                return True
+        return False
+
+    def _thai_conflict(self, key, rel, obj):
+        prefix = rel + ' '
+        if key not in self.facts:
+            return ''
+        for v in self.facts[key]:
+            if v.startswith(prefix):
+                if self._slot_conflict(rel, v[len(prefix):], obj):
+                    return v
+        return ''
+
+    def _contra_note(self, key, v):
+        return ('ขัดกับที่สอนไว้' + self._particle() + ' ที่ผมรู้คือ ' + key +
+                ' ' + v + ' ผมไม่เปลี่ยนเอง ถ้าต้องการแก้ให้ขอแก้ไข')
+
+    def _thai_swap(self, key, oldv, newv):
+        kept = []
+        placed = False
+        for v in self.facts[key]:
+            if v == oldv:
+                self._cooc_remove(key, v)
+                if not placed:
+                    kept.append(newv)
+                    placed = True
+            else:
+                kept.append(v)
+        self.facts[key] = kept
+        self._drop_rels(key)
+        for v in kept:
+            self._learn_rel(key, v)
+        self._cooc_add(key, newv)
+        self.topic = key
+        self._slog('taught', key)
+
+    def _contra_subject(self, subj):
+        subj = subj.rstrip(' ')
+        if not subj:
+            return None
+        if subj in THAI_PRON:
+            t = self.topic
+            if t is not None and t in self.facts:
+                return t
+            return None
+        return self._resolve(subj)
+
+    THAI_NEG = [['ไม่ได้อยู่', 'อยู่'], ['ไม่อยู่', 'อยู่'], ['ไม่ได้มี', 'มี'],
+                ['ไม่มี', 'มี'], ['ไม่ได้เป็น', 'เป็น'], ['ไม่เป็น', 'เป็น'],
+                ['ไม่ใช่', 'เป็น']]
+    THAI_YNSUF = ['ใช่ไหม', 'ใช่หรือไม่', 'หรือไม่', 'ไหม', 'หรือ']
+
+    def _thai_contra(self, m):
+        if m.find('แต่') >= 0:
+            return None
+        q = m
+        isq = False
+        for sf in self.THAI_YNSUF:
+            L = len(q) - len(sf)
+            if not isq and L > 0 and q[L:] == sf:
+                q = q[:L]
+                isq = True
+        for ng in self.THAI_NEG:
+            k = q.find(ng[0])
+            if k > 0:
+                key = self._contra_subject(q[:k])
+                if key is None:
+                    return None
+                x = q[k + len(ng[0]):].lstrip(' ')
+                if not x:
+                    return None
+                prefix = ng[1] + ' '
+                for v in self.facts[key]:
+                    if v.startswith(prefix) and v[len(prefix):].startswith(x):
+                        return self._contra_note(key, v)
+                return None
+        if isq:
+            ps = thai_prop_split(q)
+            if ps is not None:
+                key = self._contra_subject(ps[0])
+                if key is None:
+                    return None
+                old = self._thai_conflict(key, ps[1], ps[2])
+                if old != '':
+                    return self._contra_note(key, old)
+        return None
+
     def _thai_teach(self, key, rel, obj):
         value = rel + ' ' + obj
         new = key not in self.facts
         known = (not new) and value in self.facts[key]
+        if not new and not known:
+            old = self._thai_conflict(key, rel, obj)
+            if old != '':
+                self.topic = key
+                self.pending = {'cands': [], 'keys': [], 'fix': [key, old, value]}
+                return (self._contra_note(key, old) + ' หรือจะให้แก้เป็น ' +
+                        value + ' ตอบ ใช่ หรือ ไม่')
         self._teach_also(key, value)
         q1 = key.find('“')
         q2 = key.find('”')
@@ -1944,6 +2071,9 @@ class Oracle:
             cr = self._thai_correct(m)
             if cr is not None:
                 return cr
+            cr = self._thai_contra(m)
+            if cr is not None:
+                return cr
             mq = m
             for dp in THAI_DISC_PRE:
                 if mq.startswith(dp) and len(mq) > len(dp):
@@ -2253,7 +2383,7 @@ class Oracle:
         if self.lang == 'th':
             bs = thai_prop_split(m)
             if (bs is not None and len(bs[0]) <= 40 and
-                    ' ' not in bs[0] and ':' not in bs[0] and
+                    (' ' not in bs[0] or bs[0] in self.facts) and ':' not in bs[0] and
                     bs[0] not in THAI_PRON and 'ไม่' not in bs[0] and
                     'อย่า' not in bs[0] and 'ลบ' not in bs[0] and
                     not any(qm in bs[2] for qm in THAI_QMARK)):
@@ -2263,6 +2393,14 @@ class Oracle:
 
     def _pending_reply(self, m):
         p = self.pending
+        if 'fix' in p:
+            self.pending = None
+            if m == 'ใช่' or m == 'yes':
+                self._thai_swap(p['fix'][0], p['fix'][1], p['fix'][2])
+                return True, 'แก้ไว้แล้ว' + self._particle() + ' ' + p['fix'][0] + ' ' + p['fix'][2]
+            if m == 'ไม่' or m == 'ไม่ใช่' or m == 'no':
+                return True, 'ไม่เปลี่ยน' + self._particle() + ' ' + p['fix'][0] + ' ' + p['fix'][1]
+            return False, ''
         if m == 'yes':
             if len(p['cands']) == 1:
                 self.pending = None
@@ -3511,6 +3649,29 @@ R4_SCENARIOS = [
     ['จำไว้ว่าเป็ดชื่อน้ำใสอยู่ที่บ่อหลังบ้าน', 'แล้วมันอยู่ที่ไหน'],
     ['จำไว้ว่าเป็ดชื่อน้ำใสอยู่ที่บ่อหลังบ้าน', 'แล้วก็มันอยู่ที่ไหน'],
 ]
+R5_SCENARIOS = [
+    ['จำไว้ว่าคุณทองสุกเป็นพี่ชายของผมครับ', 'คุณทองสุกเป็นลุงของผมครับ',
+     'ใช่ครับ', 'คุณทองสุกเป็นอะไรกับผมครับ'],
+    ['จำไว้ว่าม้าชื่อลมหนาวมีสีดำค่ะ', 'ม้าชื่อลมหนาวมีสีขาวค่ะ',
+     'ไม่ค่ะ', 'ม้าชื่อลมหนาวมีสีอะไรคะ'],
+    ['จำไว้ว่าตอนนี้ลานส่องเงาอยู่ที่สวนก้อนเมฆ',
+     'ตอนนี้ลานส่องเงาอยู่ที่ลานหินสีคราม', 'ตอนนี้ลานส่องเงาอยู่ที่ไหน'],
+    ['จำไว้ว่ากล่องจัดชุดรุ่น “เส้นแสง” มีป้ายตราประจำตัวคำว่า “แสงดิน” เพียง 1 ป้ายเท่านั้นครับ',
+     'กล่องจัดชุดรุ่น “เส้นแสง” มีป้ายตราประจำตัวคำว่า “เมฆแดง” ครับ'],
+    ['จำไว้ว่าขนมกรอบชื่อ “กรอบละไม” เป็นขนมอบค่ะ', 'มันไม่ใช่ขนมอบค่ะ'],
+    ['จำไว้ว่าวันนี้คนชื่อ “วรากร” อายุ 32 ปี',
+     'วันนี้คนชื่อ “วรากร” อายุ 45 ปี', 'ใช่'],
+    ['จำไว้ว่าเป็ดชื่อน้ำใสอยู่ที่บ่อหลังบ้านครับ',
+     'จำไว้ว่าน้ำใสดำน้ำได้ครับ', 'มันไม่ได้อยู่ที่บ่อหลังบ้านหรือครับ'],
+    ['จำไว้ว่าร้านซ่อมนาฬิกาลุงเกรียงมีเครื่องขัดหนึ่งเครื่อง',
+     'ร้านซ่อมนาฬิกาลุงเกรียงไม่มีเครื่องขัดใช่ไหม'],
+    ['จำไว้ว่าน้ำแกงข้นชื่อ “แกงเม็ดดาว” มีระดับความเผ็ด 1 จาก 5 ค่ะ',
+     'มันมีระดับความเผ็ด 5 จาก 5 ใช่ไหมคะ',
+     'มันมีระดับความเผ็ด 1 จาก 5 ใช่ไหมคะ'],
+    ['จำไว้ว่าลุงเกรียงมี 2 ตา', 'จำไว้ว่าลุงเกรียงมี 3 ขา', 'ลุงเกรียงมี 4 ขา'],
+    ['จำไว้ว่าพลับพลาเป็นของที่ระลึก', 'จำไว้ว่าพลับพลามีสายสะพายหนึ่งเส้น',
+     'พลับพลามีสีดำ', 'ใช่'],
+]
 R3A_SCENARIOS = [
     ['จำไว้ว่าคุณวันเพ็ญเป็นป้าของผมครับ', 'คุณวันเพ็ญเป็นอะไรกับผมครับ'],
     ['จำไว้ว่านกแก้วชื่อปิ่นโตมีสีเขียว', 'นกแก้วชื่อปิ่นโตมีสีอะไร',
@@ -3528,7 +3689,7 @@ for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
             R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
-            R3B_SCENARIOS + R4_SCENARIOS):
+            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))
