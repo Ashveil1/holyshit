@@ -141,7 +141,7 @@ def _strip_particle(t):
   return t
 # Split an unspaced Thai proposition on the FIRST relation word;
 # spaced forms win ties by position. Returns [key, rel, obj] or null.
-_THAI_RELS = [" เป็น ", " คือ ", " อยู่ที่ ", " อยู่ใน ", " อยู่ ", " มี ", "เป็น", "คือ", "อยู่", "มี"]
+_THAI_RELS = [" เป็น ", " คือ ", " อยู่ที่ ", " อยู่ใน ", " อยู่ ", " มี ", "เป็น", "คือ", "อยู่", "มี", " อายุ "]
 # Bare-statement subject cap: 40 characters, written as a 40-codepoint
 # Thai literal so the same source means 40 chars on interp (len counts
 # characters) and 120 bytes on the compiled backends (len counts bytes,
@@ -186,6 +186,74 @@ def _thai_prop_split(t):
   if len(key) == 0 or len(obj) == 0:
     return null
   return [key, rel, obj]
+# R5: contradiction handling. A conflicting teach or a question/denial
+# against a taught fact is REPORTED, never resolved: the taught value is
+# stated, nothing is overwritten silently. A conflicting teach waits as
+# a pending fix (yes = swap, anything else = keep the old value).
+def _digit_at(s):
+  i = 0
+  while i < len(s):
+    c = s[i]
+    if c >= "0" and c <= "9":
+      return i
+    i = i + 1
+  return -1
+def _num_tail(s, i):
+  while i < len(s) and s[i] >= "0" and s[i] <= "9":
+    i = i + 1
+  return s[i:]
+def _slot_conflict(rel, a, b):
+  if a == b:
+    return false
+  if rel == "อยู่":
+    return true
+  if rel == "เป็น":
+    ka = find(a, "ของผม") > 0 or find(a, "ของฉัน") > 0
+    kb = find(b, "ของผม") > 0 or find(b, "ของฉัน") > 0
+    return ka and kb
+  if find(a, "สี") == 0 and find(b, "สี") == 0:
+    return true
+  qa = find(a, "“")
+  qb = find(b, "“")
+  if qa > 0 and qb > 0 and a[:qa] == b[:qb]:
+    return true
+  da = _digit_at(a)
+  db = _digit_at(b)
+  if da >= 0 and db >= 0 and a[:da] == b[:db]:
+    if da > 0 or _num_tail(a, da) == _num_tail(b, db):
+      return true
+  return false
+# The existing fact (full value) that a new rel+obj conflicts with, or "".
+def _thai_conflict(state, key, rel, obj):
+  prefix = rel + " "
+  if not _has(state, key):
+    return ""
+  for v in state["facts"][key]:
+    if find(v, prefix) == 0:
+      if _slot_conflict(rel, v[len(prefix):], obj):
+        return v
+  return ""
+def _contra_note(state, key, v):
+  return "ขัดกับที่สอนไว้" + _particle(state) + " ที่ผมรู้คือ " + key + " " + v + " ผมไม่เปลี่ยนเอง ถ้าต้องการแก้ให้ขอแก้ไข"
+def _thai_swap(state, key, oldv, newv):
+  kept = []
+  placed = false
+  for v in state["facts"][key]:
+    if v == oldv:
+      _cooc_remove(state, key, v)
+      if not placed:
+        append(kept, newv)
+        placed = true
+    else:
+      append(kept, v)
+  state["facts"][key] = kept
+  _drop_rels(state, key)
+  for v in kept:
+    _learn_rel(state, key, v)
+  _cooc_add(state, key, newv)
+  state["topic"] = key
+  _slog(state, "taught", key)
+  _cv_inval(state)
 # Teach through the existing machinery, with a Thai ack. A quoted name
 # after ชื่อ becomes an alias of the full subject.
 def _thai_teach(state, key, rel, obj):
@@ -196,6 +264,12 @@ def _thai_teach(state, key, rel, obj):
     for v in state["facts"][key]:
       if v == value:
         known = true
+  if not new and not known:
+    old = _thai_conflict(state, key, rel, obj)
+    if old != "":
+      state["topic"] = key
+      state["pending"] = {"cands": [], "keys": [], "fix": [key, old, value]}
+      return _contra_note(state, key, old) + " หรือจะให้แก้เป็น " + value + " ตอบ ใช่ หรือ ไม่"
   _teach_also(state, key, value)
   q1 = find(key, "“")
   q2 = find(key, "”")
@@ -926,6 +1000,14 @@ def _notes_reply(state):
 # processed normally. Returns [handled, reply].
 def _pending_reply(state, m):
   p = state["pending"]
+  if "fix" in p:
+    state["pending"] = null
+    if m == "ใช่" or m == "yes":
+      _thai_swap(state, p["fix"][0], p["fix"][1], p["fix"][2])
+      return [true, "แก้ไว้แล้ว" + _particle(state) + " " + p["fix"][0] + " " + p["fix"][2]]
+    if m == "ไม่" or m == "ไม่ใช่" or m == "no":
+      return [true, "ไม่เปลี่ยน" + _particle(state) + " " + p["fix"][0] + " " + p["fix"][1]]
+    return [false, ""]
   if m == "yes":
     if len(p["cands"]) == 1:
       state["pending"] = null
@@ -3242,6 +3324,57 @@ def _thai_correct(state, m):
             return "ไม่มีอะไรให้แก้" + _particle(state) + " ไม่รู้จัก " + key
           return _thai_shape_replace(state, resolved, rel, rel + " " + obj)
   return null
+# R5: denials and yes/no questions against a taught fact. Replies only
+# when a taught fact actually conflicts; anything else falls through.
+_THAI_NEG = [["ไม่ได้อยู่", "อยู่"], ["ไม่อยู่", "อยู่"], ["ไม่ได้มี", "มี"], ["ไม่มี", "มี"], ["ไม่ได้เป็น", "เป็น"], ["ไม่เป็น", "เป็น"], ["ไม่ใช่", "เป็น"]]
+_THAI_YNSUF = ["ใช่ไหม", "ใช่หรือไม่", "หรือไม่", "ไหม", "หรือ"]
+def _contra_subject(state, subj):
+  while len(subj) > 0 and subj[len(subj) - 1:] == " ":
+    subj = subj[:len(subj) - 1]
+  if len(subj) == 0:
+    return null
+  if _in(subj, _THAI_PRON):
+    t = state["topic"]
+    if t != null and _has(state, t):
+      return t
+    return null
+  return _resolve(state, subj)
+def _thai_contra(state, m):
+  if find(m, "แต่") >= 0:
+    return null
+  q = m
+  isq = false
+  for sf in _THAI_YNSUF:
+    L = len(q) - len(sf)
+    if not isq and L > 0 and q[L:] == sf:
+      q = q[:L]
+      isq = true
+  for ng in _THAI_NEG:
+    k = find(q, ng[0])
+    if k > 0:
+      key = _contra_subject(state, q[:k])
+      if key == null:
+        return null
+      x = q[k + len(ng[0]):]
+      while len(x) > 0 and x[:1] == " ":
+        x = x[1:]
+      if len(x) == 0:
+        return null
+      prefix = ng[1] + " "
+      for v in state["facts"][key]:
+        if find(v, prefix) == 0 and find(v[len(prefix):], x) == 0:
+          return _contra_note(state, key, v)
+      return null
+  if isq:
+    ps = _thai_prop_split(q)
+    if ps != null:
+      key = _contra_subject(state, ps[0])
+      if key == null:
+        return null
+      old = _thai_conflict(state, key, ps[1], ps[2])
+      if old != "":
+        return _contra_note(state, key, old)
+  return null
 # One line in, one reply out. Rules are checked in a fixed order and the
 # first match wins; anything unrecognized gets the honest fallback.
 def respond(state, line):
@@ -3293,6 +3426,9 @@ def respond(state, line):
     if fr != null:
       return fr
     cr = _thai_correct(state, m)
+    if cr != null:
+      return cr
+    cr = _thai_contra(state, m)
     if cr != null:
       return cr
     # R4: leading discourse markers (แล้ว/แล้วก็/ส่วน) continue the
@@ -3646,7 +3782,7 @@ def respond(state, line):
     return "ok, " + phrase + means_p + target
   if state["lang"] == "th":
     bs = _thai_prop_split(m)
-    if bs != null and len(bs[0]) <= len(_THAI_KEY_CAP) and find(bs[0], " ") < 0 and find(bs[0], ":") < 0 and not _in(bs[0], _THAI_PRON) and find(bs[0], "ไม่") < 0 and find(bs[0], "อย่า") < 0 and find(bs[0], "ลบ") < 0 and not _thai_q_obj(bs[2]):
+    if bs != null and len(bs[0]) <= len(_THAI_KEY_CAP) and (find(bs[0], " ") < 0 or _has(state, bs[0])) and find(bs[0], ":") < 0 and not _in(bs[0], _THAI_PRON) and find(bs[0], "ไม่") < 0 and find(bs[0], "อย่า") < 0 and find(bs[0], "ลบ") < 0 and not _thai_q_obj(bs[2]):
       return _thai_teach(state, bs[0], bs[1], bs[2])
     return "ไม่เข้าใจ" + _particle(state)
   return "i do not understand"
