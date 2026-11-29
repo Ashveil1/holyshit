@@ -88,6 +88,13 @@ def split_units(body):
       else:
         append(units, piece)
   return units
+# Body for the W1 claims path: headings (== X ==) dropped, paragraphs joined.
+def _claims_body(body):
+  keep = []
+  for p in split(body, " /// "):
+    if len(p) > 0 and p[:2] != "==":
+      append(keep, p)
+  return join(" ", keep)
 def new_store():
   return {"arts": []}
 def load(path):
@@ -145,10 +152,10 @@ def ingest(st, rest):
   while i < len(st["arts"]):
     if st["arts"][i]["title"] == title and st["arts"][i]["lang"] == lang:
       st["arts"][i] = art
-      return ["read article: " + lang + " Wikipedia '" + title + "' rev " + rev + ": " + str(len(units)) + " units stored as UNVERIFIED readings (not facts)", join(" ", split(body, " /// "))]
+      return ["read article: " + lang + " Wikipedia '" + title + "' rev " + rev + ": " + str(len(units)) + " units stored as UNVERIFIED readings (not facts)", _claims_body(body)]
     i = i + 1
   append(st["arts"], art)
-  return ["read article: " + lang + " Wikipedia '" + title + "' rev " + rev + ": " + str(len(units)) + " units stored as UNVERIFIED readings (not facts)", join(" ", split(body, " /// "))]
+  return ["read article: " + lang + " Wikipedia '" + title + "' rev " + rev + ": " + str(len(units)) + " units stored as UNVERIFIED readings (not facts)", _claims_body(body)]
 _QTH = ["กี่", "อะไร", "ใด", "ไหน", "เท่าไร", "เท่าใด", "อย่างไร", "เมื่อไร", "ใคร", "หรือไม่", "หรือเปล่า", "ทำไม", "ไหม"]
 _QEN = ["how ", "what ", "who ", "which ", "where ", "when ", "why ", "is ", "are ", "does ", "do ", "did ", "can ", "was ", "were "]
 _NOTQ = ["read ", "remember ", "จำไว้", "forget ", "note ", "say ", "no, ", "approve ", "mode ", "clear "]
@@ -221,29 +228,38 @@ def answer(st, line):
       w = 0
     else:
       w = int(total / df)
-      if w > 60:
-        w = 60
+      if w > 300:
+        w = 300
     append(wts, w)
   # a bigram absent from every article still counts against coverage
   den = 0
   i = 0
   while i < len(uq):
     if wts[i] == 0:
-      den = den + 60
+      den = den + 300
     else:
       den = den + wts[i]
     i = i + 1
   low = agent.core.lower_ascii(qraw)
   numq = _is_numq(qraw)
   best = -1
+  braw = 0
   bi = -1
   bj = -1
+  named = false
+  for a in st["arts"]:
+    if len(a["tl"]) > 0 and find(low, a["tl"]) >= 0:
+      named = true
   ai = 0
   while ai < len(st["arts"]):
     a = st["arts"][ai]
     bonus = 0
-    if len(a["tl"]) > 0 and find(low, a["tl"]) >= 0:
+    inq = len(a["tl"]) > 0 and find(low, a["tl"]) >= 0
+    if inq:
       bonus = 150
+    if named and not inq:
+      ai = ai + 1
+      continue
     uj = 0
     while uj < len(a["bg"]):
       ub = a["bg"][uj]
@@ -254,16 +270,19 @@ def answer(st, line):
           num = num + wts[i]
         i = i + 1
       sc = int(1000 * num / den) + bonus - int(len(ub) / 4)
+      if uj < 12:
+        sc = sc + 100 - uj * 8
       if numq and a["nm"][uj]:
         sc = sc + 150
       if sc > best:
         best = sc
+        braw = int(1000 * num / den)
         bi = ai
         bj = uj
       uj = uj + 1
     ai = ai + 1
-  if bi < 0 or best < 450:
-    return ["abstain", str(best)]
+  if bi < 0 or braw < 400:
+    return ["abstain", str(braw)]
   a = st["arts"][bi]
   utext = a["units"][bj]
   if bj + 1 < len(a["units"]):
@@ -271,8 +290,8 @@ def answer(st, line):
   en = not _is_thai_heavy(qcp)
   src = "Wikipedia (" + a["lang"] + ") article '" + a["title"] + "', rev " + a["rev"]
   if en:
-    return ["answer", "According to " + src + ": " + utext + " [unverified reading, not a fact; score " + str(best) + "]"]
-  return ["answer", "ตาม " + src + ": " + utext + " [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน " + str(best) + "]"]
+    return ["answer", "According to " + src + ": " + utext + " [unverified reading, not a fact; score " + str(best) + " raw " + str(braw) + "]"]
+  return ["answer", "ตาม " + src + ": " + utext + " [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน " + str(best) + " ดิบ " + str(braw) + "]"]
 def abstain_text(line):
   if _is_thai_heavy(_cps(line)):
     return "ไม่ทราบจากบทความที่อ่านไว้ครับ"

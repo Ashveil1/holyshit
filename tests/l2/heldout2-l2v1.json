@@ -1,0 +1,219 @@
+[
+ {
+  "id": "l2v2-01",
+  "split": "heldout2",
+  "q": "How long can male Siberian tigers grow?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-02",
+  "split": "heldout2",
+  "q": "What colour is the tip of a tiger's tail?",
+  "reply": "According to Wikipedia (simple) article 'Tiger', rev 10967347: The stripes are vertical on the tiger's body, but the stripes are horizontal on the forehead, and the legs The tail has rings, and the tail tip is black [unverified reading, not a fact; score 686 raw 501]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-03",
+  "split": "heldout2",
+  "q": "Which country has the Bengal tiger as its national animal?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-04",
+  "split": "heldout2",
+  "q": "How many cubs does a tiger have in a litter?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-05",
+  "split": "heldout2",
+  "q": "What process is slowly making the Pacific shrink?",
+  "reply": "According to Wikipedia (simple) article 'Pacific Ocean', rev 10787431: As the Atlantic is slowly getting wider, the Pacific is slowly shrinking by folding the sea floor towards the centre of the Earth in what is called subduction The bumping and grinding is so hard that there are many earthquakes and volcanoes when the pressure builds up and is quickly released as large explosions of hot rocks and dust [unverified reading, not a fact; score 701 raw 650]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-06",
+  "split": "heldout2",
+  "q": "What does a quick jerk under the sea cause?",
+  "reply": "According to Wikipedia (simple) article 'Pacific Ocean', rev 10787431: When an earthquake happens under the sea, the quick jerk causes a tsunami That makes tsunamis more more common around the edge of the Pacific than anywhere else in the world [unverified reading, not a fact; score 581 raw 533]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-07",
+  "split": "heldout2",
+  "q": "How deep is the Mariana Trench?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-08",
+  "split": "heldout2",
+  "q": "When was Albert Einstein born?",
+  "reply": "According to Wikipedia (simple) article 'Albert Einstein', rev 11067928: Albert Einstein (14 March 1879 – 18 April 1955) was a German-born Jewish scientist He worked on theoretical physics [unverified reading, not a fact; score 844 raw 457]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-09",
+  "split": "heldout2",
+  "q": "In which year did Einstein win the Nobel Prize in Physics?",
+  "reply": "According to Wikipedia (simple) article 'Albert Einstein', rev 11067928: He won the Nobel Prize in Physics in 1921 for theoretical physics. His most famous equation is E=mc2 in which E is for Energy, m for mass, c is the speed of light is therefore Energy equals mass multiplied by the speed of light squared. [unverified reading, not a fact; score 532 raw 466]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-10",
+  "split": "heldout2",
+  "q": "When did Einstein become an American citizen?",
+  "reply": "According to Wikipedia (simple) article 'Albert Einstein', rev 11067928: Einstein and Elsa decided not to go back to Berlin and moved to Princeton, New Jersey in the United States, and in 1940 he became a United States citizen. Before World War II, in August 1939, Einstein at the suggestion of Leó Szilárd wrote to the U.S [unverified reading, not a fact; score 560 raw 434]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-11",
+  "split": "heldout2",
+  "q": "What was the name of Einstein's first wife?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-12",
+  "split": "heldout2",
+  "q": "What are volcanoes formed by?",
+  "reply": "According to Wikipedia (simple) article 'Volcano', rev 11074962: Volcanoes are formed by the movement of tectonic plates. Volcanoes can also form where there is stretching and thinning of the crust's plates, e.g., in the East African Rift [unverified reading, not a fact; score 646 raw 413]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-13",
+  "split": "heldout2",
+  "q": "What is an example of a volcano on Mars?",
+  "reply": "According to Wikipedia (simple) article 'Volcano', rev 11074962: An example of an active volcano is Mount St Helens in the United States (US). [unverified reading, not a fact; score 649 raw 505]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v2-14",
+  "split": "heldout2",
+  "q": "What are scientists who study volcanoes called?",
+  "reply": "According to Wikipedia (simple) article 'Volcano', rev 11074962: Volcanologists are scientists who study volcanoes using methods from geology, chemistry, geography, mineralogy, physics and sociology. The world's biggest volcano is named Mauna Loa in Hawaii [unverified reading, not a fact; score 713 raw 588]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-15",
+  "split": "heldout2",
+  "q": "What is the temperature of lava in Celsius?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-16",
+  "split": "heldout2",
+  "q": "มะม่วงเป็นพืชในวงศ์อะไร",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-17",
+  "split": "heldout2",
+  "q": "ประเทศไทยส่งออกมะม่วงเป็นอันดับที่เท่าไร",
+  "reply": "ตาม Wikipedia (th) article 'มะม่วง', rev 13401097: มะม่วงเป็นผลไม้เศรษฐกิจ ปลูกเป็นพืชสวน ประเทศไทยส่งออกมะม่วงเป็นอันดับ 3 รองจากฟิลิปปินส์ และ เม็กซิโก เป็นผลไม้ประจำชาติของอินเดีย [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 776 ดิบ 614]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-18",
+  "split": "heldout2",
+  "q": "มะม่วงมีกี่สายพันธุ์",
+  "reply": "ตาม Wikipedia (th) article 'มะม่วง', rev 13401097: มะม่วงมีสายพันธุ์มากมายดังที่ปรากฏในหนังสือพรรณพฤกษาของพระยาศรีสุนทรโวหาร (น้อย อาจารยางกูร) ที่กล่าวถึงมะม่วงในสมัยรัชกาลที่ 5 ไว้กว่า [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 1097 ดิบ 815]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v2-19",
+  "split": "heldout2",
+  "q": "มะม่วงมีกี่แคลอรี",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-20",
+  "split": "heldout2",
+  "q": "แม่น้ำโขงมีความยาวทั้งหมดเท่าไร",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำโขง', rev 13260032: ไหลลงสู่ทะเลจีนใต้ มีความยาวทั้งหมด 4,909 กิโลเมตร เป็นความยาวในประเทศจีน 2,130 กิโลเมตร [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 836 ดิบ 552]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-21",
+  "split": "heldout2",
+  "q": "แม่น้ำโขงไหลลงสู่ทะเลอะไร",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำโขง', rev 13260032: ลำน้ำสาขาซึ่งไหลลงแม่น้ำโขงทั้งทางตรงและทางอ้อม แบ่งตามระบบลุ่มน้ำประธาน ประกอบด้วย สะพาน Lan Cang และ Lushi [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 576 ดิบ 445]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v2-22",
+  "split": "heldout2",
+  "q": "แม่น้ำโขงมีต้นกำเนิดจากที่ไหน",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำโขง', rev 13260032: ទន្លេមេគង្គ; เวียดนาม: Mê Kông; ไทยถิ่นเหนือ:) มีต้นกำเนิดจากเทือกเขาหิมาลัย เกิดจากการละลายของหิมะและน้ำแข็งบริเวณที่ราบสูงทิเบต ในบริเวณตอนเหนือของทิเบต [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 775 ดิบ 549]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-23",
+  "split": "heldout2",
+  "q": "แม่น้ำโขงมีความลึกเท่าไร",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-24",
+  "split": "heldout2",
+  "q": "จังหวัดเชียงใหม่มีพื้นที่เท่าไร",
+  "reply": "ตาม Wikipedia (th) article 'เชียงใหม่', rev 13423607: โดยมีพื้นที่ป่าไม้อยู่ในจังหวัดเชียงใหม่ 9,661,526 ไร่ คิดเป็น 69.8% ของพื้นที่ทั้งจังหวัด และคิดเป็น 9.4% ของพื้นที่ป่าไม้ทั้งหมดในประเทศไทย [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 1144 ดิบ 857]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v2-25",
+  "split": "heldout2",
+  "q": "จังหวัดเชียงใหม่แบ่งเป็นกี่อำเภอ",
+  "reply": "ตาม Wikipedia (th) article 'เชียงใหม่', rev 13423607: ปัจจุบันจังหวัดเชียงใหม่แบ่งเขตการปกครองออกเป็น 25 อำเภอ 204 ตำบล 2,066 หมู่บ้าน ซึ่งอำเภอทั้ง 25 อำเภอมีดังนี้ องค์การบริหารส่วนจังหวัดเชียงใหม่ เป็นองค์กรที่ทำหน้าที่ในการบริหารราชการส่วนท้องถิ่นครอบคลุมพื้นที่ทั้งหมดของจังหวัดเชียงใหม่ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 1113 ดิบ 836]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-26",
+  "split": "heldout2",
+  "q": "ใครเป็นผู้ก่อตั้งเมืองเชียงใหม่",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-27",
+  "split": "heldout2",
+  "q": "เชียงใหม่มีโรงแรมกี่แห่ง",
+  "reply": "ตาม Wikipedia (th) article 'เชียงใหม่', rev 13423607: จังหวัดเชียงใหม่มีโรงงาน 1,395 แห่ง เงินลงทุน 32,180 ล้านบาท แรงงาน 43,306 คน อุตสาหกรรมสำคัญ ได้แก่ อุตสาหกรรมอาหาร เกษตร [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 805 ดิบ 517]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v2-28",
+  "split": "heldout2",
+  "q": "ต้นไม้ประจำจังหวัดภูเก็ตคืออะไร",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-29",
+  "split": "heldout2",
+  "q": "คำว่าภูเก็ตเพี้ยนมาจากภาษาอะไร",
+  "reply": "ตาม Wikipedia (th) article 'ภูเก็ต', rev 13388198: คำว่า ภูเก็ต คาดว่าน่าจะเพี้ยนมาจากคำว่า บูกิต (ในภาษามลายูแปลว่าภูเขา) หรือที่เคยรู้จักแต่โบราณในนาม เมืองถลาง ต้นไม้ประจำจังหวัด : ประดู่บ้าน (Pterocarpus indicus) [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 757 ดิบ 587]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v2-30",
+  "split": "heldout2",
+  "q": "ภูเก็ตติดกับจังหวัดใดทางทิศเหนือ",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-31",
+  "split": "heldout2",
+  "q": "ภูเก็ตมีสนามกอล์ฟกี่แห่ง",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-ok"
+ }
+]
