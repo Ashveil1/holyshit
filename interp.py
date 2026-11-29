@@ -2862,6 +2862,26 @@ def b_byte_find(args, ln):
     return hay.find(sub)
 
 
+
+def b_utf8_decode(args, ln):
+    if (len(args) not in (1, 2)
+            or not isinstance(args[0], (str, bytes))):
+        raise HSErr("utf8_decode wants utf8_decode(bytes)", ln)
+    if len(args) == 1:
+        mode = "replace"
+    else:
+        if not isinstance(args[1], str):
+            raise HSErr("utf8_decode wants utf8_decode(bytes, mode)", ln)
+        mode = args[1]
+    if mode not in ("replace", "strict"):
+        raise HSErr('utf8_decode mode must be "replace" or "strict"', ln)
+    b = args[0] if isinstance(args[0], bytes) else args[0].encode("utf-8")
+    try:
+        return b.decode("utf-8", errors=mode)
+    except UnicodeDecodeError as e:
+        raise HSErr(f"utf8_decode: {e.reason} at byte {e.start}", ln)
+
+
 def b_byte_at(args, ln):
     if (len(args) != 2 or not isinstance(args[0], (str, bytes))
             or not is_num(args[1]) or isinstance(args[1], float)):
@@ -3444,7 +3464,7 @@ BUILTINS = {
     "ticks": b_ticks, "readkey": b_readkey,
     "pmm_alloc": b_pmm_alloc, "meminfo": b_meminfo,
     "append": b_append, "split": b_split, "find": b_find,
-    "byte_len": b_byte_len, "byte_find": b_byte_find, "byte_at": b_byte_at, "join": b_join, "has": b_has, "keys": b_keys, "values": b_values, "contains": b_contains,
+    "byte_len": b_byte_len, "byte_find": b_byte_find, "byte_at": b_byte_at, "utf8_decode": b_utf8_decode, "join": b_join, "has": b_has, "keys": b_keys, "values": b_values, "contains": b_contains,
     "argv": b_argv, "env": b_env, "system": b_system,
     "tcp_connect": b_tcp_connect, "tcp_send": b_tcp_send,
     "tcp_recv": b_tcp_recv, "tcp_close": b_tcp_close,
