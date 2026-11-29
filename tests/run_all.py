@@ -101,6 +101,7 @@ SUITES = [
     ("test_floatovf_seed.py", "overflowing float literals: seed compiles without hanging, exact values on 3 routes"),
     ("test_str_cmp_routes.py", "C24 string compare (6 ops) unsigned UTF-8 order byte-identical on all routes"),
     ("test_claims_review_adapter.py", "claims review adapter advisory-only: export/ingest validation, never promotes to fact"),
+    ("test_l0_report_card.py", "L0 measurement harness: held-out P/R/F1 + leakage pins vs baseline report card"),
     ("test_rawbytes.py", "read_mem raw-byte path pins current per-backend divergence"),
     ("test_bytes_type.py", "Bytes stage 1: read_bytes and byte_* on Bytes (interp only)"),
     ("test_irx64_text_errors.py", "IR direct text errors keep source lines; alias/arity/native gaps pinned"),

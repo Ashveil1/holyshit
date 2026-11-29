@@ -103,3 +103,8 @@ assert names.count("test_claims_review_adapter.py") == 1
 assert "test_claims_review_adapter.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_claims_review_adapter.py"))
 print("1/1 run_all registers claims review adapter exactly once on quick and full paths")
+
+assert names.count("test_l0_report_card.py") == 1
+assert "test_l0_report_card.py" in quick_selected
+assert os.path.isfile(os.path.join(HERE, "test_l0_report_card.py"))
+print("1/1 run_all registers L0 report card exactly once on quick and full paths")
