@@ -31,7 +31,9 @@ LABEL = 'AI-authored / not human-validated'
 FROZEN = ['tests/selfeval/thai-core-ai-v1/thai-core-ai-v1.corpus.json',
           'tests/selfeval/thai-core-ai-v1/thai-core-ai-v1.annotations.json',
           'tests/reader_eval.txt']
-PINNED = ['tests/l0/mechanics-heldout-v1.txt', 'tests/l0/knowledge-qa-v1.json']
+MECH = {'heldout-v1': 'tests/l0/mechanics-heldout-v1.txt', 'heldout-v2 (harder)': 'tests/l0/mechanics-heldout-v2.txt'}
+QA = {'v1': 'tests/l0/knowledge-qa-v1.json', 'v2 (harder)': 'tests/l0/knowledge-qa-v2.json'}
+PINNED = list(MECH.values()) + list(QA.values())
 
 
 def sha(p):
@@ -211,7 +213,10 @@ def knowledge(binary, path):
 
 # ---------------- integrity ----------------
 def check_splits():
-    data = json.loads((ROOT / PINNED[1]).read_text(encoding='utf-8'))
+    items = []
+    for p in QA.values():
+        items += json.loads((ROOT / p).read_text(encoding='utf-8'))['items']
+    data = {'items': items}
     bad = [i['id'] for i in data['items'] if i['split'] != (
         'heldout' if int(hashlib.sha256(i['id'].encode()).hexdigest(), 16) % 2 == 0 else 'dev')]
     return {'items': len(data['items']), 'split_mismatches': bad}
@@ -225,8 +230,10 @@ def entities(text):
 
 
 def leakage():
-    held_lines = [' '.join(p[1:2]).strip().rstrip('.') for p in load_fixtures(PINNED[0])]
-    qa = json.loads((ROOT / PINNED[1]).read_text(encoding='utf-8'))
+    held_lines = [' '.join(p[1:2]).strip().rstrip('.') for pth in MECH.values() for p in load_fixtures(pth)]
+    qa = {'items': []}
+    for pth in QA.values():
+        qa['items'] += json.loads((ROOT / pth).read_text(encoding='utf-8'))['items']
     held_texts = [t for i in qa['items'] for t in i['teach'] + [q['q'] for q in i['questions']]]
     sources = {}
     for p in FROZEN[:1] + ['tests/reader_eval.txt', 'tests/test_agent_core.py']:
@@ -258,16 +265,18 @@ def md(card):
     m = card['mechanics']
     L += ['## 1. Mechanics (sentence to triple, triple + polarity)', '',
           '| set | P | R | F1 | false-extraction fixtures |', '|---|---|---|---|---|']
-    for k, t in (('in_sample', 'reader_eval.txt (IN-SAMPLE, patterns were built on it)'),
-                 ('heldout', 'mechanics-heldout-v1 (HELD-OUT)')):
+    for k in m:
+        t = 'reader_eval.txt (IN-SAMPLE, patterns were built on it)' if k == 'in_sample' else 'mechanics-' + k + ' (HELD-OUT)'
         r = m[k]
         L.append('| %s | %s | %s | %s | %s |' % (t, r['precision'], r['recall'], r['f1'], r['false_extraction_fixtures']))
-    for lang, r in m['heldout']['by_lang'].items():
-        L.append('| held-out %s | %s | %s | %s | |' % (lang, r['precision'], r['recall'], r['f1']))
-    if m['heldout']['misses']:
-        L += ['', 'Held-out misses (gold triples not produced):']
-        for s, g in m['heldout']['misses']:
-            L.append('- ' + s + ' -> ' + '; '.join('/'.join(x) for x in g))
+        if k != 'in_sample':
+            for lang, rl in r['by_lang'].items():
+                L.append('| &nbsp;&nbsp;%s %s | %s | %s | %s | |' % (k.split(' ')[0], lang, rl['precision'], rl['recall'], rl['f1']))
+    for k in m:
+        if k != 'in_sample' and m[k]['misses']:
+            L += ['', 'Misses in mechanics-' + k + ' (gold triples not produced):']
+            for s, g in m[k]['misses']:
+                L.append('- ' + s + ' -> ' + '; '.join('/'.join(x) for x in g))
     u = card['understanding']
     L += ['', '## 2. Understanding (frozen Thai eval, class match from reply opening)', '',
           'Build: %s. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.' % u['examinee_build'], '',
@@ -278,7 +287,7 @@ def md(card):
           '| split | n | answer correct | abstain ok (never taught) | abstain miss | wrong | unparsed |', '|---|---|---|---|---|---|---|']
     for s, c in card['knowledge'].items():
         L.append('| %s | %d | %d | %d | %d | %d | %d |' % (s, c['n'], c.get('answer_correct', 0), c.get('abstain_ok', 0), c.get('abstain_miss', 0), c.get('wrong', 0), c.get('unparsed', 0)))
-    L += ['', 'Small n (16 scenarios, doc-level split by sha256 parity). Treat as a smoke baseline, not a benchmark.']
+    L += ['', 'Small n (28 scenarios, doc-level split by sha256 parity). Treat as a smoke baseline, not a benchmark.']
     i = card['integrity']
     L += ['', '## Integrity', '',
           '- frozen/pinned files unchanged vs manifest: %s' % i['hashes_ok'],
@@ -307,10 +316,15 @@ def main():
     now = manifest()['sha256']
     drift = [p for p in now if pinned.get(p) != now[p]]
     card = {'label': LABEL, 'binary_id': hashlib.sha256(Path(a.binary).read_bytes()).hexdigest()[:16],
-            'mechanics': {'in_sample': mechanics(a.binary, 'tests/reader_eval.txt'),
-                          'heldout': mechanics(a.binary, PINNED[0])},
+            'mechanics': dict([('in_sample', mechanics(a.binary, 'tests/reader_eval.txt'))] +
+                              [(k, mechanics(a.binary, v)) for k, v in MECH.items()]),
             'understanding': understanding(a.replies)}
-    card['knowledge'], card['knowledge_detail'] = knowledge(a.binary, PINNED[1])
+    card['knowledge'], card['knowledge_detail'] = {}, []
+    for k, v in QA.items():
+        kn, dt = knowledge(a.binary, v)
+        for sp, c in kn.items():
+            card['knowledge'][k + ' / ' + sp] = c
+        card['knowledge_detail'] += dt
     card['integrity'] = {'hashes_ok': not drift, 'hash_drift': drift,
                          'splits': check_splits(), 'leakage': leakage()}
     if a.out:
