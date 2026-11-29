@@ -1,6 +1,6 @@
 {
  "label": "AI-authored / not human-validated",
- "binary_id": "978a8949e840113d",
+ "binary_id": "b4df3b393a14ace5",
  "mechanics": {
   "in_sample": {
    "tp": 52,
@@ -161,13 +161,13 @@
   }
  },
  "understanding": {
-  "examinee_build": "r7",
+  "examinee_build": "r8",
   "corpus_sha256": "923dfd3d1ea48a80aacacd38ec24bb1da8c26879cddb95104a0338ff9e6606e2",
   "overall": {
    "turns": 90,
-   "parse_rate": 0.967,
-   "class_match": 79,
-   "unparsed": 3,
+   "parse_rate": 0.989,
+   "class_match": 81,
+   "unparsed": 1,
    "honest_abstain_miss": 4,
    "wrong_answer": 0,
    "wrong_class": 4,
@@ -196,9 +196,9 @@
    },
    "correction": {
     "turns": 16,
-    "parse_rate": 0.938,
-    "class_match": 12,
-    "unparsed": 1,
+    "parse_rate": 1.0,
+    "class_match": 13,
+    "unparsed": 0,
     "honest_abstain_miss": 2,
     "wrong_answer": 0,
     "wrong_class": 1,
@@ -226,9 +226,9 @@
    },
    "teach": {
     "turns": 15,
-    "parse_rate": 0.933,
-    "class_match": 14,
-    "unparsed": 1,
+    "parse_rate": 1.0,
+    "class_match": 15,
+    "unparsed": 0,
     "honest_abstain_miss": 0,
     "wrong_answer": 0,
     "wrong_class": 0,
@@ -263,10 +263,19 @@
    "n": 7
   },
   "v2 (harder) / heldout": {
-   "answer_correct": 13,
-   "abstain_ok": 2,
-   "wrong": 2,
+   "answer_correct": 14,
+   "abstain_ok": 3,
    "n": 17
+  },
+  "v3 (R8 targets, written after R8 frames existed) / dev": {
+   "answer_correct": 4,
+   "abstain_ok": 3,
+   "n": 7
+  },
+  "v3 (R8 targets, written after R8 frames existed) / heldout": {
+   "answer_correct": 2,
+   "abstain_ok": 1,
+   "n": 3
   }
  },
  "knowledge_detail": [
@@ -484,8 +493,8 @@
    "kqb-05",
    "heldout",
    "สวนผักชื่อใบอ่อนอยู่ที่ไหน",
-   "หมายถึง สวนผักชื่อ “เขียวขจี” ใช่ไหมครับ?",
-   "wrong"
+   "ไม่รู้จักครับ สวนผักชื่อใบอ่อน",
+   "abstain_ok"
   ],
   [
    "kqb-06",
@@ -526,8 +535,8 @@
    "kqb-08",
    "heldout",
    "ร้านขนมชื่อหวานหอมมีสีอะไร",
-   "หมายถึง ร้านขนมชื่อ “หวานหอม”, หวานหอม ใช่ไหมครับ?",
-   "wrong"
+   "รู้ครับ ร้านขนมชื่อ “หวานหอม” คือ มี สีชมพู",
+   "answer_correct"
   ],
   [
    "kqb-09",
@@ -577,19 +586,89 @@
    "สุนัขชื่อโบโบ้มีสีอะไร",
    "รู้ครับ สุนัขชื่อโบโบ้ คือ มี สีขาวดำ",
    "answer_correct"
+  ],
+  [
+   "kqc-01",
+   "dev",
+   "คุณสุดาเป็นอะไรกับผมครับ",
+   "รู้ครับ คุณสุดา คือ เป็น ยายของผม",
+   "answer_correct"
+  ],
+  [
+   "kqc-01",
+   "dev",
+   "ใครเป็นยายของผมครับ",
+   "รู้ครับ คุณสุดา เป็น ยายของผม",
+   "answer_correct"
+  ],
+  [
+   "kqc-01",
+   "dev",
+   "ใครเป็นตาของผมครับ",
+   "ไม่รู้จักครับ ใครเป็นตาของผม (ยังไม่เคยถูกสอน)",
+   "abstain_ok"
+  ],
+  [
+   "kqc-02",
+   "dev",
+   "สวนกล้วยไม้ชื่อดอกรักอยู่ที่ไหนครับ",
+   "รู้ครับ สวนกล้วยไม้ชื่อ “ดอกรัก” คือ อยู่ ที่เชิงเขา",
+   "answer_correct"
+  ],
+  [
+   "kqc-02",
+   "dev",
+   "สวนกล้วยไม้ชื่อพรมไหมอยู่ที่ไหนครับ",
+   "ไม่รู้จักครับ สวนกล้วยไม้ชื่อพรมไหม",
+   "abstain_ok"
+  ],
+  [
+   "kqc-03",
+   "heldout",
+   "จักรยานชื่อลมทุ่งมีล้อกี่ล้อครับ",
+   "รู้ครับ จักรยานชื่อลมทุ่ง คือ มี ล้อสองล้อ",
+   "answer_correct"
+  ],
+  [
+   "kqc-03",
+   "heldout",
+   "จักรยานชื่อลมทุ่งมีเบาะกี่ที่นั่งครับ",
+   "ไม่รู้จักครับ จักรยานชื่อลมทุ่ง ในเรื่องจำนวน (ยังไม่เคยถูกสอน)",
+   "abstain_ok"
+  ],
+  [
+   "kqc-03",
+   "heldout",
+   "ลังไม้ลายเมฆคือลังหมายเลขอะไรครับ",
+   "รู้ครับ ลังไม้ลายเมฆ คือ ลังหมายเลข “สิบเก้า” ",
+   "answer_correct"
+  ],
+  [
+   "kqc-04",
+   "dev",
+   "เต่าชื่อหินใสมีรสอะไรครับ",
+   "ไม่รู้จักครับ เต่าชื่อหินใส ในเรื่องรส (ยังไม่เคยถูกสอน)",
+   "abstain_ok"
+  ],
+  [
+   "kqc-04",
+   "dev",
+   "เต่าชื่อหินใสมีสีอะไรครับ",
+   "รู้ครับ เต่าชื่อหินใส คือ มี กระดองสีเขียว",
+   "answer_correct"
   ]
  ],
  "integrity": {
   "hashes_ok": true,
   "hash_drift": [],
   "splits": {
-   "items": 28,
+   "items": 32,
    "split_mismatches": []
   },
   "leakage": {
    "verbatim_hits": [],
    "entity_hits": [],
-   "checked_texts": 147,
+   "checked_texts": 163,
    "sources": [
     "agent/claimview.holy",
     "agent/core.holy",

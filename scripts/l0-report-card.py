@@ -32,7 +32,7 @@ FROZEN = ['tests/selfeval/thai-core-ai-v1/thai-core-ai-v1.corpus.json',
           'tests/selfeval/thai-core-ai-v1/thai-core-ai-v1.annotations.json',
           'tests/reader_eval.txt']
 MECH = {'heldout-v1': 'tests/l0/mechanics-heldout-v1.txt', 'heldout-v2 (harder)': 'tests/l0/mechanics-heldout-v2.txt'}
-QA = {'v1': 'tests/l0/knowledge-qa-v1.json', 'v2 (harder)': 'tests/l0/knowledge-qa-v2.json'}
+QA = {'v1': 'tests/l0/knowledge-qa-v1.json', 'v2 (harder)': 'tests/l0/knowledge-qa-v2.json', 'v3 (R8 targets, written after R8 frames existed)': 'tests/l0/knowledge-qa-v3.json'}
 PINNED = list(MECH.values()) + list(QA.values())
 
 
