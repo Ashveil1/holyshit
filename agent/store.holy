@@ -14,6 +14,10 @@
 # v6 adds "claims" ({id: claim record}) and "claim_order" ([id, ...])
 # (W1 source-attributed claims; contract docs/agent/w1-claims-contract-v1.md).
 # Files without them (pre-v6) load with empty claims.
+# v7 adds "fmeta" ({key: {origin, rank, sources, dissent, status, vals}})
+# and "gens" / "gen_next" (W2 promotion generations; contract section 5).
+# Files without them (pre-v7) load with every existing fact taught (no
+# fmeta entry = taught, owner authority) and generation 1 next.
 # Files from v0.1/v0.2 (facts values were plain strings, no aliases) load
 # fine: string values are wrapped into one-fact lists and aliases default
 # empty. Files without "rels" (pre-v4) load fine: relation edges are
@@ -63,8 +67,12 @@ def load(path):
     if "claims" in data:
       state["claims"] = data["claims"]
       state["claim_order"] = data["claim_order"]
+    if "fmeta" in data:
+      state["fmeta"] = data["fmeta"]
+      state["gens"] = data["gens"]
+      state["gen_next"] = data["gen_next"]
     return state
   except:
     return agent.core.new_state()
 def save(state, path):
-  json_save(path, {"facts": state["facts"], "order": state["order"], "aliases": state["aliases"], "rels": state["rels"], "forgotten": state["forgotten"], "claims": state["claims"], "claim_order": state["claim_order"]})
+  json_save(path, {"facts": state["facts"], "order": state["order"], "aliases": state["aliases"], "rels": state["rels"], "forgotten": state["forgotten"], "claims": state["claims"], "claim_order": state["claim_order"], "fmeta": state["fmeta"], "gens": state["gens"], "gen_next": state["gen_next"]})

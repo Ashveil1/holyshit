@@ -69,7 +69,7 @@ def _cv_inval(state):
   state["cvgen"] = state["cvgen"] + 1
 def new_state():
   # mode is session-only (like notes): strict unless the user explores.
-  return {"facts": {}, "order": [], "aliases": {}, "notes": [], "topic": null, "pending": null, "windex": {}, "nw": {}, "keyset": {}, "rels": [], "cooc": {}, "relset": {}, "relby": {}, "forgotten": [], "session": [], "mode": "strict", "hypotheses": [], "hyp_retired": [], "readings": [], "read_src": {}, "read_n": 0, "url_srcs": [], "corpus_srcs": [], "test_fetch": false, "cvinst": 0, "cvgen": 0, "lang": "en", "register": "khrup", "claims": {}, "claim_order": []}
+  return {"facts": {}, "order": [], "aliases": {}, "notes": [], "topic": null, "pending": null, "windex": {}, "nw": {}, "keyset": {}, "rels": [], "cooc": {}, "relset": {}, "relby": {}, "forgotten": [], "session": [], "mode": "strict", "hypotheses": [], "hyp_retired": [], "readings": [], "read_src": {}, "read_n": 0, "url_srcs": [], "corpus_srcs": [], "test_fetch": false, "cvinst": 0, "cvgen": 0, "lang": "en", "register": "khrup", "claims": {}, "claim_order": [], "fmeta": {}, "gens": [], "gen_next": 1, "cur_rev": 1}
 def _has(state, key):
   # O(1) membership; keyset mirrors order exactly (built from it on
   # load, maintained on teach/forget), including for hand-edited files.
@@ -812,9 +812,14 @@ def _recall(state, asked):
   if key != null:
     state["topic"] = key
     _slog(state, "asked", key)
+    cf = ""
+    cft = ""
+    if key in state["fmeta"] and state["fmeta"][key]["status"] == "conflicted" and len(_fm_vals(state, key)) > 1:
+      cf = " (sources disagree)"
+      cft = " (แหล่งข้อมูลขัดกัน)"
     if state["lang"] == "th":
-      return "รู้" + _particle(state) + " " + key + _values_glue_th(state["facts"][key])
-    return "i know " + key + _values_glue(state["facts"][key])
+      return "รู้" + _particle(state) + " " + key + _values_glue_th(state["facts"][key]) + cft
+    return "i know " + key + _values_glue(state["facts"][key]) + cf
   both = _candidates(state, asked)
   cands = both[0]
   keys = both[1]
@@ -1625,16 +1630,37 @@ def _claim_find(state, key, value, src, span_text):
     if c["key"] == key and c["value"] == value and c["source_id"] == src and c["span_text"] == span_text:
       return cid
   return null
-def _claim_add(state, key, value, src, span_text):
+def _gen_open(state):
+  g = state["gen_next"]
+  state["gen_next"] = g + 1
+  append(state["gens"], g)
+  return g
+def _rev_num(r):
+  if r == "":
+    return 1
+  return int(r)
+def _src_next_rev(state, src):
+  mx = 0
+  for cid in state["claim_order"]:
+    c = state["claims"][cid]
+    if c["source_id"] == src:
+      n = _rev_num(c["revision"])
+      if n > mx:
+        mx = n
+  return mx + 1
+def _claim_add(state, key, value, src, span_text, idx):
   if _claim_find(state, key, value, src, span_text) != null:
     return false
   if len(state["claim_order"]) >= _CLAIM_CAP:
     return false
   cid = "cl-" + str(len(state["claim_order"]) + 1)
+  rv = ""
+  if state["cur_rev"] > 1:
+    rv = str(state["cur_rev"])
   ex = span_text
   if len(ex) > 200:
     ex = ex[:200]
-  state["claims"][cid] = {"id": cid, "key": key, "value": value, "polarity": "pos", "source_id": src, "kind": _src_kind(src), "locator": _src_locator(state, src), "revision": "", "span_text": span_text, "excerpt": ex, "status": "claim", "review_id": "", "generation_id": 0, "superseded_by": ""}
+  state["claims"][cid] = {"id": cid, "key": key, "value": value, "polarity": "pos", "source_id": src, "kind": _src_kind(src), "locator": _src_locator(state, src), "revision": rv, "span_start": idx, "span_end": idx + 1, "span_text": span_text, "excerpt": ex, "status": "claim", "review_id": "", "generation_id": 0, "superseded_by": ""}
   append(state["claim_order"], cid)
   return true
 # Claims whose key matches (article-stripped both sides), claim order.
@@ -1643,7 +1669,7 @@ def _claims_for(state, asked):
   a = _stripart(asked)
   for cid in state["claim_order"]:
     c = state["claims"][cid]
-    if c["status"] != "rolled-back" and (c["key"] == asked or _stripart(c["key"]) == a):
+    if c["status"] != "rolled-back" and c["status"] != "tombstoned" and (c["key"] == asked or _stripart(c["key"]) == a):
       append(out, c)
   return out
 # Source-attributed claim answer. Never plain truth: the source is
@@ -1702,6 +1728,19 @@ def _looks_private(t):
       run = 0
     i = i + 1
   return false
+def _fm_vals(state, key):
+  out = []
+  if key in state["fmeta"] and key in state["facts"]:
+    for pv in state["fmeta"][key]["vals"]:
+      if _in(pv[0], state["facts"][key]):
+        append(out, pv)
+  return out
+def _dissent(state, key, src):
+  if not (key in state["fmeta"]):
+    state["fmeta"][key] = {"origin": "taught", "rank": 3, "sources": [], "dissent": [], "status": "", "vals": []}
+  fm = state["fmeta"][key]
+  if not _in(src, fm["dissent"]):
+    append(fm["dissent"], src)
 def _promote(state, cid):
   if not (cid in state["claims"]):
     if state["lang"] == "th":
@@ -1724,18 +1763,83 @@ def _promote(state, cid):
       return "ไม่บันทึกเป็นข้อเท็จจริง" + _particle(state) + ": ดูเหมือนข้อมูลส่วนตัว เก็บไว้เป็นข้อมูลที่อ่านมาเท่านั้น"
     return "not promoted: private-looking content, kept as a claim"
   if _has(state, key):
-    known = false
+    pvs = _fm_vals(state, key)
+    pstr = []
+    for pv in pvs:
+      append(pstr, pv[0])
+    taught = false
     for v in state["facts"][key]:
-      if v == value:
-        known = true
-    if known:
+      if not _in(v, pstr):
+        taught = true
+    if _in(value, state["facts"][key]):
+      if _in(value, pstr) and not _in(c["source_id"], state["fmeta"][key]["sources"]):
+        gid = _gen_open(state)
+        c["status"] = "fact"
+        c["generation_id"] = gid
+        fm = state["fmeta"][key]
+        append(fm["sources"], c["source_id"])
+        append(fm["vals"], [value, cid])
+        fm["rank"] = 2
+        if state["lang"] == "th":
+          return "รู้อยู่แล้ว" + _particle(state) + " " + key + " " + c["value"] + " (แหล่งที่สองยืนยัน รุ่น gen-" + str(gid) + ")"
+        return "already known: " + key + " " + c["value"] + " (second source confirms, gen-" + str(gid) + ")"
       c["status"] = "fact"
       if state["lang"] == "th":
         return "รู้อยู่แล้ว" + _particle(state) + " " + key + " " + c["value"]
       return "already known: " + key + " " + c["value"]
+    if taught:
+      _dissent(state, key, c["source_id"])
+      if state["lang"] == "th":
+        return "ไม่บันทึกเป็นข้อเท็จจริง" + _particle(state) + ": ขัดกับที่คุณสอนฉัน เก็บไว้เป็นข้อมูลที่อ่านมา"
+      return "not promoted: contradicts what you taught me, kept as a claim"
+    fm = state["fmeta"][key]
+    oldc = state["claims"][pvs[0][1]]
+    if len(pvs) == 1 and len(fm["sources"]) == 1 and fm["sources"][0] == c["source_id"] and oldc["source_id"] == c["source_id"] and _rev_num(c["revision"]) > _rev_num(oldc["revision"]):
+      gid = _gen_open(state)
+      oldc["status"] = "tombstoned"
+      oldc["superseded_by"] = cid
+      c["status"] = "fact"
+      c["generation_id"] = gid
+      nf = []
+      for v in state["facts"][key]:
+        if v == pvs[0][0]:
+          _cooc_remove(state, key, v)
+          append(nf, value)
+        else:
+          append(nf, v)
+      state["facts"][key] = nf
+      _drop_rels(state, key)
+      for v in nf:
+        _learn_rel(state, key, v)
+      _cooc_add(state, key, value)
+      _cv_inval(state)
+      fm["vals"] = [[value, cid]]
+      fm["status"] = ""
+      if state["lang"] == "th":
+        return "แทนที่ด้วยฉบับใหม่ของแหล่งเดิม" + _particle(state) + " " + key + " " + c["value"] + " (ที่มา: " + c["locator"] + " รุ่น gen-" + str(gid) + ")"
+      return "superseded by newer revision of the same source: " + key + " " + c["value"] + " (source: " + c["locator"] + ", gen-" + str(gid) + ")"
+    if fm["rank"] > 1:
+      _dissent(state, key, c["source_id"])
+      if state["lang"] == "th":
+        return "ไม่บันทึกเป็นข้อเท็จจริง" + _particle(state) + ": มีข้อมูลที่ยืนยันมากกว่าอยู่แล้ว บันทึกข้อขัดแย้งไว้"
+      return "not promoted: a better-supported fact exists, disagreement recorded"
+    gid = _gen_open(state)
+    c["status"] = "conflicted"
+    c["generation_id"] = gid
+    for pv in pvs:
+      state["claims"][pv[1]]["status"] = "conflicted"
+    _learn_rel(state, key, value)
+    append(state["facts"][key], value)
+    _cooc_add(state, key, value)
+    _cv_inval(state)
+    append(fm["vals"], [value, cid])
+    if not _in(c["source_id"], fm["sources"]):
+      append(fm["sources"], c["source_id"])
+    fm["status"] = "conflicted"
     if state["lang"] == "th":
-      return "ไม่บันทึกเป็นข้อเท็จจริง" + _particle(state) + ": ขัดกับที่คุณสอนฉัน เก็บไว้เป็นข้อมูลที่อ่านมา"
-    return "not promoted: contradicts what you taught me, kept as a claim"
+      return "บันทึกไว้ทั้งสองค่า" + _particle(state) + ": แหล่งข้อมูลขัดกันเรื่อง " + key + " (ยังไม่ตัดสิน รุ่น gen-" + str(gid) + ")"
+    return "kept both: sources disagree on " + key + " (not resolved, gen-" + str(gid) + ")"
+  gid = _gen_open(state)
   bare = _learn_rel(state, key, value)
   state["facts"][key] = [value]
   _cv_inval(state)
@@ -1744,9 +1848,133 @@ def _promote(state, cid):
   _cooc_add(state, key, value)
   _slog(state, "taught", key)
   c["status"] = "fact"
+  c["generation_id"] = gid
+  state["fmeta"][key] = {"origin": "promoted", "rank": 1, "sources": [c["source_id"]], "dissent": [], "status": "", "vals": [[value, cid]]}
   if state["lang"] == "th":
-    return "บันทึกเป็นข้อเท็จจริงแล้ว" + _particle(state) + " " + key + " " + c["value"] + " (ที่มา: " + c["locator"] + ")"
-  return "promoted " + cid + ": " + key + " " + c["value"] + " (source: " + c["locator"] + ")"
+    return "บันทึกเป็นข้อเท็จจริงแล้ว" + _particle(state) + " " + key + " " + c["value"] + " (ที่มา: " + c["locator"] + " รุ่น gen-" + str(gid) + ")"
+  return "promoted " + cid + ": " + key + " " + c["value"] + " (source: " + c["locator"] + ", gen-" + str(gid) + ")"
+# W2 rollback: the inverse of one generation. Deactivates exactly the
+# claims that generation made facts or conflicts, restores what it
+# tombstoned, re-derives the promoted values of the touched keys from
+# the remaining active claims. History is kept (claims turn
+# rolled-back, never deleted). Taught facts are never touched.
+def _rollback(state, arg):
+  gid = -1
+  if len(arg) > 4 and arg[:4] == "gen-":
+    ds = arg[4:]
+    ok = true
+    i = 0
+    while i < len(ds):
+      if not (ds[i] >= "0" and ds[i] <= "9"):
+        ok = false
+      i = i + 1
+    if ok and len(ds) < 7:
+      gid = int(ds)
+  if gid < 0 or not _in(gid, state["gens"]):
+    if state["lang"] == "th":
+      return "ไม่มีรุ่นนี้" + _particle(state) + " " + arg
+    return "no such generation: " + arg
+  affected = []
+  for cid in state["claim_order"]:
+    c = state["claims"][cid]
+    if c["generation_id"] == gid and (c["status"] == "fact" or c["status"] == "conflicted"):
+      append(affected, cid)
+  restored = []
+  for cid in state["claim_order"]:
+    c = state["claims"][cid]
+    if c["status"] == "tombstoned" and _in(c["superseded_by"], affected):
+      c["status"] = "fact"
+      c["superseded_by"] = ""
+      append(restored, cid)
+  keys = []
+  for cid in affected:
+    c = state["claims"][cid]
+    c["status"] = "rolled-back"
+    if not _in(c["key"], keys):
+      append(keys, c["key"])
+  gens = []
+  for g in state["gens"]:
+    if g != gid:
+      append(gens, g)
+  state["gens"] = gens
+  for key in keys:
+    _fm_rederive(state, key, affected, restored)
+  if state["lang"] == "th":
+    return "ย้อนรุ่นแล้ว" + _particle(state) + " gen-" + str(gid) + " (" + str(len(affected)) + " ข้อมูลที่อ่านมาถูกปิดใช้งาน)"
+  return "rolled back gen-" + str(gid) + " (" + str(len(affected)) + " claims deactivated)"
+def _fm_rederive(state, key, affected, restored):
+  if not (key in state["fmeta"]):
+    return null
+  fm = state["fmeta"][key]
+  oldstr = []
+  for pv in fm["vals"]:
+    append(oldstr, pv[0])
+  vals = []
+  for pv in fm["vals"]:
+    if not _in(pv[1], affected):
+      append(vals, pv)
+  for cid in restored:
+    c = state["claims"][cid]
+    if c["key"] == key:
+      append(vals, [_claim_fact_value(c["value"]), cid])
+  newstr = []
+  for pv in vals:
+    append(newstr, pv[0])
+  nf = []
+  if key in state["facts"]:
+    for v in state["facts"][key]:
+      if _in(v, oldstr) and not _in(v, newstr):
+        _cooc_remove(state, key, v)
+      else:
+        append(nf, v)
+    for v in newstr:
+      if not _in(v, nf):
+        append(nf, v)
+        _cooc_add(state, key, v)
+  if len(nf) == 0:
+    if key in state["facts"]:
+      _forget(state, key)
+      state["forgotten"] = state["forgotten"][:len(state["forgotten"]) - 1]
+  else:
+    state["facts"][key] = nf
+    _drop_rels(state, key)
+    for v in nf:
+      _learn_rel(state, key, v)
+    _cv_inval(state)
+  fm["vals"] = vals
+  srcs = []
+  for cid in state["claim_order"]:
+    c = state["claims"][cid]
+    if c["key"] == key and (c["status"] == "fact" or c["status"] == "conflicted") and _in(_claim_fact_value(c["value"]), newstr):
+      if not _in(c["source_id"], srcs):
+        append(srcs, c["source_id"])
+  fm["sources"] = srcs
+  fm["rank"] = 1
+  if len(srcs) > 1:
+    fm["rank"] = 2
+  distinct = []
+  for v in newstr:
+    if not _in(v, distinct):
+      append(distinct, v)
+  fm["status"] = ""
+  if len(distinct) > 1:
+    fm["status"] = "conflicted"
+  for cid in state["claim_order"]:
+    c = state["claims"][cid]
+    if c["key"] == key and (c["status"] == "fact" or c["status"] == "conflicted"):
+      if len(distinct) > 1:
+        c["status"] = "conflicted"
+      else:
+        c["status"] = "fact"
+  if len(vals) == 0:
+    fm["origin"] = "taught"
+    if len(fm["dissent"]) == 0:
+      meta = {}
+      for k in state["fmeta"]:
+        if k != key:
+          meta[k] = state["fmeta"][k]
+      state["fmeta"] = meta
+  return null
 def _claims_reply(state):
   pend = []
   for cid in state["claim_order"]:
@@ -1780,6 +2008,13 @@ def _claims_reply(state):
   return out
 # "where did you learn X": provenance from the stored records, never a
 # refetch. Taught facts say so; claims list source, span and excerpt.
+def _join_th_plain(xs):
+  out = xs[0]
+  i = 1
+  while i < len(xs):
+    out = out + ", " + xs[i]
+    i = i + 1
+  return out
 def _provenance_reply(state, asked):
   out = ""
   key = _resolve(state, asked)
@@ -1787,7 +2022,7 @@ def _provenance_reply(state, asked):
     promoted = false
     for cid in state["claim_order"]:
       pc = state["claims"][cid]
-      if pc["status"] == "fact" and (pc["key"] == key or _stripart(pc["key"]) == _stripart(key)):
+      if (pc["status"] == "fact" or pc["status"] == "conflicted") and (pc["key"] == key or _stripart(pc["key"]) == _stripart(key)):
         promoted = true
     if promoted:
       if state["lang"] == "th":
@@ -1799,6 +2034,11 @@ def _provenance_reply(state, asked):
         out = "คุณสอนฉัน: " + key
       else:
         out = "you taught me: " + key
+      if key in state["fmeta"] and len(state["fmeta"][key]["dissent"]) > 0:
+        ds = []
+        for sid in state["fmeta"][key]["dissent"]:
+          append(ds, _src_locator(state, sid))
+        out = out + " (disputed by: " + _join_th_plain(ds) + ")"
   cl = _claims_for(state, asked)
   for c in cl:
     line = c["id"] + ": " + c["locator"]
@@ -1821,6 +2061,8 @@ def _provenance_reply(state, asked):
 # the reply note.
 def _read_ingest(state, src, body, truncated):
   state["read_src"][src] = body
+  state["cur_rev"] = _src_next_rev(state, src)
+  sidx = -1
   segs = []
   cur = ""
   i = 0
@@ -1853,6 +2095,7 @@ def _read_ingest(state, src, body, truncated):
   warns = []
   wkeys = []
   for sent in segs:
+    sidx = sidx + 1
     sk = _read_skip(sent)
     if sk == "quoted":
       sk_q = sk_q + 1
@@ -1941,6 +2184,8 @@ def _read_ingest(state, src, body, truncated):
             dup = dup + 1
           else:
             append(side, [src, span, ex[4]])
+            if ex[3] != "neg":
+              _claim_add(state, ex[0], ex[1] + " " + ex[2], src, span, sidx)
             upd = upd + 1
             rj = ri2
         else:
@@ -1952,7 +2197,7 @@ def _read_ingest(state, src, body, truncated):
               append(state["readings"], [ex[0], ex[1], ex[2], [], [entry], "", "", []])
             else:
               append(state["readings"], [ex[0], ex[1], ex[2], [entry], [], "", "", []])
-              _claim_add(state, ex[0], ex[1] + " " + ex[2], src, span)
+              _claim_add(state, ex[0], ex[1] + " " + ex[2], src, span, sidx)
             newc = newc + 1
             rj = len(state["readings"]) - 1
         # A19: a later conflicting reading raises an evidence-review
@@ -3596,6 +3841,8 @@ def respond(state, line):
     return _claims_reply(state)
   if m[:8] == "approve ":
     return _promote(state, m[8:])
+  if m[:9] == "rollback ":
+    return _rollback(state, m[9:])
   if m[:9] == "remember ":
     rest = text[9:]
     mrest = m[9:]
