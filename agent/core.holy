@@ -3032,6 +3032,133 @@ def _else_reply(state):
     return "that is all i know about " + state["topic"]
   return "about " + state["topic"] + ": " + _join(facts[1:])
 _HELP = "commands: remember <thing> is <fact> | remember <thing> is also <fact> | remember <thing> has <part> | remember <thing> เป็น <kind> | no, <thing> is <fact> | what is <thing> | do you know <thing> | what does <thing> mean | is <thing> in <thing> | is <thing> a <thing> | is <thing> <thing> | where is <thing> | what do you know about <thing> | how is <thing> | how about <thing> | <thing> คืออะไร | <thing> หมายความว่าอะไร | <thing> อยู่ไหน | <thing> เป็น <thing> ไหม | <thing> คือ <thing> หรือไม่ | and <thing> | what else | what about it | <phrase> means <thing> | forget <thing> | forget it | remember <thing> needs/can/uses/produces/causes <thing> | remember <thing> cannot <verb> | does <thing> <verb> <thing> | can <thing> <verb> | is <thing> needed by <thing> | remember <thing> is not a <kind> | what do you know | what did you forget | what did we talk about | where did you learn <thing> | claims | approve <claim-id> | note <text> | notes | clear notes | mode | mode strict | mode explore | hypotheses | hypotheses detail | forget hypothesis <thing> is a <kind> | clear hypotheses | read <text> | readings | readings about <thing> | readings detail | forget reading <thing> is a <kind> | clear readings | read url <url> (experimental, repl shell only) | read corpus <lineage>: <text> (offline corpus readings, UNVERIFIED) | list | say <text> | help"
+# R3b: Thai forget frames. Longest prefix first; the remainder is either
+# a bare key ("ลืม ม้า") or an embedded proposition
+# ("อย่าจำเรื่องที่แมวชื่อมะม่วงมีสีส้ม") whose SUBJECT is the key to
+# forget. Returns the key or null. All compares are find/len based, so
+# interp (chars) and the compiled backends (bytes) agree.
+_THAI_FORGET_PRE = ["ช่วยลบเรื่องที่", "ช่วยลบเรื่อง", "ช่วยลืมเรื่องที่", "ช่วยลืมเรื่อง", "ช่วยลบ", "ช่วยลืม", "อย่าจำเรื่องที่", "อย่าจำเรื่อง", "อย่าจำ", "ไม่ต้องจำเรื่องที่", "ไม่ต้องจำเรื่อง", "ไม่ต้องจำข้อมูล", "ไม่ต้องจำ", "ลืมเรื่องที่", "ลืมเรื่อง", "ลบเรื่องที่", "ลบเรื่อง", "ลืม", "ลบ"]
+_THAI_FORGET_WRAP = ["ข้อมูลที่ว่า", "ข้อมูลว่า", "ข้อมูลที่", "เรื่องที่ว่า", "เรื่องว่า", "ที่ว่า"]
+# R3b: Thai forget frames. A frame that names a fact forgets only that
+# fact's shape (other facts about the key survive); a frame that names
+# only a known key forgets the whole key via _forget. A known key with
+# an unparseable remainder is an honest ไม่เข้าใจ - never a guess that
+# would nuke unrelated facts.
+def _thai_forget(state, m):
+  for fp in _THAI_FORGET_PRE:
+    if find(m, fp) == 0 and len(m) > len(fp):
+      rest = m[len(fp):]
+      while len(rest) > 0 and rest[:1] == " ":
+        rest = rest[1:]
+      for fw in _THAI_FORGET_WRAP:
+        if find(rest, fw) == 0 and len(rest) > len(fw):
+          rest = rest[len(fw):]
+          while len(rest) > 0 and rest[:1] == " ":
+            rest = rest[1:]
+      if len(rest) == 0:
+        return null
+      ps = _thai_prop_split(rest)
+      if ps != null:
+        resolved = _resolve(state, ps[0])
+        if resolved == null:
+          return "ไม่รู้จัก" + _particle(state) + " " + ps[0]
+        prefix = ps[1] + " "
+        kept = []
+        removed = 0
+        for v in state["facts"][resolved]:
+          if find(v, prefix) == 0:
+            removed = removed + 1
+            _cooc_remove(state, resolved, v)
+          else:
+            append(kept, v)
+        if removed == 0:
+          return "ไม่มีอะไรให้ลืม" + _particle(state) + " " + resolved + " ไม่มีข้อมูล" + ps[1]
+        if len(kept) == 0:
+          return _forget(state, resolved)
+        state["facts"][resolved] = kept
+        _drop_rels(state, resolved)
+        for v in kept:
+          _learn_rel(state, resolved, v)
+        _cv_inval(state)
+        _slog(state, "forgot", resolved)
+        return "ลืมแล้ว" + _particle(state) + " " + resolved
+      if _has(state, rest):
+        return _forget(state, rest)
+      for k in state["facts"]:
+        if find(rest, k + " ") == 0:
+          return "ไม่เข้าใจ" + _particle(state)
+      return _forget(state, rest)
+  return null
+# R3b: Thai correction frames, same shape-scoped semantics as A25.2
+# _correct_thai (replace only facts of the frame's shape; unknown key or
+# no such shape = honest nothing-to-correct; no fuzzy match, no conflict
+# detection) with Thai replies. Two families:
+#   ขอแก้ไข[ข้อมูล[เดิม]][: ] <prop>   - explicit correction request
+#   <key>ไม่ใช่<old> แต่<rel><new>     - negation-contrast correction
+_THAI_CORRECT_PRE = ["ขอแก้ไขข้อมูลเดิม", "ขอแก้ไขข้อมูล", "ขอแก้ไข", "แก้ไขข้อมูลเดิม", "แก้ไขข้อมูล", "แก้ไข"]
+_THAI_CONTRAST = ["แต่เป็น", "แต่คือ", "แต่อยู่", "แต่มี"]
+def _thai_shape_replace(state, resolved, word, newval):
+  prefix = word + " "
+  kept = []
+  replaced = 0
+  placed = false
+  for v in state["facts"][resolved]:
+    if find(v, prefix) == 0:
+      replaced = replaced + 1
+      _cooc_remove(state, resolved, v)
+      if not placed:
+        append(kept, newval)
+        placed = true
+    else:
+      append(kept, v)
+  if replaced == 0:
+    return "ไม่มีอะไรให้แก้" + _particle(state) + " " + resolved + " ไม่มีข้อมูล" + word
+  state["facts"][resolved] = kept
+  _drop_rels(state, resolved)
+  for v in kept:
+    _learn_rel(state, resolved, v)
+  _cooc_add(state, resolved, newval)
+  state["topic"] = resolved
+  _slog(state, "taught", resolved)
+  if replaced > 1:
+    return "แก้ไว้แล้ว" + _particle(state) + " " + resolved + " " + newval + " (แทนที่ " + str(replaced) + " ข้อมูล" + word + "เดิม)"
+  return "แก้ไว้แล้ว" + _particle(state) + " " + resolved + " " + newval
+def _thai_correct(state, m):
+  for cp in _THAI_CORRECT_PRE:
+    if find(m, cp) == 0 and len(m) > len(cp):
+      rest = m[len(cp):]
+      while len(rest) > 0 and (rest[:1] == " " or rest[:1] == ":"):
+        rest = rest[1:]
+      if len(rest) == 0:
+        return "ไม่เข้าใจ" + _particle(state)
+      ps = _thai_prop_split(rest)
+      if ps == null:
+        return "ไม่เข้าใจ" + _particle(state)
+      resolved = _resolve(state, ps[0])
+      if resolved == null:
+        return "ไม่มีอะไรให้แก้" + _particle(state) + " ไม่รู้จัก " + ps[0]
+      return _thai_shape_replace(state, resolved, ps[1], ps[1] + " " + ps[2])
+  for ct in _THAI_CONTRAST:
+    k2 = find(m, ct)
+    if k2 > 0:
+      rel = ct[len("แต่"):]
+      pre = m[:k2]
+      obj = m[k2 + len(ct):]
+      for neg in ["ไม่ใช่", "ไม่ได้" + rel, "ไม่" + rel]:
+        k1 = find(pre, neg)
+        if k1 > 0:
+          key = pre[:k1]
+          while len(key) > 0 and key[len(key) - 1:] == " ":
+            key = key[:len(key) - 1]
+          while len(obj) > 0 and obj[:1] == " ":
+            obj = obj[1:]
+          if len(key) == 0 or len(obj) == 0:
+            return null
+          resolved = _resolve(state, key)
+          if resolved == null:
+            return "ไม่มีอะไรให้แก้" + _particle(state) + " ไม่รู้จัก " + key
+          return _thai_shape_replace(state, resolved, rel, rel + " " + obj)
+  return null
 # One line in, one reply out. Rules are checked in a fixed order and the
 # first match wins; anything unrecognized gets the honest fallback.
 def respond(state, line):
@@ -3065,6 +3192,15 @@ def respond(state, line):
       tp = _thai_prop_split(m[len("จำ"):])
     if tp != null:
       return _thai_teach(state, tp[0], tp[1], tp[2])
+    # R3b: forget and correction frames precede the question suffixes;
+    # their inputs never end in a question suffix, and the bare-statement
+    # guards below stay as the backstop for anything unparsed.
+    fr = _thai_forget(state, m)
+    if fr != null:
+      return fr
+    cr = _thai_correct(state, m)
+    if cr != null:
+      return cr
     tq = _thai_q_split(m)
     if tq != null and not _in(tq, _THAI_PRON):
       return _recall(state, tq)
