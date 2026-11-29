@@ -553,6 +553,78 @@ class GenIR(Gen):
         return any(k2 != key
                    for k2 in self._name_usage.get(name, ()))
 
+    def _ivar_bound_safe(self, fdef):
+        """name -> True when every execution reaching a load of the name
+        has passed an stvar of it.  The raw int-slot optimization (ivars)
+        reads slots without the UNBOUND check, so a name reachable by an
+        unstored path would leak the raw UNBOUND fill (or skip interp's
+        `unknown variable` raise); such names must stay on the tagged,
+        checked path.
+
+        Method: pollution reachability.  polluted[b] means block b can be
+        entered without any stvar of the name having executed; entry is
+        polluted and pollution flows through blocks that store nothing.
+        A load (block b, position j) is unsafe when b is polluted and b
+        has no store before j.  Functions containing try_push are excluded
+        outright: exception edges are not part of the block CFG, so store
+        ordering across a raising call is not analyzable here."""
+        blocks = fdef["blocks"]
+        idx = {b["label"]: i for i, b in enumerate(blocks)}
+        n = len(blocks)
+        succ = [[] for _ in range(n)]
+        stores = {}
+        loads = {}
+        has_exc = False
+        for i, b in enumerate(blocks):
+            tm = b["term"]
+            if tm is not None:
+                kind = tm["term"]
+                if kind == "jmp":
+                    succ[i].append(idx[tm["to"]])
+                elif kind == "br":
+                    succ[i].append(idx[tm["then"]])
+                    succ[i].append(idx[tm["els"]])
+            for j, ins in enumerate(b["instrs"]):
+                if ins["op"] == "try_push":
+                    has_exc = True
+                nm = ins.get("name")
+                if nm is None:
+                    continue
+                if ins["op"] == "stvar":
+                    stores.setdefault(nm, []).append((i, j))
+                elif ins["op"] == "load":
+                    loads.setdefault(nm, []).append((i, j))
+        if has_exc:
+            return {nm: False for nm in loads}
+        entry = idx[fdef["entry"]]
+        safe = {}
+        for nm, ld in loads.items():
+            st = stores.get(nm, [])
+            firstpos = {}
+            for (s, k) in st:
+                if s not in firstpos or k < firstpos[s]:
+                    firstpos[s] = k
+            polluted = [False] * n
+            polluted[entry] = True
+            queue = [entry]
+            qi = 0
+            while qi < len(queue):
+                b = queue[qi]
+                qi = qi + 1
+                if b in firstpos:
+                    continue
+                for s in succ[b]:
+                    if not polluted[s]:
+                        polluted[s] = True
+                        queue.append(s)
+            ok = True
+            for (b, j) in ld:
+                if polluted[b] and not (b in firstpos and firstpos[b] < j):
+                    ok = False
+                    break
+            safe[nm] = ok
+        return safe
+
     def _compute_ivars(self, key, fdef, is_entry):
         cand = set()
         bad = self._captured_names()
@@ -567,11 +639,14 @@ class GenIR(Gen):
                 elif ins["op"] == "sload" and ins.get("name") is not None:
                     bad.add(ins["name"])
         params = set(fdef["params"])
+        bsafe = self._ivar_bound_safe(fdef)
         out = set()
         for v in sorted(cand):
             if v in params or v in bad:
                 continue
             if self._var_uses_elsewhere(key, v):
+                continue
+            if not bsafe.get(v, True):
                 continue
             out.add(v)
         return out
