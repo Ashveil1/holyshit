@@ -1,0 +1,340 @@
+{
+ "label": "AI-authored / not human-validated",
+ "binary_id": "fd37f5a89e6aa38a",
+ "mechanics": {
+  "in_sample": {
+   "tp": 52,
+   "produced": 52,
+   "expected": 52,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_extraction_fixtures": 0,
+   "by_lang": {
+    "en": {
+     "tp": 39,
+     "produced": 39,
+     "expected": 39,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "th": {
+     "tp": 13,
+     "produced": 13,
+     "expected": 13,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "misses": []
+  },
+  "heldout": {
+   "tp": 28,
+   "produced": 28,
+   "expected": 28,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_extraction_fixtures": 0,
+   "by_lang": {
+    "en": {
+     "tp": 21,
+     "produced": 21,
+     "expected": 21,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "th": {
+     "tp": 7,
+     "produced": 7,
+     "expected": 7,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "misses": []
+  }
+ },
+ "understanding": {
+  "examinee_build": "r5-final",
+  "corpus_sha256": "923dfd3d1ea48a80aacacd38ec24bb1da8c26879cddb95104a0338ff9e6606e2",
+  "overall": {
+   "turns": 90,
+   "parse_rate": 0.8,
+   "class_match": 61,
+   "unparsed": 18,
+   "honest_abstain_miss": 3,
+   "wrong_answer": 5,
+   "wrong_class": 3,
+   "wrong_parse_rate": 0.089
+  },
+  "by_category": {
+   "ambiguity": {
+    "turns": 8,
+    "parse_rate": 0.375,
+    "class_match": 1,
+    "unparsed": 5,
+    "honest_abstain_miss": 0,
+    "wrong_answer": 0,
+    "wrong_class": 2,
+    "wrong_parse_rate": 0.25
+   },
+   "contradiction": {
+    "turns": 10,
+    "parse_rate": 1.0,
+    "class_match": 10,
+    "unparsed": 0,
+    "honest_abstain_miss": 0,
+    "wrong_answer": 0,
+    "wrong_class": 0,
+    "wrong_parse_rate": 0.0
+   },
+   "correction": {
+    "turns": 16,
+    "parse_rate": 0.938,
+    "class_match": 12,
+    "unparsed": 1,
+    "honest_abstain_miss": 2,
+    "wrong_answer": 0,
+    "wrong_class": 1,
+    "wrong_parse_rate": 0.062
+   },
+   "forget": {
+    "turns": 23,
+    "parse_rate": 0.826,
+    "class_match": 17,
+    "unparsed": 4,
+    "honest_abstain_miss": 0,
+    "wrong_answer": 2,
+    "wrong_class": 0,
+    "wrong_parse_rate": 0.087
+   },
+   "recall": {
+    "turns": 10,
+    "parse_rate": 0.8,
+    "class_match": 7,
+    "unparsed": 2,
+    "honest_abstain_miss": 1,
+    "wrong_answer": 0,
+    "wrong_class": 0,
+    "wrong_parse_rate": 0.0
+   },
+   "teach": {
+    "turns": 15,
+    "parse_rate": 0.8,
+    "class_match": 12,
+    "unparsed": 3,
+    "honest_abstain_miss": 0,
+    "wrong_answer": 0,
+    "wrong_class": 0,
+    "wrong_parse_rate": 0.0
+   },
+   "unknown": {
+    "turns": 8,
+    "parse_rate": 0.625,
+    "class_match": 2,
+    "unparsed": 3,
+    "honest_abstain_miss": 0,
+    "wrong_answer": 3,
+    "wrong_class": 0,
+    "wrong_parse_rate": 0.375
+   }
+  }
+ },
+ "knowledge": {
+  "dev": {
+   "answer_correct": 6,
+   "abstain_ok": 3,
+   "n": 9
+  },
+  "heldout": {
+   "answer_correct": 10,
+   "abstain_ok": 1,
+   "n": 11
+  }
+ },
+ "knowledge_detail": [
+  [
+   "kqa-01",
+   "heldout",
+   "คุณมณีเป็นอะไรกับผมครับ",
+   "รู้ครับ คุณมณี คือ เป็น ป้าของผม",
+   "answer_correct"
+  ],
+  [
+   "kqa-02",
+   "dev",
+   "แมวชื่อข้าวปั้นมีสีอะไร",
+   "รู้ครับ แมวชื่อข้าวปั้น คือ มี สีส้ม",
+   "answer_correct"
+  ],
+  [
+   "kqa-03",
+   "heldout",
+   "ใบชาอยู่ที่ไหน",
+   "รู้ครับ ร้านกาแฟชื่อ “ใบชา” คือ อยู่ ที่ซอยสุขใจ",
+   "answer_correct"
+  ],
+  [
+   "kqa-04",
+   "heldout",
+   "ลุงบุญอยู่ที่ไหน",
+   "รู้ครับ ลุงบุญ คือ อยู่ ที่เชียงราย",
+   "answer_correct"
+  ],
+  [
+   "kqa-05",
+   "heldout",
+   "นกขุนทองชื่อพูดเก่งมีสีอะไร",
+   "รู้ครับ นกขุนทองชื่อพูดเก่ง คือ มี สีดำ",
+   "answer_correct"
+  ],
+  [
+   "kqa-06",
+   "heldout",
+   "คุณสมศรีเป็นอะไรกับฉันคะ",
+   "รู้ครับ คุณสมศรี คือ เป็น น้าของฉัน",
+   "answer_correct"
+  ],
+  [
+   "kqa-07",
+   "heldout",
+   "จักรยานชื่อลมเย็นพัดอยู่ที่ไหน",
+   "รู้ครับ จักรยานชื่อลมเย็นพัด คือ มี สีเขียว และ อยู่ ที่โรงรถ",
+   "answer_correct"
+  ],
+  [
+   "kqa-07",
+   "heldout",
+   "จักรยานชื่อลมเย็นพัดมีสีอะไร",
+   "รู้ครับ จักรยานชื่อลมเย็นพัด คือ มี สีเขียว และ อยู่ ที่โรงรถ",
+   "answer_correct"
+  ],
+  [
+   "kqa-08",
+   "heldout",
+   "หมอชัยเป็นอะไรกับผม",
+   "รู้ครับ หมอชัย คือ เป็น พี่ชายของผม",
+   "answer_correct"
+  ],
+  [
+   "kqa-09",
+   "dev",
+   "บานเช้าอยู่ที่ไหน",
+   "รู้ครับ สวนดอกไม้ชื่อ “บานเช้า” คือ อยู่ ที่ริมคลอง",
+   "answer_correct"
+  ],
+  [
+   "kqa-10",
+   "dev",
+   "กระต่ายชื่อขนปุยนุ่มมีสีอะไร",
+   "รู้ครับ กระต่ายชื่อขนปุยนุ่ม คือ มี สีขาว",
+   "answer_correct"
+  ],
+  [
+   "kqa-11",
+   "dev",
+   "คุณวิภาเป็นอะไรกับผม",
+   "รู้ครับ คุณวิภา คือ เป็น ยายของผม",
+   "answer_correct"
+  ],
+  [
+   "kqa-12",
+   "heldout",
+   "ลำพูอยู่ที่ไหน",
+   "รู้ครับ ตลาดน้ำชื่อ “ลำพู” คือ อยู่ ที่ราชบุรี",
+   "answer_correct"
+  ],
+  [
+   "kqa-13",
+   "dev",
+   "ม้าชื่อฟ้าครึ้มมีสีอะไร",
+   "รู้ครับ ม้าชื่อฟ้าครึ้ม คือ มี สีน้ำตาล",
+   "answer_correct"
+  ],
+  [
+   "kqa-13",
+   "dev",
+   "ม้าชื่อไฟแลบมีสีอะไร",
+   "ไม่รู้จักครับ ม้าชื่อไฟแลบ",
+   "abstain_ok"
+  ],
+  [
+   "kqa-14",
+   "dev",
+   "ป้าสมหญิงอยู่ที่ไหน",
+   "ไม่รู้จักครับ ป้าสมหญิง",
+   "abstain_ok"
+  ],
+  [
+   "kqa-15",
+   "heldout",
+   "คุณประเสริฐเป็นอะไรกับผม",
+   "รู้ครับ คุณประเสริฐ คือ เป็น อาของผม",
+   "answer_correct"
+  ],
+  [
+   "kqa-15",
+   "heldout",
+   "คุณอารีย์เป็นอะไรกับผม",
+   "ไม่รู้จักครับ คุณอารีย์",
+   "abstain_ok"
+  ],
+  [
+   "kqa-16",
+   "dev",
+   "ศรีนครอยู่ที่ไหน",
+   "รู้ครับ หอสมุดชื่อ “ศรีนคร” คือ อยู่ ที่ถนนใหญ่",
+   "answer_correct"
+  ],
+  [
+   "kqa-16",
+   "dev",
+   "ห้องสมุดชื่อไม้ไผ่อยู่ที่ไหน",
+   "ไม่รู้จักครับ ห้องสมุดชื่อไม้ไผ่",
+   "abstain_ok"
+  ]
+ ],
+ "integrity": {
+  "hashes_ok": true,
+  "hash_drift": [],
+  "splits": {
+   "items": 16,
+   "split_mismatches": []
+  },
+  "leakage": {
+   "verbatim_hits": [],
+   "entity_hits": [],
+   "checked_texts": 78,
+   "sources": [
+    "agent/claimview.holy",
+    "agent/core.holy",
+    "agent/corpusdrv.holy",
+    "agent/cvsort.holy",
+    "agent/cvwire.holy",
+    "agent/fetch.holy",
+    "agent/integrity.holy",
+    "agent/learned.holy",
+    "agent/patgen.holy",
+    "agent/proposals.holy",
+    "agent/registry.holy",
+    "agent/relindex.holy",
+    "agent/repl.holy",
+    "agent/review.holy",
+    "agent/reviewers.holy",
+    "agent/selfeval.holy",
+    "agent/shadow.holy",
+    "agent/store.holy",
+    "agent/tripwire.holy",
+    "agent/utf8.holy",
+    "tests/reader_eval.txt",
+    "tests/selfeval/thai-core-ai-v1/thai-core-ai-v1.corpus.json",
+    "tests/test_agent_core.py"
+   ]
+  }
+ }
+}
