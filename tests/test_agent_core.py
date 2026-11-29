@@ -237,6 +237,7 @@ def thai_prop_split(t):
 
 # Mirrors _THAI_PRON in agent/core.holy: pronoun subjects skip the
 # unspaced-question front door (core routes them to pronoun clarify).
+THAI_DISC_PRE = ["แล้วก็", "แล้ว", "ส่วน"]
 THAI_PRON = ["มัน", "เขา", "เธอ", "อันนี้", "อันนั้น", "ตัวนี้", "ตัวนั้น",
              "ตัว นี้", "ตัว นั้น", "คนนี้", "คนนั้น", "คน นี้", "คน นั้น",
              "ที่นี่", "ที่นั่น", "ที่ นี่", "ที่ นั่น", "นี่", "นั่น", "โน่น"]
@@ -1927,6 +1928,14 @@ class Oracle:
                     not m.startswith('จำไว้ว่า') and
                     not m.startswith('จำว่า')):
                 tp = thai_prop_split(m[len('จำ'):])
+            if tp is None:
+                kj = m.find(' จำไว้ว่า')
+                if kj > 0:
+                    tp = thai_prop_split(m[kj + len(' จำไว้ว่า'):])
+                if tp is None:
+                    kj = m.find(' จำว่า')
+                    if kj > 0:
+                        tp = thai_prop_split(m[kj + len(' จำว่า'):])
             if tp is not None:
                 return self._thai_teach(tp[0], tp[1], tp[2])
             fr = thai_forget(self, m)
@@ -1935,9 +1944,18 @@ class Oracle:
             cr = self._thai_correct(m)
             if cr is not None:
                 return cr
-            tq = thai_q_split(m)
-            if tq is not None and tq not in THAI_PRON:
-                return self._recall(tq)
+            mq = m
+            for dp in THAI_DISC_PRE:
+                if mq.startswith(dp) and len(mq) > len(dp):
+                    mq = mq[len(dp):].lstrip(' ')
+            tq = thai_q_split(mq)
+            if tq is not None:
+                if tq not in THAI_PRON:
+                    return self._recall(tq)
+                if self._resolve(tq) is None:
+                    t2 = self.topic
+                    if t2 is not None and t2 in self.facts:
+                        return self._recall(t2)
         if self.pending is not None:
             handled, reply = self._pending_reply(m)
             if handled:
@@ -2506,6 +2524,55 @@ class Oracle:
         return 'แก้ไว้แล้ว' + self._particle() + ' ' + resolved + ' ' + newval
 
     def _thai_correct(self, m):
+        kch = m.find('เปลี่ยน')
+        if kch >= 0:
+            kf = m.find('จาก')
+            if kf > kch:
+                seg = m[kf + len('จาก'):].lstrip(' ')
+                kb = seg.find('เป็น')
+                if kb > 0:
+                    old = seg[:kb].rstrip(' ')
+                    newv = seg[kb + len('เป็น'):].lstrip(' ')
+                    pre = m[kch + len('เปลี่ยน'):kf]
+                    ko = pre.rfind('ของ')
+                    cand = pre[ko + len('ของ'):].strip(' ') if ko >= 0 else ''
+                    if old and newv and cand:
+                        resolved = self._resolve(cand)
+                        if resolved is None:
+                            hits = [k for k in self.facts if cand in k]
+                            if len(hits) == 1:
+                                resolved = hits[0]
+                        if resolved is None:
+                            return ('ไม่มีอะไรให้แก้' + self._particle() +
+                                    ' ไม่รู้จัก ' + cand)
+                        kept2 = []
+                        nf = ''
+                        for v in self.facts[resolved]:
+                            if not nf and old in v:
+                                kv = v.find(old)
+                                post = v[kv + len(old):].lstrip(' ')
+                                ov = 0
+                                for ol in range(1, min(len(newv), len(post)) + 1):
+                                    if newv.endswith(post[:ol]):
+                                        ov = ol
+                                tail = (' ' + post[ov:]) if post[ov:] else ''
+                                nf = v[:kv] + newv + tail
+                                self._cooc_remove(resolved, v)
+                                kept2.append(nf)
+                            else:
+                                kept2.append(v)
+                        if not nf:
+                            return ('ไม่มีอะไรให้แก้' + self._particle() + ' ' +
+                                    resolved + ' ไม่มีข้อมูล' + old)
+                        self.facts[resolved] = kept2
+                        self._drop_rels(resolved)
+                        for v in kept2:
+                            self._learn_rel(resolved, v)
+                        self._cooc_add(resolved, nf)
+                        self.topic = resolved
+                        self._slog('taught', resolved)
+                        return ('แก้ไว้แล้ว' + self._particle() + ' ' +
+                                resolved + ' ' + nf)
         for cp in THAI_CORRECT_PRE:
             if m.startswith(cp) and len(m) > len(cp):
                 rest = m[len(cp):].lstrip(' :')
@@ -3430,6 +3497,20 @@ R3B_SCENARIOS = [
     ['จำไว้ว่านกฮูกอยู่ป่า', 'ลืมเรื่องที่นกฮูกมีปีก',
      'นกฮูกอยู่ที่ไหน'],
 ]
+R4_SCENARIOS = [
+    ['ส่วนเรื่องอาหารนะ จำไว้ว่าข้าวยำพรานป่าเป็นอาหารพื้นบ้าน',
+     'ข้าวยำพรานป่าเป็นอาหารอะไร'],
+    ['ขอไปเรื่องอาหารต่อนะครับ จำไว้ว่าข้าวห่อใบบัวสายหยุดอยู่ที่ตู้อบครับ',
+     'ข้าวห่อใบบัวสายหยุดอยู่ที่ไหน'],
+    ['จำไว้ว่าลานตรวจแบบชื่อ “ลานหินแก้ว” มีขนาด 24 ตารางเมตร',
+     'ขอปรับแก้ข้อมูลขนาดเดิม โดยเปลี่ยนขนาดของลานตรวจแบบชื่อ “ลานหินแก้ว” จาก 24 เป็น 60 ตารางเมตร',
+     'ลานตรวจแบบชื่อ “ลานหินแก้ว” มีอะไร'],
+    ['จำไว้ว่าจำนวนห้องพักของโรงแรมกลีบบัวมีสิบห้อง',
+     'ข้อมูลเดิมไม่ถูกต้อง ขอเปลี่ยนจำนวนห้องพักของโรงแรมกลีบบัวจากสิบห้องเป็นสิบสองห้อง',
+     'จำนวนห้องพักของโรงแรมกลีบบัวมีอะไร'],
+    ['จำไว้ว่าเป็ดชื่อน้ำใสอยู่ที่บ่อหลังบ้าน', 'แล้วมันอยู่ที่ไหน'],
+    ['จำไว้ว่าเป็ดชื่อน้ำใสอยู่ที่บ่อหลังบ้าน', 'แล้วก็มันอยู่ที่ไหน'],
+]
 R3A_SCENARIOS = [
     ['จำไว้ว่าคุณวันเพ็ญเป็นป้าของผมครับ', 'คุณวันเพ็ญเป็นอะไรกับผมครับ'],
     ['จำไว้ว่านกแก้วชื่อปิ่นโตมีสีเขียว', 'นกแก้วชื่อปิ่นโตมีสีอะไร',
@@ -3447,7 +3528,7 @@ for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
             R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
-            R3B_SCENARIOS):
+            R3B_SCENARIOS + R4_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))

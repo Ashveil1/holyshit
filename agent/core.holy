@@ -2968,6 +2968,7 @@ def _mean_reply(state, x, sep):
 # fixed list; a taught key or alias of the same spelling resolves
 # normally and is left alone. The reply is a question only: no state
 # change, no topic change, no log entry, no pending state.
+_THAI_DISC_PRE = ["แล้วก็", "แล้ว", "ส่วน"]
 _THAI_PRON = ["มัน", "เขา", "เธอ", "อันนี้", "อันนั้น", "ตัวนี้", "ตัวนั้น", "ตัว นี้", "ตัว นั้น", "คนนี้", "คนนั้น", "คน นี้", "คน นั้น", "ที่นี่", "ที่นั่น", "ที่ นี่", "ที่ นั่น", "นี่", "นั่น", "โน่น"]
 def _pron_subject(m, qmark):
   for suf in [" อยู่ไหน", " คืออะไร", " หมายความว่าอะไร"]:
@@ -3124,6 +3125,88 @@ def _thai_shape_replace(state, resolved, word, newval):
     return "แก้ไว้แล้ว" + _particle(state) + " " + resolved + " " + newval + " (แทนที่ " + str(replaced) + " ข้อมูล" + word + "เดิม)"
   return "แก้ไว้แล้ว" + _particle(state) + " " + resolved + " " + newval
 def _thai_correct(state, m):
+  # R4: เปลี่ยน...จาก X เป็น Y - an in-place value edit inside one known
+  # fact ("เปลี่ยนขนาดของ<key>จาก 24 เป็น 60 ตารางเมตร"). The key is the
+  # text after the last ของ before จาก; exact key first, else a unique
+  # known key containing it. No matching fact = honest nothing-to-correct.
+  kch = find(m, "เปลี่ยน")
+  if kch >= 0:
+    kf = find(m, "จาก")
+    if kf > kch:
+      seg = m[kf + len("จาก"):]
+      while len(seg) > 0 and seg[:1] == " ":
+        seg = seg[1:]
+      kb = find(seg, "เป็น")
+      if kb > 0:
+        old = seg[:kb]
+        newv = seg[kb + len("เป็น"):]
+        while len(old) > 0 and old[len(old) - 1:] == " ":
+          old = old[:len(old) - 1]
+        while len(newv) > 0 and newv[:1] == " ":
+          newv = newv[1:]
+        pre = m[kch + len("เปลี่ยน"):kf]
+        ko = 0 - 1
+        i = find(pre, "ของ")
+        while i >= 0:
+          ko = i
+          nxt = find(pre[i + len("ของ"):], "ของ")
+          if nxt < 0:
+            i = 0 - 1
+          else:
+            i = i + len("ของ") + nxt
+        cand = ""
+        if ko >= 0:
+          cand = pre[ko + len("ของ"):]
+        while len(cand) > 0 and cand[:1] == " ":
+          cand = cand[1:]
+        while len(cand) > 0 and cand[len(cand) - 1:] == " ":
+          cand = cand[:len(cand) - 1]
+        if len(old) > 0 and len(newv) > 0 and len(cand) > 0:
+          resolved = _resolve(state, cand)
+          if resolved == null:
+            found = ""
+            nn = 0
+            for k in state["facts"]:
+              if find(k, cand) >= 0:
+                found = k
+                nn = nn + 1
+            if nn == 1:
+              resolved = found
+          if resolved == null:
+            return "ไม่มีอะไรให้แก้" + _particle(state) + " ไม่รู้จัก " + cand
+          kept2 = []
+          nf = ""
+          for v in state["facts"][resolved]:
+            if len(nf) == 0 and find(v, old) >= 0:
+              kv = find(v, old)
+              post = v[kv + len(old):]
+              if len(post) > 0 and post[:1] == " ":
+                post = post[1:]
+              ov = 0
+              ol = 1
+              while ol <= len(newv) and ol <= len(post):
+                if newv[len(newv) - ol:] == post[:ol]:
+                  ov = ol
+                ol = ol + 1
+              tail = post[ov:]
+              if len(tail) > 0:
+                tail = " " + tail
+              nf = v[:kv] + newv + tail
+              _cooc_remove(state, resolved, v)
+              append(kept2, nf)
+            else:
+              append(kept2, v)
+          if len(nf) == 0:
+            return "ไม่มีอะไรให้แก้" + _particle(state) + " " + resolved + " ไม่มีข้อมูล" + old
+          state["facts"][resolved] = kept2
+          _drop_rels(state, resolved)
+          for v in kept2:
+            _learn_rel(state, resolved, v)
+          _cooc_add(state, resolved, nf)
+          _cv_inval(state)
+          state["topic"] = resolved
+          _slog(state, "taught", resolved)
+          return "แก้ไว้แล้ว" + _particle(state) + " " + resolved + " " + nf
   for cp in _THAI_CORRECT_PRE:
     if find(m, cp) == 0 and len(m) > len(cp):
       rest = m[len(cp):]
@@ -3190,6 +3273,17 @@ def respond(state, line):
       tp = _thai_prop_split(m[len("จำว่า"):])
     if tp == null and find(m, "จำ") == 0 and not (find(m, "จำไว้ว่า") == 0) and not (find(m, "จำว่า") == 0):
       tp = _thai_prop_split(m[len("จำ"):])
+    if tp == null:
+      # R4: discourse-prefixed teaches ("ส่วนเรื่องอาหารนะ จำไว้ว่า..."):
+      # the teach frame governs from where it starts after a space; the
+      # chat prefix before it is discourse, not content.
+      kj = find(m, " จำไว้ว่า")
+      if kj > 0:
+        tp = _thai_prop_split(m[kj + len(" จำไว้ว่า"):])
+      if tp == null:
+        kj = find(m, " จำว่า")
+        if kj > 0:
+          tp = _thai_prop_split(m[kj + len(" จำว่า"):])
     if tp != null:
       return _thai_teach(state, tp[0], tp[1], tp[2])
     # R3b: forget and correction frames precede the question suffixes;
@@ -3201,9 +3295,23 @@ def respond(state, line):
     cr = _thai_correct(state, m)
     if cr != null:
       return cr
-    tq = _thai_q_split(m)
-    if tq != null and not _in(tq, _THAI_PRON):
-      return _recall(state, tq)
+    # R4: leading discourse markers (แล้ว/แล้วก็/ส่วน) continue the
+    # current topic; an unresolved pronoun subject then means the topic,
+    # like "what else" / "how about it" do in English.
+    mq = m
+    for dp in _THAI_DISC_PRE:
+      if find(mq, dp) == 0 and len(mq) > len(dp):
+        mq = mq[len(dp):]
+        while len(mq) > 0 and mq[:1] == " ":
+          mq = mq[1:]
+    tq = _thai_q_split(mq)
+    if tq != null:
+      if not _in(tq, _THAI_PRON):
+        return _recall(state, tq)
+      if _resolve(state, tq) == null:
+        t2 = state["topic"]
+        if t2 != null and _has(state, t2):
+          return _recall(state, t2)
   if state["pending"] != null:
     r = _pending_reply(state, m)
     if r[0]:
