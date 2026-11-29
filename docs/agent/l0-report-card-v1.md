@@ -1,31 +1,29 @@
 # L0 report card v1
 
 Label: AI-authored / not human-validated. Baseline before any L1 work; three separate tracks, never one blended score.
-Binary: b4df3b393a14ace5
+Binary: fcf3214664f1a3b7
 
 ## 1. Mechanics (sentence to triple, triple + polarity)
 
 | set | P | R | F1 | false-extraction fixtures |
 |---|---|---|---|---|
-| reader_eval.txt (IN-SAMPLE, patterns were built on it) | 1.0 | 1.0 | 1.0 | 0 |
-| mechanics-heldout-v1 (HELD-OUT) | 1.0 | 1.0 | 1.0 | 0 |
+| reader_eval.txt (IN-SAMPLE, patterns were built on it) | 0.981 | 1.0 | 0.99 | 1 |
+| mechanics-heldout-v1 (HELD-OUT) | 0.966 | 1.0 | 0.982 | 1 |
 | &nbsp;&nbsp;heldout-v1 en | 1.0 | 1.0 | 1.0 | |
-| &nbsp;&nbsp;heldout-v1 th | 1.0 | 1.0 | 1.0 | |
-| mechanics-heldout-v2 (harder) (HELD-OUT) | 0.933 | 0.667 | 0.778 | 1 |
+| &nbsp;&nbsp;heldout-v1 th | 0.875 | 1.0 | 0.933 | |
+| mechanics-heldout-v2 (harder) (HELD-OUT) | 0.95 | 0.905 | 0.927 | 1 |
 | &nbsp;&nbsp;heldout-v2 en | 0.929 | 1.0 | 0.963 | |
-| &nbsp;&nbsp;heldout-v2 th | 1.0 | 0.125 | 0.222 | |
+| &nbsp;&nbsp;heldout-v2 th | 1.0 | 0.75 | 0.857 | |
+| mechanics-v3 (post-L1.1 spec set) (HELD-OUT) | 1.0 | 1.0 | 1.0 | 0 |
+| &nbsp;&nbsp;v3 th | 1.0 | 1.0 | 1.0 | |
 
 Misses in mechanics-heldout-v2 (harder) (gold triples not produced):
-- โลมาปากขวดเป็นสัตว์เลี้ยงลูกด้วยนม -> โลมาปากขวด/is-a/สัตว์เลี้ยงลูกด้วยนม/pos
 - ลำไยเป็นผลไม้ -> ลำไย/is-a/ผลไม้/pos
-- แมงมุมไม่เป็นแมลง -> แมงมุม/is-a/แมลง/neg
-- หัวหินอยู่ประเทศไทย -> หัวหิน/is-in/ประเทศไทย/pos
-- โรงเรียนคือสถานที่เรียนหนังสือ -> โรงเรียน/means/สถานที่เรียนหนังสือ/pos
-- ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม. ลำไยเป็นผลไม้ -> ค้างคาว/is-a/สัตว์เลี้ยงลูกด้วยนม/pos; ลำไย/is-a/ผลไม้/pos
+- ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม. ลำไยเป็นผลไม้ -> ลำไย/is-a/ผลไม้/pos
 
 ## 2. Understanding (frozen Thai eval, class match from reply opening)
 
-Build: r8. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.
+Build: l11. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.
 
 | category | turns | parse rate | class match | unparsed | honest abstain miss | wrong answer | wrong class |
 |---|---|---|---|---|---|---|---|

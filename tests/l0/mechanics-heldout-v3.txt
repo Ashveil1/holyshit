@@ -1,0 +1,13 @@
+# L0 mechanics v3 (unspaced Thai, written AFTER L1.1 existed: regression/spec set, NOT an unbiased held-out). AI-authored / not human-validated.
+# Supersedes the obsolete "unspaced Thai is unmatched" gold of two pinned v1/in-sample fixtures (e.g. ข้าวเป็นอาหารหลักของคนไทย in reader_eval and ช้างเป็นสัตว์ประจำชาติของไทย in v1). Do not edit after pinning.
+th | แพนด้าเป็นสัตว์กินไผ่ | extract | แพนด้า | is-a | สัตว์กินไผ่ | pos | thai-is-a
+th | ข้าวโพดเป็นพืชไร่ | extract | ข้าวโพด | is-a | พืชไร่ | pos | thai-is-a
+th | เสือโคร่งเป็นสัตว์ผู้ล่าในป่า | extract | เสือโคร่ง | is-a | สัตว์ผู้ล่าในป่า | pos | thai-is-a
+th | ปลาวาฬไม่เป็นปลา | extract | ปลาวาฬ | is-a | ปลา | neg | thai-not-is-a
+th | เชียงใหม่อยู่ภาคเหนือ | extract | เชียงใหม่ | is-in | ภาคเหนือ | pos | thai-is-in
+th | พิพิธภัณฑ์คือสถานที่เก็บของเก่า | extract | พิพิธภัณฑ์ | means | สถานที่เก็บของเก่า | pos | thai-means
+th | ความเป็นจริงมักซับซ้อน | unmatched
+th | บ้านหลังนี้ตั้งอยู่ในซอยเงียบ | unmatched
+th | ภูเขาไฟเคยเป็นทะเล | unmatched
+th | นกบินอยู่เหนือท้องฟ้า | unmatched
+th | หมอบอกว่าไม่เป็นไรแล้ว | unmatched
