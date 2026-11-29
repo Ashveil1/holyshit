@@ -1,6 +1,6 @@
 {
  "label": "AI-authored / not human-validated",
- "binary_id": "1bc9d3c216cf6318",
+ "binary_id": "978a8949e840113d",
  "mechanics": {
   "in_sample": {
    "tp": 52,
@@ -161,28 +161,28 @@
   }
  },
  "understanding": {
-  "examinee_build": "r6",
+  "examinee_build": "r7",
   "corpus_sha256": "923dfd3d1ea48a80aacacd38ec24bb1da8c26879cddb95104a0338ff9e6606e2",
   "overall": {
    "turns": 90,
-   "parse_rate": 0.944,
-   "class_match": 75,
-   "unparsed": 5,
+   "parse_rate": 0.967,
+   "class_match": 79,
+   "unparsed": 3,
    "honest_abstain_miss": 4,
    "wrong_answer": 0,
-   "wrong_class": 6,
-   "wrong_parse_rate": 0.067
+   "wrong_class": 4,
+   "wrong_parse_rate": 0.044
   },
   "by_category": {
    "ambiguity": {
     "turns": 8,
     "parse_rate": 0.875,
-    "class_match": 3,
+    "class_match": 5,
     "unparsed": 1,
     "honest_abstain_miss": 0,
     "wrong_answer": 0,
-    "wrong_class": 4,
-    "wrong_parse_rate": 0.5
+    "wrong_class": 2,
+    "wrong_parse_rate": 0.25
    },
    "contradiction": {
     "turns": 10,
@@ -216,9 +216,9 @@
    },
    "recall": {
     "turns": 10,
-    "parse_rate": 0.9,
-    "class_match": 7,
-    "unparsed": 1,
+    "parse_rate": 1.0,
+    "class_match": 8,
+    "unparsed": 0,
     "honest_abstain_miss": 2,
     "wrong_answer": 0,
     "wrong_class": 0,
@@ -226,9 +226,9 @@
    },
    "teach": {
     "turns": 15,
-    "parse_rate": 0.867,
-    "class_match": 13,
-    "unparsed": 2,
+    "parse_rate": 0.933,
+    "class_match": 14,
+    "unparsed": 1,
     "honest_abstain_miss": 0,
     "wrong_answer": 0,
     "wrong_class": 0,
@@ -259,7 +259,7 @@
   },
   "v2 (harder) / dev": {
    "answer_correct": 6,
-   "unparsed": 1,
+   "wrong": 1,
    "n": 7
   },
   "v2 (harder) / heldout": {
@@ -512,8 +512,8 @@
    "kqb-07",
    "dev",
    "ใครเป็นปู่ของผม",
-   "ไม่เข้าใจครับ",
-   "unparsed"
+   "รู้ครับ คุณตา เป็น ปู่ของผม",
+   "wrong"
   ],
   [
    "kqb-08",

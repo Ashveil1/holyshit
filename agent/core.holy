@@ -69,7 +69,7 @@ def _cv_inval(state):
   state["cvgen"] = state["cvgen"] + 1
 def new_state():
   # mode is session-only (like notes): strict unless the user explores.
-  return {"facts": {}, "order": [], "aliases": {}, "notes": [], "topic": null, "pending": null, "windex": {}, "nw": {}, "keyset": {}, "rels": [], "cooc": {}, "relset": {}, "relby": {}, "forgotten": [], "session": [], "mode": "strict", "hypotheses": [], "hyp_retired": [], "readings": [], "read_src": {}, "read_n": 0, "url_srcs": [], "corpus_srcs": [], "test_fetch": false, "cvinst": 0, "cvgen": 0, "lang": "en", "register": "khrup", "claims": {}, "claim_order": [], "fmeta": {}, "gens": [], "gen_next": 1, "cur_rev": 1}
+  return {"facts": {}, "order": [], "aliases": {}, "notes": [], "topic": null, "pending": null, "windex": {}, "nw": {}, "keyset": {}, "rels": [], "cooc": {}, "relset": {}, "relby": {}, "forgotten": [], "session": [], "mode": "strict", "hypotheses": [], "hyp_retired": [], "readings": [], "read_src": {}, "read_n": 0, "url_srcs": [], "corpus_srcs": [], "test_fetch": false, "cvinst": 0, "cvgen": 0, "lang": "en", "register": "khrup", "claims": {}, "claim_order": [], "fmeta": {}, "gens": [], "gen_next": 1, "cur_rev": 1, "recent": []}
 def _has(state, key):
   # O(1) membership; keyset mirrors order exactly (built from it on
   # load, maintained on teach/forget), including for hand-edited files.
@@ -271,6 +271,7 @@ def _thai_teach(state, key, rel, obj):
       state["pending"] = {"cands": [], "keys": [], "fix": [key, old, value]}
       return _contra_note(state, key, old) + " หรือจะให้แก้เป็น " + value + " ตอบ ใช่ หรือ ไม่"
   _teach_also(state, key, value)
+  _recent_add(state, key)
   q1 = find(key, "“")
   q2 = find(key, "”")
   if q1 >= 0 and q2 > q1 + 1:
@@ -3301,8 +3302,8 @@ _THAI_PRON = ["มัน", "เขา", "เธอ", "อันนี้", "อ�
 # reply is built only from facts of that slot, and a known key with no
 # fact in the slot abstains instead of echoing unrelated facts. Frames
 # are fixed substrings, longest first (no segmentation needed).
-_THAI_SLOTSUF = [["ทำอะไรเป็นประจำ", "habit"], ["เป็นอะไรกับผม", "kin"], ["เป็นอะไรกับฉัน", "kin"], ["เป็นคนชาติอะไร", "nat"], ["มีรสชาติอะไร", "taste"], ["ทำอาชีพอะไร", "job"], ["ทำงานอะไร", "job"], ["ใหญ่แค่ไหน", "size"], ["อยู่ที่ไหน", "where"], ["มีขนสีอะไร", "color"], ["มีสีอะไร", "color"], ["มีรสอะไร", "taste"], ["อยู่ไหน", "where"], ["สีอะไร", "color"], ["รสอะไร", "taste"], ["มีอะไร", "has"]]
-_THAI_SLOTLABEL = {"habit": "กิจวัตร", "kin": "ญาติ", "nat": "ชาติ", "taste": "รส", "job": "อาชีพ", "size": "ขนาด", "where": "ที่อยู่", "color": "สี", "has": "ส่วนประกอบ", "kind": "ประเภท"}
+_THAI_SLOTSUF = [["ทำอะไรเป็นประจำ", "habit"], ["เป็นอะไรกับผม", "kin"], ["เป็นอะไรกับฉัน", "kin"], ["เป็นคนชาติอะไร", "nat"], ["มีรสชาติแบบไหน", "taste"], ["รสชาติแบบไหน", "taste"], ["ทำอะไรได้", "can"], ["มีรสชาติอะไร", "taste"], ["ทำอาชีพอะไร", "job"], ["ทำงานอะไร", "job"], ["ใหญ่แค่ไหน", "size"], ["อยู่ที่ไหน", "where"], ["มีขนสีอะไร", "color"], ["มีสีอะไร", "color"], ["มีรสอะไร", "taste"], ["อยู่ไหน", "where"], ["สีอะไร", "color"], ["รสอะไร", "taste"], ["มีอะไร", "has"]]
+_THAI_SLOTLABEL = {"habit": "กิจวัตร", "kin": "ญาติ", "nat": "ชาติ", "taste": "รส", "job": "อาชีพ", "size": "ขนาด", "where": "ที่อยู่", "color": "สี", "has": "ส่วนประกอบ", "can": "ความสามารถ", "kind": "ประเภท"}
 def _thai_slot_q(m):
   k = find(m, "เป็นญาติอะไร")
   if k > 0:
@@ -3343,6 +3344,8 @@ def _slot_match(slot, v):
     return find(v, "ชาติ") >= 0
   if slot == "habit":
     return find(v, "ประจำ") >= 0
+  if slot == "can":
+    return find(v, "ได้") >= 0
   return false
 # Pinned pre-R6 behavior: "X อยู่ไหน" where X resolves directly and has at
 # least one where-value stays on the older where route ("X อยู่ สวน"); a key
@@ -3388,6 +3391,61 @@ def _recall_slot(state, asked, slot):
   if key in state["fmeta"] and state["fmeta"][key]["status"] == "conflicted" and len(_fm_vals(state, key)) > 1:
     cft = " (แหล่งข้อมูลขัดกัน)"
   return "รู้" + _particle(state) + " " + key + _values_glue_th(hits) + cft
+# R7 referent set: the last few keys taught in Thai (session-only). A
+# pronoun slot-question that more than one of them can answer clarifies
+# instead of answering from the last topic.
+def _recent_add(state, key):
+  r = []
+  for k in state["recent"]:
+    if k != key:
+      append(r, k)
+  append(r, key)
+  if len(r) > 3:
+    r = r[1:]
+  state["recent"] = r
+def _slot_cands(state, slot):
+  out = []
+  for k in state["recent"]:
+    if _has(state, k):
+      hit = false
+      for v in state["facts"][k]:
+        if _slot_match(slot, v):
+          hit = true
+      if hit:
+        append(out, k)
+  return out
+def _pron_slot(state, slot):
+  cands = _slot_cands(state, slot)
+  if len(cands) > 1:
+    state["pending"] = {"cands": cands, "keys": cands}
+    joined = cands[0]
+    i = 1
+    while i < len(cands):
+      joined = joined + ", " + cands[i]
+      i = i + 1
+    return "หมายถึง " + joined + " ใช่ไหม" + _particle(state) + "?"
+  t2 = state["topic"]
+  if t2 != null and _has(state, t2):
+    return _recall_slot(state, t2, slot)
+  return null
+# R7 who-question: "ใครเป็น<kin>ของผม" looks for keys taught "เป็น <kin>ของผม".
+def _who_kin(state, m):
+  pre = "ใครเป็น"
+  if find(m, pre) != 0 or len(m) <= len(pre):
+    return null
+  rel = m[len(pre):]
+  if find(rel, "ของผม") < 0 and find(rel, "ของฉัน") < 0:
+    return null
+  hits = []
+  for k in state["order"]:
+    if _has(state, k):
+      for v in state["facts"][k]:
+        if v == "เป็น " + rel:
+          append(hits, k)
+  if len(hits) == 0:
+    return "ไม่รู้จัก" + _particle(state) + " ใครเป็น" + rel + " (ยังไม่เคยถูกสอน)"
+  state["topic"] = hits[0]
+  return "รู้" + _particle(state) + " " + _join_th(hits) + " เป็น " + rel
 def _pron_subject(m, qmark):
   for suf in [" อยู่ไหน", " คืออะไร", " หมายความว่าอะไร"]:
     k = find(m, suf)
@@ -3776,6 +3834,9 @@ def respond(state, line):
         mq = mq[len(dp):]
         while len(mq) > 0 and mq[:1] == " ":
           mq = mq[1:]
+    wk = _who_kin(state, mq)
+    if wk != null:
+      return wk
     sq = _thai_slot_q(mq)
     if sq != null and sq[1] == "where":
       if _in(sq[0], _THAI_PRON) or _where_plain(state, sq[0]):
@@ -3784,9 +3845,9 @@ def respond(state, line):
       if not _in(sq[0], _THAI_PRON):
         return _recall_slot(state, sq[0], sq[1])
       if _resolve(state, sq[0]) == null:
-        t2 = state["topic"]
-        if t2 != null and _has(state, t2):
-          return _recall_slot(state, t2, sq[1])
+        pr = _pron_slot(state, sq[1])
+        if pr != null:
+          return pr
     tq = _thai_q_split(mq)
     if tq != null:
       if not _in(tq, _THAI_PRON):
