@@ -1,0 +1,29 @@
+# L0 mechanics HELD-OUT set v2 (harder). AI-authored / not human-validated.
+# New phrasings, modifiers, unspaced Thai, multi-sentence docs. Gold is the
+# triple a careful reader should extract (subject/object as written,
+# lowercased). Written without tuning any pattern. Do not edit after pinning.
+en | A small ferret is a mammal. | extract | a small ferret | is-a | a mammal | pos | is-a
+en | Orcas are large mammals. | extract | orcas | is-a | large mammals | pos | are
+en | The old bridge is in Hanoi. | extract | the old bridge | is-in | hanoi | pos | is-in
+en | A sailboat has one mast. | extract | a sailboat | has | one mast | pos | has
+en | Owls can see in the dark. | extract | owls | can | see in the dark | pos | can
+en | A pelican is a bird. A koala is a mammal. | extract | a pelican | is-a | a bird | pos | is-a && extract | a koala | is-a | a mammal | pos | is-a
+en | Lima is in Peru. Quito is in Ecuador. | extract | lima | is-in | peru | pos | is-in && extract | quito | is-in | ecuador | pos | is-in
+en | A spider is not a mammal. A bat is a mammal. | extract | a spider | is-a | a mammal | neg | not-is-a && extract | a bat | is-a | a mammal | pos | is-a
+en | Honey bees produce wax. | extract | honey bees | produces | wax | pos | produces
+en | Wind turbines need steady wind. | extract | wind turbines | needs | steady wind | pos | needs
+en | It is said that a heron is a bird. | skip | quoted
+en | A heron is a bird, or so the poster claims. | skip | multi-clause
+en | Maybe a quokka is a marsupial. | skip | modal-hedged
+en | I once saw a marmot near the cabin. | unmatched
+en | What is a pangolin? | unmatched
+en | Please close the window before you leave. | unmatched
+th | โลมาปากขวดเป็นสัตว์เลี้ยงลูกด้วยนม | extract | โลมาปากขวด | is-a | สัตว์เลี้ยงลูกด้วยนม | pos | thai-is-a
+th | ลำไยเป็นผลไม้ | extract | ลำไย | is-a | ผลไม้ | pos | thai-is-a
+th | แมงมุมไม่เป็นแมลง | extract | แมงมุม | is-a | แมลง | neg | thai-not-is-a
+th | หัวหินอยู่ประเทศไทย | extract | หัวหิน | is-in | ประเทศไทย | pos | thai-is-in
+th | โรงเรียนคือสถานที่เรียนหนังสือ | extract | โรงเรียน | means | สถานที่เรียนหนังสือ | pos | thai-means
+th | เรือยนต์ คือ เรือที่ใช้เครื่องยนต์ | extract | เรือยนต์ | means | เรือที่ใช้เครื่องยนต์ | pos | thai-means
+th | ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม. ลำไยเป็นผลไม้ | extract | ค้างคาว | is-a | สัตว์เลี้ยงลูกด้วยนม | pos | thai-is-a && extract | ลำไย | is-a | ผลไม้ | pos | thai-is-a
+th | เมฆฝนลอยอยู่เหนือภูเขาทั้งวัน | unmatched
+th | เด็กๆ เล่นฟุตบอลที่สนามหลังโรงเรียน | unmatched
