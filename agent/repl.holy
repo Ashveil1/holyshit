@@ -19,6 +19,7 @@ import agent.registry
 import agent.tripwire
 import agent.reviewers
 import agent.selfeval
+import agent.wikiqa
 path = "agent-memory.json"
 state = agent.store.load(path)
 # A18 EXPERIMENTAL: the fetch test harness is reachable only by
@@ -27,6 +28,8 @@ state = agent.store.load(path)
 # have no env builtin), so no ordinary command can set this flag.
 tfv = env("HS_AGENT_TEST_FETCH")
 state["test_fetch"] = tfv != null and tfv == "1"
+wpath = "wiki-memory.json"
+wiki = agent.wikiqa.load(wpath)
 print "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave"
 ppath = "agent-patterns.json"
 apath = "agent-attestations.json"
@@ -415,6 +418,21 @@ while not done:
     m = agent.core.lower_ascii(agent.core.normalize(line))
     if m == "quit" or m == "exit":
       done = true
+    elif m[:13] == "read article " and len(line) > 13:
+      # L2: Wikipedia article reading (unverified, source-attributed).
+      # The same body also goes through the W1 claims path via read corpus.
+      wr = agent.wikiqa.ingest(wiki, line[13:])
+      cl = ""
+      if wr[1] != "":
+        cl = agent.core.respond(state, "read corpus " + agent.core.lower_ascii(split(line[13:], " ")[2]) + ": " + wr[1])
+      print wr[0] + " | " + cl[:160]
+      agent.wikiqa.save(wiki, wpath)
+    elif len(wiki["arts"]) > 0 and agent.wikiqa.is_question(line):
+      wa = agent.wikiqa.answer(wiki, line)
+      if wa[0] == "answer":
+        print wa[1]
+      else:
+        print agent.wikiqa.abstain_text(line)
     elif m[:9] == "read url " and len(line) > 9:
       # EXPERIMENTAL: network code lives in agent.fetch (full routes
       # only); the core's own read-url route handles validation for
