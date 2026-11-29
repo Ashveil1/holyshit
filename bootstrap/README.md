@@ -12,11 +12,11 @@ generation. That audit uses Python as the independent reference.
 For Python-free bootstrap, run `scripts/bootstrap-seed.sh [output-dir]`.
 It checks the pinned hash before executing the seed, builds stages two and
 three and requires both to match the seed byte for byte. The seed is Linux
-x86-64 only, 10,617,688 bytes. It uses the repository source and runtime data;
+x86-64 only, 10,679,176 bytes. It uses the repository source and runtime data;
 it is not a standalone distribution. To rebuild without trusting the seed,
 use `scripts/bootstrap-hosted.sh` (Python stage zero, native later stages).
 
-SHA256: `bdd898a5adc0211969b6c866cdcce46bcae1c04e91a12fca25489fc7f26edd50`.
+SHA256: `5db01d3284ad0e612122dbd8272004e4de97b99b7e6ffbcf0b9414c29f001083`.
 Changing compiler sources may change the fixed point. Regenerate and verify
 the seed rather than silently accepting an old binary or updating the hash.
 

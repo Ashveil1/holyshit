@@ -11914,6 +11914,63 @@ class GenIR(Gen):
       if k2 != key:
         return true
     return false
+  def _ivar_bound_safe(self, fdef):
+    blocks = fdef["blocks"]
+    idx = pyrt.py_dict([[_p11838_0[1]["label"], _p11838_0[0]] for _p11838_0 in pyrt.py_enumerate(blocks)])
+    n = len(blocks)
+    succ = [[] for _ in range(n)]
+    stores = {}
+    loads = {}
+    has_exc = false
+    for i, b in pyrt.py_enumerate(blocks):
+      tm = b["term"]
+      if tm != null:
+        kind = tm["term"]
+        if kind == "jmp":
+          append(succ[i], idx[tm["to"]])
+        elif kind == "br":
+          append(succ[i], idx[tm["then"]])
+          append(succ[i], idx[tm["els"]])
+      for j, ins in pyrt.py_enumerate(b["instrs"]):
+        if ins["op"] == "try_push":
+          has_exc = true
+        nm = pyrt.py_get(ins, "name", null)
+        if nm == null:
+          continue
+        if ins["op"] == "stvar":
+          append(pyrt.py_setdefault(stores, nm, []), [i, j])
+        elif ins["op"] == "load":
+          append(pyrt.py_setdefault(loads, nm, []), [i, j])
+    if has_exc:
+      return pyrt.py_dict([[nm, false] for nm in loads])
+    entry = idx[fdef["entry"]]
+    safe = {}
+    for nm, ld in pyrt.py_items(loads):
+      st = pyrt.py_get(stores, nm, [])
+      firstpos = {}
+      for s, k in st:
+        if not (s in firstpos) or k < firstpos[s]:
+          firstpos[s] = k
+      polluted = pyrt.py_rep([false], n)
+      polluted[entry] = true
+      queue = [entry]
+      qi = 0
+      while qi < len(queue):
+        b = queue[qi]
+        qi = qi + 1
+        if b in firstpos:
+          continue
+        for s in succ[b]:
+          if not polluted[s]:
+            polluted[s] = true
+            append(queue, s)
+      ok = true
+      for b, j in ld:
+        if polluted[b] and not (b in firstpos and firstpos[b] < j):
+          ok = false
+          break
+      safe[nm] = ok
+    return safe
   def _compute_ivars(self, key, fdef, is_entry):
     cand = pyrt.py_set(null)
     bad = self._captured_names()
@@ -11926,11 +11983,14 @@ class GenIR(Gen):
         elif ins["op"] == "sload" and pyrt.py_get(ins, "name", null) != null:
           pyrt.py_add(bad, ins["name"])
     params = pyrt.py_set(fdef["params"])
+    bsafe = self._ivar_bound_safe(fdef)
     out = pyrt.py_set(null)
     for v in pyrt.py_sorted(cand, null):
       if v in params or v in bad:
         continue
       if self._var_uses_elsewhere(key, v):
+        continue
+      if not pyrt.py_get(bsafe, v, true):
         continue
       pyrt.py_add(out, v)
     return out
@@ -12380,13 +12440,13 @@ class GenIR(Gen):
       self.box_bool_al()
       asm.jmp(lab_iidone)
       asm.label(lab_ii)
-      _t12284 = [self.new_tmp("co"), self.new_tmp("co"), self.new_tmp("co")]
-      lab_cmpno = _t12284[0]
-      lab_cmperr = _t12284[1]
-      lab_cmpok = _t12284[2]
-      _t12288 = [self.new_tmp("co"), self.new_tmp("co")]
-      lab_cflt = _t12288[0]
-      lab_cnoflt = _t12288[1]
+      _t12344 = [self.new_tmp("co"), self.new_tmp("co"), self.new_tmp("co")]
+      lab_cmpno = _t12344[0]
+      lab_cmperr = _t12344[1]
+      lab_cmpok = _t12344[2]
+      _t12348 = [self.new_tmp("co"), self.new_tmp("co")]
+      lab_cflt = _t12348[0]
+      lab_cnoflt = _t12348[1]
       lab_cerr = self.new_tmp("co")
       self.emit_float_check(lab_cflt, lab_cnoflt)
       self.emit_f64_bits("rax", lab_cerr)
@@ -12444,12 +12504,12 @@ class GenIR(Gen):
     if op in ["-", "*", "/", "%"]:
       opcodes = {"-": 1, "*": 2, "/": 3, "%": 4}
       lab_aerr = self.new_tmp("ae")
-      _t12348 = [self.new_tmp("ae"), self.new_tmp("ae")]
-      lab_aflt = _t12348[0]
-      lab_noflt = _t12348[1]
-      _t12351 = [self.new_tmp("ae"), self.new_tmp("ae")]
-      lab_bok = _t12351[0]
-      lab_fdone = _t12351[1]
+      _t12408 = [self.new_tmp("ae"), self.new_tmp("ae")]
+      lab_aflt = _t12408[0]
+      lab_noflt = _t12408[1]
+      _t12411 = [self.new_tmp("ae"), self.new_tmp("ae")]
+      lab_bok = _t12411[0]
+      lab_fdone = _t12411[1]
       self.emit_float_check(lab_aflt, lab_noflt)
       self.emit_f64_bits("rax", lab_aerr)
       self.emit_f64_bits("rcx", lab_aerr)
@@ -12519,9 +12579,9 @@ class GenIR(Gen):
       return null
     raise pyrt.py_err("IR: '" + str(op) + "' not in irx64 subset yet", ln)
   def _bitop(self, op, ln):
-    _t12423 = [self.new_tmp("be"), self.new_tmp("be")]
-    lab_body = _t12423[0]
-    lab_err = _t12423[1]
+    _t12483 = [self.new_tmp("be"), self.new_tmp("be")]
+    lab_body = _t12483[0]
+    lab_err = _t12483[1]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.cmp_ri32("r11", Gen_TAG_INT)
@@ -12542,9 +12602,9 @@ class GenIR(Gen):
     asm.sar_ri8("rax", 2)
     asm.sar_ri8("rcx", 2)
     if op in ["<<", ">>"]:
-      _t12446 = [self.new_tmp("be"), self.new_tmp("be")]
-      lab_sh = _t12446[0]
-      lab_bad = _t12446[1]
+      _t12506 = [self.new_tmp("be"), self.new_tmp("be")]
+      lab_sh = _t12506[0]
+      lab_bad = _t12506[1]
       asm.cmp_ri32("rcx", 63)
       asm.jcc("le", lab_sh)
       asm.jmp(lab_bad)
@@ -12582,10 +12642,10 @@ class GenIR(Gen):
       return null
     self._load(fr, v, ln)
     if op == "neg":
-      _t12486 = [self.new_tmp("ng"), self.new_tmp("ng"), self.new_tmp("ng")]
-      lab_nfl = _t12486[0]
-      lab_nno = _t12486[1]
-      lab_ndone = _t12486[2]
+      _t12546 = [self.new_tmp("ng"), self.new_tmp("ng"), self.new_tmp("ng")]
+      lab_nfl = _t12546[0]
+      lab_nno = _t12546[1]
+      lab_ndone = _t12546[2]
       asm.mov_rr("r11", "rax")
       asm.and_ri32("r11", 3)
       asm.test_rr("r11", "r11")
@@ -12612,9 +12672,9 @@ class GenIR(Gen):
       self.box_bool_al()
       return null
     if op == "unot":
-      _t12516 = [self.new_tmp("un"), self.new_tmp("un")]
-      lab_bad = _t12516[0]
-      lab_done = _t12516[1]
+      _t12576 = [self.new_tmp("un"), self.new_tmp("un")]
+      lab_bad = _t12576[0]
+      lab_done = _t12576[1]
       self.check_int(lambda: asm.jmp(lab_bad), "rax")
       asm.sar_ri8("rax", 2)
       asm.not_rr("rax")
@@ -12686,7 +12746,7 @@ class GenIR(Gen):
       if t in seen:
         return true
       pyrt.py_add(seen, t)
-      arms = [self._is_raw_temp(fr, _p12590_0[1], seen) for _p12590_0 in ins["arms"]]
+      arms = [self._is_raw_temp(fr, _p12650_0[1], seen) for _p12650_0 in ins["arms"]]
       return len(arms) > 0 and pyrt.py_all(arms)
     return false
   def _struct_of(self, fr, t, seen):
@@ -12806,10 +12866,10 @@ class GenIR(Gen):
     f = pyrt.py_get(parselib.P["structs"][xs]["fields"], name, null)
     if f == null:
       raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(name) + "'", ln)
-    _t12704 = f
-    ft = _t12704[0]
-    off = _t12704[1]
-    count = _t12704[2]
+    _t12764 = f
+    ft = _t12764[0]
+    off = _t12764[1]
+    count = _t12764[2]
     self._load(fr, obj, ln)
     asm.push_r("rax")
     lab_nn = self.new_tmp("nn")
@@ -12876,9 +12936,9 @@ class GenIR(Gen):
     asm.mov_mr("rbp", "rax", fr["slots"][dest])
   def _sbitop(self, op, ln):
     if op in ["<<", ">>"]:
-      _t12774 = [self.new_tmp("be"), self.new_tmp("be")]
-      lab_sh = _t12774[0]
-      lab_bad = _t12774[1]
+      _t12834 = [self.new_tmp("be"), self.new_tmp("be")]
+      lab_sh = _t12834[0]
+      lab_bad = _t12834[1]
       asm.cmp_ri32("rcx", 63)
       asm.jcc("le", lab_sh)
       asm.jmp(lab_bad)
@@ -12981,10 +13041,10 @@ class GenIR(Gen):
         lab = self._glabel(name, fr["mod"])
         asm.lea_rip("rax", lab)
         asm.mov_rm("rax", "rax", 0)
-      _t12879 = [self.new_tmp("az"), self.new_tmp("az"), self.new_tmp("az")]
-      lab_heap = _t12879[0]
-      lab_bad = _t12879[1]
-      lab_done = _t12879[2]
+      _t12939 = [self.new_tmp("az"), self.new_tmp("az"), self.new_tmp("az")]
+      lab_heap = _t12939[0]
+      lab_bad = _t12939[1]
+      lab_done = _t12939[2]
       asm.mov_rr("r11", "rax")
       asm.and_ri32("r11", 3)
       asm.cmp_ri32("r11", Gen_TAG_INT)
@@ -13012,10 +13072,10 @@ class GenIR(Gen):
     f = pyrt.py_get(parselib.P["structs"][xs]["fields"], name, null)
     if f == null:
       raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(name) + "'", ln)
-    _t12910 = f
-    ft = _t12910[0]
-    off = _t12910[1]
-    count = _t12910[2]
+    _t12970 = f
+    ft = _t12970[0]
+    off = _t12970[1]
+    count = _t12970[2]
     self._load(fr, obj, ln)
     lab_nn = self.new_tmp("nn")
     asm.test_rr("rax", "rax")
@@ -13064,9 +13124,9 @@ class GenIR(Gen):
         self._print_str("<module " + str(r[1]["name"]) + ">")
         continue
       if r != null:
-        _t12962 = [r[1], r[2]]
-        _m = _t12962[0]
-        mattr = _t12962[1]
+        _t13022 = [r[1], r[2]]
+        _m = _t13022[0]
+        mattr = _t13022[1]
         rr = self._mod_attr(_m, mattr, ln)
         if rr[0] == "lab":
           asm.lea_rip("rax", rr[1])
@@ -13139,9 +13199,9 @@ class GenIR(Gen):
     asm.mov_rr("rcx", "rax")
     asm.pop_r("rax")
     lab_notdict = self.new_tmp("ix")
-    _t13037 = [self.new_tmp("ix"), self.new_tmp("ix")]
-    lab_dkey = _t13037[0]
-    lab_dget = _t13037[1]
+    _t13097 = [self.new_tmp("ix"), self.new_tmp("ix")]
+    lab_dkey = _t13097[0]
+    lab_dget = _t13097[1]
     lab_ix_done = self.new_tmp("ix")
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
@@ -13176,12 +13236,12 @@ class GenIR(Gen):
     self.raise_static("index must be Int", ln)
     asm.label(lab_ok)
     asm.sar_ri8("rcx", 2)
-    _t13074 = [self.new_tmp("ix"), self.new_tmp("ix")]
-    lab_heap = _t13074[0]
-    lab_bad = _t13074[1]
-    _t13077 = [self.new_tmp("ix"), self.new_tmp("ix")]
-    lab_str = _t13077[0]
-    lab_list = _t13077[1]
+    _t13134 = [self.new_tmp("ix"), self.new_tmp("ix")]
+    lab_heap = _t13134[0]
+    lab_bad = _t13134[1]
+    _t13137 = [self.new_tmp("ix"), self.new_tmp("ix")]
+    lab_str = _t13137[0]
+    lab_list = _t13137[1]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13253,9 +13313,9 @@ class GenIR(Gen):
     asm.pop_r("rdx")
     asm.pop_r("rsi")
     asm.pop_r("rdi")
-    _t13151 = [self.new_tmp("sl"), self.new_tmp("sl")]
-    lab_sok = _t13151[0]
-    lab_sbad = _t13151[1]
+    _t13211 = [self.new_tmp("sl"), self.new_tmp("sl")]
+    lab_sok = _t13211[0]
+    lab_sbad = _t13211[1]
     asm.mov_rr("r11", "rdi")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13285,9 +13345,9 @@ class GenIR(Gen):
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
     lab_snotdict = self.new_tmp("sx")
-    _t13183 = [self.new_tmp("sx"), self.new_tmp("sx")]
-    lab_sdkey = _t13183[0]
-    lab_sdset = _t13183[1]
+    _t13243 = [self.new_tmp("sx"), self.new_tmp("sx")]
+    lab_sdkey = _t13243[0]
+    lab_sdset = _t13243[1]
     lab_sx_done = self.new_tmp("sx")
     asm.jcc("ne", lab_snotdict)
     asm.mov_rm("r11", "rax", 0)
@@ -13318,13 +13378,13 @@ class GenIR(Gen):
     self.raise_static("index must be Int", ln)
     asm.label(lab_ok)
     asm.sar_ri8("rcx", 2)
-    _t13216 = [self.new_tmp("sx"), self.new_tmp("sx")]
-    lab_bad = _t13216[0]
-    lab_list = _t13216[1]
-    _t13219 = [self.new_tmp("sx"), self.new_tmp("sx"), self.new_tmp("sx")]
-    lab_pos = _t13219[0]
-    lab_oob = _t13219[1]
-    lab_done = _t13219[2]
+    _t13276 = [self.new_tmp("sx"), self.new_tmp("sx")]
+    lab_bad = _t13276[0]
+    lab_list = _t13276[1]
+    _t13279 = [self.new_tmp("sx"), self.new_tmp("sx"), self.new_tmp("sx")]
+    lab_pos = _t13279[0]
+    lab_oob = _t13279[1]
+    lab_done = _t13279[2]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13353,11 +13413,11 @@ class GenIR(Gen):
     asm.label(lab_sx_done)
   def _iterseq(self, fr, dest, src, ln):
     self._load(fr, src, ln)
-    _t13251 = [self.new_tmp("iq"), self.new_tmp("iq"), self.new_tmp("iq"), self.new_tmp("iq")]
-    lab_list = _t13251[0]
-    lab_str = _t13251[1]
-    lab_dict = _t13251[2]
-    lab_done = _t13251[3]
+    _t13311 = [self.new_tmp("iq"), self.new_tmp("iq"), self.new_tmp("iq"), self.new_tmp("iq")]
+    lab_list = _t13311[0]
+    lab_str = _t13311[1]
+    lab_dict = _t13311[2]
+    lab_done = _t13311[3]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13474,9 +13534,9 @@ class GenIR(Gen):
         if len(args) != 1:
           raise pyrt.py_err(msg, ln)
         self._load(fr, args[0], ln)
-        _t13372 = [self.new_tmp("kv"), self.new_tmp("kv")]
-        lb = _t13372[0]
-        lo = _t13372[1]
+        _t13432 = [self.new_tmp("kv"), self.new_tmp("kv")]
+        lb = _t13432[0]
+        lo = _t13432[1]
         asm.mov_rr("r11", "rax")
         asm.and_ri32("r11", 3)
         asm.test_rr("r11", "r11")
@@ -13562,15 +13622,15 @@ class GenIR(Gen):
     if len(args) != 1:
       raise pyrt.py_err("float wants 1 arg", ln)
     self._load(fr, args[0], ln)
-    _t13460 = [self.new_tmp("fl"), self.new_tmp("fl")]
-    lab_fok = _t13460[0]
-    lab_fnum = _t13460[1]
-    _t13463 = [self.new_tmp("fl"), self.new_tmp("fl")]
-    lab_fflt = _t13463[0]
-    lab_fstr = _t13463[1]
-    _t13466 = [self.new_tmp("fl"), self.new_tmp("fl")]
-    lab_fbool = _t13466[0]
-    lab_fquote = _t13466[1]
+    _t13520 = [self.new_tmp("fl"), self.new_tmp("fl")]
+    lab_fok = _t13520[0]
+    lab_fnum = _t13520[1]
+    _t13523 = [self.new_tmp("fl"), self.new_tmp("fl")]
+    lab_fflt = _t13523[0]
+    lab_fstr = _t13523[1]
+    _t13526 = [self.new_tmp("fl"), self.new_tmp("fl")]
+    lab_fbool = _t13526[0]
+    lab_fquote = _t13526[1]
     lab_fint = self.new_tmp("fl")
     asm.push_r("rax")
     asm.mov_rr("r11", "rax")
@@ -13671,9 +13731,9 @@ class GenIR(Gen):
       raise pyrt.py_err(str(name) + " wants 1 arg", ln)
     self._load(fr, args[0], ln)
     if name == "len":
-      _t13569 = [self.new_tmp("ln"), self.new_tmp("ln")]
-      lab_lok = _t13569[0]
-      lab_lck = _t13569[1]
+      _t13629 = [self.new_tmp("ln"), self.new_tmp("ln")]
+      lab_lok = _t13629[0]
+      lab_lck = _t13629[1]
       asm.mov_rr("r11", "rax")
       asm.and_ri32("r11", 3)
       asm.test_rr("r11", "r11")
@@ -13705,15 +13765,15 @@ class GenIR(Gen):
     if len(args) != 1:
       raise pyrt.py_err("int wants 1 arg", ln)
     self._load(fr, args[0], ln)
-    _t13601 = [self.new_tmp("in"), self.new_tmp("in")]
-    lab_iok = _t13601[0]
-    lab_inum = _t13601[1]
-    _t13604 = [self.new_tmp("in"), self.new_tmp("in")]
-    lab_iflt = _t13604[0]
-    lab_istr = _t13604[1]
-    _t13607 = [self.new_tmp("in"), self.new_tmp("in")]
-    lab_ibool = _t13607[0]
-    lab_iquote = _t13607[1]
+    _t13661 = [self.new_tmp("in"), self.new_tmp("in")]
+    lab_iok = _t13661[0]
+    lab_inum = _t13661[1]
+    _t13664 = [self.new_tmp("in"), self.new_tmp("in")]
+    lab_iflt = _t13664[0]
+    lab_istr = _t13664[1]
+    _t13667 = [self.new_tmp("in"), self.new_tmp("in")]
+    lab_ibool = _t13667[0]
+    lab_iquote = _t13667[1]
     lab_iint = self.new_tmp("in")
     asm.push_r("rax")
     asm.mov_rr("r11", "rax")
@@ -13813,9 +13873,9 @@ class GenIR(Gen):
     if len(args) != 2:
       raise pyrt.py_err("append wants append(list, x)", ln)
     self._load(fr, args[0], ln)
-    _t13709 = [self.new_tmp("ap"), self.new_tmp("ap")]
-    lab_apok = _t13709[0]
-    lab_apbad = _t13709[1]
+    _t13769 = [self.new_tmp("ap"), self.new_tmp("ap")]
+    lab_apok = _t13769[0]
+    lab_apbad = _t13769[1]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13840,10 +13900,10 @@ class GenIR(Gen):
     self._load(fr, args[1], ln)
     asm.mov_rr("rsi", "rax")
     asm.pop_r("rdi")
-    _t13736 = [self.new_tmp("hs"), self.new_tmp("hs"), self.new_tmp("hs")]
-    lab_bad = _t13736[0]
-    lab_k = _t13736[1]
-    lab_ok = _t13736[2]
+    _t13796 = [self.new_tmp("hs"), self.new_tmp("hs"), self.new_tmp("hs")]
+    lab_bad = _t13796[0]
+    lab_k = _t13796[1]
+    lab_ok = _t13796[2]
     asm.mov_rr("r11", "rdi")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13866,9 +13926,9 @@ class GenIR(Gen):
     self.raise_static("has wants has(dict, key)", ln)
     asm.label(lab_ok)
     asm.call("x_dict_find")
-    _t13762 = [self.new_tmp("hs"), self.new_tmp("hs")]
-    lab_f = _t13762[0]
-    lab_d = _t13762[1]
+    _t13822 = [self.new_tmp("hs"), self.new_tmp("hs")]
+    lab_f = _t13822[0]
+    lab_d = _t13822[1]
     asm.test_rr("rax", "rax")
     asm.jcc("s", lab_f)
     asm.mov_ri64("rax", Gen_HS_TRUE)
@@ -13879,12 +13939,12 @@ class GenIR(Gen):
     asm.mov_mr("rbp", "rax", fr["slots"][dest])
   def _inline_file(self, fr, dest, name, args, ln):
     want = {"read_text": [1, "read_text wants read_text(path)"], "read_bytes": [1, "read_bytes wants read_bytes(path)"], "write_text": [2, "write_text wants write_text(path, str)"], "append_text": [2, "append_text wants append_text(path, str)"], "exists": [1, "exists wants exists(path)"], "ls": [1, "ls wants ls(dir)"], "mkdir": [1, "mkdir wants mkdir(path)"]}[name]
-    _t13775 = want
-    n_want = _t13775[0]
-    msg = _t13775[1]
-    _t13778 = [self.new_tmp("fs"), self.new_tmp("fs")]
-    lab_fsbad = _t13778[0]
-    lab_fsret = _t13778[1]
+    _t13835 = want
+    n_want = _t13835[0]
+    msg = _t13835[1]
+    _t13838 = [self.new_tmp("fs"), self.new_tmp("fs")]
+    lab_fsbad = _t13838[0]
+    lab_fsret = _t13838[1]
     if len(args) != n_want:
       raise pyrt.py_err(msg, ln)
     if self.freestanding:
@@ -13953,11 +14013,11 @@ class GenIR(Gen):
     msg = "write_bytes wants write_bytes(path, [Int 0..255]|bytes)"
     if len(args) != 2:
       raise pyrt.py_err(msg, ln)
-    _t13849 = [self.new_tmp("wb") for _ in range(4)]
-    bad = _t13849[0]
-    bytebad = _t13849[1]
-    loop = _t13849[2]
-    done = _t13849[3]
+    _t13909 = [self.new_tmp("wb") for _ in range(4)]
+    bad = _t13909[0]
+    bytebad = _t13909[1]
+    loop = _t13909[2]
+    done = _t13909[3]
     listpath = self.new_tmp("wb")
     bytespath = self.new_tmp("wb")
     end2 = self.new_tmp("wb")
@@ -14061,11 +14121,11 @@ class GenIR(Gen):
     msg = "append_bytes wants append_bytes(path, [Int 0..255]|bytes)"
     if len(args) != 2:
       raise pyrt.py_err(msg, ln)
-    _t13957 = [self.new_tmp("ab") for _ in range(4)]
-    bad = _t13957[0]
-    bytebad = _t13957[1]
-    loop = _t13957[2]
-    done = _t13957[3]
+    _t14017 = [self.new_tmp("ab") for _ in range(4)]
+    bad = _t14017[0]
+    bytebad = _t14017[1]
+    loop = _t14017[2]
+    done = _t14017[3]
     listpath = self.new_tmp("ab")
     bytespath = self.new_tmp("ab")
     end2 = self.new_tmp("ab")
@@ -14304,10 +14364,10 @@ class GenIR(Gen):
       append(self.ffi_libs, so)
     return so
   def _ffi(self, fr, ins, ln):
-    _t14200 = [ins["sym"], ins["ptypes"], ins["rtype"]]
-    name = _t14200[0]
-    pt = _t14200[1]
-    rt = _t14200[2]
+    _t14260 = [ins["sym"], ins["ptypes"], ins["rtype"]]
+    name = _t14260[0]
+    pt = _t14260[1]
+    rt = _t14260[2]
     nf = pyrt.py_count(pt, "F64")
     if len(pt) > 32:
       raise pyrt.py_err("ffi '" + str(name) + "': xbuild passes at most 32 args", ln)
@@ -14319,17 +14379,17 @@ class GenIR(Gen):
     self.ffi_owners[name] = owner
     gi = self._ffi_sym(name)
     fl = self._ffi_sym("fflush")
-    for i, _f14215_1 in pyrt.py_enumerate(pyrt.py_zip(ins["pnames"], pt)):
-      pn = _f14215_1[0]
-      ft = _f14215_1[1]
+    for i, _f14275_1 in pyrt.py_enumerate(pyrt.py_zip(ins["pnames"], pt)):
+      pn = _f14275_1[0]
+      ft = _f14275_1[1]
       self._load(fr, pn, ln)
       msg = "ffi '" + str(name) + "' arg " + str(i + 1) + " wants " + str(ft) + ", got "
       lab_bad = self.new_tmp("ff")
       lab_after = self.new_tmp("ff")
       if ft == "F64":
-        _t14223 = [self.new_tmp("ff"), self.new_tmp("ff")]
-        lab_fi = _t14223[0]
-        lab_fok = _t14223[1]
+        _t14283 = [self.new_tmp("ff"), self.new_tmp("ff")]
+        lab_fi = _t14283[0]
+        lab_fok = _t14283[1]
         asm.mov_rr("r11", "rax")
         asm.and_ri32("r11", 3)
         asm.cmp_ri32("r11", Gen_TAG_INT)
@@ -14391,9 +14451,9 @@ class GenIR(Gen):
       asm.jmp("hs_raise_msg")
       asm.label(lab_after)
     iregs = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"]
-    _t14287 = [0, 0]
-    fi = _t14287[0]
-    ii = _t14287[1]
+    _t14347 = [0, 0]
+    fi = _t14347[0]
+    ii = _t14347[1]
     stack_args = []
     for i, ft in pyrt.py_enumerate(pt):
       offset = 8 * (len(pt) - 1 - i)
@@ -14440,12 +14500,12 @@ class GenIR(Gen):
     elif rt == "U0":
       asm.mov_ri64("rax", Gen_HS_NULL)
     elif rt == "Str":
-      _t14336 = [self.new_tmp("ff"), self.new_tmp("ff")]
-      lab_nn = _t14336[0]
-      lab_done = _t14336[1]
-      _t14339 = [self.new_tmp("ff"), self.new_tmp("ff")]
-      lab_lt = _t14339[0]
-      lab_le = _t14339[1]
+      _t14396 = [self.new_tmp("ff"), self.new_tmp("ff")]
+      lab_nn = _t14396[0]
+      lab_done = _t14396[1]
+      _t14399 = [self.new_tmp("ff"), self.new_tmp("ff")]
+      lab_lt = _t14399[0]
+      lab_le = _t14399[1]
       asm.test_rr("rax", "rax")
       asm.jcc("ne", lab_nn)
       asm.mov_ri64("rax", Gen_HS_NULL)
@@ -14535,7 +14595,7 @@ class GenIR(Gen):
     c = {}
     k = 0
     if not (k in c):
-      order = pyrt.py_dict([[_p14430_0[1], _p14430_0[0]] for _p14430_0 in pyrt.py_enumerate(by)])
+      order = pyrt.py_dict([[_p14490_0[1], _p14490_0[0]] for _p14490_0 in pyrt.py_enumerate(by)])
       heads = pyrt.py_set(null)
       for lab, b in pyrt.py_items(by):
         tm = b["term"]
@@ -14901,7 +14961,7 @@ class GenIR(Gen):
     if not self.freestanding:
       return self._base_emit_main(mod)
     self.emit_longmode_tail(mod)
-    inits = pyrt.py_set([_p14796_0[1] for _p14796_0 in pyrt.py_items(self.mod_entries) if _p14796_0[0] != ""])
+    inits = pyrt.py_set([_p14856_0[1] for _p14856_0 in pyrt.py_items(self.mod_entries) if _p14856_0[0] != ""])
     for key in self.allorder:
       if not (key in inits):
         self._emit_ifunc(key)
@@ -14928,7 +14988,7 @@ class GenIR(Gen):
         break
     for nm in pyrt.py_sorted(self.mglob, null):
       self._glabel(nm, "")
-    inits = pyrt.py_set([_p14823_0[1] for _p14823_0 in pyrt.py_items(self.mod_entries) if _p14823_0[0] != ""])
+    inits = pyrt.py_set([_p14883_0[1] for _p14883_0 in pyrt.py_items(self.mod_entries) if _p14883_0[0] != ""])
     for key in self.allorder:
       if key in inits:
         continue
