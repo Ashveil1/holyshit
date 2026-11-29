@@ -2372,6 +2372,15 @@ class Oracle:
                 if mq.startswith(dp) and len(mq) > len(dp):
                     mq = mq[len(dp):].lstrip(' ')
             sq = thai_slot_q(mq)
+            if sq is not None and sq[1] == "where":
+                # pinned pre-R6 behavior: pronoun subjects and directly
+                # resolved keys with a where-value stay on the older route
+                if sq[0] in THAI_PRON:
+                    sq = None
+                else:
+                    r0 = self._resolve(sq[0])
+                    if r0 is not None and any(slot_match("where", v) for v in self.facts[r0]):
+                        sq = None
             if sq is not None:
                 if sq[0] not in THAI_PRON:
                     return self._recall_slot(sq[0], sq[1])

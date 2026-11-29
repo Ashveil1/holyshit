@@ -3344,6 +3344,17 @@ def _slot_match(slot, v):
   if slot == "habit":
     return find(v, "ประจำ") >= 0
   return false
+# Pinned pre-R6 behavior: "X อยู่ไหน" where X resolves directly and has at
+# least one where-value stays on the older where route ("X อยู่ สวน"); a key
+# with no where-value still gets the R6 abstain.
+def _where_plain(state, asked):
+  r = _resolve(state, asked)
+  if r == null:
+    return false
+  for v in state["facts"][r]:
+    if _slot_match("where", v):
+      return true
+  return false
 def _nospace(s):
   out = ""
   i = 0
@@ -3766,6 +3777,9 @@ def respond(state, line):
         while len(mq) > 0 and mq[:1] == " ":
           mq = mq[1:]
     sq = _thai_slot_q(mq)
+    if sq != null and sq[1] == "where":
+      if _in(sq[0], _THAI_PRON) or _where_plain(state, sq[0]):
+        sq = null
     if sq != null:
       if not _in(sq[0], _THAI_PRON):
         return _recall_slot(state, sq[0], sq[1])
