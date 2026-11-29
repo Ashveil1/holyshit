@@ -1,0 +1,212 @@
+[
+ {
+  "id": "l2v3-01",
+  "split": "heldout3",
+  "q": "Why is the ground on Mars red?",
+  "reply": "i do not know the ground on mars red",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-02",
+  "split": "heldout3",
+  "q": "What is the atmosphere of Mars mostly made of?",
+  "reply": "i do not know the atmosphere of mars mostly made of",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-03",
+  "split": "heldout3",
+  "q": "What is the gravity on Mars?",
+  "reply": "i do not know the gravity on mars",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-04",
+  "split": "heldout3",
+  "q": "How long does the Great Wall of China stretch in total?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-05",
+  "split": "heldout3",
+  "q": "Which dynasty built the best-known sections of the Great Wall?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-06",
+  "split": "heldout3",
+  "q": "How many soldiers guarded the Great Wall of China?",
+  "reply": "i do not understand",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-07",
+  "split": "heldout3",
+  "q": "How many breeds of cat are there?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-08",
+  "split": "heldout3",
+  "q": "For how long have cats been domesticated?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-09",
+  "split": "heldout3",
+  "q": "How long is the lifespan of a cat?",
+  "reply": "i do not understand",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-10",
+  "split": "heldout3",
+  "q": "What do penguins eat?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-11",
+  "split": "heldout3",
+  "q": "What is a group of penguins sometimes called?",
+  "reply": "i do not know a group of penguins sometimes called",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-12",
+  "split": "heldout3",
+  "q": "How fast can penguins swim?",
+  "reply": "i do not understand",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-13",
+  "split": "heldout3",
+  "q": "ทุเรียนได้ชื่อว่าเป็นอะไรของผลไม้",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-14",
+  "split": "heldout3",
+  "q": "ทุเรียนโดยทั่วไปมีน้ำหนักเท่าไร",
+  "reply": "ไม่รู้จักครับ ทุเรียนโดยทั่วไปมีน้ำหนัก",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-15",
+  "split": "heldout3",
+  "q": "ทุเรียนมีแคลอรีเท่าไร",
+  "reply": "ไม่รู้จักครับ ทุเรียนมีแคลอรี",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-16",
+  "split": "heldout3",
+  "q": "จังหวัดอุบลราชธานีมีประเพณีอะไรที่ขึ้นชื่อ",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-17",
+  "split": "heldout3",
+  "q": "จังหวัดอุบลราชธานีมีพื้นที่ใหญ่เป็นอันดับที่เท่าไรของประเทศไทย",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-18",
+  "split": "heldout3",
+  "q": "กล้วยอยู่ในสกุลอะไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-19",
+  "split": "heldout3",
+  "q": "กล้วยมีวิตามินกี่ชนิด",
+  "reply": "ไม่รู้จักครับ กล้วย",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-20",
+  "split": "heldout3",
+  "q": "แม่น้ำมูลมีความยาวประมาณเท่าไร",
+  "reply": "ไม่รู้จักครับ แม่น้ำมูลมีความยาวประมาณ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-21",
+  "split": "heldout3",
+  "q": "แม่น้ำมูลไปบรรจบกับแม่น้ำโขงที่จังหวัดใด",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-22",
+  "split": "heldout3",
+  "q": "แม่น้ำมูลมีสะพานกี่แห่ง",
+  "reply": "ไม่รู้จักครับ แม่น้ำมูล",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-23",
+  "split": "heldout3",
+  "q": "How long is the wall that Chinese emperors built to protect the north of their empire?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-24",
+  "split": "heldout3",
+  "q": "Which planet is called The Red Planet?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-25",
+  "split": "heldout3",
+  "q": "Which seabirds use their flippers to swim underwater but cannot fly?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-26",
+  "split": "heldout3",
+  "q": "ผลไม้ชนิดใดได้ชื่อว่าเป็นราชาของผลไม้",
+  "reply": "จำไว้แล้วครับ ผลไม้ชนิดใดได้ชื่อว่า เป็น ราชาของผลไม้",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2v3-27",
+  "split": "heldout3",
+  "q": "แม่น้ำสายใดมีความยาวประมาณ 640 กิโลเมตร",
+  "reply": "จำไว้แล้วครับ แม่น้ำสายใด มี ความยาวประมาณ 640 กิโลเมตร",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2v3-28",
+  "split": "heldout3",
+  "q": "ประเพณีแห่เทียนพรรษาขึ้นชื่ออยู่ที่จังหวัดใด",
+  "reply": "จำไว้แล้วครับ ประเพณีแห่เทียนพรรษาขึ้นชื่อ อยู่ ที่จังหวัดใด",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2v3-29",
+  "split": "heldout3",
+  "q": "How many pet cats were there in the world in 2021?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-30",
+  "split": "heldout3",
+  "q": "พืชชนิดใดมีลำต้นเทียมและออกผลเป็นเครือ",
+  "reply": "จำไว้แล้วครับ พืชชนิดใด มี ลำต้นเทียมและออกผลเป็นเครือ",
+  "status": "MIS-TAUGHT"
+ }
+]

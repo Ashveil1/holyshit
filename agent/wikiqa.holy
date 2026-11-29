@@ -233,9 +233,11 @@ def answer(st, line):
     append(wts, w)
   # a bigram absent from every article still counts against coverage
   den = 0
+  absd = 0
   i = 0
   while i < len(uq):
     if wts[i] == 0:
+      absd = absd + 300
       den = den + 300
     else:
       den = den + wts[i]
@@ -281,7 +283,7 @@ def answer(st, line):
         bj = uj
       uj = uj + 1
     ai = ai + 1
-  if bi < 0 or braw < 400:
+  if bi < 0 or braw < 450:
     return ["abstain", str(braw)]
   a = st["arts"][bi]
   utext = a["units"][bj]
@@ -290,8 +292,8 @@ def answer(st, line):
   en = not _is_thai_heavy(qcp)
   src = "Wikipedia (" + a["lang"] + ") article '" + a["title"] + "', rev " + a["rev"]
   if en:
-    return ["answer", "According to " + src + ": " + utext + " [unverified reading, not a fact; score " + str(best) + " raw " + str(braw) + "]"]
-  return ["answer", "ตาม " + src + ": " + utext + " [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน " + str(best) + " ดิบ " + str(braw) + "]"]
+    return ["answer", "According to " + src + ": " + utext + " [unverified reading, not a fact; score " + str(best) + " raw " + str(braw) + " abs " + str(int(1000 * absd / den)) + "]"]
+  return ["answer", "ตาม " + src + ": " + utext + " [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน " + str(best) + " ดิบ " + str(braw) + " abs " + str(int(1000 * absd / den)) + "]"]
 def abstain_text(line):
   if _is_thai_heavy(_cps(line)):
     return "ไม่ทราบจากบทความที่อ่านไว้ครับ"
