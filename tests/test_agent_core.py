@@ -243,6 +243,55 @@ THAI_PRON = ["มัน", "เขา", "เธอ", "อันนี้", "อ�
 # Mirrors _THAI_QMARK in agent/core.holy: question markers that keep a
 # bare statement from being absorbed as a fact.
 THAI_QMARK = ["ไหม", "อะไร", "ไหน", "ใคร", "เท่าไร", "หรือ", "อย่างไร"]
+
+# Mirrors _THAI_FORGET_PRE / _thai_forget in agent/core.holy (R3b).
+THAI_FORGET_PRE = ["ช่วยลบเรื่องที่", "ช่วยลบเรื่อง", "ช่วยลืมเรื่องที่", "ช่วยลืมเรื่อง", "ช่วยลบ", "ช่วยลืม", "อย่าจำเรื่องที่", "อย่าจำเรื่อง", "อย่าจำ", "ไม่ต้องจำเรื่องที่", "ไม่ต้องจำเรื่อง", "ไม่ต้องจำข้อมูล", "ไม่ต้องจำ", "ลืมเรื่องที่", "ลืมเรื่อง", "ลบเรื่องที่", "ลบเรื่อง", "ลืม", "ลบ"]
+THAI_FORGET_WRAP = ["ข้อมูลที่ว่า", "ข้อมูลว่า", "ข้อมูลที่", "เรื่องที่ว่า", "เรื่องว่า", "ที่ว่า"]
+THAI_CORRECT_PRE = ["ขอแก้ไขข้อมูลเดิม", "ขอแก้ไขข้อมูล", "ขอแก้ไข", "แก้ไขข้อมูลเดิม", "แก้ไขข้อมูล", "แก้ไข"]
+THAI_CONTRAST = ["แต่เป็น", "แต่คือ", "แต่อยู่", "แต่มี"]
+
+
+def thai_forget(oracle, m):
+    for fp in THAI_FORGET_PRE:
+        if m.startswith(fp) and len(m) > len(fp):
+            rest = m[len(fp):].lstrip(" ")
+            for fw in THAI_FORGET_WRAP:
+                if rest.startswith(fw) and len(rest) > len(fw):
+                    rest = rest[len(fw):].lstrip(" ")
+            if not rest:
+                return None
+            ps = thai_prop_split(rest)
+            if ps is not None:
+                resolved = oracle._resolve(ps[0])
+                if resolved is None:
+                    return 'ไม่รู้จัก' + oracle._particle() + ' ' + ps[0]
+                prefix = ps[1] + ' '
+                kept = []
+                removed = 0
+                for v in oracle.facts[resolved]:
+                    if v.startswith(prefix):
+                        removed += 1
+                        oracle._cooc_remove(resolved, v)
+                    else:
+                        kept.append(v)
+                if removed == 0:
+                    return ('ไม่มีอะไรให้ลืม' + oracle._particle() + ' ' +
+                            resolved + ' ไม่มีข้อมูล' + ps[1])
+                if not kept:
+                    return oracle._forget(resolved)
+                oracle.facts[resolved] = kept
+                oracle._drop_rels(resolved)
+                for v in kept:
+                    oracle._learn_rel(resolved, v)
+                oracle._slog('forgot', resolved)
+                return 'ลืมแล้ว' + oracle._particle() + ' ' + resolved
+            if rest in oracle.facts:
+                return oracle._forget(rest)
+            for k in oracle.facts:
+                if rest.startswith(k + ' '):
+                    return 'ไม่เข้าใจ' + oracle._particle()
+            return oracle._forget(rest)
+    return None
 THAI_QSUF = ['เป็นญาติอะไรของผม', 'เป็นญาติอะไรของฉัน', 'เป็นอะไรกับผม',
              'เป็นอะไรกับฉัน', 'อยู่ที่ไหน', 'มีอะไรอยู่', 'มีขนสีอะไร',
              'มีสีอะไร', 'เป็นเครื่องอะไร', 'คืออะไร', 'คือใคร',
@@ -1880,6 +1929,12 @@ class Oracle:
                 tp = thai_prop_split(m[len('จำ'):])
             if tp is not None:
                 return self._thai_teach(tp[0], tp[1], tp[2])
+            fr = thai_forget(self, m)
+            if fr is not None:
+                return fr
+            cr = self._thai_correct(m)
+            if cr is not None:
+                return cr
             tq = thai_q_split(m)
             if tq is not None and tq not in THAI_PRON:
                 return self._recall(tq)
@@ -2420,6 +2475,69 @@ class Oracle:
         if cl:
             return self._claim_reply(asked, cl)
         return self._usage_reply(asked)
+
+    def _thai_shape_replace(self, resolved, word, newval):
+        prefix = word + ' '
+        kept = []
+        replaced = 0
+        placed = False
+        for v in self.facts[resolved]:
+            if v.startswith(prefix):
+                replaced += 1
+                self._cooc_remove(resolved, v)
+                if not placed:
+                    kept.append(newval)
+                    placed = True
+            else:
+                kept.append(v)
+        if replaced == 0:
+            return ('ไม่มีอะไรให้แก้' + self._particle() + ' ' + resolved +
+                    ' ไม่มีข้อมูล' + word)
+        self.facts[resolved] = kept
+        self._drop_rels(resolved)
+        for v in kept:
+            self._learn_rel(resolved, v)
+        self._cooc_add(resolved, newval)
+        self.topic = resolved
+        self._slog('taught', resolved)
+        if replaced > 1:
+            return ('แก้ไว้แล้ว' + self._particle() + ' ' + resolved + ' ' +
+                    newval + ' (แทนที่ ' + str(replaced) + ' ข้อมูล' + word + 'เดิม)')
+        return 'แก้ไว้แล้ว' + self._particle() + ' ' + resolved + ' ' + newval
+
+    def _thai_correct(self, m):
+        for cp in THAI_CORRECT_PRE:
+            if m.startswith(cp) and len(m) > len(cp):
+                rest = m[len(cp):].lstrip(' :')
+                if not rest:
+                    return 'ไม่เข้าใจ' + self._particle()
+                ps = thai_prop_split(rest)
+                if ps is None:
+                    return 'ไม่เข้าใจ' + self._particle()
+                resolved = self._resolve(ps[0])
+                if resolved is None:
+                    return ('ไม่มีอะไรให้แก้' + self._particle() +
+                            ' ไม่รู้จัก ' + ps[0])
+                return self._thai_shape_replace(resolved, ps[1], ps[1] + ' ' + ps[2])
+        for ct in THAI_CONTRAST:
+            k2 = m.find(ct)
+            if k2 > 0:
+                rel = ct[len('แต่'):]
+                pre = m[:k2]
+                obj = m[k2 + len(ct):]
+                for neg in ['ไม่ใช่', 'ไม่ได้' + rel, 'ไม่' + rel]:
+                    k1 = pre.find(neg)
+                    if k1 > 0:
+                        key = pre[:k1].rstrip(' ')
+                        obj2 = obj.lstrip(' ')
+                        if not key or not obj2:
+                            return None
+                        resolved = self._resolve(key)
+                        if resolved is None:
+                            return ('ไม่มีอะไรให้แก้' + self._particle() +
+                                    ' ไม่รู้จัก ' + key)
+                        return self._thai_shape_replace(resolved, rel, rel + ' ' + obj2)
+        return None
 
     def _forget(self, key):
         if key not in self.facts:
@@ -3282,6 +3400,36 @@ W1_SCENARIOS = [
 # R3a: Thai grammar frames (fixed-substring front door): particle
 # strip, จำไว้ว่า teach with ชื่อ-alias, unspaced question suffixes,
 # guarded bare-statement teach.
+R3B_SCENARIOS = [
+    ['จำไว้ว่าม้าชื่อลมหนาวมีสีดำ', 'ลืมเรื่องม้าชื่อลมหนาว',
+     'ม้าชื่อลมหนาวมีสีอะไร'],
+    ['จำไว้ว่าแมวชื่อมะม่วงมีสีส้ม', 'อย่าจำเรื่องที่แมวชื่อมะม่วงมีสีส้ม',
+     'แมวชื่อมะม่วงมีสีอะไร'],
+    ['จำไว้ว่าคุณกัญญาเป็นพี่สาวของฉัน', 'ขอแก้ไขข้อมูลเดิม: คุณกัญญาเป็นน้องสาวของฉัน',
+     'คุณกัญญาเป็นอะไรกับฉัน'],
+    ['จำไว้ว่าปุ๊กปิ๊กเป็นเครื่องชั่งอาหาร', 'ปุ๊กปิ๊กไม่ใช่เครื่องชั่งอาหาร แต่เป็นเครื่องจับเวลา',
+     'ปุ๊กปิ๊กคืออะไร'],
+    ['ลบเรื่องที่โดเรม่อนมีเวทมนตร์'],
+    ['จำไว้ว่าตุ่นชื่อ “เกล็ดอำพัน” อยู่ในโพรงไม้', 'ไม่ต้องจำข้อมูลที่ว่าตุ่นชื่อ “เกล็ดอำพัน” อยู่ในโพรงไม้',
+     'ตุ่นชื่อ “เกล็ดอำพัน” อยู่ที่ไหน'],
+    ['จำไว้ว่าตัวนิ่มชื่อ “เกล็ดขาว” เป็นสัตว์เลี้ยงลูกด้วยนม', 'จำไว้ว่าตัวนิ่มชื่อ “เกล็ดขาว” อยู่ในโพรงหิน',
+     'ตัวนิ่มชื่อ “เกล็ดขาว” ไม่ได้อยู่ในโพรงหิน แต่อยู่ในโพรงไม้',
+     'ตัวนิ่มชื่อ “เกล็ดขาว” อยู่ที่ไหน', 'what do you know about ตัวนิ่มชื่อ “เกล็ดขาว”'],
+    ['จำไว้ว่าคนชื่อ “กฤติน” มีเหรียญตราประจำตัวสีเงิน 1 เหรียญเท่านั้น',
+     'คนชื่อ “กฤติน” ไม่มีเหรียญตราประจำตัวสีเงิน แต่มีเหรียญตราประจำตัวสีทอง 1 เหรียญ',
+     'คนชื่อ “กฤติน” มีอะไร'],
+    ['จำไว้ว่านกฮูกอยู่ป่า', 'จำไว้ว่านกฮูกคือนก', 'ขอแก้ไข: นกฮูกอยู่สวน',
+     'นกฮูกอยู่ที่ไหน', 'what do you know about นกฮูก'],
+    ['จำไว้ว่าคนชื่อ “นาริน” อยู่ที่หอพักสายหมอก',
+     'จำไว้ว่าคนชื่อ “นาริน” มีกล่องใส่แผนที่ 1 ใบเท่านั้น',
+     'อย่าจำข้อมูลที่ว่าคนชื่อ “นาริน” มีกล่องใส่แผนที่ 1 ใบเท่านั้น',
+     'คนชื่อ “นาริน” อยู่ที่ไหน', 'คนชื่อ “นาริน” มีอะไร'],
+    ['จำไว้ว่าคนชื่อ “นาริน” อยู่ที่หอพักสายหมอก',
+     'อย่าจำข้อมูลที่ว่าคนชื่อ “นาริน” อายุ 28 ปี',
+     'คนชื่อ “นาริน” อยู่ที่ไหน'],
+    ['จำไว้ว่านกฮูกอยู่ป่า', 'ลืมเรื่องที่นกฮูกมีปีก',
+     'นกฮูกอยู่ที่ไหน'],
+]
 R3A_SCENARIOS = [
     ['จำไว้ว่าคุณวันเพ็ญเป็นป้าของผมครับ', 'คุณวันเพ็ญเป็นอะไรกับผมครับ'],
     ['จำไว้ว่านกแก้วชื่อปิ่นโตมีสีเขียว', 'นกแก้วชื่อปิ่นโตมีสีอะไร',
@@ -3298,7 +3446,8 @@ R3A_SCENARIOS = [
 for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
-            R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS):
+            R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
+            R3B_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))
