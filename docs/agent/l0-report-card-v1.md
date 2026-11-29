@@ -1,7 +1,7 @@
 # L0 report card v1
 
 Label: AI-authored / not human-validated. Baseline before any L1 work; three separate tracks, never one blended score.
-Binary: 1bc9d3c216cf6318
+Binary: 978a8949e840113d
 
 ## 1. Mechanics (sentence to triple, triple + polarity)
 
@@ -25,17 +25,17 @@ Misses in mechanics-heldout-v2 (harder) (gold triples not produced):
 
 ## 2. Understanding (frozen Thai eval, class match from reply opening)
 
-Build: r6. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.
+Build: r7. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-parse = a parsed reply of the wrong class (incl. answering when it should abstain). Class match does NOT prove the content is right.
 
 | category | turns | parse rate | class match | unparsed | honest abstain miss | wrong answer | wrong class |
 |---|---|---|---|---|---|---|---|
-| ALL | 90 | 0.944 | 75 | 5 | 4 | 0 | 6 |
-| ambiguity | 8 | 0.875 | 3 | 1 | 0 | 0 | 4 |
+| ALL | 90 | 0.967 | 79 | 3 | 4 | 0 | 4 |
+| ambiguity | 8 | 0.875 | 5 | 1 | 0 | 0 | 2 |
 | contradiction | 10 | 1.0 | 10 | 0 | 0 | 0 | 0 |
 | correction | 16 | 0.938 | 12 | 1 | 2 | 0 | 1 |
 | forget | 23 | 1.0 | 23 | 0 | 0 | 0 | 0 |
-| recall | 10 | 0.9 | 7 | 1 | 2 | 0 | 0 |
-| teach | 15 | 0.867 | 13 | 2 | 0 | 0 | 0 |
+| recall | 10 | 1.0 | 8 | 0 | 2 | 0 | 0 |
+| teach | 15 | 0.933 | 14 | 1 | 0 | 0 | 0 |
 | unknown | 8 | 1.0 | 7 | 0 | 0 | 0 | 1 |
 
 ## 3. Knowledge (Thai QA, answer / wrong / abstain)
@@ -44,7 +44,7 @@ Build: r6. Parse rate = turns not answered "ไม่เข้าใจ". Wrong-
 |---|---|---|---|---|---|---|
 | v1 / dev | 9 | 6 | 3 | 0 | 0 | 0 |
 | v1 / heldout | 11 | 10 | 1 | 0 | 0 | 0 |
-| v2 (harder) / dev | 7 | 6 | 0 | 0 | 0 | 1 |
+| v2 (harder) / dev | 7 | 6 | 0 | 0 | 1 | 0 |
 | v2 (harder) / heldout | 17 | 13 | 2 | 0 | 2 | 0 |
 
 Small n (28 scenarios, doc-level split by sha256 parity). Treat as a smoke baseline, not a benchmark.
