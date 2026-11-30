@@ -45,6 +45,14 @@ def main(bars_path, out_json):
         res.append(row)
         print(row["cfg"], "n", row["x1"].get("n"), "meanR/1000 @0x,1x,2x,3x:", [row["x%d" % m].get("mean_r_pm") for m in (0, 1, 2, 3)],
               "folds+", row["folds"], "null50/97.5", means[100], means[194], "beats_null", row["beats_null"])
+    print("\nWIN RATE TABLE (dev 2022-2023 only; win = net R>0 after costs; R in permille of initial risk)")
+    print("cfg                 costs   n    win%   PF    avgWinR avgLossR meanR")
+    for x in res:
+        c = x["cfg"]
+        for m in (0, 1, 2):
+            s_ = x["x%d" % m]; pf = s_["pf_x1000"]
+            print("N%d %-4s TP%.1fR     %dx  %5d  %5.1f  %s  %+6.2f  %+6.2f  %+6.3f" % (c["n"], c["mode"], c["r_tenths"] / 10, m, s_["n"], s_["win_pct10"] / 10,
+                  ("%.2f" % (pf / 1000)) if pf else " n/a", s_["avg_win_r_pm"] / 1000, s_["avg_loss_r_pm"] / 1000, s_["mean_r_pm"] / 1000))
     json.dump({"prereg_sha256": prehash, "bars_sha256": P["data"]["bars_sha256"], "dev_bars": len(dev), "results": res}, open(out_json, "w"), indent=1)
 
 if __name__ == "__main__":

@@ -70,7 +70,9 @@ def stats(trades):
     eq = 0; peak = 0; dd = 0
     for x in r:
         eq += x; peak = max(peak, eq); dd = max(dd, peak - eq)
-    return {"n": n, "mean_r_pm": sum(r) // n, "win_pct10": wins * 1000 // n, "pf_x1000": (gp * 1000 // gl) if gl else None,
+    nl = sum(1 for x in r if x <= 0)
+    return {"avg_win_r_pm": (gp // wins) if wins else 0, "avg_loss_r_pm": (-gl // nl) if nl else 0,
+            "n": n, "mean_r_pm": sum(r) // n, "win_pct10": wins * 1000 // n, "pf_x1000": (gp * 1000 // gl) if gl else None,
             "max_dd_r_pm": dd, "sl": sum(t["why"] == "sl" for t in trades), "tp": sum(t["why"] == "tp" for t in trades),
             "time": sum(t["why"] == "time" for t in trades)}
 
