@@ -1,0 +1,32 @@
+{
+ "symbol": "XAUUSD",
+ "bars": 203844,
+ "first_t": 1641164400,
+ "last_t": 1735682100,
+ "bad_rows": 0,
+ "agg": {
+  "dropped_sparse_buckets": 11,
+  "dup": 180,
+  "out_of_order": 0
+ },
+ "gaps_over_1h": 1321,
+ "sources": [
+  {
+   "file": "DAT_ASCII_XAUUSD_M1_2022.csv",
+   "sha256": "bf411f17611f5c8fa59b8a62baca8e63c095902c5720567346e7b4ae134c3390",
+   "rows": 354628
+  },
+  {
+   "file": "DAT_ASCII_XAUUSD_M1_2023.csv",
+   "sha256": "74c909dc3140b2de4eccfbc57d1db9bbe9aa729afacfa4ce6446949c1f45224c",
+   "rows": 308812
+  },
+  {
+   "file": "DAT_ASCII_XAUUSD_M1_2024.csv",
+   "sha256": "03dec44d8965c88eeba54e8ef5d13e31f28deca6f01fa727f9db55641bee5480",
+   "rows": 355652
+  }
+ ],
+ "bars_sha256": "b954894259182a47cfcae80f6fc820fae9e05d294935c3d748d6b578f4f200cb",
+ "note": "single free feed, bid only, spread modeled; personal research only; data not committed"
+}
