@@ -1,0 +1,36 @@
+dev bars 132714 prereg ce10e6f0c0cd
+{'n': 3, 'mode': 'cont', 'r_tenths': 10} n 3909 meanR/1000 @0x,1x,2x,3x: [-22, -133, -222, -311] folds+ {'n': 9, 'pos': 0} null50/97.5 -117 -96 beats_null False
+{'n': 3, 'mode': 'cont', 'r_tenths': 20} n 3432 meanR/1000 @0x,1x,2x,3x: [-49, -156, -237, -349] folds+ {'n': 9, 'pos': 0} null50/97.5 -116 -83 beats_null False
+{'n': 3, 'mode': 'fade', 'r_tenths': 10} n 5816 meanR/1000 @0x,1x,2x,3x: [-435, -670, -793, -863] folds+ {'n': 9, 'pos': 0} null50/97.5 -514 -498 beats_null False
+{'n': 3, 'mode': 'fade', 'r_tenths': 20} n 5636 meanR/1000 @0x,1x,2x,3x: [-287, -635, -790, -858] folds+ {'n': 9, 'pos': 0} null50/97.5 -495 -465 beats_null False
+{'n': 5, 'mode': 'cont', 'r_tenths': 10} n 3007 meanR/1000 @0x,1x,2x,3x: [-25, -131, -206, -278] folds+ {'n': 9, 'pos': 0} null50/97.5 -98 -71 beats_null False
+{'n': 5, 'mode': 'cont', 'r_tenths': 20} n 2719 meanR/1000 @0x,1x,2x,3x: [-53, -164, -241, -316] folds+ {'n': 9, 'pos': 0} null50/97.5 -100 -71 beats_null False
+{'n': 5, 'mode': 'fade', 'r_tenths': 10} n 3981 meanR/1000 @0x,1x,2x,3x: [-435, -648, -763, -847] folds+ {'n': 9, 'pos': 0} null50/97.5 -507 -485 beats_null False
+{'n': 5, 'mode': 'fade', 'r_tenths': 20} n 3890 meanR/1000 @0x,1x,2x,3x: [-286, -612, -771, -851] folds+ {'n': 9, 'pos': 0} null50/97.5 -486 -465 beats_null False
+
+WIN RATE TABLE (dev 2022-2023 only; win = net R>0 after costs; R in permille of initial risk)
+cfg                 costs   n    win%   PF    avgWinR avgLossR meanR
+N3 cont TP1.0R     0x   3951   48.8  0.95   +0.87   -0.88  -0.022
+N3 cont TP1.0R     1x   3909   43.7  0.74   +0.85   -0.90  -0.133
+N3 cont TP1.0R     2x   3861   39.7  0.60   +0.83   -0.92  -0.222
+N3 cont TP2.0R     0x   3423   38.2  0.91   +1.32   -0.90  -0.049
+N3 cont TP2.0R     1x   3432   35.1  0.73   +1.23   -0.91  -0.156
+N3 cont TP2.0R     2x   3432   32.8  0.62   +1.16   -0.92  -0.237
+N3 fade TP1.0R     0x   8333   28.2  0.39   +1.00   -1.00  -0.435
+N3 fade TP1.0R     1x   5816   20.6  0.23   +1.00   -1.10  -0.670
+N3 fade TP1.0R     2x   4805   15.5  0.16   +1.00   -1.12  -0.793
+N3 fade TP2.0R     0x   8125   23.8  0.62   +1.99   -1.00  -0.287
+N3 fade TP2.0R     1x   5636   15.1  0.32   +1.98   -1.10  -0.635
+N3 fade TP2.0R     2x   4675   10.7  0.21   +1.96   -1.12  -0.790
+N5 cont TP1.0R     0x   3028   48.9  0.94   +0.81   -0.83  -0.025
+N5 cont TP1.0R     1x   3007   43.6  0.73   +0.79   -0.85  -0.131
+N5 cont TP1.0R     2x   2971   40.0  0.60   +0.77   -0.86  -0.206
+N5 cont TP2.0R     0x   2696   40.5  0.90   +1.11   -0.84  -0.053
+N5 cont TP2.0R     1x   2719   36.1  0.70   +1.06   -0.86  -0.164
+N5 cont TP2.0R     2x   2735   33.8  0.58   +0.99   -0.87  -0.241
+N5 fade TP1.0R     0x   5594   28.2  0.39   +1.00   -1.00  -0.435
+N5 fade TP1.0R     1x   3981   21.6  0.25   +1.00   -1.10  -0.648
+N5 fade TP1.0R     2x   3322   16.8  0.18   +1.00   -1.12  -0.763
+N5 fade TP2.0R     0x   5501   23.8  0.62   +1.99   -1.00  -0.286
+N5 fade TP2.0R     1x   3890   15.8  0.34   +1.98   -1.10  -0.612
+N5 fade TP2.0R     2x   3246   11.2  0.22   +1.97   -1.12  -0.771
