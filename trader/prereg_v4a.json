@@ -1,0 +1,23 @@
+{
+ "experiment": "xauusd-m5-hiwin-v4a",
+ "label": "AI-authored / not human-validated",
+ "why": "Owner asked for win rate >= 80%. A high win rate is easy to build (tiny take-profit, wide stop) and means little alone, because a few large losses can erase many small wins. This experiment tests whether a high win rate can coexist with positive net expectancy after costs, out of sample, with the tail risk shown.",
+ "horizon": "ONE pre-registered horizon: max_hold 144 M5 bars (12h), as v3.",
+ "systems": {"bos": {"n": 5, "mode": "cont"}, "fvg": {"k_tenths": 10}, "sweep": {"n": 5}, "ob": {"n": 5, "k_tenths": 10}},
+ "floors": [["atr10", 40], ["atr10", 80]],
+ "r_tenths": [3, 5],
+ "exit_note": "TP = 0.3R or 0.5R of the (floor-widened) stop distance; stop = max(structural, floor x ATR14). Time exit at 12h at the bar close.",
+ "data": {"symbol": "XAUUSD", "tf_s": 300, "side": "bid", "bars_sha256": "b954894259182a47cfcae80f6fc820fae9e05d294935c3d748d6b578f4f200cb"},
+ "split": {"dev_end_unix": 1704067200, "holdout": "2024-01-01..end, NOT read; opened once, for one frozen finalist, only if the success gate passes on dev"},
+ "trial_count_this_experiment": 16, "trial_count_cumulative_N": 48,
+ "costs_mills": {"spread": 250, "slip_per_fill": 50, "stress_mult": [1, 2, 3]},
+ "success_gate_ALL_required": {
+  "win_rate_pct_min_at_1x": 80,
+  "net_expectancy_at_1x_gt_zero": true,
+  "ci": "block bootstrap (block 5, 4000 reps, seed 12345) lower tail 0.1% (about 0.05/48/2) on net mean R at 1x must be > 0",
+  "beats_null": "net mean R at 1x above the 97.5th percentile of 200 random-entry runs with the same exits and stop distances",
+  "folds": "mean R at 1x positive in at least 70% of dev calendar quarters (quarters with >= 5 trades)",
+  "min_trades": 300
+ },
+ "tail_reporting": "for every config at 0x/1x/2x: win rate, n, PF, avg win R, avg loss R, mean R, max consecutive losses, max drawdown (R), worst single loss R, sum of the 5 worst losses as % of total losses"
+}
