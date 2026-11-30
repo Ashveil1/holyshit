@@ -28,4 +28,6 @@ Laya 0.5 v12 (frozen 0.8B reader features + logistic heads, NOT a gradient fine-
 
 Trend v13 (new family, ETF time-series momentum, weekly, risk-scaled, 2001-2020 dev): S1 12-1 and S2 1/3/12m both net Sharpe 0.41 at 1x (long-only 0.42); fail 2 of 7 gates. v13b (same frozen rules on FRED-built instruments 1988-2020): S2 net Sharpe 0.71 (7/7 gates, but long-only is 0.76, alpha +1.9%/yr, beta 0.21), S1 0.47 (6/7). N=113. Holdout still sealed.
 
+Holdout v13h (one shot, frozen S2, 2021-2026): ETF primary net Sharpe -0.22 (0/4 gates), FRED secondary +0.29 (not significant). Not confirmed. Holdout spent. N=114. The dev pass in v13b (1988-2020) did not carry into 2021+.
+
 Not done: PatchTST, Elliott waves 4/5, full Gann, TFEX. Verdicts: trader/ledger/ledger.jsonl.
