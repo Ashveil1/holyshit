@@ -308,6 +308,62 @@ def thai_q_split(m):
     return None
 
 
+THAI_SLOTSUF = [('ทำอะไรเป็นประจำ', 'habit'), ('เป็นอะไรกับผม', 'kin'),
+                ('เป็นอะไรกับฉัน', 'kin'), ('เป็นคนชาติอะไร', 'nat'),
+                ('มีรสชาติอะไร', 'taste'), ('ทำอาชีพอะไร', 'job'),
+                ('ทำงานอะไร', 'job'), ('ใหญ่แค่ไหน', 'size'),
+                ('อยู่ที่ไหน', 'where'), ('มีขนสีอะไร', 'color'),
+                ('มีสีอะไร', 'color'), ('มีรสอะไร', 'taste'),
+                ('อยู่ไหน', 'where'), ('สีอะไร', 'color'),
+                ('รสอะไร', 'taste'), ('มีอะไร', 'has')]
+THAI_SLOTLABEL = {'habit': 'กิจวัตร', 'kin': 'ญาติ', 'nat': 'ชาติ',
+                  'taste': 'รส', 'job': 'อาชีพ', 'size': 'ขนาด',
+                  'where': 'ที่อยู่', 'color': 'สี', 'has': 'ส่วนประกอบ',
+                  'kind': 'ประเภท'}
+
+
+def thai_slot_q(m):
+    k = m.find('เป็นญาติอะไร')
+    if k > 0:
+        return (m[:k].rstrip(' '), 'kin')
+    sf = 'ประเภทไหน'
+    if len(m) > len(sf) and m.endswith(sf):
+        k = m.find('เป็น')
+        if k > 0:
+            return (m[:k].rstrip(' '), 'kind')
+        return None
+    for sf, slot in THAI_SLOTSUF:
+        if len(m) > len(sf) and m.endswith(sf):
+            subj = m[:-len(sf)].rstrip(' ')
+            if subj:
+                return (subj, slot)
+    return None
+
+
+def slot_match(slot, v):
+    if slot == 'where':
+        return v.startswith('อยู่')
+    if slot == 'kind':
+        return v.startswith('เป็น')
+    if slot == 'has':
+        return v.startswith('มี')
+    if slot == 'color':
+        return 'สี' in v
+    if slot == 'taste':
+        return 'รส' in v
+    if slot == 'size':
+        return 'ใหญ่' in v or 'เล็ก' in v or 'ขนาด' in v
+    if slot == 'job':
+        return 'อาชีพ' in v or 'ทำงาน' in v
+    if slot == 'kin':
+        return 'ของผม' in v or 'ของฉัน' in v or 'ญาติ' in v
+    if slot == 'nat':
+        return 'ชาติ' in v
+    if slot == 'habit':
+        return 'ประจำ' in v
+    return False
+
+
 def thai_line(s):
     if not nonascii(s):
         return False
@@ -2315,6 +2371,23 @@ class Oracle:
             for dp in THAI_DISC_PRE:
                 if mq.startswith(dp) and len(mq) > len(dp):
                     mq = mq[len(dp):].lstrip(' ')
+            sq = thai_slot_q(mq)
+            if sq is not None and sq[1] == "where":
+                # pinned pre-R6 behavior: pronoun subjects and directly
+                # resolved keys with a where-value stay on the older route
+                if sq[0] in THAI_PRON:
+                    sq = None
+                else:
+                    r0 = self._resolve(sq[0])
+                    if r0 is not None and any(slot_match("where", v) for v in self.facts[r0]):
+                        sq = None
+            if sq is not None:
+                if sq[0] not in THAI_PRON:
+                    return self._recall_slot(sq[0], sq[1])
+                if self._resolve(sq[0]) is None:
+                    t2 = self.topic
+                    if t2 is not None and t2 in self.facts:
+                        return self._recall_slot(t2, sq[1])
             tq = thai_q_split(mq)
             if tq is not None:
                 if tq not in THAI_PRON:
@@ -2625,7 +2698,8 @@ class Oracle:
                     (' ' not in bs[0] or bs[0] in self.facts) and ':' not in bs[0] and
                     bs[0] not in THAI_PRON and 'ไม่' not in bs[0] and
                     'อย่า' not in bs[0] and 'ลบ' not in bs[0] and
-                    not any(qm in bs[2] for qm in THAI_QMARK)):
+                    not any(qm in bs[2] for qm in THAI_QMARK) and
+                    not any(qm in bs[0] for qm in THAI_QMARK)):
                 return self._thai_teach(bs[0], bs[1], bs[2])
             return 'ไม่เข้าใจ' + self._particle()
         return 'i do not understand'
@@ -2841,6 +2915,32 @@ class Oracle:
         if not plain:
             return ' ' + join_th(relv)
         return ' คือ ' + join_th(plain) + ' และ ' + join_th(relv)
+
+    def _resolve_th(self, asked):
+        r = self._resolve(asked)
+        if r is not None:
+            return r
+        ns = asked.replace(' ', '')
+        for k in self.facts:
+            if k.replace(' ', '') == ns:
+                return k
+        return None
+
+    def _recall_slot(self, asked, slot):
+        key = self._resolve_th(asked)
+        if key is None:
+            return self._recall(asked)
+        self.topic = key
+        self._slog('asked', key)
+        hits = [v for v in self.facts[key] if slot_match(slot, v)]
+        if not hits:
+            return ('ไม่รู้จัก' + self._particle() + ' ' + key + ' ในเรื่อง' +
+                    THAI_SLOTLABEL[slot] + ' (ยังไม่เคยถูกสอน)')
+        cft = ''
+        if (key in self.fmeta and self.fmeta[key]['status'] == 'conflicted' and
+                len(self._fm_vals(key)) > 1):
+            cft = ' (แหล่งข้อมูลขัดกัน)'
+        return 'รู้' + self._particle() + ' ' + key + self._values_glue_th(hits) + cft
 
     def _recall(self, asked):
         key = self._resolve(asked)
@@ -3917,6 +4017,35 @@ R5_SCENARIOS = [
     ['จำไว้ว่าพลับพลาเป็นของที่ระลึก', 'จำไว้ว่าพลับพลามีสายสะพายหนึ่งเส้น',
      'พลับพลามีสีดำ', 'ใช่'],
 ]
+R6_SCENARIOS = [
+    # slot-aware answers: only the asked slot; known key, no such slot abstains
+    ['จำไว้ว่าแมวชื่อมะม่วงมีสีส้ม', 'จำไว้ว่าแมวชื่อมะม่วงอยู่ที่ครัว',
+     'แมวชื่อมะม่วงอยู่ที่ไหน', 'แมวชื่อมะม่วงมีสีอะไร',
+     'แมวชื่อมะม่วงมีรสอะไร', 'แมวชื่อมะม่วงเป็นสัตว์ประเภทไหน',
+     'มันมีรสอะไร', 'แล้วมันอยู่ที่ไหน', 'แมวชื่อมะม่วงมีอะไร'],
+    # kind, taste, job, nationality, habit, size slots
+    ['จำไว้ว่าขนมต้มชื่อ “ใบมะลิ” เป็นขนมแป้งนึ่ง',
+     'ขนมต้มชื่อ “ใบมะลิ” เป็นขนมประเภทไหน',
+     'ขนมต้มชื่อ “ใบมะลิ” ทำอาชีพอะไร',
+     'ขนมต้มชื่อ “ใบมะลิ” มีขนาดใหญ่แค่ไหน',
+     'มันเป็นขนมประเภทไหน', 'คุณสมหมายเป็นคนชาติอะไรคะ',
+     'กวางชื่อ “ปลายฟ้า” ทำอะไรเป็นประจำครับ'],
+    # same-named keys: the bare-name wh-question clarifies
+    ['จำไว้ว่าซุปใบเตยของร้านครัวบัวแก้วเป็นอาหารเรียกน้ำย่อย',
+     'จำไว้ว่าซุปใบเตยของร้านเตาไฟป้าอบเป็นอาหารจานหลัก',
+     'ซุปใบเตยเป็นอาหารประเภทไหน', 'ข้อแรก'],
+    # spaced teach, unspaced ask; spaced ask of unspaced key
+    ['จำไว้ว่าลุง วัน อยู่ที่ตลาด', 'ลุงวันอยู่ที่ไหน', 'ลุง วัน อยู่ที่ไหน'],
+    ['จำไว้ว่าป้าแดงอยู่ที่ตลาด', 'ป้า แดง อยู่ที่ไหน'],
+    # kin slot; questions are never taught as facts
+    ['จำไว้ว่าลุงเสนอยู่ที่ตลาด', 'ลุงเสนเป็นอะไรกับผม',
+     'ใครเป็นน้าของผม', 'ใครเป็นน้าของผม', 'ใครเป็นน้าของผม'],
+    # forget is fact-scoped; the asked slot answers from what is left
+    ['จำไว้ว่าผัดกะเพราเด็กวัดอยู่ที่ตู้กับข้าว',
+     'จำไว้ว่าผัดกะเพราเด็กวัดเป็นอาหารมื้อเย็น',
+     'ลืมเรื่องที่ผัดกะเพราเด็กวัดเป็นอาหารมื้อเย็น',
+     'ผัดกะเพราเด็กวัดอยู่ที่ไหน', 'มันเป็นอาหารประเภทไหน'],
+]
 W2_SCENARIOS = [
     # promote opens a generation; rollback restores the empty store
     ['read s1: a crow is a bird', 'approve cl-1', 'what is a crow',
@@ -3963,7 +4092,7 @@ for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
             R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
-            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS):
+            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))

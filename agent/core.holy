@@ -3297,6 +3297,97 @@ def _mean_reply(state, x, sep):
 # change, no topic change, no log entry, no pending state.
 _THAI_DISC_PRE = ["แล้วก็", "แล้ว", "ส่วน"]
 _THAI_PRON = ["มัน", "เขา", "เธอ", "อันนี้", "อันนั้น", "ตัวนี้", "ตัวนั้น", "ตัว นี้", "ตัว นั้น", "คนนี้", "คนนั้น", "คน นี้", "คน นั้น", "ที่นี่", "ที่นั่น", "ที่ นี่", "ที่ นั่น", "นี่", "นั่น", "โน่น"]
+# R6 slot-aware Thai questions. A wh-suffix names the asked SLOT; the
+# reply is built only from facts of that slot, and a known key with no
+# fact in the slot abstains instead of echoing unrelated facts. Frames
+# are fixed substrings, longest first (no segmentation needed).
+_THAI_SLOTSUF = [["ทำอะไรเป็นประจำ", "habit"], ["เป็นอะไรกับผม", "kin"], ["เป็นอะไรกับฉัน", "kin"], ["เป็นคนชาติอะไร", "nat"], ["มีรสชาติอะไร", "taste"], ["ทำอาชีพอะไร", "job"], ["ทำงานอะไร", "job"], ["ใหญ่แค่ไหน", "size"], ["อยู่ที่ไหน", "where"], ["มีขนสีอะไร", "color"], ["มีสีอะไร", "color"], ["มีรสอะไร", "taste"], ["อยู่ไหน", "where"], ["สีอะไร", "color"], ["รสอะไร", "taste"], ["มีอะไร", "has"]]
+_THAI_SLOTLABEL = {"habit": "กิจวัตร", "kin": "ญาติ", "nat": "ชาติ", "taste": "รส", "job": "อาชีพ", "size": "ขนาด", "where": "ที่อยู่", "color": "สี", "has": "ส่วนประกอบ", "kind": "ประเภท"}
+def _thai_slot_q(m):
+  k = find(m, "เป็นญาติอะไร")
+  if k > 0:
+    return [_rtrim_sp(m[:k]), "kin"]
+  sf = "ประเภทไหน"
+  L = len(m) - len(sf)
+  if L > 0 and m[L:] == sf:
+    k = find(m, "เป็น")
+    if k > 0:
+      return [_rtrim_sp(m[:k]), "kind"]
+    return null
+  for e in _THAI_SLOTSUF:
+    sf = e[0]
+    L = len(m) - len(sf)
+    if L > 0 and m[L:] == sf:
+      subj = _rtrim_sp(m[:L])
+      if len(subj) > 0:
+        return [subj, e[1]]
+  return null
+def _slot_match(slot, v):
+  if slot == "where":
+    return find(v, "อยู่") == 0
+  if slot == "kind":
+    return find(v, "เป็น") == 0
+  if slot == "has":
+    return find(v, "มี") == 0
+  if slot == "color":
+    return find(v, "สี") >= 0
+  if slot == "taste":
+    return find(v, "รส") >= 0
+  if slot == "size":
+    return find(v, "ใหญ่") >= 0 or find(v, "เล็ก") >= 0 or find(v, "ขนาด") >= 0
+  if slot == "job":
+    return find(v, "อาชีพ") >= 0 or find(v, "ทำงาน") >= 0
+  if slot == "kin":
+    return find(v, "ของผม") >= 0 or find(v, "ของฉัน") >= 0 or find(v, "ญาติ") >= 0
+  if slot == "nat":
+    return find(v, "ชาติ") >= 0
+  if slot == "habit":
+    return find(v, "ประจำ") >= 0
+  return false
+# Pinned pre-R6 behavior: "X อยู่ไหน" where X resolves directly and has at
+# least one where-value stays on the older where route ("X อยู่ สวน"); a key
+# with no where-value still gets the R6 abstain.
+def _where_plain(state, asked):
+  r = _resolve(state, asked)
+  if r == null:
+    return false
+  for v in state["facts"][r]:
+    if _slot_match("where", v):
+      return true
+  return false
+def _nospace(s):
+  out = ""
+  i = 0
+  while i < len(s):
+    if s[i] != " ":
+      out = out + s[i]
+    i = i + 1
+  return out
+def _resolve_th(state, asked):
+  r = _resolve(state, asked)
+  if r != null:
+    return r
+  ns = _nospace(asked)
+  for k in state["facts"]:
+    if _nospace(k) == ns:
+      return k
+  return null
+def _recall_slot(state, asked, slot):
+  key = _resolve_th(state, asked)
+  if key == null:
+    return _recall(state, asked)
+  state["topic"] = key
+  _slog(state, "asked", key)
+  hits = []
+  for v in state["facts"][key]:
+    if _slot_match(slot, v):
+      append(hits, v)
+  if len(hits) == 0:
+    return "ไม่รู้จัก" + _particle(state) + " " + key + " ในเรื่อง" + _THAI_SLOTLABEL[slot] + " (ยังไม่เคยถูกสอน)"
+  cft = ""
+  if key in state["fmeta"] and state["fmeta"][key]["status"] == "conflicted" and len(_fm_vals(state, key)) > 1:
+    cft = " (แหล่งข้อมูลขัดกัน)"
+  return "รู้" + _particle(state) + " " + key + _values_glue_th(hits) + cft
 def _pron_subject(m, qmark):
   for suf in [" อยู่ไหน", " คืออะไร", " หมายความว่าอะไร"]:
     k = find(m, suf)
@@ -3685,6 +3776,17 @@ def respond(state, line):
         mq = mq[len(dp):]
         while len(mq) > 0 and mq[:1] == " ":
           mq = mq[1:]
+    sq = _thai_slot_q(mq)
+    if sq != null and sq[1] == "where":
+      if _in(sq[0], _THAI_PRON) or _where_plain(state, sq[0]):
+        sq = null
+    if sq != null:
+      if not _in(sq[0], _THAI_PRON):
+        return _recall_slot(state, sq[0], sq[1])
+      if _resolve(state, sq[0]) == null:
+        t2 = state["topic"]
+        if t2 != null and _has(state, t2):
+          return _recall_slot(state, t2, sq[1])
     tq = _thai_q_split(mq)
     if tq != null:
       if not _in(tq, _THAI_PRON):
@@ -4029,7 +4131,7 @@ def respond(state, line):
     return "ok, " + phrase + means_p + target
   if state["lang"] == "th":
     bs = _thai_prop_split(m)
-    if bs != null and len(bs[0]) <= len(_THAI_KEY_CAP) and (find(bs[0], " ") < 0 or _has(state, bs[0])) and find(bs[0], ":") < 0 and not _in(bs[0], _THAI_PRON) and find(bs[0], "ไม่") < 0 and find(bs[0], "อย่า") < 0 and find(bs[0], "ลบ") < 0 and not _thai_q_obj(bs[2]):
+    if bs != null and len(bs[0]) <= len(_THAI_KEY_CAP) and (find(bs[0], " ") < 0 or _has(state, bs[0])) and find(bs[0], ":") < 0 and not _in(bs[0], _THAI_PRON) and find(bs[0], "ไม่") < 0 and find(bs[0], "อย่า") < 0 and find(bs[0], "ลบ") < 0 and not _thai_q_obj(bs[2]) and not _thai_q_obj(bs[0]):
       return _thai_teach(state, bs[0], bs[1], bs[2])
     return "ไม่เข้าใจ" + _particle(state)
   return "i do not understand"
