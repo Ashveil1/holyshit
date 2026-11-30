@@ -1,0 +1,15 @@
+dev bars 132714 samples 22078 prereg 0ece321a6e74 label base rate long/short 0.418 0.413
+test folds 7
+always_long n 4134 meanR pm 0x/1x/1.5x/2x/3x [-19, -110, -154, -183, -251] win% 44.7
+momentum n 4284 meanR pm 0x/1x/1.5x/2x/3x [-21, -106, -148, -194, -270] win% 45.2
+reversion n 4290 meanR pm 0x/1x/1.5x/2x/3x [-3, -104, -154, -197, -289] win% 45.7
+dev bars 132714 samples 22078 prereg 0ece321a6e74 label base rate long/short 0.418 0.413
+test folds 7
+logistic n 144 meanR pm 0x/1x/1.5x/2x/3x [-28, -164, -234, -318, -434] win% 42.3 ci (-434, 151) folds+ 0 / 1
+logistic random null {'p50': -91, 'p97.5': 61}
+logistic shuffled null {'reps': 20, 'max': 7, 'median': -106, 'all': [-22, -146, -106, -67, -137, -204, -165, 0, -99, -75, -57, -106, -106, -59, 7, -130, -192, -165, -154, -163]}
+dev bars 132714 samples 22078 prereg 0ece321a6e74 label base rate long/short 0.418 0.413
+test folds 7
+lightgbm n 180 meanR pm 0x/1x/1.5x/2x/3x [103, 18, -39, -60, -166] win% 52.2 ci (-219, 254) folds+ 1 / 2
+lightgbm random null {'p50': -99, 'p97.5': 37}
+lightgbm shuffled null {'reps': 10, 'max': 0, 'median': -97, 'all': [-126, 0, -119, -56, -124, -130, -97, -144, -79, -64]}
