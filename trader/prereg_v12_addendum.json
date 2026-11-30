@@ -1,0 +1,25 @@
+{
+ "experiment": "xauusd-m5-laya05-features-v12",
+ "kind": "addendum to prereg_v12.json, written after a GPT + Claude design consult and BEFORE any scored Laya run (only the LightGBM hourly baseline had been scored)",
+ "advice_status": "GPT and Claude advice is a suggestion only; nothing below changes a gate",
+ "gates_changed": false,
+ "trial_count_changed": false,
+ "added_informational_reports_not_gates": [
+  "per-fold and pooled AUC and log-loss of each head against the base-rate log-loss (before any cutoff), computed by a separate post-hoc script",
+  "overlap disclosure: number of trades, non-overlapping 48-bar blocks touched, max simultaneous positions"
+ ],
+ "controls_suggested_but_NOT_run_in_v12": [
+  "shuffled-history text control for variant B",
+  "randomly initialised reader of the same architecture",
+  "PCA / random-projection readout of the raw 19 features at the same dimension",
+  "time-series embedding comparators (Chronos, TimesFM, MiniRocket)",
+  "layer and pooling sweep (v12 uses the single layer and pooling already fixed in extract.py; no sweep, so no extra trials)",
+  "chart-image variant (feature path unverified)"
+ ],
+ "known_limits_disclosed": [
+  "hourly samples with 4h labels overlap about 75 percent; the n>=300 gate counts trades, not independent trades",
+  "logistic head on about 1k-dim features at C=1 is weakly regularised",
+  "reader pretraining may include gold history; text carries no dates"
+ ],
+ "label": "AI-authored / not human-validated"
+}
