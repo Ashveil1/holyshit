@@ -1,0 +1,146 @@
+{
+ "prereg_sha256": "0ece321a6e742684acf59988ffd009527c6a8e1c63ee9beded5f110e8f6b01c7",
+ "bars_sha256": "b954894259182a47cfcae80f6fc820fae9e05d294935c3d748d6b578f4f200cb",
+ "dev_bars": 132714,
+ "logistic": {
+  "folds": [
+   {
+    "q": 210,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 211,
+    "n": 144,
+    "meanR_pm": -164,
+    "sel_q": 0.1,
+    "val_meanR_pm": 117,
+    "lo": 40406,
+    "hi": 58361
+   },
+   {
+    "q": 212,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 213,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 214,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 215,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 216,
+    "n": 0,
+    "note": "no-trade"
+   }
+  ],
+  "x0": {
+   "avg_win_r_pm": 1000,
+   "avg_loss_r_pm": -1000,
+   "n": 144,
+   "mean_r_pm": -28,
+   "win_pct10": 486,
+   "pf_x1000": 945,
+   "max_dd_r_pm": 13000,
+   "sl": 74,
+   "tp": 70,
+   "time": 0
+  },
+  "x1": {
+   "avg_win_r_pm": 1000,
+   "avg_loss_r_pm": -1019,
+   "n": 144,
+   "mean_r_pm": -164,
+   "win_pct10": 423,
+   "pf_x1000": 721,
+   "max_dd_r_pm": 23502,
+   "sl": 83,
+   "tp": 61,
+   "time": 0
+  },
+  "ci_x1": [
+   -434,
+   151
+  ],
+  "sd_r_pm": 997.2089583418424,
+  "x1.5": {
+   "avg_win_r_pm": 993,
+   "avg_loss_r_pm": -1027,
+   "n": 140,
+   "mean_r_pm": -234,
+   "win_pct10": 392,
+   "pf_x1000": 626,
+   "max_dd_r_pm": 32626,
+   "sl": 85,
+   "tp": 54,
+   "time": 1
+  },
+  "x2": {
+   "avg_win_r_pm": 959,
+   "avg_loss_r_pm": -1036,
+   "n": 139,
+   "mean_r_pm": -318,
+   "win_pct10": 359,
+   "pf_x1000": 520,
+   "max_dd_r_pm": 44184,
+   "sl": 89,
+   "tp": 47,
+   "time": 3
+  },
+  "x3": {
+   "avg_win_r_pm": 930,
+   "avg_loss_r_pm": -1052,
+   "n": 141,
+   "mean_r_pm": -434,
+   "win_pct10": 312,
+   "pf_x1000": 401,
+   "max_dd_r_pm": 62064,
+   "sl": 97,
+   "tp": 40,
+   "time": 4
+  },
+  "folds_with_trades": 1,
+  "folds_pos": 0,
+  "random_null_r_pm": {
+   "p50": -91,
+   "p97.5": 61
+  },
+  "shuffled_null_r_pm": {
+   "reps": 20,
+   "max": 7,
+   "median": -106,
+   "all": [
+    -22,
+    -146,
+    -106,
+    -67,
+    -137,
+    -204,
+    -165,
+    0,
+    -99,
+    -75,
+    -57,
+    -106,
+    -106,
+    -59,
+    7,
+    -130,
+    -192,
+    -165,
+    -154,
+    -163
+   ]
+  }
+ }
+}
