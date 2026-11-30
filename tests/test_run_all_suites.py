@@ -119,3 +119,7 @@ assert "test_shell_recycle.py" in names, "shell-recycle suite must run on the fu
 assert "test_shell_recycle.py" in run_all.QUICK_SKIP, "shell-recycle boots QEMU; pinned to the full path like test_shell_boot"
 assert os.path.isfile(os.path.join(HERE, "test_shell_recycle.py"))
 print("1/1 run_all registers shell-recycle exactly once on the full path, quick-skipped with the other QEMU suites")
+assert names.count("test_trader.py") == 1
+assert "test_trader.py" in quick_selected
+assert os.path.isfile(os.path.join(HERE, "test_trader.py"))
+print("1/1 run_all registers trader v1 self-tests exactly once on quick and full paths")
