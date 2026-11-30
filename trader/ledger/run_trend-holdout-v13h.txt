@@ -1,0 +1,5 @@
+prereg dbf3537b9366
+ETF(primary) sharpe 1x/2x/3x -0.22 -0.38 -0.53 gross -0.06 | ann_ret -0.72% vol 3.29% dd -13.2% cum -4.5% turn/yr 16 | boot_p 0.7313 | long-only -0.07 alpha -0.70% beta 0.05 | null p97.5 0.39
+ETF(primary) H {'H1': False, 'H2': False, 'H3': False, 'H4': False} confirmed False yearly {2021: 0.7, 2022: 5.3, 2023: -3.1, 2024: -2.8, 2025: -2.2, 2026: -2.3}
+FRED(secondary) sharpe 1x/2x/3x 0.29 0.16 0.03 gross 0.42 | ann_ret 1.05% vol 3.64% dd -8.9% cum 6.1% turn/yr 14 | boot_p 0.2192 | long-only 0.15 alpha 1.01% beta 0.04 | null p97.5 0.46
+FRED(secondary) H {'H1': False, 'H2': True, 'H3': True, 'H4': True} confirmed False yearly {2021: 6.4, 2022: 5.7, 2023: -0.3, 2024: -2.5, 2025: -1.5, 2026: -1.3}
