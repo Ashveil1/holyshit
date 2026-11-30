@@ -1,0 +1,46 @@
+# L0 mechanics HELD-OUT set v1. AI-authored / not human-validated.
+# Same line format as tests/reader_eval.txt, but written AFTER the A17
+# reader was frozen and never used to tune any pattern. Gold follows
+# the A17 spec conventions (canonical lowercase triple, article kept).
+# Do not edit after the manifest pins its sha256; add a v2 file instead.
+en | A dolphin is a mammal. | extract | a dolphin | is-a | a mammal | pos | is-a
+en | A lemon is a fruit. | extract | a lemon | is-a | a fruit | pos | is-a
+en | A violin is an instrument. | extract | a violin | is-a | an instrument | pos | is-a
+en | A scorpion is not an insect. | extract | a scorpion | is-a | an insect | neg | not-is-a
+en | Whales are mammals. | extract | whales | is-a | mammals | pos | are
+en | Tulips are flowers. | extract | tulips | is-a | flowers | pos | are
+en | Kyoto is in Japan. | extract | kyoto | is-in | japan | pos | is-in
+en | The Danube is in Europe. | extract | the danube | is-in | europe | pos | is-in
+en | Chiang Mai is in Thailand. | extract | chiang mai | is-in | thailand | pos | is-in
+en | A truck has six wheels. | extract | a truck | has | six wheels | pos | has
+en | A guitar has strings. | extract | a guitar | has | strings | pos | has
+en | Cats have whiskers. | extract | cats | has | whiskers | pos | have
+en | Frogs do not have feathers. | extract | frogs | has | feathers | neg | not-have
+en | Ice can melt. | extract | ice | can | melt | pos | can
+en | Fire can spread. | extract | fire | can | spread | pos | can
+en | Cows produce milk. | extract | cows | produces | milk | pos | produces
+en | Smoking causes cancer. | extract | smoking | causes | cancer | pos | causes
+en | A seed needs sunlight. | extract | a seed | needs | sunlight | pos | needs
+en | A kettle uses electricity. | extract | a kettle | uses | electricity | pos | uses
+en | A lion is a cat and a wolf is a dog. | extract | a lion | is-a | a cat | pos | is-a && extract | a wolf | is-a | a dog | pos | is-a
+en | A hawk is a bird, but it hunts at dawn. | skip | multi-clause
+en | The lake might be frozen by January. | skip | modal-hedged
+en | Pandas could be extinct soon. | skip | modal-hedged
+en | The teacher says "a whale is a fish". | skip | quoted
+en | According to the poster a whale is a fish. | skip | quoted
+en | Tigers and lions are cats. | skip | multi-clause
+en | My neighbour walked her dog to the market. | unmatched
+en | The meeting starts at nine tomorrow. | unmatched
+en | Rain fell across the valley all night. | unmatched
+en | The 2004 tsunami reached twelve countries. | unmatched
+th | โลมาปากขวด เป็น สัตว์เลี้ยงลูกด้วยนม | extract | โลมาปากขวด | is-a | สัตว์เลี้ยงลูกด้วยนม | pos | thai-is-a
+th | มะนาว เป็น ผลไม้ | extract | มะนาว | is-a | ผลไม้ | pos | thai-is-a
+th | แมงป่อง ไม่เป็น แมลง | extract | แมงป่อง | is-a | แมลง | neg | thai-not-is-a
+th | เกียวโต อยู่ ญี่ปุ่น | extract | เกียวโต | is-in | ญี่ปุ่น | pos | thai-is-in
+th | ภูเก็ต อยู่ ภาคใต้ | extract | ภูเก็ต | is-in | ภาคใต้ | pos | thai-is-in
+th | เรือดำน้ำ คือ เรือใต้น้ำ | extract | เรือดำน้ำ | means | เรือใต้น้ำ | pos | thai-means
+th | โรงพยาบาล คือ สถานที่รักษาคนป่วย | extract | โรงพยาบาล | means | สถานที่รักษาคนป่วย | pos | thai-means
+th | ฝนตกหนักทั่วหุบเขาตลอดคืน | unmatched
+th | เพื่อนบ้านพาสุนัขไปตลาดตอนเช้า | unmatched
+th | การประชุมเริ่มเวลาเก้าโมงพรุ่งนี้ | unmatched
+th | ช้างเป็นสัตว์ประจำชาติของไทย | unmatched
