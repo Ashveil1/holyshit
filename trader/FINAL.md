@@ -1,4 +1,4 @@
-# hs trader: final summary (as of N=116 trials)
+# hs trader: final summary (as of N=118 trials)
 AI-authored / not human-validated. Paper/backtest only. No money, no broker, no execution.
 
 ## Protocol
@@ -14,6 +14,8 @@ Every experiment had a preregistration file, hashed and committed before the run
 | v13h | one-shot holdout 2021+, frozen S2 | ETF primary: Sharpe -0.22, 0/4 gates. FRED: +0.29, p 0.22, not significant. NOT CONFIRMED. Holdout spent. |
 | v14 | crypto trend BTC+ETH, dev 2018-2022 | Sharpe 1.30 vs long-only 0.68, but fails the shift-null gate (1.51). Holdout sealed. |
 | v15 | crypto trend, point-in-time top-10 by volume (355 pairs) | Sharpe 0.57 vs long-only 0.71, fails C2/C3/C4/C6. No edge. Holdout sealed. |
+
+| v16 | market-neutral crypto perps L3/S3, carry and momentum, dev 2020-2022 | carry Sharpe 0.47, momentum 0.64; neither passes (bootstrap p 0.26/0.13, shift/random null, drawdown -50%/-35%). Holdout sealed. N=118. |
 
 ## Money terms
 Best dev number, FRED trend, 2.6%/yr at 3.6% vol, is about $26/yr per $1k before tax. Out of sample it was +1.0%/yr (FRED) and -0.7%/yr (ETF). Not a way to make meaningful money on a small account.
