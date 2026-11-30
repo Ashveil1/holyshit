@@ -45,6 +45,7 @@ EFAULT = 14
 brk = USER_BIAS + 0x10000000
 handler = null
 exec_fn = null
+release_fn = null
 last_exec = ""
 con_fn = null
 key_fn = null
@@ -99,6 +100,29 @@ def map_user_pages(vaddr, nbytes, flags):
       return n
     off = off + PAGE
   return n
+def release_range(lo, hi):
+  # unmap and free every 4K page in [lo, hi); silent on gaps so a
+  # partially-mapped span still releases whatever it holds
+  global mapped_pages
+  v = lo
+  while v < hi:
+    if kpage.is_mapped(cr3(), v):
+      p = kpage.translate(cr3(), v)
+      if kpage.unmap(cr3(), v):
+        if p != 0:
+          kpmm.free(p)
+        mapped_pages = mapped_pages - 1
+    v = v + PAGE
+  return true
+def release_heap():
+  # rewind the brk/mmap heap to its base and free its frames; the heap is
+  # per user session, so this runs with the session teardown, never alone
+  global brk
+  base = USER_BIAS + 0x10000000
+  if brk > base:
+    release_range(base, brk)
+  brk = base
+  return true
 def user_range_ok(addr, n):
   # user memory lives at/above USER_BIAS; anything below is kernel memory
   # (or null) and must never be touched through a ring-3 pointer
@@ -298,6 +322,10 @@ def sys_exit(code):
   stopped = true
   # close the dying program's compositor windows before leaving
   kwinroute.sys_close_all()
+  # return the session's frames (segments, stack, heap) to the pool;
+  # without this every program start leaks ~16 MB and kpmm degrades
+  if release_fn != null:
+    release_fn()
   user_stop()
   return 0
 def sys_sync():
