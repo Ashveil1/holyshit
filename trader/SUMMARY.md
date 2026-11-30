@@ -1,0 +1,19 @@
+# hs trader: what was tested and what failed
+AI-authored / not human-validated. Paper/backtest only. XAUUSD M5, HistData bid quotes, dev = 2022-2023 (holdout 2024 never opened).
+Cost model 1x: spread 250 mills + slip 50 per fill. Cumulative trials N = 83.
+
+| Exp | Systems | Configs | Result |
+|---|---|---|---|
+| v1 | BOS | 8 | all net negative |
+| v2 | FVG, sweep, order block | 12 | all net negative |
+| v3 | stop floors, 12h hold | 12 | all net negative (best about -0.03 to -0.12R); 0/12 beat random-entry null |
+| v4a | TP 0.3R/0.5R | 16 | win 57-70%, gate 0 passes |
+| v4b | TP 0.1R/0.2R | 16 | 8 configs reach win >=80% (83.5-86.3%), all net negative |
+| v5 | harmonic Gartley/Bat/Butterfly/Crab | 8 (+5 disclosed exploratory) | insufficient evidence; two slightly positive, CI spans 0, n<300 |
+| v6 | Elliott wave-3, Gann 1x1 | 6 | Elliott about -0.01 to -0.02R at 1x; Gann clearly negative |
+
+Gate (pre-registered): win >=80% AND net expectancy >0 at 1x AND bootstrap CI lower bound >0 AND beats null AND >=70% of folds positive. Passes: 0.
+
+Key finding: cost of 0.30 USD is 69% of the median |move| at 5 min, 28% at 30 min, 20% at 60 min, 13% at 2h, 9% at 4h. Win rate is bought one-for-one with smaller average wins.
+
+Not done: EURUSD unseen-market check, logistic/LightGBM (no gross edge found), PatchTST, Elliott waves 4/5, full Gann, TFEX. Verdicts: trader/ledger/ledger.jsonl.
