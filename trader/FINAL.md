@@ -1,0 +1,25 @@
+# hs trader: final summary (as of N=116 trials)
+AI-authored / not human-validated. Paper/backtest only. No money, no broker, no execution.
+
+## Protocol
+Every experiment had a preregistration file, hashed and committed before the run. The cumulative trial count N is in `ledger/ledger.jsonl`. Holdouts open once, for a frozen rule, and only after a dev pass. "No edge" is an accepted result and no gate was loosened.
+
+## Results
+| Exp | What | Result |
+|---|---|---|
+| v1-v11 | earlier XAUUSD / feature experiments (see ledger) | no cost-surviving edge |
+| v12 | frozen 0.8B text reader features + logistic heads (N=109) | no edge: -0.07R / -0.14R, LightGBM baseline -0.19R |
+| v13 | ETF trend, dev 2001-2020 | Sharpe 0.41, fails bootstrap and shift null; long-only 0.42 |
+| v13b | FRED-universe trend (S2), dev 1988-2020 | Sharpe 0.71, 7/7 dev gates; Sharpe 1.09 pre-2001, 0.47 after |
+| v13h | one-shot holdout 2021+, frozen S2 | ETF primary: Sharpe -0.22, 0/4 gates. FRED: +0.29, p 0.22, not significant. NOT CONFIRMED. Holdout spent. |
+| v14 | crypto trend BTC+ETH, dev 2018-2022 | Sharpe 1.30 vs long-only 0.68, but fails the shift-null gate (1.51). Holdout sealed. |
+| v15 | crypto trend, point-in-time top-10 by volume (355 pairs) | Sharpe 0.57 vs long-only 0.71, fails C2/C3/C4/C6. No edge. Holdout sealed. |
+
+## Money terms
+Best dev number, FRED trend, 2.6%/yr at 3.6% vol, is about $26/yr per $1k before tax. Out of sample it was +1.0%/yr (FRED) and -0.7%/yr (ETF). Not a way to make meaningful money on a small account.
+
+## Caveats
+S2 was chosen after the v13 ETF miss. The v13 prereg had no Sharpe-vs-long-only gate; this was disclosed and added before the holdout. ETF and crypto sets are survivors; FX and commodity series are spot without carry or roll; the NASDAQ index has no dividends; crypto volume rank is a proxy for market cap. Samples are short, so the Sharpe standard error is large. A fail means no evidence, not proof of no effect.
+
+## Conclusion
+No pre-registered strategy has a confirmed, cost-surviving out-of-sample edge. Diversified trend is a weak historical premium, not confirmed on investable instruments since 2021.
