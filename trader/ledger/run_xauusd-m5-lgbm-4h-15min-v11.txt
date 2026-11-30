@@ -1,0 +1,6 @@
+dev bars 132714 samples 44155 prereg 7feefc90fb62 label base rate long/short 0.417 0.414
+test folds 7
+lightgbm folds [{'q': 210, 'n': 223, 'meanR_pm': -40, 'sel_q': 0.1, 'val_meanR_pm': 117, 'lo': 22556, 'hi': 40454}, {'q': 211, 'n': 351, 'meanR_pm': -45, 'sel_q': 0.2, 'val_meanR_pm': 69, 'lo': 40406, 'hi': 58361}, {'q': 212, 'n': 0, 'note': 'no-trade'}, {'q': 213, 'n': 0, 'note': 'no-trade'}, {'q': 214, 'n': 0, 'note': 'no-trade'}, {'q': 215, 'n': 0, 'note': 'no-trade'}, {'q': 216, 'n': 0, 'note': 'no-trade'}]
+lightgbm n 574 meanR pm 0x/1x/1.5x/2x/3x [78, -43, -95, -132, -207] win% 48.2 ci (-180, 91) folds+ 0 / 2
+lightgbm random null {'p50': -102, 'p97.5': -25}
+lightgbm shuffled null {'reps': 10, 'max': 0, 'median': -144, 'all': [-73, -163, -136, -144, -149, 0, -223, -97, -151, -179]}
