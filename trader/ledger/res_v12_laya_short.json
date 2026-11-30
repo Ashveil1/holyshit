@@ -1,0 +1,139 @@
+{
+ "prereg_sha256": "185fe0c587dd14c769b99afbaaa2cded41f776415f386171b1c9e3aa2c6dcae7",
+ "laya_short": {
+  "which": "laya_short",
+  "folds": [
+   {
+    "q": 210,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 211,
+    "n": 87,
+    "meanR_pm": 105,
+    "sel_q": 0.05,
+    "val_meanR_pm": 83,
+    "lo": 40412,
+    "hi": 58355
+   },
+   {
+    "q": 212,
+    "n": 205,
+    "meanR_pm": -145,
+    "sel_q": 0.2,
+    "val_meanR_pm": 102,
+    "lo": 58316,
+    "hi": 75611
+   },
+   {
+    "q": 213,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 214,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 215,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 216,
+    "n": 0,
+    "note": "no-trade"
+   }
+  ],
+  "x0": {
+   "avg_win_r_pm": 941,
+   "avg_loss_r_pm": -948,
+   "n": 303,
+   "mean_r_pm": 18,
+   "win_pct10": 511,
+   "pf_x1000": 1040,
+   "max_dd_r_pm": 20413,
+   "sl": 136,
+   "tp": 142,
+   "time": 25
+  },
+  "x1": {
+   "avg_win_r_pm": 928,
+   "avg_loss_r_pm": -941,
+   "n": 292,
+   "mean_r_pm": -71,
+   "win_pct10": 465,
+   "pf_x1000": 860,
+   "max_dd_r_pm": 30320,
+   "sl": 138,
+   "tp": 121,
+   "time": 33
+  },
+  "ci_x1": [
+   -259,
+   102
+  ],
+  "sd_r_pm": 958.0685151610589,
+  "x1.5": {
+   "avg_win_r_pm": 909,
+   "avg_loss_r_pm": -954,
+   "n": 291,
+   "mean_r_pm": -115,
+   "win_pct10": 450,
+   "pf_x1000": 781,
+   "max_dd_r_pm": 38632,
+   "sl": 142,
+   "tp": 114,
+   "time": 35
+  },
+  "x2": {
+   "avg_win_r_pm": 872,
+   "avg_loss_r_pm": -971,
+   "n": 291,
+   "mean_r_pm": -180,
+   "win_pct10": 429,
+   "pf_x1000": 676,
+   "max_dd_r_pm": 53582,
+   "sl": 149,
+   "tp": 103,
+   "time": 39
+  },
+  "x3": {
+   "avg_win_r_pm": 857,
+   "avg_loss_r_pm": -963,
+   "n": 290,
+   "mean_r_pm": -267,
+   "win_pct10": 382,
+   "pf_x1000": 552,
+   "max_dd_r_pm": 78472,
+   "sl": 157,
+   "tp": 88,
+   "time": 45
+  },
+  "folds_with_trades": 2,
+  "folds_pos": 1,
+  "random_null_r_pm": {
+   "p50": -103,
+   "p97.5": -10
+  },
+  "shuffled_null_r_pm": {
+   "reps": 10,
+   "max": 0,
+   "median": -74,
+   "all": [
+    -74,
+    -108,
+    -115,
+    -65,
+    -66,
+    -175,
+    -115,
+    -196,
+    0,
+    -11
+   ]
+  }
+ }
+}

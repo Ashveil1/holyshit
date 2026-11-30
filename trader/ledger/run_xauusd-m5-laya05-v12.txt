@@ -1,0 +1,9 @@
+laya_short prereg 185fe0c587dd samples 11039
+laya_short n 292 meanR pm 0x/1x/1.5x/2x/3x [18, -71, -115, -180, -267] win% 46.5 ci (-259, 102) folds+ 1 / 2
+laya_short random null {'p50': -103, 'p97.5': -10}
+laya_short shuffled null {'reps': 10, 'max': 0, 'median': -74, 'all': [-74, -108, -115, -65, -66, -175, -115, -196, 0, -11]}
+laya_long prereg 185fe0c587dd samples 11039
+laya_long n 450 meanR pm 0x/1x/1.5x/2x/3x [-70, -143, -182, -252, -337] win% 43.1 ci (-301, 12) folds+ 0 / 4
+laya_long random null {'p50': -98, 'p97.5': -23}
+laya_long shuffled null {'reps': 10, 'max': 64, 'median': -97, 'all': [-146, -95, -170, -99, 64, -97, -143, -58, -97, -36]}
+hourly LightGBM baseline: n=262 -0.193R at 1x, CI -0.391..-0.027, 0/3 folds+ (res_v12_lgbm.json)
