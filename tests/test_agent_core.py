@@ -308,7 +308,8 @@ def thai_q_split(m):
     return None
 
 
-THAI_SLOTSUF = [('ทำอะไรเป็นประจำ', 'habit'), ('เป็นอะไรกับผม', 'kin'),
+THAI_SLOTSUF = [('ทำอะไรเป็นประจำ', 'habit'), ('มีรสชาติแบบไหน', 'taste'),
+                ('รสชาติแบบไหน', 'taste'), ('ทำอะไรได้', 'can'), ('เป็นอะไรกับผม', 'kin'),
                 ('เป็นอะไรกับฉัน', 'kin'), ('เป็นคนชาติอะไร', 'nat'),
                 ('มีรสชาติอะไร', 'taste'), ('ทำอาชีพอะไร', 'job'),
                 ('ทำงานอะไร', 'job'), ('ใหญ่แค่ไหน', 'size'),
@@ -319,7 +320,7 @@ THAI_SLOTSUF = [('ทำอะไรเป็นประจำ', 'habit'), ('�
 THAI_SLOTLABEL = {'habit': 'กิจวัตร', 'kin': 'ญาติ', 'nat': 'ชาติ',
                   'taste': 'รส', 'job': 'อาชีพ', 'size': 'ขนาด',
                   'where': 'ที่อยู่', 'color': 'สี', 'has': 'ส่วนประกอบ',
-                  'kind': 'ประเภท'}
+                  'kind': 'ประเภท', 'can': 'ความสามารถ'}
 
 
 def thai_slot_q(m):
@@ -361,6 +362,8 @@ def slot_match(slot, v):
         return 'ชาติ' in v
     if slot == 'habit':
         return 'ประจำ' in v
+    if slot == 'can':
+        return 'ได้' in v
     return False
 
 
@@ -396,6 +399,7 @@ class Oracle:
         self.aliases = {}    # phrase -> key
         self.notes = []
         self.topic = None
+        self.recent = []
         self.pending = None  # {'cands': [...], 'keys': [...]}
         self.rels = []       # [subject, predicate, object]
         self.cooc = {}       # word -> {context word -> count}
@@ -963,6 +967,8 @@ class Oracle:
                 return (self._contra_note(key, old) + ' หรือจะให้แก้เป็น ' +
                         value + ' ตอบ ใช่ หรือ ไม่')
         self._teach_also(key, value)
+        self.recent = [k for k in self.recent if k != key] + [key]
+        self.recent = self.recent[-3:]
         q1 = key.find('“')
         q2 = key.find('”')
         if q1 >= 0 and q2 > q1 + 1:
@@ -2371,6 +2377,9 @@ class Oracle:
             for dp in THAI_DISC_PRE:
                 if mq.startswith(dp) and len(mq) > len(dp):
                     mq = mq[len(dp):].lstrip(' ')
+            wk = self._who_kin(mq)
+            if wk is not None:
+                return wk
             sq = thai_slot_q(mq)
             if sq is not None and sq[1] == "where":
                 # pinned pre-R6 behavior: pronoun subjects and directly
@@ -2385,9 +2394,9 @@ class Oracle:
                 if sq[0] not in THAI_PRON:
                     return self._recall_slot(sq[0], sq[1])
                 if self._resolve(sq[0]) is None:
-                    t2 = self.topic
-                    if t2 is not None and t2 in self.facts:
-                        return self._recall_slot(t2, sq[1])
+                    pr = self._pron_slot(sq[1])
+                    if pr is not None:
+                        return pr
             tq = thai_q_split(mq)
             if tq is not None:
                 if tq not in THAI_PRON:
@@ -2924,6 +2933,31 @@ class Oracle:
         for k in self.facts:
             if k.replace(' ', '') == ns:
                 return k
+        return None
+
+    def _who_kin(self, m):
+        pre = 'ใครเป็น'
+        if not m.startswith(pre) or len(m) <= len(pre):
+            return None
+        rel = m[len(pre):]
+        if 'ของผม' not in rel and 'ของฉัน' not in rel:
+            return None
+        hits = [k for k in self.order if k in self.facts and
+                ('เป็น ' + rel) in self.facts[k]]
+        if not hits:
+            return 'ไม่รู้จัก' + self._particle() + ' ใครเป็น' + rel + ' (ยังไม่เคยถูกสอน)'
+        self.topic = hits[0]
+        return 'รู้' + self._particle() + ' ' + join_th(hits) + ' เป็น ' + rel
+
+    def _pron_slot(self, slot):
+        cands = [k for k in self.recent if k in self.facts and
+                 any(slot_match(slot, v) for v in self.facts[k])]
+        if len(cands) > 1:
+            self.pending = {'cands': cands, 'keys': cands}
+            return 'หมายถึง ' + ', '.join(cands) + ' ใช่ไหม' + self._particle() + '?'
+        t2 = self.topic
+        if t2 is not None and t2 in self.facts:
+            return self._recall_slot(t2, slot)
         return None
 
     def _recall_slot(self, asked, slot):
@@ -4046,6 +4080,22 @@ R6_SCENARIOS = [
      'ลืมเรื่องที่ผัดกะเพราเด็กวัดเป็นอาหารมื้อเย็น',
      'ผัดกะเพราเด็กวัดอยู่ที่ไหน', 'มันเป็นอาหารประเภทไหน'],
 ]
+R7_SCENARIOS = [
+    ['ใครเป็นลุงของผม', 'จำไว้ว่าคุณสมชายเป็นลุงของผม', 'ใครเป็นลุงของผมครับ',
+     'จำไว้ว่าคุณสมศรีเป็นลุงของผม', 'ใครเป็นลุงของผม', 'ใครเป็นป้าของฉัน'],
+    # two recent keys can answer the slot: clarify, then pick
+    ['จำไว้ว่าหอชมดาวชื่อ “หอขวัญ” อยู่ที่เนินเขา',
+     'จำไว้ว่าลานเล่นชื่อ “ลานตะวัน” อยู่ที่ริมคลอง', 'มันอยู่ที่ไหนครับ', 'ใช่'],
+    # one key answers the slot: answer from it; none: abstain
+    ['จำไว้ว่าหอชมดาวชื่อ “หอขวัญ” อยู่ที่เนินเขา',
+     'จำไว้ว่าลานเล่นชื่อ “ลานตะวัน” เป็นลานกว้าง', 'มันอยู่ที่ไหน',
+     'มันเป็นลานประเภทไหน', 'มันมีรสชาติแบบไหน'],
+    # forgotten recent key drops out
+    ['จำไว้ว่าหอชมดาวชื่อ “หอขวัญ” อยู่ที่เนินเขา',
+     'จำไว้ว่าลานเล่นชื่อ “ลานตะวัน” อยู่ที่ริมคลอง',
+     'ลืม ลานเล่นชื่อ “ลานตะวัน”', 'มันอยู่ที่ไหน'],
+    ['จำไว้ว่านกชื่อ “ฟ้าใส” บินได้', 'มันทำอะไรได้', 'มันมีรสชาติแบบไหนครับ'],
+]
 W2_SCENARIOS = [
     # promote opens a generation; rollback restores the empty store
     ['read s1: a crow is a bird', 'approve cl-1', 'what is a crow',
@@ -4092,7 +4142,7 @@ for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
             R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
-            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS):
+            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS + R7_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))
