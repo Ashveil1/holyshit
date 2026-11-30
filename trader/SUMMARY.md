@@ -1,6 +1,6 @@
 # hs trader: what was tested and what failed
 AI-authored / not human-validated. Paper/backtest only. XAUUSD M5, HistData bid quotes, dev = 2022-2023 (holdout 2024 never opened).
-Cost model 1x: spread 250 mills + slip 50 per fill. Cumulative trials N = 83.
+Cost model 1x: spread 250 mills + slip 50 per fill. Cumulative trials N = 95.
 
 | Exp | Systems | Configs | Result |
 |---|---|---|---|
@@ -16,4 +16,6 @@ Gate (pre-registered): win >=80% AND net expectancy >0 at 1x AND bootstrap CI lo
 
 Key finding: cost of 0.30 USD is 69% of the median |move| at 5 min, 28% at 30 min, 20% at 60 min, 13% at 2h, 9% at 4h. Win rate is bought one-for-one with smaller average wins.
 
-Not done: EURUSD unseen-market check, logistic/LightGBM (no gross edge found), PatchTST, Elliott waves 4/5, full Gann, TFEX. Verdicts: trader/ledger/ledger.jsonl.
+EURUSD check (frozen v3 grid, 12 configs, 2022-2023, assumed 1.0 pip cost): 12/12 negative, gross also <=0, 0/12 beat null. No generalisation.
+
+Not done: logistic/LightGBM (no gross edge found), PatchTST, Elliott waves 4/5, full Gann, TFEX. Verdicts: trader/ledger/ledger.jsonl.

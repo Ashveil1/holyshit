@@ -1,0 +1,70 @@
+{
+ "experiment": "eurusd-m5-frozen-v3-check",
+ "label": "AI-authored / not human-validated",
+ "why": "Unseen-market check. The v3 system grid (BOS, FVG, sweep, OB x 3 stop floors, 12h horizon) is applied UNCHANGED, with no tuning, to EURUSD M5 to see whether any XAUUSD result generalises. Only scale-bound parameters change: prices in 1e-5 units, costs and the fixed floor rescaled. A positive result here would still need the gate. Expected from the XAUUSD evidence: no edge.",
+ "horizon": "ONE horizon as in v3: max_hold 144 M5 bars.",
+ "systems": {
+  "bos": {
+   "n": 5,
+   "mode": "cont"
+  },
+  "fvg": {
+   "k_tenths": 10
+  },
+  "sweep": {
+   "n": 5
+  },
+  "ob": {
+   "n": 5,
+   "k_tenths": 10
+  }
+ },
+ "floors": [
+  [
+   "mills",
+   24
+  ],
+  [
+   "atr10",
+   20
+  ],
+  [
+   "atr10",
+   40
+  ]
+ ],
+ "floor_notes": "24 units (2.4 pips) = 3x modeled spread, same ratio as v3; 2.0 and 4.0 x ATR14 as v3",
+ "r_tenths": [
+  20
+ ],
+ "data": {
+  "symbol": "EURUSD",
+  "tf_s": 300,
+  "side": "bid",
+  "tick_unit": "1e-5",
+  "bars_sha256": "76176b1e3d71dd5d8fda41d9e48052ea98620e6aa2659b6c5b8dae27c65fd718"
+ },
+ "split": {
+  "dev_end_unix": 1704067200,
+  "holdout": "2024 not downloaded for EURUSD; data covers 2022-2023 only (all dev)"
+ },
+ "trial_count_this_experiment": 12,
+ "trial_count_cumulative_N": 95,
+ "costs_mills": {
+  "spread": 8,
+  "slip_per_fill": 2,
+  "stress_mult": [
+   1,
+   2,
+   3
+  ],
+  "assumption": "EURUSD retail spread 0.8 pip + slip 0.2 pip per fill = 1.0 pip round trip at 1x, declared assumption (HistData is bid only)."
+ },
+ "gates": {
+  "min_oos_trades_eligible": 300,
+  "ci": "block bootstrap, lower tail 0.0526% (0.05/95/2 ... Bonferroni on N=95), 4000 reps seed 12345",
+  "positive_folds_pct": 70,
+  "null": "200 random-entry runs, 97.5th pct, same floor-widened risks",
+  "win_rate": "win>=80% AND net expectancy>0 at 1x as in v4 gate"
+ }
+}

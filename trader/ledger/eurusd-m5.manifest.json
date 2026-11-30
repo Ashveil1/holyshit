@@ -1,0 +1,27 @@
+{
+ "symbol": "EURUSD",
+ "bars": 139419,
+ "first_t": 1641161100,
+ "last_t": 1703886900,
+ "bad_rows": 0,
+ "agg": {
+  "dropped_sparse_buckets": 298,
+  "dup": 120,
+  "out_of_order": 0
+ },
+ "gaps_over_1h": 783,
+ "sources": [
+  {
+   "file": "DAT_ASCII_EURUSD_M1_2022.csv",
+   "sha256": "6d807a638acf1caea389f3a708541b4abcac767472da54042cdcc2468a81d0b8",
+   "rows": 372865
+  },
+  {
+   "file": "DAT_ASCII_EURUSD_M1_2023.csv",
+   "sha256": "7f4bb88af747a61dce9ba21dd99f4585f3163e66a06d3f0df4c2343ecb1e9687",
+   "rows": 322638
+  }
+ ],
+ "bars_sha256": "76176b1e3d71dd5d8fda41d9e48052ea98620e6aa2659b6c5b8dae27c65fd718",
+ "note": "single free feed, bid only, spread modeled; personal research only; data not committed"
+}
