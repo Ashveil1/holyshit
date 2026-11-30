@@ -1,0 +1,52 @@
+dev bars 139419 prereg be3cc3dc0842
+bos {'floor': 'mills24', 'r': 20} n 1735 meanR pm 0x/1x/2x/3x [-1, -92, -177, -245] folds+ {'n': 9, 'pos': 1} null50/97.5 -85 -32 beats_null False
+bos {'floor': 'atr1020', 'r': 20} n 1727 meanR pm 0x/1x/2x/3x [-11, -90, -168, -240] folds+ {'n': 9, 'pos': 0} null50/97.5 -88 -45 beats_null False
+bos {'floor': 'atr1040', 'r': 20} n 1612 meanR pm 0x/1x/2x/3x [-25, -95, -158, -231] folds+ {'n': 9, 'pos': 0} null50/97.5 -74 -23 beats_null False
+fvg {'floor': 'mills24', 'r': 20} n 2439 meanR pm 0x/1x/2x/3x [-14, -266, -419, -534] folds+ {'n': 9, 'pos': 0} null50/97.5 -230 -201 beats_null False
+fvg {'floor': 'atr1020', 'r': 20} n 2176 meanR pm 0x/1x/2x/3x [-24, -244, -358, -465] folds+ {'n': 9, 'pos': 0} null50/97.5 -182 -143 beats_null False
+fvg {'floor': 'atr1040', 'r': 20} n 1460 meanR pm 0x/1x/2x/3x [-51, -153, -220, -276] folds+ {'n': 9, 'pos': 0} null50/97.5 -103 -58 beats_null False
+sweep {'floor': 'mills24', 'r': 20} n 4342 meanR pm 0x/1x/2x/3x [-42, -320, -538, -648] folds+ {'n': 9, 'pos': 0} null50/97.5 -275 -252 beats_null False
+sweep {'floor': 'atr1020', 'r': 20} n 3037 meanR pm 0x/1x/2x/3x [-32, -233, -343, -438] folds+ {'n': 9, 'pos': 0} null50/97.5 -172 -140 beats_null False
+sweep {'floor': 'atr1040', 'r': 20} n 1686 meanR pm 0x/1x/2x/3x [-75, -139, -193, -246] folds+ {'n': 9, 'pos': 0} null50/97.5 -99 -46 beats_null False
+ob {'floor': 'mills24', 'r': 20} n 1995 meanR pm 0x/1x/2x/3x [-35, -305, -510, -608] folds+ {'n': 9, 'pos': 0} null50/97.5 -259 -221 beats_null False
+ob {'floor': 'atr1020', 'r': 20} n 1761 meanR pm 0x/1x/2x/3x [-55, -212, -346, -450] folds+ {'n': 9, 'pos': 0} null50/97.5 -183 -147 beats_null False
+ob {'floor': 'atr1040', 'r': 20} n 1292 meanR pm 0x/1x/2x/3x [-76, -163, -234, -312] folds+ {'n': 9, 'pos': 0} null50/97.5 -101 -52 beats_null False
+
+WIN RATE TABLE (dev only; win = net R>0 after costs)
+system cfg             costs     n   win%    PF  avgWinR avgLossR  meanR
+bos    {"floor":"mills24","r":20} 0x   1759  37.9  1.00   +1.50   -0.92  -0.001
+bos    {"floor":"mills24","r":20} 1x   1735  35.1  0.85   +1.46   -0.93  -0.092
+bos    {"floor":"mills24","r":20} 2x   1743  32.3  0.72   +1.43   -0.94  -0.177
+bos    {"floor":"atr1020","r":20} 0x   1747  37.6  0.98   +1.50   -0.92  -0.011
+bos    {"floor":"atr1020","r":20} 1x   1727  35.2  0.85   +1.45   -0.93  -0.090
+bos    {"floor":"atr1020","r":20} 2x   1724  32.7  0.74   +1.42   -0.94  -0.168
+bos    {"floor":"atr1040","r":20} 0x   1609  37.9  0.95   +1.42   -0.91  -0.025
+bos    {"floor":"atr1040","r":20} 1x   1612  35.6  0.84   +1.39   -0.92  -0.095
+bos    {"floor":"atr1040","r":20} 2x   1600  33.6  0.74   +1.37   -0.93  -0.158
+fvg    {"floor":"mills24","r":20} 0x   2482  33.6  0.98   +1.94   -1.01  -0.014
+fvg    {"floor":"mills24","r":20} 1x   2439  26.6  0.66   +1.92   -1.06  -0.266
+fvg    {"floor":"mills24","r":20} 2x   2419  22.4  0.50   +1.90   -1.09  -0.419
+fvg    {"floor":"atr1020","r":20} 0x   2223  33.7  0.96   +1.92   -1.01  -0.024
+fvg    {"floor":"atr1020","r":20} 1x   2176  27.1  0.68   +1.90   -1.04  -0.244
+fvg    {"floor":"atr1020","r":20} 2x   2116  24.1  0.56   +1.87   -1.07  -0.358
+fvg    {"floor":"atr1040","r":20} 0x   1497  35.5  0.92   +1.62   -0.97  -0.051
+fvg    {"floor":"atr1040","r":20} 1x   1460  32.4  0.77   +1.58   -0.98  -0.153
+fvg    {"floor":"atr1040","r":20} 2x   1461  30.5  0.68   +1.54   -1.00  -0.220
+sweep  {"floor":"mills24","r":20} 0x   4470  32.5  0.94   +1.99   -1.02  -0.042
+sweep  {"floor":"mills24","r":20} 1x   4342  24.4  0.60   +1.99   -1.07  -0.320
+sweep  {"floor":"mills24","r":20} 2x   4266  18.2  0.40   +1.98   -1.10  -0.538
+sweep  {"floor":"atr1020","r":20} 0x   3109  33.1  0.95   +1.95   -1.01  -0.032
+sweep  {"floor":"atr1020","r":20} 1x   3037  27.3  0.69   +1.92   -1.05  -0.233
+sweep  {"floor":"atr1020","r":20} 2x   2911  24.4  0.57   +1.90   -1.07  -0.343
+sweep  {"floor":"atr1040","r":20} 0x   1696  35.3  0.88   +1.58   -0.98  -0.075
+sweep  {"floor":"atr1040","r":20} 1x   1686  33.6  0.79   +1.55   -0.99  -0.139
+sweep  {"floor":"atr1040","r":20} 2x   1678  31.8  0.72   +1.53   -1.00  -0.193
+ob     {"floor":"mills24","r":20} 0x   2011  32.5  0.95   +1.99   -1.01  -0.035
+ob     {"floor":"mills24","r":20} 1x   1995  24.7  0.62   +1.98   -1.06  -0.305
+ob     {"floor":"mills24","r":20} 2x   1985  19.0  0.42   +1.97   -1.09  -0.510
+ob     {"floor":"atr1020","r":20} 0x   1782  32.4  0.92   +1.95   -1.02  -0.055
+ob     {"floor":"atr1020","r":20} 1x   1761  28.0  0.72   +1.93   -1.05  -0.212
+ob     {"floor":"atr1020","r":20} 2x   1746  24.2  0.57   +1.90   -1.07  -0.346
+ob     {"floor":"atr1040","r":20} 0x   1295  34.4  0.88   +1.64   -0.98  -0.076
+ob     {"floor":"atr1040","r":20} 1x   1292  32.1  0.76   +1.59   -1.00  -0.163
+ob     {"floor":"atr1040","r":20} 2x   1290  30.4  0.67   +1.54   -1.01  -0.234
