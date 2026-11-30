@@ -1,0 +1,36 @@
+{
+ "experiment": "xasset-attention-v18",
+ "label": "AI-authored / not human-validated EXPLORATORY",
+ "source_of_idea": "GPT consult 2026-11-30 (Proposal B simplified; non-authoritative) plus own design: does cross-asset attention beat an identical per-asset model, and both beat target-shift nulls?",
+ "exposure": "Uses ETF dev window 1993-2020 only (EXPOSURE.md: ETF/FRED 2021+ spent, not touched). The dev window was already used by trend-family dev tests, so everything here is exploratory retrospective. No holdout claim is made; none is opened.",
+ "data": "/tmp/etf_dev_adjclose.csv sha256 b9848fd2... (32 ETFs, adjusted closes to 2020-12-31). Assets with fewer than 252 prior days are masked.",
+ "features": "per asset, trailing only, divided by trailing 60-day daily vol: returns over 1,5,21,63 days; plus 21-day realized vol relative to its 252-day mean; plus market features (equal-weight mean of the 32 assets' 5-day and 21-day vol-normalised returns).",
+ "target": "5-day forward return of each asset divided by trailing 60-day vol, cross-sectionally demeaned, clipped to [-5,5].",
+ "models": {
+  "M_rel": "Linear(F->32) + learned asset embedding, 2 transformer encoder layers across the asset axis (d=32, 4 heads, ff 64, dropout 0.2), Linear head. About 30k parameters.",
+  "M_ind": "same inputs and embedding, per-asset MLP 32->32->1 with no cross-asset interaction.",
+  "training": "AdamW lr 1e-3, weight decay 1e-3, batch 64 dates, 12 fixed epochs, MSE, no early stopping, 3 seeds averaged. Expanding window, refit each January, 10-day purge before the test year.",
+  "walk_forward_test": "2009-01-01..2020-12-31 (train starts 1993-1996 when assets have data)"
+ },
+ "nulls": "10 runs of M_rel where the training targets are circularly shifted by a random 60..T-60 days within each refit (features and targets misaligned), tested on real data; 1 seed each.",
+ "strategy": "weekly (every 5 trading days) at the close: long the top 5 and short the bottom 5 predicted among available assets, 0.5 gross per side, executed next day. Costs 2 bps per unit traded (5 bps for USO, DBC, GLD, SLV), short cost 50 bps/yr, stress 1x/2x/3x. Sharpe on net daily returns.",
+ "trials": {
+  "this_experiment": 2,
+  "names": [
+   "M_rel",
+   "M_ind"
+  ],
+  "cumulative_N_before": 120,
+  "cumulative_N_after": 122
+ },
+ "gates_all_required": {
+  "G1": "M_rel net Sharpe 1x >= 0.50",
+  "G2": "one-sided 21-day block bootstrap p < 0.025 (two models tried)",
+  "G3": "M_rel net Sharpe above the max of the 10 shifted-target nulls",
+  "G4": "M_rel net Sharpe above M_ind net Sharpe by at least 0.15 (relational structure must add value)",
+  "G5": "net Sharpe >= 0 at 2x costs",
+  "G6": "positive net return in at least 8 of 12 test years"
+ },
+ "reporting": "All outcomes reported. A pass is exploratory evidence only and cannot be called confirmed: independent confirmation requires future unseen data after 2026-11-30.",
+ "power": "about 3000 test days, 12 test years; effective independent weekly decisions about 620"
+}
