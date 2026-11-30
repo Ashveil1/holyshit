@@ -60,7 +60,7 @@
  class Gen:
    def __init__(self, prog, main_path, freestanding):
      self.prog = prog
-@@ -36,23 +88,27 @@
+@@ -36,23 +36,27 @@
      self.js_mod = null
      self.js_fns = {}
    def load_module(self, name, from_dir, line):
@@ -90,7 +90,7 @@
      except as e:
        raise pyrt.py_err("in module '" + str(name) + "': " + str(pyrt.py_ewrap(e)), pyrt.py_eline(e))
      mod = {"name": name, "prog": prog, "dir": pyrt.py_os_path_dirname(p), "pfx": "m" + str(len(self.modules)) + "_"}
-@@ -124,7 +180,7 @@
+@@ -124,7 +124,7 @@
          self.collect_unsafe(s["body"], sc)
        elif t == "import":
          srcmod = sc._mod
@@ -99,7 +99,7 @@
          _t124 = self.ensure_prefixes(s["name"], from_dir, s["line"])
          topmod = _t124[0]
          chain = _t124[1]
-@@ -168,7 +224,8 @@
+@@ -168,7 +168,8 @@
          self.ann_expr(s["val"], sc, false)
        elif t in ["pass", "break", "continue", "global", "extern", "struct"]:
          if t == "global":
@@ -109,7 +109,7 @@
          pass
        else:
          raise pyrt.py_err(str(t) + " not in x64 subset", s["line"])
-@@ -207,7 +264,8 @@
+@@ -207,7 +207,8 @@
              m = m.parent
            pyrt.py_add(m.raw_names, s["name"])
          elif t == "global":
@@ -119,7 +119,7 @@
          elif t == "print":
            for ar in s["args"]:
              self.ann_expr(ar, sc, true)
-@@ -270,7 +328,7 @@
+@@ -270,7 +270,7 @@
        return null
      if t == "sizeof":
        st = e["stype"]
@@ -128,7 +128,7 @@
          raise pyrt.py_err("unknown struct '" + str(st) + "'", e["line"])
        return null
      if t == "field":
-@@ -296,9 +354,9 @@
+@@ -296,9 +296,9 @@
        raise pyrt.py_err("unknown variable '" + str(obj["name"]) + "'", ln)
      if obj["t"] == "field":
        xs = pyrt.py_get(obj, "_st", null)
@@ -140,7 +140,7 @@
        if f == null:
          raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(obj["name"]) + "'", ln)
        xs2 = ptr_struct(f[0])
-@@ -315,7 +373,7 @@
+@@ -315,7 +315,7 @@
      for fs in self.all_fs:
        caps = pyrt.py_set(null)
        for s, nm in self.reads:
@@ -149,7 +149,7 @@
            continue
          if nm in fs.params or nm in fs.loc or nm in fs.uloc or nm in fs.globs:
            continue
-@@ -324,7 +382,7 @@
+@@ -324,7 +324,7 @@
          p = fs.parent
          outer = false
          while p != null:
@@ -158,7 +158,7 @@
              break
            if nm in p.globs:
              break
-@@ -352,13 +410,13 @@
+@@ -352,13 +352,13 @@
        asm.data_bytes(b + pyrt.py_rep([0], 8 - len(b) % 8))
      return self.sstrs[s]
    def sfloat(self, bits):
@@ -174,7 +174,7 @@
      return self.sstrs[key]
    def emit_str_table(self):
      for s, lab in pyrt.py_items(self.strs):
-@@ -367,7 +425,7 @@
+@@ -367,7 +367,7 @@
    def new_tmp(self, pfx):
      self.tmpn = self.tmpn + 1
      return str(pfx) + str(self.tmpn)
@@ -183,7 +183,7 @@
      t = e["t"]
      ln = e["line"]
      if t == "num":
-@@ -383,11 +441,21 @@
+@@ -383,11 +383,21 @@
          if not self.freestanding:
            asm.lea_rip("rax", self.sfloat(bits))
            return null
@@ -207,7 +207,7 @@
        return null
      if t == "str":
        if self.freestanding:
-@@ -448,7 +516,7 @@
+@@ -448,7 +448,7 @@
        asm.jcc("ne", lab_nno)
        asm.label(lab_nfl)
        asm.mov_rm("rdi", "rax", 8)
@@ -216,7 +216,7 @@
        asm.xor_rr("rdi", "r11")
        asm.call("x_float_new")
        asm.jmp(lab_ndone)
-@@ -506,6 +574,8 @@
+@@ -506,6 +506,8 @@
        self.sev(e, sc, mod)
        return null
      raise pyrt.py_err(str(t) + " not in x64 subset", ln)
@@ -225,7 +225,7 @@
    def ev_slice(self, e, sc, mod):
      ln = e["line"]
      self.ev(e["obj"], sc, mod)
-@@ -553,13 +623,13 @@
+@@ -553,13 +553,13 @@
    def resolve_var(self, name, sc, mod, ln):
      reader = sc
      while reader != null and not reader.is_func:
@@ -241,7 +241,7 @@
          if name in s.uloc:
            return ["guloc", name]
          if name in s.loc:
-@@ -569,15 +639,15 @@
+@@ -569,15 +569,15 @@
          s = s.parent
          continue
        if name in s.params:
@@ -260,7 +260,7 @@
            return ["cap", self.cap_index(reader, name, ln)]
          return ["loc", s.loc[name]]
        s = s.parent
-@@ -624,7 +694,7 @@
+@@ -624,7 +624,7 @@
        if name in cur.globs:
          cur = cur.parent
          continue
@@ -269,7 +269,7 @@
          break
        cur = cur.parent
      return null
-@@ -696,13 +766,13 @@
+@@ -696,13 +696,13 @@
        return null
      if kind in ["guloc", "gloc"]:
        asm.lea_rip("rax", self.glabel(mod, name))
@@ -285,7 +285,7 @@
        raise pyrt.py_err("bad module name '" + str(fullname) + "'", line)
      parts = pyrt.py_split(fullname, ".")
      chain = []
-@@ -710,17 +780,20 @@
+@@ -710,17 +710,20 @@
      for i, part in pyrt.py_enumerate(parts):
        dotted = pyrt.py_join(".", parts[0:i + 1])
        last = i == len(parts) - 1
@@ -313,7 +313,7 @@
        pyrt.py_setdefault(m, "submods", {})
        if parent != null:
          pyrt.py_setdefault(parent, "submods", {})[part] = m
-@@ -729,7 +802,7 @@
+@@ -729,7 +729,7 @@
          append(chain, m)
      topmod = pyrt.py_get(self.shell_mods, parts[0], null)
      if topmod == null:
@@ -322,7 +322,7 @@
      return [topmod, chain]
    def find_binding(self, name, sc):
      s = sc
-@@ -769,11 +842,16 @@
+@@ -769,11 +769,16 @@
        self.ev(e["r"], sc, mod)
        asm.mov_rr("rcx", "rax")
        asm.pop_r("rax")
@@ -344,7 +344,7 @@
        asm.cmp_rr("rax", "rcx")
        asm.jcc("ne", lab_eq_ne)
        asm.mov_rr("r11", "rax")
-@@ -822,9 +900,10 @@
+@@ -822,9 +822,10 @@
        self.ev(e["r"], sc, mod)
        asm.mov_rr("rcx", "rax")
        asm.pop_r("rax")
@@ -358,7 +358,7 @@
        asm.mov_rr("r11", "rax")
        asm.and_ri32("r11", 3)
        asm.cmp_ri32("r11", Gen_TAG_INT)
-@@ -1205,7 +1284,7 @@
+@@ -1205,7 +1205,7 @@
      self.raise_static("index out of range", ln)
      asm.label(lab_done)
      asm.label(lab_ix_done)
@@ -367,7 +367,7 @@
      ln = e["line"]
      fn = e["fn"]
      if fn["t"] == "var" and (not (fn["name"] in Gen_XBUILTINS) or fn["name"] in ["byte_len", "byte_find", "byte_at"]):
-@@ -1268,9 +1347,9 @@
+@@ -1268,9 +1268,9 @@
        asm.movq_xm(0, "rax", 8)
        asm.cvttsd2si("rax", 0)
        asm.mov_rr("rcx", "rax")
@@ -379,7 +379,7 @@
        asm.cmp_rr("rcx", "r11")
        asm.jcc("ae", lab_inum)
        self.tag_box()
-@@ -1285,9 +1364,9 @@
+@@ -1285,9 +1285,9 @@
        asm.test_rr("rdx", "rdx")
        asm.jcc("e", lab_iquote)
        asm.mov_rr("rcx", "rax")
@@ -391,7 +391,7 @@
        asm.cmp_rr("rcx", "r11")
        asm.jcc("ae", lab_iquote)
        self.tag_box()
-@@ -1341,6 +1420,8 @@
+@@ -1341,6 +1341,8 @@
          self.raise_unop(0, ln)
          asm.label(lab_lok)
        if fn["name"] == "len":
@@ -400,59 +400,59 @@
          asm.mov_rm("rax", "rax", 8)
          asm.shl_ri8("rax", 2)
          asm.or_ri8("rax", 1)
-@@ -1466,9 +1547,9 @@
+@@ -1469,9 +1469,9 @@
        if len(e["args"]) != 1:
          raise pyrt.py_err("byte_len wants byte_len(s)", ln)
        self.ev(e["args"][0], sc, mod)
--      _t1465 = [self.new_tmp("bl"), self.new_tmp("bl")]
--      lab_blok = _t1465[0]
--      lab_blbad = _t1465[1]
+-      _t1468 = [self.new_tmp("bl"), self.new_tmp("bl")]
+-      lab_blok = _t1468[0]
+-      lab_blbad = _t1468[1]
 +      _tbl = [self.new_tmp("bl"), self.new_tmp("bl")]
 +      lab_blok = _tbl[0]
 +      lab_blbad = _tbl[1]
        asm.mov_rr("r11", "rax")
        asm.and_ri32("r11", 3)
        asm.test_rr("r11", "r11")
-@@ -1494,9 +1575,9 @@
+@@ -1497,9 +1497,9 @@
        self.ev(e["args"][1], sc, mod)
        asm.mov_rr("rsi", "rax")
        asm.pop_r("rdi")
--      _t1493 = [self.new_tmp("bf"), self.new_tmp("bf")]
--      lab_bfok = _t1493[0]
--      lab_bfbad = _t1493[1]
+-      _t1496 = [self.new_tmp("bf"), self.new_tmp("bf")]
+-      lab_bfok = _t1496[0]
+-      lab_bfbad = _t1496[1]
 +      _tbf = [self.new_tmp("bf"), self.new_tmp("bf")]
 +      lab_bfok = _tbf[0]
 +      lab_bfbad = _tbf[1]
        for rr in ["rdi", "rsi"]:
          asm.mov_rr("r11", rr)
          asm.and_ri32("r11", 3)
-@@ -1527,9 +1608,9 @@
+@@ -1530,9 +1530,9 @@
        self.ev(e["args"][1], sc, mod)
        asm.mov_rr("rcx", "rax")
        asm.pop_r("rax")
--      _t1526 = [self.new_tmp("ba"), self.new_tmp("ba")]
--      lab_ba_ok = _t1526[0]
--      lab_ba_bad = _t1526[1]
+-      _t1529 = [self.new_tmp("ba"), self.new_tmp("ba")]
+-      lab_ba_ok = _t1529[0]
+-      lab_ba_bad = _t1529[1]
 +      _tba = [self.new_tmp("ba"), self.new_tmp("ba")]
 +      lab_ba_ok = _tba[0]
 +      lab_ba_bad = _tba[1]
        asm.mov_rr("r11", "rax")
        asm.and_ri32("r11", 3)
        asm.test_rr("r11", "r11")
-@@ -1560,9 +1641,9 @@
+@@ -1563,9 +1563,9 @@
        asm.jcc("ge", lab_ba_pos)
        asm.add_rr("rcx", "r11")
        asm.label(lab_ba_pos)
--      _t1559 = [self.new_tmp("ba"), self.new_tmp("ba")]
--      lab_ba_oob = _t1559[0]
--      lab_ba_done = _t1559[1]
+-      _t1562 = [self.new_tmp("ba"), self.new_tmp("ba")]
+-      lab_ba_oob = _t1562[0]
+-      lab_ba_done = _t1562[1]
 +      _tba2 = [self.new_tmp("ba"), self.new_tmp("ba")]
 +      lab_ba_oob = _tba2[0]
 +      lab_ba_done = _tba2[1]
        asm.cmp_ri32("rcx", 0)
        asm.jcc("l", lab_ba_oob)
        asm.cmp_rr("rcx", "r11")
-@@ -2141,6 +2222,8 @@
+@@ -2141,6 +2141,8 @@
        name = fn["name"]
        raise pyrt.py_err("builtin '" + str(name) + "' not in x64 subset", ln)
      self.ev_user_call(e, sc, mod, ln)
@@ -461,7 +461,7 @@
    def is_user_def(self, name, sc, mod):
      cur = sc
      while cur != null:
-@@ -2151,7 +2234,7 @@
+@@ -2151,7 +2151,7 @@
        if name in cur.globs:
          cur = cur.parent
          continue
@@ -470,7 +470,7 @@
          break
        cur = cur.parent
      return false
-@@ -2298,7 +2381,7 @@
+@@ -2298,7 +2298,7 @@
      asm.call_rax()
      asm.pop_r("r15")
      asm.add_ri32("rsp", 8 * (len(e["args"]) + 1))
@@ -479,7 +479,7 @@
      if name == "ticks":
        if args:
          raise pyrt.py_err("ticks takes no args", ln)
-@@ -2718,6 +2801,8 @@
+@@ -2718,6 +2718,8 @@
        asm.mov_ri64("rax", Gen_HS_NULL)
        return null
      raise pyrt.py_err("bad kdev " + str(name), ln)
@@ -488,7 +488,7 @@
    def print_unsafe(self, args, sc, mod, ln):
      for i, ar in pyrt.py_enumerate(args):
        if i > 0:
-@@ -2757,7 +2842,7 @@
+@@ -2757,7 +2757,7 @@
      asm.lea_rip("rdi", "nl_")
      asm.mov_ri32("rsi", 1)
      self.rt_out(1)
@@ -497,7 +497,7 @@
      t = e["t"]
      ln = e["line"]
      if t == "num":
-@@ -2768,6 +2853,8 @@
+@@ -2768,6 +2768,8 @@
          asm.mov_ri32("rax", int(v))
        elif pyrt.py_isinstance(v, ["int"]):
          asm.mov_ri64("rax", v if v >= 0 else v)
@@ -506,7 +506,7 @@
        else:
          raise pyrt.py_err("float not in x64 subset", ln)
        return null
-@@ -2804,9 +2891,9 @@
+@@ -2804,9 +2804,9 @@
        if st in ["I64", "U64", "Ptr"]:
          asm.mov_ri32("rax", 8)
        else:
@@ -518,7 +518,7 @@
        return null
      if t == "field":
        self.sev_field(e, sc, mod)
-@@ -2821,14 +2908,16 @@
+@@ -2821,14 +2821,16 @@
          return null
        raise pyrt.py_err("only alloc/load/store/as_* calls allowed in unsafe (x64)", ln)
      raise pyrt.py_err(str(t) + " not in x64 subset", ln)
@@ -537,7 +537,7 @@
      f = pyrt.py_get(L["fields"], e["name"], null)
      if f == null:
        raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(e["name"]) + "'", ln)
-@@ -2877,7 +2966,7 @@
+@@ -2877,7 +2877,7 @@
      asm.shl_ri8("rax", 2)
      asm.sar_ri8("rax", 2)
    def emit_bitop(self, op, e, sc, mod, ln, dynamic):
@@ -546,7 +546,7 @@
      evalfn(e["l"], sc, mod)
      asm.push_r("rax")
      evalfn(e["r"], sc, mod)
-@@ -3022,7 +3111,7 @@
+@@ -3022,7 +3022,7 @@
      asm.mov_ri32("rax", 0)
      asm.call_r11()
      asm.mov_rm("rsp", "rsp", 0)
@@ -555,7 +555,7 @@
      if name == "call0":
        if self.freestanding:
          raise pyrt.py_err("call0 not in kernel", ln)
-@@ -3101,6 +3190,8 @@
+@@ -3101,6 +3101,8 @@
        asm.label(lab_done)
        return null
      raise pyrt.py_err(str(name) + " not in x64 subset", ln)
@@ -564,7 +564,7 @@
    def ex(self, s, sc, mod, depth, ux):
      t = s["t"]
      ln = s["line"]
-@@ -3630,7 +3721,7 @@
+@@ -3630,7 +3630,7 @@
          asm.mov_mr("rax", "rcx", 0)
        elif t == "fstore":
          xs = self.field_base(x["obj"], sc, ln)
@@ -573,7 +573,7 @@
          f = pyrt.py_get(L["fields"], x["name"], null)
          if f == null:
            raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(x["name"]) + "'", ln)
-@@ -3756,7 +3847,7 @@
+@@ -3756,7 +3756,7 @@
        return null
      raise pyrt.py_err(str(t) + " not allowed in unsafe (x64)", s["line"])
    def tag_int(self, v):
@@ -582,7 +582,7 @@
        raise pyrt.py_err("Int literal " + str(v) + " is outside the 62-bit range", 0)
      return v * 4 + 1
    def tag_box(self):
-@@ -3969,7 +4060,7 @@
+@@ -3969,7 +3969,7 @@
      for name in pyrt.py_sorted(pyrt.py_union(pyrt.py_set(ms.loc), pyrt.py_set(ms.uloc)), null):
        asm.data_label(self.glabel(mod, name))
        asm.data_qword(Gen_HS_UNBOUND if name in ms.loc else 0)
@@ -591,7 +591,7 @@
      ms = mod["scope"]
      if self.freestanding:
        self.emit_longmode_tail(mod)
-@@ -4003,6 +4094,8 @@
+@@ -4003,6 +4003,8 @@
      asm.mov_rr("rdi", "rax")
      asm.mov_ri32("rax", 60)
      asm.syscall()
@@ -600,7 +600,7 @@
    def emit_longmode_tail(self, mod):
      asm.label("long_mode")
      asm.mov_ax_imm16(16)
-@@ -4107,21 +4200,28 @@
+@@ -4107,21 +4107,28 @@
          pyrt.py_add(seen, key)
          t = pyrt.py_get(node, "t", null)
          if t == "call":
@@ -633,9 +633,9 @@
              return true
          return false
        if pyrt.py_isinstance(node, ["list"]):
-@@ -4138,7 +4238,8 @@
-     seen = _t4133[0]
-     todo = _t4133[1]
+@@ -4195,7 +4195,8 @@
+     seen = _t4190[0]
+     todo = _t4190[1]
      while todo:
 -      m = pyrt.py_pop(todo)
 +      m = todo[len(todo) - 1]
@@ -643,7 +643,7 @@
        key = pyrt.py_id(m)
        if key in seen:
          continue
-@@ -4181,7 +4282,7 @@
+@@ -4181,7 +4181,7 @@
        pyrt.py_close(f)
      except as e:
        raise pyrt.py_err("cannot read " + str(path) + ": " + str(e.strerror or e), 1)
@@ -652,7 +652,7 @@
      mod = {"name": "<json>", "prog": prog, "pfx": "js_", "scope": Gen_Scope(null, false), "dir": pyrt.py_os_path_dirname(pyrt.py_os_path_abspath(path))}
      mod["scope"]._mod = mod
      base = len(self.all_fs)
-@@ -4203,7 +4304,7 @@
+@@ -4203,7 +4203,7 @@
      if lab == null:
        raise pyrt.py_err("json internal error (no " + str(name) + " in runtime/json.holy)", ln)
      return lab
@@ -661,7 +661,7 @@
      ms = mod["scope"]
      ms._mod = mod
      self.collect(mod["prog"], ms)
-@@ -4215,7 +4316,7 @@
+@@ -4215,7 +4215,7 @@
      self.uses_bytes = self.scan_uses_bytes(mod)
      for m in [mod] + [x for x in self.modules if pyrt.py_get(x, "collected", null)]:
        self.emit_data(m)
@@ -670,7 +670,7 @@
          asm.data_label("hsM_done_" + str(m["pfx"]))
          asm.data_qword(0)
      if self.freestanding:
-@@ -4326,11 +4427,13 @@
+@@ -4326,11 +4326,13 @@
        asm.data_label("exc_vals")
        asm.data_bytes(pyrt.py_rep([0], Gen_EXC_VSZ * Gen_EXC_VMAX))
      if self.freestanding:
@@ -685,7 +685,7 @@
    def _def_nodes(self, mod):
      out = []
      def walk(body, themod):
-@@ -4445,7 +4548,7 @@
+@@ -4445,7 +4445,7 @@
      asm.lea_rip("rax", "user_saved_rsp_")
      asm.mov_rm("rsp", "rax", 0)
      asm.lea_rip("rax", "user_cont_")
@@ -694,7 +694,7 @@
      asm.label(lab_xhalt)
      asm.call("k_halt")
      for vec in range(48):
-@@ -5018,7 +5121,7 @@
+@@ -5018,7 +5018,7 @@
      asm.lea_rip("rax", "user_saved_rsp_")
      asm.mov_rm("rsp", "rax", 0)
      asm.lea_rip("rax", "user_cont_")
@@ -703,7 +703,7 @@
      self.reserve("syscall_fn_", 8)
      self.reserve("syscall_stop_", 8)
      self.reserve("ufault_vec_", 8)
-@@ -6748,7 +6851,7 @@
+@@ -6748,7 +6748,7 @@
      asm.sub_ri32("rsp", 48)
      asm.mov_mr("rbp", "rdi", 0 - 8)
      asm.mov_mr("rbp", "rsi", 0 - 16)
@@ -712,7 +712,7 @@
      asm.mov_rm("rax", "rbp", 0 - 24)
      asm.mov_rr("r11", "rax")
      asm.shl_ri8("r11", 1)
-@@ -6757,7 +6860,7 @@
+@@ -6757,7 +6757,7 @@
      asm.mov_rm("rcx", "rbp", 0 - 16)
      asm.mov_rr("r11", "rax")
      asm.mov_rr("r10", "rcx")
@@ -721,7 +721,7 @@
      asm.and_rr("r11", "rcx")
      asm.and_rr("r10", "rcx")
      asm.cmp_rr("r11", "r10")
-@@ -6769,8 +6872,9 @@
+@@ -6769,8 +6769,9 @@
      asm.movq_rx("rax", 0)
      asm.jmp("fmod_done")
      asm.label("fmod_zero")
@@ -732,7 +732,7 @@
      asm.and_rr("rax", "rcx")
      asm.label("fmod_done")
      asm.mov_rr("rsp", "rbp")
-@@ -7180,7 +7284,7 @@
+@@ -7180,7 +7180,7 @@
      asm.sub_ri32("rsp", BW * 8)
      asm.mov_ri32("rax", 0)
      asm.mov_mr("rbp", "rax", 0 - 40)
@@ -741,7 +741,7 @@
      asm.mov_mr("rbp", "rax", 0 - 48)
      asm.mov_ri32("rax", 63)
      asm.mov_mr("rbp", "rax", 0 - 56)
-@@ -7239,7 +7343,7 @@
+@@ -7239,7 +7239,7 @@
      asm.jmp("nd_sign")
      asm.label("nd_round")
      asm.mov_rm("rax", "rbp", 0 - 40)
@@ -750,7 +750,7 @@
      asm.cmp_rr("rax", "rcx")
      asm.jcc("e", "nd_infedge")
      asm.mov_rr("rdi", "rax")
-@@ -7306,10 +7410,10 @@
+@@ -7306,10 +7306,10 @@
      asm.call("dec_cmp")
      asm.test_rr("rax", "rax")
      asm.jcc("l", "nd_maxdbl")
@@ -763,7 +763,7 @@
      asm.jmp("nd_sign")
      asm.label("nd_sign")
      asm.mov_rm("rcx", "rbp", 0 - 32)
-@@ -7389,7 +7493,7 @@
+@@ -7389,7 +7389,7 @@
      asm.or_ri32("rax", 32)
      asm.cmp_ri32("rax", 110)
      asm.jcc("ne", "pf_bad")
@@ -772,7 +772,7 @@
      asm.mov_ri32("rdx", 1)
      asm.mov_rr("rsp", "rbp")
      asm.pop_r("rbp")
-@@ -7433,7 +7537,7 @@
+@@ -7433,7 +7433,7 @@
      asm.cmp_ri32("rax", 121)
      asm.jcc("ne", "pf_bad")
      asm.label("pf_inf3")
@@ -781,7 +781,7 @@
      asm.mov_rm("rcx", "rbp", 0 - 32)
      asm.shl_ri8("rcx", 63)
      asm.or_rr("rax", "rcx")
-@@ -7692,7 +7796,7 @@
+@@ -7692,7 +7692,7 @@
      asm.pop_r("rbp")
      asm.ret()
      asm.label("pf_infret")
@@ -790,7 +790,7 @@
      asm.mov_rm("rcx", "rbp", 0 - 32)
      asm.shl_ri8("rcx", 63)
      asm.or_rr("rax", "rcx")
-@@ -7926,7 +8030,7 @@
+@@ -7926,7 +7926,7 @@
      asm.mov_ri32("rax", 1)
      asm.mov_mr("rbp", "rax", 0 - 104)
      asm.mov_rm("rax", "rbp", 0 - 16)
@@ -799,7 +799,7 @@
      asm.and_rr("rax", "r11")
      asm.mov_mr("rbp", "rax", 0 - 152)
      asm.mov_rr("r11", "rax")
-@@ -7982,7 +8086,7 @@
+@@ -7982,7 +7982,7 @@
      asm.label("fb_up")
      asm.mov_rm("rax", "rbp", 0 - 152)
      asm.add_ri32("rax", 1)
@@ -808,7 +808,7 @@
      asm.cmp_rr("rax", "rcx")
      asm.jcc("e", "fb_infedge")
      asm.mov_rr("rdi", "rax")
-@@ -8691,7 +8795,7 @@
+@@ -8691,7 +8691,7 @@
      asm.test_rr("rax", "rax")
      asm.jcc("ns", "iparse_pos")
      asm.mov_rr("rax", "rdx")
@@ -817,7 +817,7 @@
      asm.cmp_rr("rax", "rcx")
      asm.jcc("a", "iparse_bad")
      asm.jcc("e", "iparse_min")
-@@ -8702,14 +8806,14 @@
+@@ -8702,14 +8702,14 @@
      asm.pop_r("rbp")
      asm.ret()
      asm.label("iparse_min")
@@ -834,7 +834,7 @@
      asm.cmp_rr("rax", "rcx")
      asm.jcc("a", "iparse_bad")
      asm.mov_ri32("rdx", 1)
-@@ -8866,7 +8970,7 @@
+@@ -8866,7 +8866,7 @@
      asm.test_rr("rax", "rax")
      asm.jcc("e", lab_hstr)
      asm.mov_rr("rax", "rdi")
@@ -843,7 +843,7 @@
      asm.imul_rr("rax", "r8")
      asm.mov_rr("rdx", "rax")
      asm.shr_ri8("rdx", 32)
-@@ -8875,7 +8979,7 @@
+@@ -8932,7 +8932,7 @@
      asm.label(lab_hstr)
      asm.mov_rr("r10", "rdi")
      asm.mov_rm("rcx", "r10", 8)
@@ -851,8 +851,8 @@
 +    asm.mov_ri64_bytes("rax", [37, 35, 34, 132, 228, 156, 242, 203])
      asm.mov_ri64("r8", 1099511628211)
      asm.mov_ri32("rdx", 0)
-     _t8876 = [self.new_tmp("dc"), self.new_tmp("dc")]
-@@ -9578,7 +9682,7 @@
+     _t8933 = [self.new_tmp("dc"), self.new_tmp("dc")]
+@@ -9578,7 +9578,7 @@
      asm.mov_ri32("rcx", 1)
      asm.label(lab_lp)
      asm.mov_rr("r9", "rax")
@@ -861,7 +861,7 @@
      asm.mul_r("r8")
      asm.shr_ri8("rdx", 3)
      asm.mov_ri32("r8", 10)
-@@ -11343,7 +11447,7 @@
+@@ -11343,7 +11343,7 @@
      self.bi_ids = {}
      self.bi_stubs = {}
  def build_x64(prog_path, out_path):
@@ -870,7 +870,7 @@
    try:
      f = pyrt.py_open(prog_path, null)
      src = f.read_()
-@@ -11352,17 +11456,17 @@
+@@ -11352,17 +11352,17 @@
      pyrt.py_print(["error: cannot read " + str(prog_path) + ": " + str(e.strerror or e)])
      return 1
    try:
@@ -892,7 +892,7 @@
    try:
      img = g.build_ir_image()
    except as e:
-@@ -11375,7 +11479,7 @@
+@@ -11375,7 +11375,7 @@
    pyrt.py_print(["ok: x64 -> " + str(out_path) + " (" + str(len(img)) + " bytes, no gcc)"])
    return 0
  def build_x64_ast(prog_path, out_path):
@@ -901,7 +901,7 @@
    try:
      f = pyrt.py_open(prog_path, null)
      src = f.read_()
-@@ -11384,7 +11488,7 @@
+@@ -11384,7 +11384,7 @@
      pyrt.py_print(["error: cannot read " + str(prog_path) + ": " + str(e.strerror or e)])
      return 1
    try:
@@ -910,7 +910,7 @@
    except as e:
      pyrt.py_print([str(e)])
      return 1
-@@ -11488,15 +11592,15 @@
+@@ -11488,15 +11488,15 @@
        pyrt.py_close(f)
      except as e:
        raise pyrt.py_err("cannot read " + str(path) + ": " + str(e.strerror or e), 1)
@@ -930,9 +930,9 @@
      self._moddir["<json>"] = pyrt.py_os_path_dirname(path)
      self.js_entries = {}
      for k in sub["order"]:
-@@ -11513,6 +11617,13 @@
-           _top = _t11540[0]
-           chain = _t11540[1]
+@@ -11575,6 +11575,13 @@
+           _top = _t11603[0]
+           chain = _t11603[1]
            ins["_chain"] = chain
 +  def _resolve_path(self, dotted, from_dir, ln, last):
 +    try:
@@ -944,7 +944,7 @@
    def _resolve_import(self, name, from_dir, ln, active, mpref, funckey):
      parts = pyrt.py_split(name, ".")
      chain = []
-@@ -11520,16 +11631,9 @@
+@@ -11520,16 +11520,9 @@
      for i, part in pyrt.py_enumerate(parts):
        dotted = pyrt.py_join(".", parts[0:i + 1])
        last = i == len(parts) - 1
@@ -964,7 +964,7 @@
        if dotted in active:
          raise pyrt.py_err("circular import '" + str(dotted) + "'", ln)
        if not (dotted in self.modtab):
-@@ -11547,15 +11651,15 @@
+@@ -11547,15 +11547,15 @@
            src = f.read_()
            pyrt.py_close(f)
            try:
@@ -985,7 +985,7 @@
            rec["pfx"] = dotted + "."
            self._moddir[dotted] = pyrt.py_os_path_dirname(path)
            self.mod_entries[dotted] = sub["entry"]
-@@ -11569,7 +11673,7 @@
+@@ -11569,7 +11569,7 @@
              raise pyrt.py_err("in module '" + str(dotted) + "': " + str(pyrt.py_ewrap(e)), pyrt.py_eline(e))
      topmod = pyrt.py_get(self.modtab, parts[0], null)
      if topmod == null:
@@ -994,7 +994,7 @@
      top = parts[0]
      append(self.pending, [funckey, top, name, chain, ln, mpref, self.modtab[parts[0]]])
      return [topmod, chain]
-@@ -11632,8 +11736,8 @@
+@@ -11632,8 +11632,8 @@
              pyrt.py_add(pyrt.py_setdefault(usage, ins["name"], pyrt.py_set(null)), key)
      self._name_usage = usage
      for key in self.allorder:
@@ -1005,7 +1005,7 @@
      self._compute_rawabi()
      self._note_imports()
      for key in self.allorder:
-@@ -11692,7 +11796,7 @@
+@@ -11692,7 +11692,7 @@
      dead = pyrt.py_set(null)
      for b in fdef["blocks"]:
        for ins in b["instrs"]:
@@ -1014,7 +1014,7 @@
            pyrt.py_add(dead, ins["dest"])
      fr["deadloads"] = dead
    def _plan_func(self, key, fdef, modpfx, is_entry):
-@@ -11806,7 +11910,10 @@
+@@ -11868,7 +11868,10 @@
      self._capnames = c
      return c
    def _var_uses_elsewhere(self, key, name):
@@ -1025,8 +1025,8 @@
 +    return false
    def _ivar_bound_safe(self, fdef):
      blocks = fdef["blocks"]
-     idx = pyrt.py_dict([[_p11838_0[1]["label"], _p11838_0[0]] for _p11838_0 in pyrt.py_enumerate(blocks)])
-@@ -11894,24 +12001,26 @@
+     idx = pyrt.py_dict([[_p11901_0[1]["label"], _p11901_0[0]] for _p11901_0 in pyrt.py_enumerate(blocks)])
+@@ -11894,24 +11894,26 @@
        if key == "<main>":
          continue
        fr = self.frames[key]
@@ -1060,7 +1060,7 @@
        counts = {}
        for b in self.allfuncs[key]["blocks"]:
          for ins in b["instrs"]:
-@@ -11935,13 +12044,13 @@
+@@ -11935,13 +11935,13 @@
      if p == null or p[0] != "load":
        return null
      nm = p[1]
@@ -1076,7 +1076,7 @@
        return null
      if self._classify(key, nm) in ["global", "auto", "cap"]:
        return gk
-@@ -11984,37 +12093,32 @@
+@@ -12046,37 +12046,32 @@
      cand = pyrt.py_set(null)
      if self.freestanding:
        fnmap = {}
@@ -1088,10 +1088,10 @@
        for key in self.allorder:
          f = self.frames[key]
          iv0 = self._compute_ivars(key, self.allfuncs[key], f["is_entry"])
--        _t12020 = self._compute_iraw(key, self.allfuncs[key], iv0, cand, fnmap, false)
--        iraw = _t12020[0]
--        ivars = _t12020[1]
--        rawcalls = _t12020[2]
+-        _t12083 = self._compute_iraw(key, self.allfuncs[key], iv0, cand, fnmap, false)
+-        iraw = _t12083[0]
+-        ivars = _t12083[1]
+-        rawcalls = _t12083[2]
 -        f["iraw"] = iraw
 -        f["ivars"] = ivars
 -        f["rawcalls"] = rawcalls
@@ -1100,10 +1100,10 @@
 +        f["ivars"] = r[1]
 +        f["rawcalls"] = r[2]
          if key in cand:
--          _t12028 = self._compute_iraw(key, self.allfuncs[key], iv0, cand, fnmap, true)
--          iraw_r = _t12028[0]
--          ivars_r = _t12028[1]
--          rawcalls_r = _t12028[2]
+-          _t12091 = self._compute_iraw(key, self.allfuncs[key], iv0, cand, fnmap, true)
+-          iraw_r = _t12091[0]
+-          ivars_r = _t12091[1]
+-          rawcalls_r = _t12091[2]
 -          f["iraw_r"] = iraw_r
 -          f["ivars_r"] = ivars_r
 -          f["rawcalls_r"] = rawcalls_r
@@ -1128,7 +1128,7 @@
          break
        cand = newc
      self.rawabi = cand
-@@ -12032,7 +12136,7 @@
+@@ -12032,7 +12032,7 @@
            append(pyrt.py_setdefault(stvar_srcs, ins["name"], []), ins["src"])
          if pyrt.py_get(ins, "dest", null) != null:
            definstr[ins["dest"]] = ins
@@ -1137,7 +1137,7 @@
              pyrt.py_add(iraw, ins["dest"])
            elif ins["op"] == "bin" and ins["binop"] in GenIR_INT_BINOPS:
              pyrt.py_add(iraw, ins["dest"])
-@@ -12052,12 +12156,17 @@
+@@ -12052,12 +12052,17 @@
      changed = true
      while changed:
        keepv = pyrt.py_set(null)
@@ -1155,7 +1155,7 @@
          if ins["op"] == "bin":
            ok = ins["l"] in iraw and ins["r"] in iraw
          elif ins["op"] == "un":
-@@ -12069,11 +12178,11 @@
+@@ -12069,11 +12069,11 @@
          elif ins["op"] == "call":
            gk = pyrt.py_get(rawcalls, d, null)
            ok = gk != null and pyrt.py_all([a in iraw for a in ins["args"]])
@@ -1170,7 +1170,7 @@
        iraw = keep
        ivars = keepv
      return [iraw, ivars, rawcalls]
-@@ -12145,12 +12254,22 @@
+@@ -12145,12 +12145,22 @@
      elif v == null:
        asm.mov_ri64("rax", Gen_HS_NULL)
      elif pyrt.py_isinstance(v, ["float"]) and self.freestanding:
@@ -1195,15 +1195,15 @@
      elif pyrt.py_isinstance(v, ["str"]) and self.freestanding:
        asm.lea_rip("rdi", self.rstr(v))
        asm.mov_ri32("rsi", len(pyrt.py_encode(v, null)))
-@@ -12251,11 +12370,16 @@
+@@ -12313,11 +12313,16 @@
        self.emit_add(ln)
        return null
      if op in ["==", "!="]:
--      _t12280 = [self.new_tmp("eqf"), self.new_tmp("eqf"), self.new_tmp("eqf"), self.new_tmp("eqf")]
--      lab_eq_ne = _t12280[0]
--      lab_eq_slow = _t12280[1]
--      lab_eq_done = _t12280[2]
--      lab_eq_noteq = _t12280[3]
+-      _t12343 = [self.new_tmp("eqf"), self.new_tmp("eqf"), self.new_tmp("eqf"), self.new_tmp("eqf")]
+-      lab_eq_ne = _t12343[0]
+-      lab_eq_slow = _t12343[1]
+-      lab_eq_done = _t12343[2]
+-      lab_eq_noteq = _t12343[3]
 +      _teqf = [self.new_tmp("eqf"), self.new_tmp("eqf"), self.new_tmp("eqf"), self.new_tmp("eqf")]
 +      lab_eq_ne = _teqf[0]
 +      lab_eq_slow = _teqf[1]
@@ -1217,13 +1217,13 @@
        asm.cmp_rr("rax", "rcx")
        asm.jcc("ne", lab_eq_ne)
        asm.mov_rr("r11", "rax")
-@@ -12299,9 +12423,10 @@
+@@ -12361,9 +12361,10 @@
          asm.xor_rax_8()
        return null
      if op in ["<", ">", "<=", ">="]:
--      _t12328 = [self.new_tmp("ii"), self.new_tmp("ii")]
--      lab_ii = _t12328[0]
--      lab_iidone = _t12328[1]
+-      _t12391 = [self.new_tmp("ii"), self.new_tmp("ii")]
+-      lab_ii = _t12391[0]
+-      lab_iidone = _t12391[1]
 +      _tii = [self.new_tmp("ii"), self.new_tmp("ii")]
 +      lab_ii = _tii[0]
 +      lab_iidone = _tii[1]
@@ -1231,7 +1231,7 @@
        asm.mov_rr("r11", "rax")
        asm.and_ri32("r11", 3)
        asm.cmp_ri32("r11", Gen_TAG_INT)
-@@ -12530,7 +12655,7 @@
+@@ -12530,7 +12530,7 @@
        asm.jcc("ne", lab_nno)
        asm.label(lab_nfl)
        asm.mov_rm("rdi", "rax", 8)
@@ -1240,7 +1240,7 @@
        asm.xor_rr("rdi", "r11")
        asm.call("x_float_new")
        asm.jmp(lab_ndone)
-@@ -12655,7 +12780,7 @@
+@@ -12655,7 +12655,7 @@
        xs = self._struct_of(fr, ins["obj"], seen)
        if xs == null:
          return null
@@ -1249,11 +1249,11 @@
        if L == null:
          return null
        f = pyrt.py_get(L["fields"], ins["name"], null)
-@@ -12664,14 +12789,20 @@
+@@ -12726,14 +12726,20 @@
        ft = f[0]
        return pyrt.py_tail(ft, 4) if pyrt.py_startswith(ft, "Ptr:") else null
      if op == "phi":
--      xs = pyrt.py_set([self._struct_of(fr, _p12693_0[1], seen) for _p12693_0 in ins["arms"]])
+-      xs = pyrt.py_set([self._struct_of(fr, _p12756_0[1], seen) for _p12756_0 in ins["arms"]])
 -      xs[null] = false
 -      return pyrt.py_pop(xs) if len(xs) == 1 else null
 +      xs = []
@@ -1274,7 +1274,7 @@
      asm.mov_mr("rbp", "rax", fr["slots"][dest])
    def _sload(self, fr, dest, name, ln):
      if name in pyrt.py_get(fr, "rawnames", []):
-@@ -12730,9 +12861,9 @@
+@@ -12792,9 +12792,9 @@
      asm.mov_mr("rax", "rcx", 0)
    def _sfstore(self, fr, obj, name, idx, val, ln):
      xs = self._struct_of(fr, obj, null)
@@ -1285,8 +1285,8 @@
 +    f = pyrt.py_get(parselib.P["structs"][xs]["fields"], name, null)
      if f == null:
        raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(name) + "'", ln)
-     _t12764 = f
-@@ -12936,9 +13067,9 @@
+     _t12827 = f
+@@ -12998,9 +12998,9 @@
      asm.mov_mr("rbp", "rax", fr["slots"][dest])
    def _sfield(self, fr, dest, obj, name, idx, ln):
      xs = self._struct_of(fr, obj, null)
@@ -1297,8 +1297,8 @@
 +    f = pyrt.py_get(parselib.P["structs"][xs]["fields"], name, null)
      if f == null:
        raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(name) + "'", ln)
-     _t12970 = f
-@@ -13333,7 +13464,7 @@
+     _t13033 = f
+@@ -13333,7 +13333,7 @@
    def _call(self, fr, dest, fn, args, ln):
      p = pyrt.py_get(fr["prov"], fn, null)
      pname = p[1] if p != null and p[0] == "load" else null
@@ -1307,7 +1307,7 @@
        nodes = [{"t": "irtemp", "ref": ar, "line": ln} for ar in args]
        self._kernel_frame = fr
        self._kernel_raw_dynamic = true
-@@ -13341,19 +13472,19 @@
+@@ -13341,19 +13341,19 @@
          if pname in pyrt.py_set(["ioport_in", "ioport_out"]):
            scope = Gen_Scope(null, false)
            mod = {"scope": scope}
@@ -1331,7 +1331,7 @@
        finally:
          self._kernel_raw_dynamic = false
        if pname == "as_int":
-@@ -13386,7 +13517,7 @@
+@@ -13386,7 +13386,7 @@
        elif name in ["split", "find", "join"]:
          nodes = [{"t": "irtemp", "ref": ar, "line": ln} for ar in args]
          self._kernel_frame = fr
@@ -1340,7 +1340,7 @@
          asm.mov_mr("rbp", "rax", fr["slots"][dest])
        elif name == "write_bytes":
          self._inline_write_bytes(fr, dest, args, ln)
-@@ -13435,14 +13566,14 @@
+@@ -13435,14 +13435,14 @@
          raise pyrt.py_err("IR: '" + str(name) + "' not in irx64 subset yet", ln)
        return null
      rc = pyrt.py_get(pyrt.py_get(fr, "rawcalls", {}), dest, null)
@@ -1357,7 +1357,7 @@
          asm.add_ri32("rsp", 8 * len(args))
        asm.mov_mr("rbp", "rax", fr["slots"][dest])
        return null
-@@ -13621,6 +13752,8 @@
+@@ -13621,6 +13621,8 @@
        self.raise_unop(0, ln)
        asm.label(lab_lok)
      if name == "len":
@@ -1366,7 +1366,7 @@
        asm.mov_rm("rax", "rax", 8)
        asm.shl_ri8("rax", 2)
        asm.or_ri8("rax", 1)
-@@ -13671,9 +13804,9 @@
+@@ -13671,9 +13671,9 @@
      asm.movq_xm(0, "rax", 8)
      asm.cvttsd2si("rax", 0)
      asm.mov_rr("rcx", "rax")
@@ -1378,7 +1378,7 @@
      asm.cmp_rr("rcx", "r11")
      asm.jcc("ae", lab_inum)
      self.tag_box()
-@@ -13688,9 +13821,9 @@
+@@ -13688,9 +13688,9 @@
      asm.test_rr("rdx", "rdx")
      asm.jcc("e", lab_iquote)
      asm.mov_rr("rcx", "rax")
@@ -1390,7 +1390,7 @@
      asm.cmp_rr("rcx", "r11")
      asm.jcc("ae", lab_iquote)
      self.tag_box()
-@@ -14224,7 +14357,7 @@
+@@ -14224,7 +14224,7 @@
      elif "/" in lib or pyrt.py_endswith(lib, ".so") or ".so." in lib:
        so = lib
      else:
@@ -1399,7 +1399,7 @@
        if so == null:
          raise pyrt.py_err("cannot find ffi library '" + str(lib) + "'", ln)
      if not (so in self.ffi_libs):
-@@ -14296,7 +14429,7 @@
+@@ -14296,7 +14296,7 @@
          asm.push_r("rax")
          self.copy_bytes()
        else:
@@ -1408,7 +1408,7 @@
          if ft == "U64":
            asm.test_rr("rax", "rax")
            asm.jcc("s", lab_bad)
-@@ -14476,15 +14609,15 @@
+@@ -14476,15 +14476,15 @@
              pyrt.py_add(heads, t)
        c[k] = [by, heads]
      return c[k][1]
@@ -1427,7 +1427,7 @@
            asm.mov_ri64("rax", ins["val"])
          else:
            self._const(ins["val"], ln)
-@@ -14495,9 +14628,9 @@
+@@ -14495,9 +14495,9 @@
            asm.mov_mr("rbp", "rax", fr["slots"][ins["dest"]])
          elif ins["dest"] in pyrt.py_get(fr, "deadloads", []):
            pass
@@ -1439,7 +1439,7 @@
            pass
          else:
            iv = pyrt.py_get(fr, "ivars", null)
-@@ -14684,9 +14817,9 @@
+@@ -14684,9 +14684,9 @@
          raise pyrt.py_err(ins["xmsg"], ln)
        elif op == "ssizeof":
          st = ins["stype"]
@@ -1451,7 +1451,7 @@
          asm.mov_mr("rbp", "rax", fr["slots"][ins["dest"]])
        else:
          raise pyrt.py_err("IR: '" + str(op) + "' not in irx64 subset yet", ln)
-@@ -14772,8 +14905,9 @@
+@@ -14772,8 +14772,9 @@
        asm.sub_ri32("rsp", 8 * fr["nloc"])
      self.frame_init_unbound(fr["nloc"])
      by = pyrt.py_dict([[b["label"], b] for b in fdef["blocks"]])
@@ -1462,17 +1462,17 @@
      asm.label(lab_done)
      asm.ret()
    def _emit_ifunc(self, key):
-@@ -14785,20 +14919,18 @@
+@@ -14902,20 +14902,18 @@
      else:
        asm.label(self.flabel[key])
      self._emit_frame_body(key, fdef, fr)
 -    if key in pyrt.py_getattr(self, "rawabi", []):
 +    if key in pyrt.py_getattr(self, "rawabi", pyrt.py_set(null)):
        saved = [fr["iraw"], fr["ivars"], fr["rawcalls"]]
--      _t14815 = [fr["iraw_r"], fr["ivars_r"], fr["rawcalls_r"]]
--      fr["iraw"] = _t14815[0]
--      fr["ivars"] = _t14815[1]
--      fr["rawcalls"] = _t14815[2]
+-      _t14933 = [fr["iraw_r"], fr["ivars_r"], fr["rawcalls_r"]]
+-      fr["iraw"] = _t14933[0]
+-      fr["ivars"] = _t14933[1]
+-      fr["rawcalls"] = _t14933[2]
 +      fr["iraw"] = fr["iraw_r"]
 +      fr["ivars"] = fr["ivars_r"]
 +      fr["rawcalls"] = fr["rawcalls_r"]
@@ -1480,17 +1480,17 @@
        asm.label(self.rawlabel[key])
        self._emit_frame_body(key, fdef, fr)
        self._rawabi_emit = false
--      _t14823 = saved
--      fr["iraw"] = _t14823[0]
--      fr["ivars"] = _t14823[1]
--      fr["rawcalls"] = _t14823[2]
+-      _t14941 = saved
+-      fr["iraw"] = _t14941[0]
+-      fr["ivars"] = _t14941[1]
+-      fr["rawcalls"] = _t14941[2]
 +      fr["iraw"] = saved[0]
 +      fr["ivars"] = saved[1]
 +      fr["rawcalls"] = saved[2]
    def _emit_frame_body(self, key, fdef, fr):
      asm.push_r("rbp")
      asm.mov_rr("rbp", "rsp")
-@@ -14810,23 +14942,24 @@
+@@ -14927,23 +14927,24 @@
        asm.mov_mr("rbp", "r10", fr["slots"]["%cline"])
      self._gc_point()
      by = pyrt.py_dict([[b["label"], b] for b in fdef["blocks"]])
@@ -1517,9 +1517,9 @@
 -      return Gen.emit_main(self, mod)
 +      return self._base_emit_main(mod)
      self.emit_longmode_tail(mod)
-     inits = pyrt.py_set([_p14856_0[1] for _p14856_0 in pyrt.py_items(self.mod_entries) if _p14856_0[0] != ""])
+     inits = pyrt.py_set([_p14974_0[1] for _p14974_0 in pyrt.py_items(self.mod_entries) if _p14974_0[0] != ""])
      for key in self.allorder:
-@@ -14844,7 +14977,7 @@
+@@ -14844,7 +14844,7 @@
      for nm in pyrt.py_sorted(self.mglob, null):
        self._glabel(nm, "")
      mod = {"name": "<main>", "prog": [], "pfx": "ir", "scope": Gen_Scope(null, false), "dir": self.prog_dir}
@@ -1528,7 +1528,7 @@
    def build_ir_image(self):
      asm.data_label("gc_data_lo")
      self._plan()
-@@ -14982,10 +15115,10 @@
+@@ -14982,10 +14982,10 @@
      if self.ffi_syms:
        asm.data_label("ffi_got_")
        asm.data_bytes(pyrt.py_rep([0], 8 * len(self.ffi_syms)))
@@ -1541,10 +1541,10 @@
      lo = elf.layout(len(asm.state()["code"]))
      code = asm.resolve_at(lo["text_vaddr"], lo["data_vaddr"])
      start_off = asm.state()["labels"]["_start"]
-@@ -14997,10 +15130,11 @@
+@@ -15114,10 +15114,11 @@
      self.allow_extern_sections = true
      return self.build_ir_sections()
- GenIR_JSON_CALLS = pyrt.py_set(["json_parse", "json_str", "json_load", "json_save"])
+ GenIR_JSON_CALLS = pyrt.py_set(["json_parse", "json_str", "json_load", "json_save", "utf8_decode"])
 -GenIR_INT_BINOPS = pyrt.py_set(["+", "-", "*", "%", "<<", ">>", "&", "|", "^"])
 +GenIR_LOAD_SKIP_USES = pyrt.py_set([["attr", "obj"], ["print", "arg"], ["setattr", "obj"], ["stvar", "src"], ["stglobal", "src"]])
  GenIR_SRAW_OPS = pyrt.py_set(["sconst", "sbin", "sun", "scall", "sderef", "sfield", "sload", "sraw"])
@@ -1555,7 +1555,7 @@
    try:
      f = pyrt.py_open(prog_path, null)
      src = f.read_()
-@@ -15009,13 +15143,13 @@
+@@ -15009,13 +15009,13 @@
      pyrt.py_print(["error: cannot read " + str(prog_path) + ": " + str(e.strerror or e)])
      return 1
    try:
@@ -1571,7 +1571,7 @@
    try:
      img = g.build_ir_image()
    except as e:
-@@ -15027,3 +15161,7 @@
+@@ -15027,3 +15027,7 @@
    pyrt.py_os_chmod(out_path, 493)
    pyrt.py_print(["ok: irx64 -> " + str(out_path) + " (" + str(len(img)) + " bytes, via IR, no gcc)"])
    return 0
