@@ -1,0 +1,25 @@
+{
+ "experiment": "credit-vol-dislocation-v17d",
+ "label": "AI-authored / not human-validated",
+ "source_of_idea": "Claude consult 2026-11-30 idea 4 (novel; self-rated about 5% odds; non-authoritative). Direction is ambiguous a priori, which is stated here.",
+ "data": "FRED BAA10Y and VIXCLS (downloaded 2026-11-30), Ken French daily Mkt-RF and RF (total US market return = Mkt-RF+RF; T-bill = RF). Dev scored 1995-01-02..2012-12-31 (first 1260 days of both series needed for the fit, from 1990). Holdout 2013-01-01..2026-11 opened once, only if all dev gates pass.",
+ "signal": "Each Friday close, using data up to that day: fit ln(BAA10Y) = a + b ln(VIXCLS) on the trailing 1260 trading days; z = (current residual) / (std of residuals in that window). If z > +1: hold T-bills (French RF) for the next week, else hold the market. One-day execution lag (decision Friday close, applied from next trading day).",
+ "costs": "5 bps of notional per switch; stress 1x/2x/3x.",
+ "benchmarks": "market buy-and-hold; circular shift of the ON/OFF mask (200 reps).",
+ "trials": {
+  "this_experiment": 1,
+  "cumulative_N_before": 119,
+  "cumulative_N_after": 120,
+  "note": "sign flip is NOT allowed to be tested without counting as a new trial"
+ },
+ "gates_dev_all_required": {
+  "C1": "net Sharpe of strategy minus net Sharpe of buy-and-hold >= 0.10",
+  "C2": "one-sided 21-day block bootstrap p < 0.05 on the daily difference (strategy minus buy-and-hold) having mean <= 0 (4000 reps)",
+  "C3": "strategy net Sharpe above the 97.5th percentile of the shifted-mask strategy Sharpes",
+  "C4": "still above buy-and-hold Sharpe at 2x costs",
+  "C5": "max drawdown no worse than buy-and-hold",
+  "C6": "strategy beats buy-and-hold Sharpe in each of the two halves of dev"
+ },
+ "holdout_gate": "strategy net Sharpe > buy-and-hold net Sharpe, difference bootstrap p < 0.05",
+ "power_note": "few independent stress episodes; fail is inconclusive"
+}
