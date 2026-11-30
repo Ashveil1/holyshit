@@ -1,0 +1,30 @@
+{
+ "experiment": "crypto-xs-v16",
+ "label": "AI-authored / not human-validated",
+ "why": "Direction (1) from main: market-neutral cross-sectional crypto signals on USDT-M perpetuals using free Binance public funding-rate and kline data. Dollar-neutral so the long-only bull drift that sank the v14/v15 comparisons does not apply.",
+ "data": "data.binance.vision futures/um monthly: fundingRate and 1d klines, all USDT perpetual symbols with funding files, months 2019-09..2022-12. 2023+ NOT downloaded before commit; opened once only for a strategy that passes all dev gates.",
+ "universe_rule": "each weekly rebalance, using data up to the day before: perps with at least 120 days of history, take the top 10 by mean daily quote volume over the trailing 90 days (point-in-time, delisted symbols included while they trade). Stablecoin-base and leveraged names excluded.",
+ "construction": "Weekly rebalance, one-day execution lag. Long the 3 and short the 3 selected coins, equal weight 0.5 gross per side (gross leverage 1). PnL = price return on the perp position minus funding paid (long pays funding rate, short receives; funding summed from each 8h settlement). Costs 10 bps per unit traded, stress 1x/2x/3x.",
+ "strategies": {
+  "XS_CARRY": "short the 3 highest and long the 3 lowest trailing 14-day mean funding rate",
+  "XS_MOM": "long the 3 highest and short the 3 lowest trailing 28-day price return"
+ },
+ "trials": {
+  "this_experiment": 2,
+  "cumulative_N_before": 116,
+  "cumulative_N_after": 118,
+  "note": "both reported; because two were tried, a pass requires bootstrap p<0.025"
+ },
+ "scored_dev": "2020-01-01..2022-12-31",
+ "gates_per_strategy_all_required": {
+  "C1": "net Sharpe 1x >= 0.50",
+  "C2": "one-sided 21-day block bootstrap p < 0.025 (4000 reps)",
+  "C3": "net Sharpe 1x above the 97.5th percentile of 200 random-selection runs (random 3 long / 3 short from the same top-10 each week, same costs)",
+  "C4": "net Sharpe >= 0 at 2x costs",
+  "C5": "positive net return in at least 2 of the 3 calendar years",
+  "C6": "max drawdown no worse than -25%"
+ },
+ "power_note": "3 years: Sharpe SE about 0.6; a fail is inconclusive",
+ "if_pass": "open 2023+ once, frozen rule",
+ "if_fail": "report, no retuning"
+}
