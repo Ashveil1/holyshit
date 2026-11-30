@@ -1,0 +1,25 @@
+{
+ "experiment": "xauusd-m5-learned-v9",
+ "label": "AI-authored / not human-validated",
+ "why": "Ash asked whether other kinds of models can be built. Rules/detectors (v1-v6, EURUSD check) found no edge. This tests learned models on the same data and engine, with leak-safe validation. Expected from prior evidence: no edge.",
+ "data": {"symbol": "XAUUSD", "tf_s": 300, "side": "bid", "bars_sha256": "b954894259182a47cfcae80f6fc820fae9e05d294935c3d748d6b578f4f200cb"},
+ "split": {"dev_end_unix": 1704067200, "holdout": "2024-01-01..end, NOT read"},
+ "label": {"type": "triple barrier, evaluated with the same bt.simulate engine at 0x cost", "barrier_atr": 3, "tp_to_sl": "1:1 (rt=10 tenths)", "horizon_bars": 24, "horizon_note": "ONE horizon, 2h; cost 0.30 USD is ~13% of the median 2h move", "target": "1 if take-profit hit first (per direction, long and short get separate models), else 0; timeouts and cost-band rejects: timeout=0, reject=dropped"},
+ "sampling": "decision every 6th M5 bar (30 min), bar index >= 200",
+ "features": ["ATR-normalised returns over 1,3,6,12,24,48 bars", "last-bar range/ATR, 12-bar mean range/ATR", "last-bar upper wick, lower wick, body (/ATR)", "ATR14/ATR100 (vol regime)", "hour-of-day sin/cos, day-of-week", "close vs prior 48-bar high and low (/ATR)", "breakout flags: close above prior 12-bar high / below prior 12-bar low (simple BOS proxy; full detectors not used)"],
+ "models": {"logistic": "sklearn LogisticRegression L2 C=1.0, standardised, class_weight none", "lightgbm": "num_leaves 7, 100 trees, lr 0.05, min_child_samples 200, subsample 0.7 (bagging every iter), colsample 0.8, seed 1"},
+ "same_inputs": true,
+ "decision": "per decision bar take the direction with the higher score if it exceeds a cutoff; cutoff = top q of val scores, q in {5,10,20,30}% chosen on inner validation by mean net R at 1x (no positive q -> no trade that fold); one position at a time",
+ "folds": "walk-forward by 91-day quarters; test folds = quarter index >=2; train = all earlier samples minus purge of 50 bars (24 horizon + 24 embargo + 2); inner validation = last 20% of train samples, with 50-bar purge before it; model for test is the one fit on the first 80%",
+ "baselines": ["no-trade (0)", "always-long at every decision bar", "momentum sign(ret12)", "reversion -sign(ret12)", "random-entry null, 200 reps, matched trade rate", "shuffled-label null: full pipeline on permuted training labels, 20 reps logistic / 10 reps lightgbm"],
+ "costs_mills": {"spread": 250, "slip_per_fill": 50, "stress_mult": [0, 1, 2, 3], "extra_stress": "1.5x via spread 375 slip 75"},
+ "trial_count_this_experiment": 5, "trial_count_note": "logistic, lightgbm, always-long, momentum, reversion each count; N 95 -> 100",
+ "trial_count_cumulative_N": 100,
+ "gates_all_required_for_a_pass": {
+  "min_oos_trades": 300, "net_mean_r_1x": ">0", "ci": "block bootstrap (block 5, 4000 reps) lower bound at 1x >0, lower tail 0.025% (0.05/100/2)",
+  "positive_folds": ">=70% of folds with >=5 trades, and >=4 such folds", "beats_random_null": "mean R above the 97.5th pct", "beats_shuffled_null": "mean R above the max of the shuffled-label reps",
+  "cost_stress": "mean R >0 at 1.5x",
+  "win_rate_80": "reported, NOT a gate here: a 1:1 barrier cannot hold 80% honestly; the 80% condition from v4 applies only to a model Ash would call a target winner, not required to call an edge"},
+ "power": "reported before the run: minimum detectable mean R at 80% power ~ 2.8 * sd / sqrt(n_trades)",
+ "holdout_rule": "not opened unless a model passes every gate on dev; then once, frozen"
+}
