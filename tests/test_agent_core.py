@@ -367,6 +367,10 @@ class Oracle:
         self.register = 'khrup'
         self.claims = {}
         self.claim_order = []
+        self.fmeta = {}
+        self.gens = []
+        self.gen_next = 1
+        self.cur_rev = 1
 
     CLAIM_CAP = 500
 
@@ -397,16 +401,42 @@ class Oracle:
                 return cid
         return None
 
-    def _claim_add(self, key, value, src, span_text):
+    def _gen_open(self):
+        g = self.gen_next
+        self.gen_next = g + 1
+        self.gens.append(g)
+        return g
+
+    @staticmethod
+    def _rev_num(r):
+        if r == '':
+            return 1
+        return int(r)
+
+    def _src_next_rev(self, src):
+        mx = 0
+        for cid in self.claim_order:
+            c = self.claims[cid]
+            if c['source_id'] == src:
+                n = self._rev_num(c['revision'])
+                if n > mx:
+                    mx = n
+        return mx + 1
+
+    def _claim_add(self, key, value, src, span_text, idx):
         if self._claim_find(key, value, src, span_text) is not None:
             return False
         if len(self.claim_order) >= self.CLAIM_CAP:
             return False
         cid = 'cl-' + str(len(self.claim_order) + 1)
+        rv = ''
+        if self.cur_rev > 1:
+            rv = str(self.cur_rev)
         self.claims[cid] = {
             'id': cid, 'key': key, 'value': value, 'polarity': 'pos',
             'source_id': src, 'kind': self._src_kind(src),
-            'locator': self._src_locator(src), 'revision': '',
+            'locator': self._src_locator(src), 'revision': rv,
+            'span_start': idx, 'span_end': idx + 1,
             'span_text': span_text, 'excerpt': span_text[:200],
             'status': 'claim', 'review_id': '', 'generation_id': 0,
             'superseded_by': ''}
@@ -416,7 +446,8 @@ class Oracle:
     def _claims_for(self, asked):
         a = stripart(asked)
         return [self.claims[cid] for cid in self.claim_order
-                if self.claims[cid]['status'] != 'rolled-back' and
+                if self.claims[cid]['status'] != 'tombstoned' and
+                self.claims[cid]['status'] != 'rolled-back' and
                 (self.claims[cid]['key'] == asked or
                  stripart(self.claims[cid]['key']) == a)]
 
@@ -474,25 +505,222 @@ class Oracle:
                 return 'ไม่บันทึกเป็นข้อเท็จจริง' + self._particle() + ': ดูเหมือนข้อมูลส่วนตัว เก็บไว้เป็นข้อมูลที่อ่านมาเท่านั้น'
             return 'not promoted: private-looking content, kept as a claim'
         if key in self.facts:
+            pvs = self._fm_vals(key)
+            pstr = [pv[0] for pv in pvs]
+            taught = False
+            for v in self.facts[key]:
+                if v not in pstr:
+                    taught = True
             if value in self.facts[key]:
+                if value in pstr and c['source_id'] not in self.fmeta[key]['sources']:
+                    gid = self._gen_open()
+                    c['status'] = 'fact'
+                    c['generation_id'] = gid
+                    fm = self.fmeta[key]
+                    fm['sources'].append(c['source_id'])
+                    fm['vals'].append([value, cid])
+                    fm['rank'] = 2
+                    if self.lang == 'th':
+                        return ('รู้อยู่แล้ว' + self._particle() + ' ' + key + ' ' + c['value'] +
+                                ' (แหล่งที่สองยืนยัน รุ่น gen-' + str(gid) + ')')
+                    return ('already known: ' + key + ' ' + c['value'] +
+                            ' (second source confirms, gen-' + str(gid) + ')')
                 c['status'] = 'fact'
                 if self.lang == 'th':
                     return 'รู้อยู่แล้ว' + self._particle() + ' ' + key + ' ' + c['value']
                 return 'already known: ' + key + ' ' + c['value']
+            if taught:
+                self._dissent(key, c['source_id'])
+                if self.lang == 'th':
+                    return 'ไม่บันทึกเป็นข้อเท็จจริง' + self._particle() + ': ขัดกับที่คุณสอนฉัน เก็บไว้เป็นข้อมูลที่อ่านมา'
+                return 'not promoted: contradicts what you taught me, kept as a claim'
+            fm = self.fmeta[key]
+            oldc = self.claims[pvs[0][1]]
+            if (len(pvs) == 1 and len(fm['sources']) == 1 and
+                    fm['sources'][0] == c['source_id'] and
+                    oldc['source_id'] == c['source_id'] and
+                    self._rev_num(c['revision']) > self._rev_num(oldc['revision'])):
+                gid = self._gen_open()
+                oldc['status'] = 'tombstoned'
+                oldc['superseded_by'] = cid
+                c['status'] = 'fact'
+                c['generation_id'] = gid
+                nf = []
+                for v in self.facts[key]:
+                    if v == pvs[0][0]:
+                        self._cooc_remove(key, v)
+                        nf.append(value)
+                    else:
+                        nf.append(v)
+                self.facts[key] = nf
+                self._drop_rels(key)
+                for v in nf:
+                    self._learn_rel(key, v)
+                self._cooc_add(key, value)
+                fm['vals'] = [[value, cid]]
+                fm['status'] = ''
+                if self.lang == 'th':
+                    return ('แทนที่ด้วยฉบับใหม่ของแหล่งเดิม' + self._particle() + ' ' + key + ' ' +
+                            c['value'] + ' (ที่มา: ' + c['locator'] + ' รุ่น gen-' + str(gid) + ')')
+                return ('superseded by newer revision of the same source: ' + key + ' ' +
+                        c['value'] + ' (source: ' + c['locator'] + ', gen-' + str(gid) + ')')
+            if fm['rank'] > 1:
+                self._dissent(key, c['source_id'])
+                if self.lang == 'th':
+                    return 'ไม่บันทึกเป็นข้อเท็จจริง' + self._particle() + ': มีข้อมูลที่ยืนยันมากกว่าอยู่แล้ว บันทึกข้อขัดแย้งไว้'
+                return 'not promoted: a better-supported fact exists, disagreement recorded'
+            gid = self._gen_open()
+            c['status'] = 'conflicted'
+            c['generation_id'] = gid
+            for pv in pvs:
+                self.claims[pv[1]]['status'] = 'conflicted'
+            self._learn_rel(key, value)
+            self.facts[key].append(value)
+            self._cooc_add(key, value)
+            fm['vals'].append([value, cid])
+            if c['source_id'] not in fm['sources']:
+                fm['sources'].append(c['source_id'])
+            fm['status'] = 'conflicted'
             if self.lang == 'th':
-                return 'ไม่บันทึกเป็นข้อเท็จจริง' + self._particle() + ': ขัดกับที่คุณสอนฉัน เก็บไว้เป็นข้อมูลที่อ่านมา'
-            return 'not promoted: contradicts what you taught me, kept as a claim'
+                return ('บันทึกไว้ทั้งสองค่า' + self._particle() + ': แหล่งข้อมูลขัดกันเรื่อง ' + key +
+                        ' (ยังไม่ตัดสิน รุ่น gen-' + str(gid) + ')')
+            return ('kept both: sources disagree on ' + key +
+                    ' (not resolved, gen-' + str(gid) + ')')
+        gid = self._gen_open()
         self._learn_rel(key, value)
         self.facts[key] = [value]
         self.order.append(key)
         self._cooc_add(key, value)
         self._slog('taught', key)
         c['status'] = 'fact'
+        c['generation_id'] = gid
+        self.fmeta[key] = {'origin': 'promoted', 'rank': 1,
+                           'sources': [c['source_id']], 'dissent': [],
+                           'status': '', 'vals': [[value, cid]]}
         if self.lang == 'th':
             return ('บันทึกเป็นข้อเท็จจริงแล้ว' + self._particle() + ' ' + key +
-                    ' ' + c['value'] + ' (ที่มา: ' + c['locator'] + ')')
+                    ' ' + c['value'] + ' (ที่มา: ' + c['locator'] + ' รุ่น gen-' + str(gid) + ')')
         return ('promoted ' + cid + ': ' + key + ' ' + c['value'] +
-                ' (source: ' + c['locator'] + ')')
+                ' (source: ' + c['locator'] + ', gen-' + str(gid) + ')')
+
+    def _fm_vals(self, key):
+        out = []
+        if key in self.fmeta and key in self.facts:
+            for pv in self.fmeta[key]['vals']:
+                if pv[0] in self.facts[key]:
+                    out.append(pv)
+        return out
+
+    def _dissent(self, key, src):
+        if key not in self.fmeta:
+            self.fmeta[key] = {'origin': 'taught', 'rank': 3, 'sources': [],
+                               'dissent': [], 'status': '', 'vals': []}
+        fm = self.fmeta[key]
+        if src not in fm['dissent']:
+            fm['dissent'].append(src)
+
+    def _rollback(self, arg):
+        gid = -1
+        if len(arg) > 4 and arg[:4] == 'gen-':
+            ds = arg[4:]
+            ok = True
+            for ch in ds:
+                if not ('0' <= ch <= '9'):
+                    ok = False
+            if ok and len(ds) < 7:
+                gid = int(ds)
+        if gid < 0 or gid not in self.gens:
+            if self.lang == 'th':
+                return 'ไม่มีรุ่นนี้' + self._particle() + ' ' + arg
+            return 'no such generation: ' + arg
+        affected = []
+        for cid in self.claim_order:
+            c = self.claims[cid]
+            if c['generation_id'] == gid and c['status'] in ('fact', 'conflicted'):
+                affected.append(cid)
+        restored = []
+        for cid in self.claim_order:
+            c = self.claims[cid]
+            if c['status'] == 'tombstoned' and c['superseded_by'] in affected:
+                c['status'] = 'fact'
+                c['superseded_by'] = ''
+                restored.append(cid)
+        keys = []
+        for cid in affected:
+            c = self.claims[cid]
+            c['status'] = 'rolled-back'
+            if c['key'] not in keys:
+                keys.append(c['key'])
+        self.gens = [g for g in self.gens if g != gid]
+        for key in keys:
+            self._fm_rederive(key, affected, restored)
+        if self.lang == 'th':
+            return ('ย้อนรุ่นแล้ว' + self._particle() + ' gen-' + str(gid) + ' (' +
+                    str(len(affected)) + ' ข้อมูลที่อ่านมาถูกปิดใช้งาน)')
+        return 'rolled back gen-' + str(gid) + ' (' + str(len(affected)) + ' claims deactivated)'
+
+    def _fm_rederive(self, key, affected, restored):
+        if key not in self.fmeta:
+            return None
+        fm = self.fmeta[key]
+        oldstr = [pv[0] for pv in fm['vals']]
+        vals = [pv for pv in fm['vals'] if pv[1] not in affected]
+        for cid in restored:
+            c = self.claims[cid]
+            if c['key'] == key:
+                vals.append([self._claim_fact_value(c['value']), cid])
+        newstr = [pv[0] for pv in vals]
+        nf = []
+        if key in self.facts:
+            for v in self.facts[key]:
+                if v in oldstr and v not in newstr:
+                    self._cooc_remove(key, v)
+                else:
+                    nf.append(v)
+            for v in newstr:
+                if v not in nf:
+                    nf.append(v)
+                    self._cooc_add(key, v)
+        if len(nf) == 0:
+            if key in self.facts:
+                self._forget(key)
+                self.forgotten = self.forgotten[:len(self.forgotten) - 1]
+        else:
+            self.facts[key] = nf
+            self._drop_rels(key)
+            for v in nf:
+                self._learn_rel(key, v)
+        fm['vals'] = vals
+        srcs = []
+        for cid in self.claim_order:
+            c = self.claims[cid]
+            if (c['key'] == key and c['status'] in ('fact', 'conflicted') and
+                    self._claim_fact_value(c['value']) in newstr):
+                if c['source_id'] not in srcs:
+                    srcs.append(c['source_id'])
+        fm['sources'] = srcs
+        fm['rank'] = 1
+        if len(srcs) > 1:
+            fm['rank'] = 2
+        distinct = []
+        for v in newstr:
+            if v not in distinct:
+                distinct.append(v)
+        fm['status'] = ''
+        if len(distinct) > 1:
+            fm['status'] = 'conflicted'
+        for cid in self.claim_order:
+            c = self.claims[cid]
+            if c['key'] == key and c['status'] in ('fact', 'conflicted'):
+                if len(distinct) > 1:
+                    c['status'] = 'conflicted'
+                else:
+                    c['status'] = 'fact'
+        if len(vals) == 0:
+            fm['origin'] = 'taught'
+            if len(fm['dissent']) == 0:
+                self.fmeta = {k: v for k, v in self.fmeta.items() if k != key}
+        return None
 
     def _claims_reply(self):
         pend = [cid for cid in self.claim_order
@@ -520,7 +748,7 @@ class Oracle:
         key = self._resolve(asked)
         if key is not None:
             promoted = any(
-                self.claims[cid]['status'] == 'fact' and
+                self.claims[cid]['status'] in ('fact', 'conflicted') and
                 (self.claims[cid]['key'] == key or
                  stripart(self.claims[cid]['key']) == stripart(key))
                 for cid in self.claim_order)
@@ -530,6 +758,9 @@ class Oracle:
             else:
                 out = ('คุณสอนฉัน: ' if self.lang == 'th' else
                        'you taught me: ') + key
+            if key in self.fmeta and len(self.fmeta[key]['dissent']) > 0:
+                ds = [self._src_locator(sid) for sid in self.fmeta[key]['dissent']]
+                out += ' (disputed by: ' + ', '.join(ds) + ')'
         for c in self._claims_for(asked):
             line = c['id'] + ': ' + c['locator']
             if c['revision'] != '':
@@ -1098,6 +1329,8 @@ class Oracle:
 
     def _read_ingest(self, src, body, truncated):
         self.read_src[src] = body
+        self.cur_rev = self._src_next_rev(src)
+        sidx = -1
         segs, cur = [], ''
         i = 0
         while i < len(body):
@@ -1118,6 +1351,7 @@ class Oracle:
         lr = lamb = 0
         warns, wkeys = [], []
         for sent in segs:
+            sidx += 1
             sk = self._read_skip(sent)
             if sk == 'quoted':
                 sk_q += 1
@@ -1195,6 +1429,9 @@ class Oracle:
                             dup += 1
                         else:
                             side.append([src, span, ex[4]])
+                            if ex[3] != 'neg':
+                                self._claim_add(ex[0], ex[1] + ' ' + ex[2],
+                                                src, span, sidx)
                             upd += 1
                             rj = ri2
                     elif len(self.readings) >= _READ_CAP:
@@ -1208,7 +1445,7 @@ class Oracle:
                             self.readings.append(
                                 [ex[0], ex[1], ex[2], [entry], [], '', '', []])
                             self._claim_add(ex[0], ex[1] + ' ' + ex[2],
-                                            src, span)
+                                            src, span, sidx)
                         newc += 1
                         rj = len(self.readings) - 1
                     # A19: a later conflicting reading raises an
@@ -2230,6 +2467,8 @@ class Oracle:
             return self._claims_reply()
         if m[:8] == 'approve ':
             return self._promote(m[8:])
+        if m[:9] == 'rollback ':
+            return self._rollback(m[9:])
         if m[:9] == 'remember ':
             rest = text[9:]
             mrest = m[9:]
@@ -2608,9 +2847,15 @@ class Oracle:
         if key is not None:
             self.topic = key
             self._slog('asked', key)
+            cf = ''
+            cft = ''
+            if (key in self.fmeta and self.fmeta[key]['status'] == 'conflicted' and
+                    len(self._fm_vals(key)) > 1):
+                cf = ' (sources disagree)'
+                cft = ' (แหล่งข้อมูลขัดกัน)'
             if self.lang == 'th':
-                return 'รู้' + self._particle() + ' ' + key + self._values_glue_th(self.facts[key])
-            return 'i know ' + key + self._values_glue(self.facts[key])
+                return 'รู้' + self._particle() + ' ' + key + self._values_glue_th(self.facts[key]) + cft
+            return 'i know ' + key + self._values_glue(self.facts[key]) + cf
         cands, keys = self._candidates(asked)
         if len(cands) > 1:
             awords = cwords(asked)
@@ -3672,6 +3917,35 @@ R5_SCENARIOS = [
     ['จำไว้ว่าพลับพลาเป็นของที่ระลึก', 'จำไว้ว่าพลับพลามีสายสะพายหนึ่งเส้น',
      'พลับพลามีสีดำ', 'ใช่'],
 ]
+W2_SCENARIOS = [
+    # promote opens a generation; rollback restores the empty store
+    ['read s1: a crow is a bird', 'approve cl-1', 'what is a crow',
+     'rollback gen-1', 'what is a crow', 'claims', 'rollback gen-1',
+     'rollback gen-9', 'rollback x'],
+    # same-source newer revision supersedes; rollback restores the old one
+    ['read s1: a wren is a bird', 'approve cl-1',
+     'read s1: a wren is a mammal', 'approve cl-2', 'what is a wren',
+     'where did you learn a wren', 'rollback gen-2', 'what is a wren',
+     'claims'],
+    # different source, equal rank: keep both, conflicted; rollback
+    ['read s1: a kiwi is a bird', 'approve cl-1',
+     'read s2: a kiwi is a fruit', 'approve cl-2', 'what is a kiwi',
+     'where did you learn a kiwi', 'rollback gen-2', 'what is a kiwi'],
+    # second source confirms the same value: rank 2; a third dissenting
+    # source is rejected as higher rank, dissent recorded
+    ['read s1: a lark is a bird', 'approve cl-1',
+     'read s2: a lark is a bird', 'approve cl-2',
+     'read s3: a lark is a plant', 'approve cl-3', 'what is a lark',
+     'rollback gen-2', 'what is a lark'],
+    # taught fact wins; dissent recorded and shown in provenance
+    ['remember a gull is a bird', 'read s1: a gull is a fish',
+     'approve cl-1', 'where did you learn a gull', 'what is a gull'],
+    # Thai replies
+    ['read s1: นกฮูก คือ นก', 'ครับ', 'approve cl-1', 'rollback gen-1',
+     'รู้ไหม'],
+    ['remember a cat is a mammal', 'read s1: a cat is a robot',
+     'read s1: a cat is a mammal', 'approve cl-2', 'approve cl-1'],
+]
 R3A_SCENARIOS = [
     ['จำไว้ว่าคุณวันเพ็ญเป็นป้าของผมครับ', 'คุณวันเพ็ญเป็นอะไรกับผมครับ'],
     ['จำไว้ว่านกแก้วชื่อปิ่นโตมีสีเขียว', 'นกแก้วชื่อปิ่นโตมีสีอะไร',
@@ -3689,7 +3963,7 @@ for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
             R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
-            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS):
+            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))
@@ -3888,6 +4162,38 @@ V03_WANT = ('yes: paris is in france, france is in europe\n'
             'paris is in france, france is in europe\n')
 
 
+# W2: a v6 file (claims, no fmeta/gens) loads with every fact taught;
+# a promotion on the loaded store opens generation 1, persists as v7,
+# and rolls back after a fresh load.
+V06_PROG1 = '''import agent.core
+import agent.store
+s = agent.store.load({path})
+x = agent.core.respond(s, "read s1: a crow is a fish")
+print agent.core.respond(s, "approve cl-1")
+x = agent.core.respond(s, "read s1: a wren is a bird")
+print agent.core.respond(s, "approve cl-2")
+print agent.core.respond(s, "where did you learn a crow")
+agent.store.save(s, {path})
+'''
+V06_WANT1 = ('not promoted: contradicts what you taught me, kept as a claim\n'
+             'promoted cl-2: a wren is-a a bird (source: s1, gen-1)\n'
+             'you taught me: a crow (disputed by: s1); cl-1: s1 ["a crow is a fish"]\n')
+V06_PROG2 = '''import agent.core
+import agent.store
+s = agent.store.load({path})
+print agent.core.respond(s, "where did you learn a crow")
+print agent.core.respond(s, "rollback gen-1")
+print agent.core.respond(s, "what is a wren")
+print agent.core.respond(s, "what is a crow")
+print agent.core.respond(s, "rollback gen-1")
+'''
+V06_WANT2 = ('you taught me: a crow (disputed by: s1); cl-1: s1 ["a crow is a fish"]\n'
+             'rolled back gen-1 (1 claims deactivated)\n'
+             'i do not know a wren\n'
+             'i know a crow is a bird\n'
+             'no such generation: gen-1\n')
+
+
 def run_ref(source_path, timeout=120):
     return subprocess.run([sys.executable, str(ROOT/'interp.py'), str(source_path)],
                           env=env, capture_output=True, text=True, timeout=timeout)
@@ -3934,7 +4240,26 @@ def check_store_routes():
         assert r.returncode == 0 and r.stdout == V03_WANT, (r.returncode,
                                                             r.stdout, r.stderr[-500:])
         assert '"rels"' in v03.read_text(encoding='utf-8')
-    print('ok agent.store roundtrip + 4 fresh-load cases + pre-v3/v3 migration (reference route)', flush=True)
+        # W2: v6 (claims, no fmeta) -> v7 roundtrip with a generation.
+        v06 = d/'v06.json'
+        v06.write_text('{"facts": {"a crow": ["a bird"]}, "order": ["a crow"], '
+                       '"aliases": {}, "rels": [["a crow", "is-a", "a bird"]], '
+                       '"forgotten": [], "claims": {}, "claim_order": []}',
+                       encoding='utf-8')
+        for name, src_t, want in [('v06a', V06_PROG1, V06_WANT1),
+                                  ('v06b', V06_PROG2, V06_WANT2)]:
+            pp = d/(name + '.holy')
+            pp.write_text(src_t.format(path=lit(str(v06))), encoding='utf-8')
+            r = run_ref(pp)
+            assert r.returncode == 0 and r.stdout == want, (name, r.returncode,
+                                                            r.stdout, r.stderr[-500:])
+            if name == 'v06a':
+                saved = json.loads(v06.read_text(encoding='utf-8'))
+                assert saved['gens'] == [1] and saved['gen_next'] == 2, saved
+                assert saved['fmeta']['a wren']['origin'] == 'promoted'
+                assert saved['fmeta']['a crow']['dissent'] == ['s1']
+                assert saved['claims']['cl-2']['span_start'] == 0
+    print('ok agent.store roundtrip + 4 fresh-load cases + pre-v3/v3/v6 migration (reference route)', flush=True)
 
 
 def verify(label, r):
