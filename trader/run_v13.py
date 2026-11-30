@@ -4,7 +4,7 @@ import sys, json, hashlib, os, math
 import numpy as np, pandas as pd
 from statistics import NormalDist
 SL = {"equity": ["SPY","QQQ","IWM","EFA","EEM","EWJ","VNQ","XLE","XLF","XLK","XLV","XLU","XLP","XLY","XLI","XLB"], "bond": ["TLT","IEF","SHY","LQD","TIP","AGG"], "commodity": ["GLD","SLV","USO","DBC"], "fx": ["UUP","FXE","FXY","FXB","FXA","FXC"]}
-COMM = set(SL["commodity"]); EV0, EV1 = "2001-01-01", "2020-12-31"; NORF = set()
+COMM = set(SL["commodity"]); EV0, EV1 = "2001-01-01", "2020-12-31"; NORF = set(); COSTBPS = {}; SHORTFEE = 50
 
 def load(etf, dtb):
     P = pd.read_csv(etf, index_col=0, parse_dates=True).sort_index(); P = P[P.index <= EV1]
@@ -39,8 +39,8 @@ def build(P, rf, sig, sleeves, mult=1.0, shift=None):
     pos = W.shift(1).fillna(0.0)                    # w[t] applies to return of t+1: shift so pos[t+1]=w[t]
     gross = (pos * X[cols].fillna(0.0)).sum(axis=1)
     dW = pos.diff().abs().fillna(0.0)
-    bps = pd.Series({c: (5 if c in COMM else 2) for c in cols})
-    cost = (dW * bps / 1e4).sum(axis=1) + (-pos.clip(upper=0)).sum(axis=1) * 50 / 1e4 / 252
+    bps = pd.Series({c: COSTBPS.get(c, (5 if c in COMM else 2)) for c in cols})
+    cost = (dW * bps / 1e4).sum(axis=1) + (-pos.clip(upper=0)).sum(axis=1) * SHORTFEE / 1e4 / 252
     net = gross - cost * mult
     return net, gross, dW.sum(axis=1)
 
