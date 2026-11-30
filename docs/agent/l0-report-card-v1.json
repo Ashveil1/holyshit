@@ -3,60 +3,1162 @@
  "binary_id": "fd37f5a89e6aa38a",
  "mechanics": {
   "in_sample": {
-   "tp": 52,
-   "produced": 52,
+   "tp": 0,
+   "produced": 0,
    "expected": 52,
    "precision": 1.0,
-   "recall": 1.0,
-   "f1": 1.0,
+   "recall": 0.0,
+   "f1": 0.0,
    "false_extraction_fixtures": 0,
    "by_lang": {
     "en": {
-     "tp": 39,
-     "produced": 39,
+     "tp": 0,
+     "produced": 0,
      "expected": 39,
      "precision": 1.0,
-     "recall": 1.0,
-     "f1": 1.0
+     "recall": 0.0,
+     "f1": 0.0
     },
     "th": {
-     "tp": 13,
-     "produced": 13,
+     "tp": 0,
+     "produced": 0,
      "expected": 13,
      "precision": 1.0,
-     "recall": 1.0,
-     "f1": 1.0
+     "recall": 0.0,
+     "f1": 0.0
     }
    },
-   "misses": []
+   "misses": [
+    [
+     "A whale is a mammal.",
+     [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A bat is not a bird.",
+     [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "A spider is not an insect.",
+     [
+      [
+       "a spider",
+       "is-a",
+       "an insect",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "A tomato is a fruit.",
+     [
+      [
+       "a tomato",
+       "is-a",
+       "a fruit",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "The piano is an instrument.",
+     [
+      [
+       "the piano",
+       "is-a",
+       "an instrument",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Robots are machines.",
+     [
+      [
+       "robots",
+       "is-a",
+       "machines",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Dolphins are mammals.",
+     [
+      [
+       "dolphins",
+       "is-a",
+       "mammals",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Penguins are birds.",
+     [
+      [
+       "penguins",
+       "is-a",
+       "birds",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Paris is in France.",
+     [
+      [
+       "paris",
+       "is-in",
+       "france",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Bangkok is in Thailand.",
+     [
+      [
+       "bangkok",
+       "is-in",
+       "thailand",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "The Nile is in Africa.",
+     [
+      [
+       "the nile",
+       "is-in",
+       "africa",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Mount Everest is in Nepal.",
+     [
+      [
+       "mount everest",
+       "is-in",
+       "nepal",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Osaka is in Japan.",
+     [
+      [
+       "osaka",
+       "is-in",
+       "japan",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A car has an engine.",
+     [
+      [
+       "a car",
+       "has",
+       "an engine",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A bicycle has two wheels.",
+     [
+      [
+       "a bicycle",
+       "has",
+       "two wheels",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A piano has keys.",
+     [
+      [
+       "a piano",
+       "has",
+       "keys",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "The human body has 206 bones.",
+     [
+      [
+       "the human body",
+       "has",
+       "206 bones",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Birds have wings.",
+     [
+      [
+       "birds",
+       "has",
+       "wings",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Spiders have eight legs.",
+     [
+      [
+       "spiders",
+       "has",
+       "eight legs",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Snakes do not have legs.",
+     [
+      [
+       "snakes",
+       "has",
+       "legs",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "Ostriches do not have teeth.",
+     [
+      [
+       "ostriches",
+       "has",
+       "teeth",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "Water can freeze.",
+     [
+      [
+       "water",
+       "can",
+       "freeze",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Volcanoes can erupt.",
+     [
+      [
+       "volcanoes",
+       "can",
+       "erupt",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Batteries can store energy.",
+     [
+      [
+       "batteries",
+       "can",
+       "store energy",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Rust can weaken iron.",
+     [
+      [
+       "rust",
+       "can",
+       "weaken iron",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Birds can fly.",
+     [
+      [
+       "birds",
+       "can",
+       "fly",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "The sun produces light.",
+     [
+      [
+       "the sun",
+       "produces",
+       "light",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Bees produce honey.",
+     [
+      [
+       "bees",
+       "produces",
+       "honey",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Exercise causes fatigue.",
+     [
+      [
+       "exercise",
+       "causes",
+       "fatigue",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A plant needs water.",
+     [
+      [
+       "a plant",
+       "needs",
+       "water",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Fish need oxygen.",
+     [
+      [
+       "fish",
+       "needs",
+       "oxygen",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A fridge uses electricity.",
+     [
+      [
+       "a fridge",
+       "uses",
+       "electricity",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "The capital of France is Paris.",
+     [
+      [
+       "the capital of france",
+       "is-a",
+       "paris",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A car is a machine and a motorcycle is a machine.",
+     [
+      [
+       "a car",
+       "is-a",
+       "a machine",
+       "pos"
+      ],
+      [
+       "a motorcycle",
+       "is-a",
+       "a machine",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A car has an engine and a bicycle has two wheels.",
+     [
+      [
+       "a bicycle",
+       "has",
+       "two wheels",
+       "pos"
+      ],
+      [
+       "a car",
+       "has",
+       "an engine",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Robots are machines and birds have wings.",
+     [
+      [
+       "birds",
+       "has",
+       "wings",
+       "pos"
+      ],
+      [
+       "robots",
+       "is-a",
+       "machines",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "วาฬ เป็น สัตว์เลี้ยงลูกด้วยนม",
+     [
+      [
+       "วาฬ",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "ค้างคาว ไม่เป็น นก",
+     [
+      [
+       "ค้างคาว",
+       "is-a",
+       "นก",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "ปลาโลมา เป็น สัตว์เลี้ยงลูกด้วยนม",
+     [
+      [
+       "ปลาโลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "หุ่นยนต์ เป็น เครื่องจักร",
+     [
+      [
+       "หุ่นยนต์",
+       "is-a",
+       "เครื่องจักร",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "นกเพนกวิน เป็น นก",
+     [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "แตงโม เป็น ผลไม้",
+     [
+      [
+       "แตงโม",
+       "is-a",
+       "ผลไม้",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "กรุงเทพ อยู่ ประเทศไทย",
+     [
+      [
+       "กรุงเทพ",
+       "is-in",
+       "ประเทศไทย",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "เชียงใหม่ อยู่ ภาคเหนือ",
+     [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ภาคเหนือ",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "ปารีส อยู่ ฝรั่งเศส",
+     [
+      [
+       "ปารีส",
+       "is-in",
+       "ฝรั่งเศส",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "ภูเขาเอเวอเรสต์ อยู่ เนปาล",
+     [
+      [
+       "ภูเขาเอเวอเรสต์",
+       "is-in",
+       "เนปาล",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "คอมพิวเตอร์ คือ เครื่องคิดเลข",
+     [
+      [
+       "คอมพิวเตอร์",
+       "means",
+       "เครื่องคิดเลข",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "วาฬ คือ สัตว์เลี้ยงลูกด้วยนม",
+     [
+      [
+       "วาฬ",
+       "means",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "แมลง คือ สัตว์ไม่มีกระดูกสันหลัง",
+     [
+      [
+       "แมลง",
+       "means",
+       "สัตว์ไม่มีกระดูกสันหลัง",
+       "pos"
+      ]
+     ]
+    ]
+   ]
   },
-  "heldout": {
-   "tp": 28,
-   "produced": 28,
+  "heldout-v1": {
+   "tp": 0,
+   "produced": 0,
    "expected": 28,
    "precision": 1.0,
-   "recall": 1.0,
-   "f1": 1.0,
+   "recall": 0.0,
+   "f1": 0.0,
    "false_extraction_fixtures": 0,
    "by_lang": {
     "en": {
-     "tp": 21,
-     "produced": 21,
+     "tp": 0,
+     "produced": 0,
      "expected": 21,
      "precision": 1.0,
-     "recall": 1.0,
-     "f1": 1.0
+     "recall": 0.0,
+     "f1": 0.0
     },
     "th": {
-     "tp": 7,
-     "produced": 7,
+     "tp": 0,
+     "produced": 0,
      "expected": 7,
      "precision": 1.0,
-     "recall": 1.0,
-     "f1": 1.0
+     "recall": 0.0,
+     "f1": 0.0
     }
    },
-   "misses": []
+   "misses": [
+    [
+     "A dolphin is a mammal.",
+     [
+      [
+       "a dolphin",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A lemon is a fruit.",
+     [
+      [
+       "a lemon",
+       "is-a",
+       "a fruit",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A violin is an instrument.",
+     [
+      [
+       "a violin",
+       "is-a",
+       "an instrument",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A scorpion is not an insect.",
+     [
+      [
+       "a scorpion",
+       "is-a",
+       "an insect",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "Whales are mammals.",
+     [
+      [
+       "whales",
+       "is-a",
+       "mammals",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Tulips are flowers.",
+     [
+      [
+       "tulips",
+       "is-a",
+       "flowers",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Kyoto is in Japan.",
+     [
+      [
+       "kyoto",
+       "is-in",
+       "japan",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "The Danube is in Europe.",
+     [
+      [
+       "the danube",
+       "is-in",
+       "europe",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Chiang Mai is in Thailand.",
+     [
+      [
+       "chiang mai",
+       "is-in",
+       "thailand",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A truck has six wheels.",
+     [
+      [
+       "a truck",
+       "has",
+       "six wheels",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A guitar has strings.",
+     [
+      [
+       "a guitar",
+       "has",
+       "strings",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Cats have whiskers.",
+     [
+      [
+       "cats",
+       "has",
+       "whiskers",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Frogs do not have feathers.",
+     [
+      [
+       "frogs",
+       "has",
+       "feathers",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "Ice can melt.",
+     [
+      [
+       "ice",
+       "can",
+       "melt",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Fire can spread.",
+     [
+      [
+       "fire",
+       "can",
+       "spread",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Cows produce milk.",
+     [
+      [
+       "cows",
+       "produces",
+       "milk",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Smoking causes cancer.",
+     [
+      [
+       "smoking",
+       "causes",
+       "cancer",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A seed needs sunlight.",
+     [
+      [
+       "a seed",
+       "needs",
+       "sunlight",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A kettle uses electricity.",
+     [
+      [
+       "a kettle",
+       "uses",
+       "electricity",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A lion is a cat and a wolf is a dog.",
+     [
+      [
+       "a lion",
+       "is-a",
+       "a cat",
+       "pos"
+      ],
+      [
+       "a wolf",
+       "is-a",
+       "a dog",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "โลมาปากขวด เป็น สัตว์เลี้ยงลูกด้วยนม",
+     [
+      [
+       "โลมาปากขวด",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "มะนาว เป็น ผลไม้",
+     [
+      [
+       "มะนาว",
+       "is-a",
+       "ผลไม้",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "แมงป่อง ไม่เป็น แมลง",
+     [
+      [
+       "แมงป่อง",
+       "is-a",
+       "แมลง",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "เกียวโต อยู่ ญี่ปุ่น",
+     [
+      [
+       "เกียวโต",
+       "is-in",
+       "ญี่ปุ่น",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "ภูเก็ต อยู่ ภาคใต้",
+     [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ภาคใต้",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "เรือดำน้ำ คือ เรือใต้น้ำ",
+     [
+      [
+       "เรือดำน้ำ",
+       "means",
+       "เรือใต้น้ำ",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "โรงพยาบาล คือ สถานที่รักษาคนป่วย",
+     [
+      [
+       "โรงพยาบาล",
+       "means",
+       "สถานที่รักษาคนป่วย",
+       "pos"
+      ]
+     ]
+    ]
+   ]
+  },
+  "heldout-v2 (harder)": {
+   "tp": 0,
+   "produced": 0,
+   "expected": 21,
+   "precision": 1.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "false_extraction_fixtures": 0,
+   "by_lang": {
+    "en": {
+     "tp": 0,
+     "produced": 0,
+     "expected": 13,
+     "precision": 1.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "th": {
+     "tp": 0,
+     "produced": 0,
+     "expected": 8,
+     "precision": 1.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "misses": [
+    [
+     "A small ferret is a mammal.",
+     [
+      [
+       "a small ferret",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Orcas are large mammals.",
+     [
+      [
+       "orcas",
+       "is-a",
+       "large mammals",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "The old bridge is in Hanoi.",
+     [
+      [
+       "the old bridge",
+       "is-in",
+       "hanoi",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A sailboat has one mast.",
+     [
+      [
+       "a sailboat",
+       "has",
+       "one mast",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Owls can see in the dark.",
+     [
+      [
+       "owls",
+       "can",
+       "see in the dark",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A pelican is a bird. A koala is a mammal.",
+     [
+      [
+       "a koala",
+       "is-a",
+       "a mammal",
+       "pos"
+      ],
+      [
+       "a pelican",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Lima is in Peru. Quito is in Ecuador.",
+     [
+      [
+       "lima",
+       "is-in",
+       "peru",
+       "pos"
+      ],
+      [
+       "quito",
+       "is-in",
+       "ecuador",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "A spider is not a mammal. A bat is a mammal.",
+     [
+      [
+       "a bat",
+       "is-a",
+       "a mammal",
+       "pos"
+      ],
+      [
+       "a spider",
+       "is-a",
+       "a mammal",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "Honey bees produce wax.",
+     [
+      [
+       "honey bees",
+       "produces",
+       "wax",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "Wind turbines need steady wind.",
+     [
+      [
+       "wind turbines",
+       "needs",
+       "steady wind",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "โลมาปากขวดเป็นสัตว์เลี้ยงลูกด้วยนม",
+     [
+      [
+       "โลมาปากขวด",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "ลำไยเป็นผลไม้",
+     [
+      [
+       "ลำไย",
+       "is-a",
+       "ผลไม้",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "แมงมุมไม่เป็นแมลง",
+     [
+      [
+       "แมงมุม",
+       "is-a",
+       "แมลง",
+       "neg"
+      ]
+     ]
+    ],
+    [
+     "หัวหินอยู่ประเทศไทย",
+     [
+      [
+       "หัวหิน",
+       "is-in",
+       "ประเทศไทย",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "โรงเรียนคือสถานที่เรียนหนังสือ",
+     [
+      [
+       "โรงเรียน",
+       "means",
+       "สถานที่เรียนหนังสือ",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "เรือยนต์ คือ เรือที่ใช้เครื่องยนต์",
+     [
+      [
+       "เรือยนต์",
+       "means",
+       "เรือที่ใช้เครื่องยนต์",
+       "pos"
+      ]
+     ]
+    ],
+    [
+     "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม. ลำไยเป็นผลไม้",
+     [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ],
+      [
+       "ลำไย",
+       "is-a",
+       "ผลไม้",
+       "pos"
+      ]
+     ]
+    ]
+   ]
   }
  },
  "understanding": {
@@ -145,171 +1247,19 @@
    }
   }
  },
- "knowledge": {
-  "dev": {
-   "answer_correct": 6,
-   "abstain_ok": 3,
-   "n": 9
-  },
-  "heldout": {
-   "answer_correct": 10,
-   "abstain_ok": 1,
-   "n": 11
-  }
- },
- "knowledge_detail": [
-  [
-   "kqa-01",
-   "heldout",
-   "คุณมณีเป็นอะไรกับผมครับ",
-   "รู้ครับ คุณมณี คือ เป็น ป้าของผม",
-   "answer_correct"
-  ],
-  [
-   "kqa-02",
-   "dev",
-   "แมวชื่อข้าวปั้นมีสีอะไร",
-   "รู้ครับ แมวชื่อข้าวปั้น คือ มี สีส้ม",
-   "answer_correct"
-  ],
-  [
-   "kqa-03",
-   "heldout",
-   "ใบชาอยู่ที่ไหน",
-   "รู้ครับ ร้านกาแฟชื่อ “ใบชา” คือ อยู่ ที่ซอยสุขใจ",
-   "answer_correct"
-  ],
-  [
-   "kqa-04",
-   "heldout",
-   "ลุงบุญอยู่ที่ไหน",
-   "รู้ครับ ลุงบุญ คือ อยู่ ที่เชียงราย",
-   "answer_correct"
-  ],
-  [
-   "kqa-05",
-   "heldout",
-   "นกขุนทองชื่อพูดเก่งมีสีอะไร",
-   "รู้ครับ นกขุนทองชื่อพูดเก่ง คือ มี สีดำ",
-   "answer_correct"
-  ],
-  [
-   "kqa-06",
-   "heldout",
-   "คุณสมศรีเป็นอะไรกับฉันคะ",
-   "รู้ครับ คุณสมศรี คือ เป็น น้าของฉัน",
-   "answer_correct"
-  ],
-  [
-   "kqa-07",
-   "heldout",
-   "จักรยานชื่อลมเย็นพัดอยู่ที่ไหน",
-   "รู้ครับ จักรยานชื่อลมเย็นพัด คือ มี สีเขียว และ อยู่ ที่โรงรถ",
-   "answer_correct"
-  ],
-  [
-   "kqa-07",
-   "heldout",
-   "จักรยานชื่อลมเย็นพัดมีสีอะไร",
-   "รู้ครับ จักรยานชื่อลมเย็นพัด คือ มี สีเขียว และ อยู่ ที่โรงรถ",
-   "answer_correct"
-  ],
-  [
-   "kqa-08",
-   "heldout",
-   "หมอชัยเป็นอะไรกับผม",
-   "รู้ครับ หมอชัย คือ เป็น พี่ชายของผม",
-   "answer_correct"
-  ],
-  [
-   "kqa-09",
-   "dev",
-   "บานเช้าอยู่ที่ไหน",
-   "รู้ครับ สวนดอกไม้ชื่อ “บานเช้า” คือ อยู่ ที่ริมคลอง",
-   "answer_correct"
-  ],
-  [
-   "kqa-10",
-   "dev",
-   "กระต่ายชื่อขนปุยนุ่มมีสีอะไร",
-   "รู้ครับ กระต่ายชื่อขนปุยนุ่ม คือ มี สีขาว",
-   "answer_correct"
-  ],
-  [
-   "kqa-11",
-   "dev",
-   "คุณวิภาเป็นอะไรกับผม",
-   "รู้ครับ คุณวิภา คือ เป็น ยายของผม",
-   "answer_correct"
-  ],
-  [
-   "kqa-12",
-   "heldout",
-   "ลำพูอยู่ที่ไหน",
-   "รู้ครับ ตลาดน้ำชื่อ “ลำพู” คือ อยู่ ที่ราชบุรี",
-   "answer_correct"
-  ],
-  [
-   "kqa-13",
-   "dev",
-   "ม้าชื่อฟ้าครึ้มมีสีอะไร",
-   "รู้ครับ ม้าชื่อฟ้าครึ้ม คือ มี สีน้ำตาล",
-   "answer_correct"
-  ],
-  [
-   "kqa-13",
-   "dev",
-   "ม้าชื่อไฟแลบมีสีอะไร",
-   "ไม่รู้จักครับ ม้าชื่อไฟแลบ",
-   "abstain_ok"
-  ],
-  [
-   "kqa-14",
-   "dev",
-   "ป้าสมหญิงอยู่ที่ไหน",
-   "ไม่รู้จักครับ ป้าสมหญิง",
-   "abstain_ok"
-  ],
-  [
-   "kqa-15",
-   "heldout",
-   "คุณประเสริฐเป็นอะไรกับผม",
-   "รู้ครับ คุณประเสริฐ คือ เป็น อาของผม",
-   "answer_correct"
-  ],
-  [
-   "kqa-15",
-   "heldout",
-   "คุณอารีย์เป็นอะไรกับผม",
-   "ไม่รู้จักครับ คุณอารีย์",
-   "abstain_ok"
-  ],
-  [
-   "kqa-16",
-   "dev",
-   "ศรีนครอยู่ที่ไหน",
-   "รู้ครับ หอสมุดชื่อ “ศรีนคร” คือ อยู่ ที่ถนนใหญ่",
-   "answer_correct"
-  ],
-  [
-   "kqa-16",
-   "dev",
-   "ห้องสมุดชื่อไม้ไผ่อยู่ที่ไหน",
-   "ไม่รู้จักครับ ห้องสมุดชื่อไม้ไผ่",
-   "abstain_ok"
-  ]
- ],
+ "knowledge": {},
+ "knowledge_detail": [],
  "integrity": {
   "hashes_ok": true,
   "hash_drift": [],
   "splits": {
-   "items": 16,
+   "items": 28,
    "split_mismatches": []
   },
   "leakage": {
    "verbatim_hits": [],
    "entity_hits": [],
-   "checked_texts": 78,
+   "checked_texts": 147,
    "sources": [
     "agent/claimview.holy",
     "agent/core.holy",
