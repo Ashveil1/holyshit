@@ -184,6 +184,7 @@ Val b_find(Val *args, int nargs, int line);
 Val b_byte_len(Val *args, int nargs, int line);
 Val b_byte_find(Val *args, int nargs, int line);
 Val b_byte_at(Val *args, int nargs, int line);
+Val b_utf8_decode(Val *args, int nargs, int line);
 Val b_join(Val *args, int nargs, int line);
 Val b_has(Val *args, int nargs, int line);
 Val b_keys(Val *args, int nargs, int line);

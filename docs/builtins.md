@@ -121,6 +121,8 @@
 | | send Str (UTF-8 encoded) or Bytes verbatim (hosted only) |||||
 | `ticks` | `ticks()` | ✓ | ✓ |   | ✓ |
 | | ms ticks hosted, 100Hz timer on kernel |||||
+| `utf8_decode` | `utf8_decode(s, mode="replace")` | ✓ | ✓ | ✓ | ✓ |
+| | UTF-8 decode Str/Bytes to Str; CPython-exact, "strict" raises |||||
 | `values` | `values(dict)` | ✓ | ✓ | ✓ | ✓ |
 | | List of the dict values in insertion order |||||
 | `write` | `write(f, s)` | ✓ | ✓ | ✓ |   |

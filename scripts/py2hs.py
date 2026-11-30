@@ -15,7 +15,7 @@ HS_RESERVED = {"def", "if", "elif", "else", "while", "for", "in", "return",
                "print", "finally", "unsafe", "self_"}
 # hs builtins that a Python local/param name must not shadow
 HS_BUILTINS = {"alloc", "append", "append_bytes", "append_text", "argv",
-               "as_int", "as_ptr", "byte_at", "byte_find", "byte_len",
+               "as_int", "as_ptr", "byte_at", "byte_find", "byte_len", "utf8_decode",
                "close", "contains", "env", "exists", "find", "float", "has",
                "http_get", "input", "int", "join", "json_load", "json_parse",
                "json_save", "json_str", "keys", "len", "load32", "load64",

@@ -198,6 +198,16 @@
     "xkernel"
    ]
   },
+  "utf8_decode": {
+   "sig": "utf8_decode(s, mode=\"replace\")",
+   "desc": "UTF-8 decode Str/Bytes to Str; CPython-exact, \"strict\" raises",
+   "backends": [
+    "interp",
+    "native",
+    "xbuild",
+    "xkernel"
+   ]
+  },
   "contains": {
    "sig": "contains(c, x)",
    "desc": "what `x in c` means: Str substring, List element or Dict key",
