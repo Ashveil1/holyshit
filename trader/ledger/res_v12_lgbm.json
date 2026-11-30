@@ -1,0 +1,143 @@
+{
+ "prereg_sha256": "185fe0c587dd14c769b99afbaaa2cded41f776415f386171b1c9e3aa2c6dcae7",
+ "lightgbm_hourly": {
+  "which": "lightgbm_hourly",
+  "folds": [
+   {
+    "q": 210,
+    "n": 64,
+    "meanR_pm": -219,
+    "sel_q": 0.05,
+    "val_meanR_pm": 273,
+    "lo": 22556,
+    "hi": 40451
+   },
+   {
+    "q": 211,
+    "n": 137,
+    "meanR_pm": -213,
+    "sel_q": 0.1,
+    "val_meanR_pm": 64,
+    "lo": 40412,
+    "hi": 58355
+   },
+   {
+    "q": 212,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 213,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 214,
+    "n": 0,
+    "note": "no-trade"
+   },
+   {
+    "q": 215,
+    "n": 61,
+    "meanR_pm": -121,
+    "sel_q": 0.05,
+    "val_meanR_pm": 227,
+    "lo": 102392,
+    "hi": 120167
+   },
+   {
+    "q": 216,
+    "n": 0,
+    "note": "no-trade"
+   }
+  ],
+  "x0": {
+   "avg_win_r_pm": 991,
+   "avg_loss_r_pm": -977,
+   "n": 262,
+   "mean_r_pm": -98,
+   "win_pct10": 446,
+   "pf_x1000": 818,
+   "max_dd_r_pm": 28645,
+   "sl": 140,
+   "tp": 115,
+   "time": 7
+  },
+  "x1": {
+   "avg_win_r_pm": 988,
+   "avg_loss_r_pm": -1008,
+   "n": 262,
+   "mean_r_pm": -193,
+   "win_pct10": 408,
+   "pf_x1000": 676,
+   "max_dd_r_pm": 53468,
+   "sl": 151,
+   "tp": 105,
+   "time": 6
+  },
+  "ci_x1": [
+   -391,
+   -27
+  ],
+  "sd_r_pm": 984.6201990745549,
+  "x1.5": {
+   "avg_win_r_pm": 976,
+   "avg_loss_r_pm": -1019,
+   "n": 262,
+   "mean_r_pm": -273,
+   "win_pct10": 374,
+   "pf_x1000": 573,
+   "max_dd_r_pm": 74283,
+   "sl": 160,
+   "tp": 95,
+   "time": 7
+  },
+  "x2": {
+   "avg_win_r_pm": 968,
+   "avg_loss_r_pm": -1014,
+   "n": 260,
+   "mean_r_pm": -328,
+   "win_pct10": 346,
+   "pf_x1000": 506,
+   "max_dd_r_pm": 85993,
+   "sl": 162,
+   "tp": 86,
+   "time": 12
+  },
+  "x3": {
+   "avg_win_r_pm": 959,
+   "avg_loss_r_pm": -1032,
+   "n": 262,
+   "mean_r_pm": -416,
+   "win_pct10": 309,
+   "pf_x1000": 416,
+   "max_dd_r_pm": 109864,
+   "sl": 173,
+   "tp": 77,
+   "time": 12
+  },
+  "folds_with_trades": 3,
+  "folds_pos": 0,
+  "random_null_r_pm": {
+   "p50": -113,
+   "p97.5": 12
+  },
+  "shuffled_null_r_pm": {
+   "reps": 10,
+   "max": 92,
+   "median": 0,
+   "all": [
+    -148,
+    92,
+    0,
+    -107,
+    -133,
+    -228,
+    14,
+    -109,
+    33,
+    21
+   ]
+  }
+ }
+}

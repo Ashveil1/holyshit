@@ -28,13 +28,16 @@ def main(bars_path, base_npz, feat_path, out_json, which):
     atr = R.atr_arr(B); z = np.load(base_npz); idx, X, ret12, y, ok = z["idx"], z["X"], z["ret12"], z["y"], z["ok"]
     if which == "lightgbm_hourly": kind, XX = "lightgbm", X
     else:
-        F = np.load(feat_path); n = len(F); print("features", F.shape, "of", len(idx), "samples", flush=True)
+        F = np.load(feat_path).astype(np.float32); n = len(F); print("features", F.shape, "of", len(idx), "samples", flush=True)
         assert n == len(idx), "feature matrix must cover every sample"
         R.fit_scores = make_fit_scores(F); kind, XX = "logistic", np.arange(len(idx), dtype=float).reshape(-1, 1)
     print(which, "prereg", prehash[:12], "samples", len(idx), flush=True)
     folds = R.folds_def(B, idx)
     stress = {0: bt.Costs(250, 50, 0), 1: bt.Costs(250, 50, 1), 1.5: bt.Costs(375, 75, 1), 2: bt.Costs(250, 50, 2), 3: bt.Costs(250, 50, 3)}
-    real, pf = R.model_pipeline(kind, B, atr, idx, XX, y, ok)
+    import pickle; ck = out_json + ".ckpt"; CK = pickle.load(open(ck, "rb")) if os.path.exists(ck) else {}
+    sv = lambda: pickle.dump(CK, open(ck, "wb"))
+    if "main" not in CK: CK["main"] = R.model_pipeline(kind, B, atr, idx, XX, y, ok); sv()
+    real, pf = CK["main"]
     row = {"which": which, "folds": [{k: v for k, v in f.items() if k != "dec"} for f in pf]}
     for m, cst in stress.items():
         trs = []
@@ -56,10 +59,10 @@ def main(bars_path, base_npz, feat_path, out_json, which):
         if trs: nulls.append(sum(t["r_pm"] for t in trs) // len(trs))
     nulls.sort(); row["random_null_r_pm"] = {"p50": nulls[len(nulls) // 2], "p97.5": nulls[int(len(nulls) * .975)]} if nulls else None
     print(which, "random null", row["random_null_r_pm"], flush=True)
-    sh = []
-    for s in range(10):
+    sh = CK.setdefault("sh", [])
+    for s in range(len(sh), 10):
         t_, _ = R.model_pipeline(kind, B, atr, idx, XX, y, ok, shuffle_rng=np.random.RandomState(1000 + s))
-        sh.append(sum(t["r_pm"] for t in t_) // len(t_) if t_ else 0)
+        sh.append(sum(t["r_pm"] for t in t_) // len(t_) if t_ else 0); sv()
     row["shuffled_null_r_pm"] = {"reps": 10, "max": max(sh), "median": sorted(sh)[5], "all": sh}
     print(which, "shuffled null", row["shuffled_null_r_pm"], flush=True)
     json.dump({"prereg_sha256": prehash, which: row}, open(out_json, "w"), indent=1, default=float)

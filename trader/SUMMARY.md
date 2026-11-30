@@ -24,4 +24,6 @@ Learned models v10 (same, 4h horizon): logistic -0.16R; LightGBM +0.018R at 1x o
 
 Learned v11 (LightGBM 4h, 15-min sampling, n=574): -0.043R at 1x, 0/2 trading folds positive; v10's +0.018R did not survive. Closing conclusion: across rules, detectors, a second market and learned models, no cost-surviving edge was found on dev; the 2024 holdout was never opened. Track dormant until Ash redirects.
 
+Laya 0.5 v12 (frozen 0.8B reader features + logistic heads, NOT a gradient fine-tune; 4h triple-barrier, hourly samples): short text n=292 -0.071R at 1x (CI -0.26..+0.10), long text (96 bars) n=450 -0.143R (CI -0.30..+0.01), 0 folds+ of 4; hourly LightGBM baseline n=262 -0.193R. Gates passed: 0. Chart-image variant untested. Heads did not converge at max_iter 300, so numbers vary between runs. N=109, holdout untouched.
+
 Not done: PatchTST, Elliott waves 4/5, full Gann, TFEX. Verdicts: trader/ledger/ledger.jsonl.
