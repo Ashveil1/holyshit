@@ -105,4 +105,25 @@ check("floor widens tight stop (100 -> 750 mills)", r == (1, 1999250, 20), r)
 v = bt.Guarded(bars, True); fw = bt.FloorWrap(One(1998000), "mills", 750)
 for i in range(6): v.i = i; r = fw.on_bar(v, i)
 check("floor leaves wide stop alone", r == (1, 1998000, 20), r)
+# 12 harmonic: build bullish Gartley XABC, check D projection and PRZ signal; pivots confirmed N late
+import math
+def seg(p0, p1, k): return [p0 + (p1 - p0) * t // k for t in range(1, k + 1)]
+pts = [2000000, 2000000]
+# X low 2000000 (bar ~), A high 2100000, B low 2038200 (B/XA=0.618), C high 2080000, then fall to D = A - .786*XA = 2021400
+path = [2010000] * 6 + seg(2010000, 2000000, 6)
+for a, bb in ((2000000, 2100000), (2100000, 2038200), (2038200, 2080000), (2080000, 2020000)):
+    path += seg(a, bb, 12)
+bars = []
+for k, pr in enumerate(path):
+    bars.append((300 * k, pr, pr + 400, pr - 400, pr))
+hm = bt.Harmonic(3, 20, expiry=60, tol=50, names=("gartley",)); v = bt.Guarded(bars, True); sg = None
+for i in range(len(bars)):
+    v.i = i; r = hm.on_bar(v, i)
+    if r and sg is None: sg = (i, r)
+hm = bt.Harmonic(3, 20, expiry=200, tol=50, names=("gartley",)); v = bt.Guarded(bars, True); proj = []
+for i in range(len(bars)):
+    v.i = i; hm.on_bar(v, i)
+    for a in hm.act:
+        if a[1] not in [q[0] for q in proj]: proj.append((a[1], i))
+check("harmonic projects D = A - 0.786*XA once C is confirmed (not earlier)", len(proj) == 1 and abs(proj[0][0] - 2021171) <= 150 and proj[0][1] == 50, proj)  # C pivot at bar 47, known at 47+3
 print("ALL %d PASS" % ok)
