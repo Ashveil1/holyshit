@@ -1,0 +1,15 @@
+{
+ "experiment": "xauusd-m5-harmonic-v5",
+ "label": "AI-authored / not human-validated",
+ "definition_sources": ["https://www.investopedia.com/terms/g/gartley.asp (to be re-checked)", "common harmonic ratio tables (educational); ratios below are one frozen reading"],
+ "honesty_note": "Before this prereg I ran 5 exploratory harmonic runs on DEV (floor 4 ATR, 1x costs, TP 2R: each single pattern and all four) while debugging the detector. They are counted in N (5 extra trials). One showed +0.04 R for 'bat' (112 trades); that is selection-contaminated and is NOT used as evidence.",
+ "patterns_permille": {"gartley": {"B_over_XA": [568, 668], "D_over_XA": 786}, "bat": {"B_over_XA": [382, 500], "D_over_XA": 886}, "butterfly": {"B_over_XA": [736, 836], "D_over_XA": 1270}, "crab": {"B_over_XA": [382, 618], "D_over_XA": 1618}},
+ "definition": "alternating confirmed fractal pivots N=5; XABC confirmed; B/XA fits pattern; D projected from A by D/XA; entry on first retest of D +/- 5% of XA within 60 bars with close back on the reversal side; stop 5% of XA beyond D, widened by floor; Elliott and Gann NOT in this experiment (separate prereg, undefined without finite-state rules)",
+ "horizon": "ONE: max_hold 144 M5 bars",
+ "grid": {"pattern": ["gartley", "bat", "butterfly", "crab"], "floor": [["atr10", 40], ["atr10", 80]], "r_tenths": [20]},
+ "data": {"symbol": "XAUUSD", "tf_s": 300, "side": "bid", "bars_sha256": "b954894259182a47cfcae80f6fc820fae9e05d294935c3d748d6b578f4f200cb"},
+ "split": {"dev_end_unix": 1704067200, "holdout": "NOT read"},
+ "trial_count_this_experiment": 8, "trial_count_cumulative_N": 77, "note_N": "64 + 5 exploratory + 8",
+ "costs_mills": {"spread": 250, "slip_per_fill": 50, "stress_mult": [1, 2, 3]},
+ "gates": {"min_trades_eligible": 300, "note": "single patterns will likely have fewer than 300 trades: then the verdict is INSUFFICIENT, not pass", "net_expectancy_x1_gt_0": true, "ci": "block bootstrap lower tail 0.065% (0.05/77/2)", "beats_null_97_5": true, "folds_pos_pct": 70}
+}

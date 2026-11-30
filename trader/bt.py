@@ -233,3 +233,67 @@ class FloorWrap:
         c = view.at(i)[4]
         if (c - sl) * d < fd: sl = c - d * fd
         return (d, sl, rt)
+
+# ---- v5: harmonic (Gartley/Bat/Butterfly/Crab), PRZ-reversal entry, ratios in integer permille ----
+class Pivots:
+    """Alternating confirmed fractal pivots [(bar, price, +1 high / -1 low)], known only N bars after the pivot bar."""
+    def __init__(self, n): self.n = n; self.p = []
+    def update(self, view, i):
+        n = self.n; j = i - n
+        if j - n < 0: return False
+        h = view.at(j)[2]; l = view.at(j)[3]; new = []
+        if all(h > view.at(k)[2] for k in range(j - n, j)) and all(h > view.at(k)[2] for k in range(j + 1, i + 1)): new.append((j, h, 1))
+        if all(l < view.at(k)[3] for k in range(j - n, j)) and all(l < view.at(k)[3] for k in range(j + 1, i + 1)): new.append((j, l, -1))
+        ch = False
+        for q in new:
+            if self.p and self.p[-1][2] == q[2]:
+                if (q[2] > 0 and q[1] > self.p[-1][1]) or (q[2] < 0 and q[1] < self.p[-1][1]): self.p[-1] = q; ch = True
+            else: self.p.append(q); ch = True
+        self.p = self.p[-8:]
+        return ch
+
+# name: (B/XA permille range, D/XA permille target)
+HARM = {"gartley": ((568, 668), 786), "bat": ((382, 500), 886), "butterfly": ((736, 836), 1270), "crab": ((382, 618), 1618)}
+
+class Harmonic:
+    """After pivots X,A,B,C are confirmed and B/XA fits a pattern, project D = A -/+ ratio*XA. Wait up to `expiry` bars
+    for price to trade through D within tolerance (tol permille of XA) and close back on the reversal side; trade the reversal.
+    Stop = D minus/plus tol*XA beyond D (floor-widened elsewhere). One pattern per XABC."""
+    def __init__(self, n=5, r_tenths=20, expiry=60, tol=50, names=("gartley", "bat", "butterfly", "crab")):
+        self.pv = Pivots(n); self.rt = r_tenths; self.exp = expiry; self.tol = tol; self.names = names; self.act = []; self.seen = set()
+    def on_bar(self, view, i):
+        ch = self.pv.update(view, i); p = self.pv.p
+        _, o, h, l, c = view.at(i)
+        sig = None; keep = []
+        for a in self.act:
+            d, dl, xa, born = a
+            if i - born > self.exp: continue
+            if d > 0:
+                if l < dl - self.tol * xa // 1000 * 3: continue       # ran far through D: pattern failed
+                if l <= dl + self.tol * xa // 1000 and c > dl and sig is None: sig = (1, min(l, dl) - self.tol * xa // 1000, self.rt); continue
+            else:
+                if h > dl + self.tol * xa // 1000 * 3: continue
+                if h >= dl - self.tol * xa // 1000 and c < dl and sig is None: sig = (-1, max(h, dl) + self.tol * xa // 1000, self.rt); continue
+            keep.append(a)
+        self.act = keep
+        if ch and len(p) >= 4:
+            X, A, B, C = p[-4:]
+            key = (X[0], A[0], B[0], C[0])
+            if key not in self.seen and C[0] == i - self.pv.n:      # C just confirmed
+                self.seen.add(key)
+                xa = abs(A[1] - X[1])
+                if xa > 0 and A[2] != X[2]:
+                    bxa = abs(A[1] - B[1]) * 1000 // xa           # B retrace of XA (permille)
+                    # bullish: X low, A high, B low (above X), C high (below A)
+                    if X[2] < 0 and B[1] > X[1] and C[1] < A[1] and C[1] > B[1]: d = 1
+                    elif X[2] > 0 and B[1] < X[1] and C[1] > A[1] and C[1] < B[1]: d = -1
+                    else: d = 0
+                    if d:
+                        for nm in self.names:
+                            (lo, hi), dr = HARM[nm]
+                            if lo <= bxa <= hi:
+                                dl = A[1] - d * dr * xa // 1000
+                                if (d > 0 and dl < C[1]) or (d < 0 and dl > C[1]): self.act.append((d, dl, xa, i))
+                                break
+            self.act = self.act[-4:]
+        return sig
