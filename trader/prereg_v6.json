@@ -1,0 +1,14 @@
+{
+ "experiment": "xauusd-m5-elliott-gann-v6",
+ "label": "AI-authored / not human-validated",
+ "written_before_any_v6_run": true,
+ "elliott_definition": "see Elliott3 in bt.py: pivots N=5; P0,P1,P2 alternating; wave-2 retrace of wave 1 in [382,786] permille; hard rule P2 beyond P0 forbidden; signal first close beyond P1 within 60 bars; stop P2. Waves 4/5 and wave counts are NOT tested: without a finite-state tie-break they are ambiguous (this is a limited reading, not a verdict on Elliott Wave theory).",
+ "gann_definition": "see Gann1x1 in bt.py: 1x1 line from last confirmed swing, fixed scale 100 or 200 mills per M5 bar (0.10 or 0.20 USD per bar; the scale is arbitrary by nature, which is itself a weakness), touch-and-reject signal, valid 144 bars. Other Gann tools (squares, time cycles) NOT tested.",
+ "horizon": "ONE: max_hold 144 M5 bars",
+ "grid": {"elliott": {"floor": [["atr10", 40], ["atr10", 80]]}, "gann": {"scale_mills_per_bar": [100, 200], "floor": [["atr10", 40], ["atr10", 80]]}, "r_tenths": [20]},
+ "data": {"symbol": "XAUUSD", "tf_s": 300, "side": "bid", "bars_sha256": "b954894259182a47cfcae80f6fc820fae9e05d294935c3d748d6b578f4f200cb"},
+ "split": {"dev_end_unix": 1704067200, "holdout": "NOT read"},
+ "trial_count_this_experiment": 6, "trial_count_cumulative_N": 83,
+ "costs_mills": {"spread": 250, "slip_per_fill": 50, "stress_mult": [1, 2, 3]},
+ "gates": {"min_trades_eligible": 300, "net_expectancy_x1_gt_0": true, "ci": "block bootstrap lower tail 0.06% (0.05/83/2)", "beats_null_97_5": true, "folds_pos_pct": 70}
+}

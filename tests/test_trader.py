@@ -126,4 +126,24 @@ for i in range(len(bars)):
     for a in hm.act:
         if a[1] not in [q[0] for q in proj]: proj.append((a[1], i))
 check("harmonic projects D = A - 0.786*XA once C is confirmed (not earlier)", len(proj) == 1 and abs(proj[0][0] - 2021171) <= 150 and proj[0][1] == 50, proj)  # C pivot at bar 47, known at 47+3
+# 13 Elliott3 and Gann1x1: synthetic checks
+def seg2(p0, p1, k): return [p0 + (p1 - p0) * t // k for t in range(1, k + 1)]
+path = [2010000] * 6 + seg2(2010000, 2000000, 6) + seg2(2000000, 2100000, 12) + seg2(2100000, 2050000, 12) + seg2(2050000, 2110000, 12)
+bars = [(300 * k, pr, pr + 400, pr - 400, pr) for k, pr in enumerate(path)]
+el = bt.Elliott3(3, 20, 60); v = bt.Guarded(bars, True); got = []
+for i in range(len(bars)):
+    v.i = i; r = el.on_bar(v, i)
+    if r: got.append((i, r))
+check("Elliott3 wave-3 long: stop at P2 (2049600), after P2 confirmed", got and got[0][1][0] == 1 and abs(got[0][1][1] - 2049600) <= 10 and got[0][0] > 6 + 6 + 12 + 12, got[:1])
+# retrace outside band => no act
+path2 = [2010000] * 6 + seg2(2010000, 2000000, 6) + seg2(2000000, 2100000, 12) + seg2(2100000, 2095000, 12) + seg2(2095000, 2110000, 12)
+bars2 = [(300 * k, pr, pr + 400, pr - 400, pr) for k, pr in enumerate(path2)]
+el = bt.Elliott3(3, 20, 60); v = bt.Guarded(bars2, True); got = []
+for i in range(len(bars2)):
+    v.i = i; r = el.on_bar(v, i)
+    if r: got.append(i)
+check("Elliott3 ignores a too-shallow wave 2 (5% retrace)", not got, got)
+for S in (bt.Elliott3(5, 20), bt.Gann1x1(100, 20), bt.Harmonic(5, 20)):
+    tr = bt.simulate(b, S, bt.Costs(250, 50), guard=True)
+    check("%s runs under guard, trades=%d" % (type(S).__name__, len(tr)), True)
 print("ALL %d PASS" % ok)
