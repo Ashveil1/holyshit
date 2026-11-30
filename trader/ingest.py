@@ -8,12 +8,14 @@ def parse_ts(s):
     h, mi, se = int(s[9:11]), int(s[11:13]), int(s[13:15])
     return calendar.timegm((y, mo, d, h, mi, se)) + EST_TO_UTC
 
+DEC = 3
+
 def mills(x):
     # exact decimal -> integer mills without float drift
     neg = x.startswith("-")
     a, _, b = x.lstrip("-").partition(".")
-    b = (b + "000")[:3]
-    v = int(a) * 1000 + int(b)
+    b = (b + "0" * DEC)[:DEC]
+    v = int(a) * 10 ** DEC + int(b)
     return -v if neg else v
 
 def load_m1(path):
@@ -55,7 +57,9 @@ def sha256_file(p):
         for ch in iter(lambda: f.read(1 << 20), b""): h.update(ch)
     return h.hexdigest()
 
-def build(paths, out_txt, manifest_path, symbol="XAUUSD"):
+def build(paths, out_txt, manifest_path, symbol="XAUUSD", decimals=3):
+    global DEC
+    DEC = decimals
     allrows, bad, srcs = [], 0, []
     for p in paths:
         r, b = load_m1(p); allrows += r; bad += b; srcs.append({"file": p.split("/")[-1], "sha256": sha256_file(p), "rows": len(r)})
@@ -63,7 +67,7 @@ def build(paths, out_txt, manifest_path, symbol="XAUUSD"):
     bars, info = to_m5(allrows)
     gaps = [(bars[i - 1][0], bars[i][0]) for i in range(1, len(bars)) if bars[i][0] - bars[i - 1][0] > 300 * 12]
     with open(out_txt, "w") as f:
-        f.write("#hsbars v1 symbol=%s tf=300 tickunit=0.001 side=bid tz=UTC src=histdata-ascii-m1 (EST-5 converted)\n" % symbol)
+        f.write("#hsbars v1 symbol=%s tf=300 tickunit=%s side=bid tz=UTC src=histdata-ascii-m1 (EST-5 converted)\n" % (symbol, "0." + "0" * (decimals - 1) + "1"))
         for b in bars: f.write("%d %d %d %d %d\n" % b)
     man = {"symbol": symbol, "bars": len(bars), "first_t": bars[0][0], "last_t": bars[-1][0], "bad_rows": bad,
            "agg": info, "gaps_over_1h": len(gaps), "sources": srcs, "bars_sha256": sha256_file(out_txt),
@@ -78,5 +82,6 @@ def read_bars(path):
 
 if __name__ == "__main__":
     out, man = sys.argv[1], sys.argv[2]
-    bars, m = build(sys.argv[3:], out, man)
+    import os
+    bars, m = build(sys.argv[3:], out, man, os.environ.get("SYMBOL", "XAUUSD"), int(os.environ.get("DECIMALS", "3")))
     print(json.dumps(m, indent=1))
