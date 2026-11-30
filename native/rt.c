@@ -2702,7 +2702,7 @@ Val b_utf8_decode(Val *args, int nargs, int line) {
             if (b2 < l2 || b2 > h2) { bad = i + k; break; }
         }
         if (bad >= 0) {
-            if (strict) { free(out); hs_err(line, "utf8_decode: invalid continuation byte at byte %lld", (long long)bad); }
+            if (strict) { free(out); hs_err(line, "utf8_decode: invalid continuation byte at byte %lld", (long long)i);  /* CPython e.start = sequence start */ }
             out[o++] = (char)0xEF; out[o++] = (char)0xBF; out[o++] = (char)0xBD;
             i = bad;
             continue;

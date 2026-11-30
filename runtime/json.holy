@@ -566,7 +566,9 @@ def u8_decode(s, mode):
       k = k + 1
     if bad >= 0:
       if mode == "strict":
-        return ["utf8_decode: invalid continuation byte at byte " + str(bad), null]
+        # CPython's UnicodeDecodeError.start is the sequence start, not
+        # the failing continuation byte
+        return ["utf8_decode: invalid continuation byte at byte " + str(i), null]
       u8_rep(parts, s, run, i)
       i = bad
       run = i

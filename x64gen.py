@@ -2618,10 +2618,15 @@ class Gen:
         a.mov_rm("r11", "rax", 0)      # the object kind
         a.cmp_ri32("r11", Gen.K_STR)
         a.jcc("e", lab_str)
-        a.cmp_ri32("r11", Gen.K_BYTES)
-        a.jcc("ne", lab_bad)
-        a.mov_rr("rdi", "rax")
-        a.call("x_bytes_as_str")
+        if self.uses_bytes:
+            # (K_BYTES values can only exist when the Bytes runtime is
+            # emitted - scan_uses_bytes - so the label is defined)
+            a.cmp_ri32("r11", Gen.K_BYTES)
+            a.jcc("ne", lab_bad)
+            a.mov_rr("rdi", "rax")
+            a.call("x_bytes_as_str")
+        else:
+            a.jmp(lab_bad)
         a.label(lab_str)
         a.jmp(lab_go)
         a.label(lab_bad)
