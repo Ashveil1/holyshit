@@ -216,3 +216,20 @@ class OB:
                 if z: self.zones.append((-1, z[0], z[1], i))
             self.zones = self.zones[-5:]
         return sig
+
+class FloorWrap:
+    """Stop-floor wrapper (v3): widen the structural stop to at least floor distance from the decision-bar close.
+    floor = ("mills", m) fixed, or ("atr10", k10): k10/10 x ATR14 (causal)."""
+    def __init__(self, inner, kind, val): self.inner = inner; self.kind = kind; self.val = val; self.atr = ATR()
+    def on_bar(self, view, i):
+        a = self.atr.update(view, i)
+        sig = self.inner.on_bar(view, i)
+        if sig is None: return None
+        d, sl, rt = sig
+        if self.kind == "mills": fd = self.val
+        else:
+            if not a: return None
+            fd = a * self.val // 10
+        c = view.at(i)[4]
+        if (c - sl) * d < fd: sl = c - d * fd
+        return (d, sl, rt)

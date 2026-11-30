@@ -94,4 +94,15 @@ check("sweep short at bar 18 (swing high confirmed at 15), stop at sweep high", 
 for S in (bt.FVG(5, 20), bt.Sweep(5, 20), bt.OB(5, 5, 20)):
     tr = bt.simulate(b, S, bt.Costs(250, 50), guard=True)
     check("%s runs under guard (no lookahead), trades=%d" % (type(S).__name__, len(tr)), True)
+# 11 FloorWrap widens a tight stop to the floor and leaves a wide one alone
+class One:
+    def __init__(s, sl): s.sl = sl
+    def on_bar(s, v, i): return (1, s.sl, 20) if i == 5 else None
+bars = [(300 * k, 2000000, 2000500, 1999500, 2000000) for k in range(30)]
+v = bt.Guarded(bars, True); fw = bt.FloorWrap(One(1999900), "mills", 750)
+for i in range(6): v.i = i; r = fw.on_bar(v, i)
+check("floor widens tight stop (100 -> 750 mills)", r == (1, 1999250, 20), r)
+v = bt.Guarded(bars, True); fw = bt.FloorWrap(One(1998000), "mills", 750)
+for i in range(6): v.i = i; r = fw.on_bar(v, i)
+check("floor leaves wide stop alone", r == (1, 1998000, 20), r)
 print("ALL %d PASS" % ok)
