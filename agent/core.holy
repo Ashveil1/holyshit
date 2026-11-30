@@ -3308,6 +3308,17 @@ def _thai_slot_q(m):
   k = find(m, "เป็นญาติอะไร")
   if k > 0:
     return [_rtrim_sp(m[:k]), "kin"]
+  g = find(m, "กี่")
+  k = find(m, "มี")
+  if k > 0 and g > k + len("มี"):
+    return [_rtrim_sp(m[:k]), "count:" + m[k + len("มี"):g]]
+  sf = "หมายเลขอะไร"
+  L = len(m) - len(sf)
+  if L > 0 and m[L:] == sf:
+    k = find(m, "คือ")
+    if k > 0:
+      return [_rtrim_sp(m[:k]), "num"]
+    return null
   sf = "ประเภทไหน"
   L = len(m) - len(sf)
   if L > 0 and m[L:] == sf:
@@ -3323,7 +3334,17 @@ def _thai_slot_q(m):
       if len(subj) > 0:
         return [subj, e[1]]
   return null
+def _slot_label(slot):
+  if find(slot, "count:") == 0:
+    return "จำนวน"
+  if slot == "num":
+    return "หมายเลข"
+  return _THAI_SLOTLABEL[slot]
 def _slot_match(slot, v):
+  if find(slot, "count:") == 0:
+    return find(v, slot[len("count:"):]) >= 0
+  if slot == "num":
+    return find(v, "หมายเลข") >= 0
   if slot == "where":
     return find(v, "อยู่") == 0
   if slot == "kind":
@@ -3365,6 +3386,12 @@ def _nospace(s):
     if s[i] != " ":
       out = out + s[i]
     i = i + 1
+  # curly quotes are multi-byte: cut them at literal boundaries only
+  for q in ["“", "”"]:
+    k = find(out, q)
+    while k >= 0:
+      out = out[:k] + out[k + len(q):]
+      k = find(out, q)
   return out
 def _resolve_th(state, asked):
   r = _resolve(state, asked)
@@ -3378,6 +3405,18 @@ def _resolve_th(state, asked):
 def _recall_slot(state, asked, slot):
   key = _resolve_th(state, asked)
   if key == null:
+    # R8: a Thai slot question about an unresolved name only clarifies
+    # to keys that CONTAIN the asked name; a fuzzy neighbour that merely
+    # shares a word is not that name, so the answer is an abstain.
+    cs = _candidates(state, asked)[0]
+    if len(cs) > 0:
+      na = _nospace(asked)
+      near = false
+      for c in cs:
+        if find(_nospace(c), na) >= 0:
+          near = true
+      if not near:
+        return "ไม่รู้จัก" + _particle(state) + " " + asked
     return _recall(state, asked)
   state["topic"] = key
   _slog(state, "asked", key)
@@ -3386,7 +3425,7 @@ def _recall_slot(state, asked, slot):
     if _slot_match(slot, v):
       append(hits, v)
   if len(hits) == 0:
-    return "ไม่รู้จัก" + _particle(state) + " " + key + " ในเรื่อง" + _THAI_SLOTLABEL[slot] + " (ยังไม่เคยถูกสอน)"
+    return "ไม่รู้จัก" + _particle(state) + " " + key + " ในเรื่อง" + _slot_label(slot) + " (ยังไม่เคยถูกสอน)"
   cft = ""
   if key in state["fmeta"] and state["fmeta"][key]["status"] == "conflicted" and len(_fm_vals(state, key)) > 1:
     cft = " (แหล่งข้อมูลขัดกัน)"

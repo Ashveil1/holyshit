@@ -327,6 +327,16 @@ def thai_slot_q(m):
     k = m.find('เป็นญาติอะไร')
     if k > 0:
         return (m[:k].rstrip(' '), 'kin')
+    g = m.find('กี่')
+    k = m.find('มี')
+    if k > 0 and g > k + len('มี'):
+        return (m[:k].rstrip(' '), 'count:' + m[k + len('มี'):g])
+    sf = 'หมายเลขอะไร'
+    if len(m) > len(sf) and m.endswith(sf):
+        k = m.find('คือ')
+        if k > 0:
+            return (m[:k].rstrip(' '), 'num')
+        return None
     sf = 'ประเภทไหน'
     if len(m) > len(sf) and m.endswith(sf):
         k = m.find('เป็น')
@@ -341,7 +351,19 @@ def thai_slot_q(m):
     return None
 
 
+def slot_label(slot):
+    if slot.startswith('count:'):
+        return 'จำนวน'
+    if slot == 'num':
+        return 'หมายเลข'
+    return THAI_SLOTLABEL[slot]
+
+
 def slot_match(slot, v):
+    if slot.startswith('count:'):
+        return slot[len('count:'):] in v
+    if slot == 'num':
+        return 'หมายเลข' in v
     if slot == 'where':
         return v.startswith('อยู่')
     if slot == 'kind':
@@ -2929,11 +2951,15 @@ class Oracle:
         r = self._resolve(asked)
         if r is not None:
             return r
-        ns = asked.replace(' ', '')
+        ns = self._nospace(asked)
         for k in self.facts:
-            if k.replace(' ', '') == ns:
+            if self._nospace(k) == ns:
                 return k
         return None
+
+    @staticmethod
+    def _nospace(s):
+        return s.replace(' ', '').replace('“', '').replace('”', '')
 
     def _who_kin(self, m):
         pre = 'ใครเป็น'
@@ -2963,13 +2989,18 @@ class Oracle:
     def _recall_slot(self, asked, slot):
         key = self._resolve_th(asked)
         if key is None:
+            cs = self._candidates(asked)[0]
+            if cs:
+                na = self._nospace(asked)
+                if not any(na in self._nospace(c) for c in cs):
+                    return 'ไม่รู้จัก' + self._particle() + ' ' + asked
             return self._recall(asked)
         self.topic = key
         self._slog('asked', key)
         hits = [v for v in self.facts[key] if slot_match(slot, v)]
         if not hits:
             return ('ไม่รู้จัก' + self._particle() + ' ' + key + ' ในเรื่อง' +
-                    THAI_SLOTLABEL[slot] + ' (ยังไม่เคยถูกสอน)')
+                    slot_label(slot) + ' (ยังไม่เคยถูกสอน)')
         cft = ''
         if (key in self.fmeta and self.fmeta[key]['status'] == 'conflicted' and
                 len(self._fm_vals(key)) > 1):
@@ -4096,6 +4127,15 @@ R7_SCENARIOS = [
      'ลืม ลานเล่นชื่อ “ลานตะวัน”', 'มันอยู่ที่ไหน'],
     ['จำไว้ว่านกชื่อ “ฟ้าใส” บินได้', 'มันทำอะไรได้', 'มันมีรสชาติแบบไหนครับ'],
 ]
+R8_SCENARIOS = [
+    # never-taught name sharing a word must abstain; quoted name resolves unquoted
+    ['จำไว้ว่าสวนผักชื่อ “ฟ้างาม” อยู่ที่ริมน้ำ', 'สวนผักชื่อต้นอ่อนอยู่ที่ไหน',
+     'สวนผักชื่อฟ้างามอยู่ที่ไหน', 'สวนผักชื่อ “ฟ้างาม” อยู่ที่ไหน'],
+    # count and number frames
+    ['จำไว้ว่ารถเข็นชื่อลมเย็นมีล้อสามล้อ', 'มันมีล้อกี่ล้อคะ', 'มันมีปีกกี่ปีก',
+     'จำไว้ว่ากล่องเก็บของลาย “ดอกฝ้าย” คือกล่องหมายเลข “ฟ้าหนึ่ง”',
+     'มันคือกล่องหมายเลขอะไร', 'มันมีรสอะไร'],
+]
 W2_SCENARIOS = [
     # promote opens a generation; rollback restores the empty store
     ['read s1: a crow is a bird', 'approve cl-1', 'what is a crow',
@@ -4142,7 +4182,7 @@ for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
             R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
-            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS + R7_SCENARIOS):
+            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS + R7_SCENARIOS + R8_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))
