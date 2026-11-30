@@ -26,4 +26,6 @@ Learned v11 (LightGBM 4h, 15-min sampling, n=574): -0.043R at 1x, 0/2 trading fo
 
 Laya 0.5 v12 (frozen 0.8B reader features + logistic heads, NOT a gradient fine-tune; 4h triple-barrier, hourly samples): short text n=292 -0.071R at 1x (CI -0.26..+0.10), long text (96 bars) n=450 -0.143R (CI -0.30..+0.01), 0 folds+ of 4; hourly LightGBM baseline n=262 -0.193R. Gates passed: 0. Chart-image variant untested. Heads did not converge at max_iter 300, so numbers vary between runs. N=109, holdout untouched.
 
+Trend v13 (new family, ETF time-series momentum, weekly, risk-scaled, 2001-2020 dev): S1 12-1 and S2 1/3/12m both net Sharpe 0.41 at 1x (long-only 0.42); fail 2 of 7 gates. v13b (same frozen rules on FRED-built instruments 1988-2020): S2 net Sharpe 0.71 (7/7 gates, but long-only is 0.76, alpha +1.9%/yr, beta 0.21), S1 0.47 (6/7). N=113. Holdout still sealed.
+
 Not done: PatchTST, Elliott waves 4/5, full Gann, TFEX. Verdicts: trader/ledger/ledger.jsonl.

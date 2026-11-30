@@ -1,0 +1,7 @@
+prereg aab8355cf62a assets (7033, 32)
+S1 sharpe 1x/2x/3x 0.41 0.34 0.28 gross 0.48 ann_ret 1.9% vol 4.7% dd -11% turn/yr 7 boot_p 0.0392 null p97.5 0.50 long-only 0.42 alpha 1.5% beta 0.19 ex0809 0.48
+S1 sleeves {'equity': 0.42, 'bond': 0.23, 'commodity': 0.33, 'fx': 0.02} gates {'G1': True, 'G2': np.False_, 'G3': False, 'G4': True, 'G5': True, 'G6': True, 'G7': True} passed 5 /7 dev_pass False
+S1 DSR info {'sharpe': 0.41, 'expected_max_sharpe_under_null_N': 0.574, 'excess': -0.165, 'approx_p_vs_null_max': 0.769}
+S2 sharpe 1x/2x/3x 0.41 0.30 0.19 gross 0.52 ann_ret 1.6% vol 3.9% dd -7% turn/yr 14 boot_p 0.0387 null p97.5 0.50 long-only 0.42 alpha 1.5% beta 0.02 ex0809 0.39
+S2 sleeves {'equity': 0.27, 'bond': 0.25, 'commodity': 0.34, 'fx': 0.17} gates {'G1': True, 'G2': np.False_, 'G3': False, 'G4': True, 'G5': True, 'G6': True, 'G7': True} passed 5 /7 dev_pass False
+S2 DSR info {'sharpe': 0.407, 'expected_max_sharpe_under_null_N': 0.574, 'excess': -0.168, 'approx_p_vs_null_max': 0.773}
