@@ -679,7 +679,7 @@ Val v_builtin(const char *name) {
         {b_pmm_alloc, "pmm_alloc"}, {b_meminfo, "meminfo"},
         {b_append, "append"}, {b_split, "split"},
         {b_find, "find"}, {b_join, "join"},
-        {b_byte_len, "byte_len"}, {b_byte_find, "byte_find"}, {b_byte_at, "byte_at"}, {b_has, "has"}, {b_keys, "keys"}, {b_values, "values"}, {b_contains, "contains"},
+        {b_byte_len, "byte_len"}, {b_byte_find, "byte_find"}, {b_byte_at, "byte_at"}, {b_utf8_decode, "utf8_decode"}, {b_has, "has"}, {b_keys, "keys"}, {b_values, "values"}, {b_contains, "contains"},
         {b_argv, "argv"}, {b_env, "env"}, {b_system, "system"},
         {b_tcp_connect, "tcp_connect"}, {b_tcp_send, "tcp_send"},
         {b_tcp_recv, "tcp_recv"}, {b_tcp_close, "tcp_close"},
@@ -2650,6 +2650,76 @@ Val b_byte_at(Val *args, int nargs, int line) {
     if (i < 0 || i >= s->len)
         hs_err(line, "index out of range");
     return v_int((unsigned char)s->data[i]);
+}
+
+Val b_utf8_decode(Val *args, int nargs, int line) {
+    /* CPython-exact UTF-8 decode ("replace" default / "strict"); see
+       docs/string-semantics.md. Replacement resync follows CPython's
+       maximal subpart: one U+FFFD per maximal invalid subpart. */
+    if (nargs < 1 || nargs > 2
+            || (args[0].tag != T_STR && args[0].tag != T_BYTES))
+        hs_err(line, "utf8_decode wants utf8_decode(bytes)");
+    int strict = 0;
+    if (nargs == 2) {
+        if (args[1].tag != T_STR)
+            hs_err(line, "utf8_decode wants utf8_decode(bytes, mode)");
+        Str *m = AS_STR(args[1]);
+        if (m->len == 7 && memcmp(m->data, "replace", 7) == 0)
+            strict = 0;
+        else if (m->len == 6 && memcmp(m->data, "strict", 6) == 0)
+            strict = 1;
+        else
+            hs_err(line, "utf8_decode mode must be \"replace\" or \"strict\"");
+    }
+    Str *s = AS_STR(args[0]);
+    int64_t n = s->len;
+    char *out = malloc((size_t)n * 3 + 1);
+    int64_t o = 0, i = 0;
+    while (i < n) {
+        unsigned char c = (unsigned char)s->data[i];
+        if (c < 0x80) { out[o++] = (char)c; i++; continue; }
+        int L, lo, hi;               /* length and second-byte range */
+        if (c >= 0xC2 && c < 0xE0) { L = 2; lo = 0x80; hi = 0xBF; }
+        else if (c == 0xE0) { L = 3; lo = 0xA0; hi = 0xBF; }
+        else if (c >= 0xE1 && c < 0xF0 && c != 0xED) { L = 3; lo = 0x80; hi = 0xBF; }
+        else if (c == 0xED) { L = 3; lo = 0x80; hi = 0x9F; }
+        else if (c == 0xF0) { L = 4; lo = 0x90; hi = 0xBF; }
+        else if (c >= 0xF1 && c < 0xF4) { L = 4; lo = 0x80; hi = 0xBF; }
+        else if (c == 0xF4) { L = 4; lo = 0x80; hi = 0x8F; }
+        else {
+            if (strict) { free(out); hs_err(line, "utf8_decode: invalid start byte at byte %lld", (long long)i); }
+            out[o++] = (char)0xEF; out[o++] = (char)0xBF; out[o++] = (char)0xBD;
+            i++;
+            continue;
+        }
+        int64_t bad = -1;
+        int k;
+        for (k = 1; k < L; k++) {
+            if (i + k >= n)
+                break;
+            unsigned char b2 = (unsigned char)s->data[i + k];
+            int l2 = (k == 1) ? lo : 0x80, h2 = (k == 1) ? hi : 0xBF;
+            if (b2 < l2 || b2 > h2) { bad = i + k; break; }
+        }
+        if (bad >= 0) {
+            if (strict) { free(out); hs_err(line, "utf8_decode: invalid continuation byte at byte %lld", (long long)i);  /* CPython e.start = sequence start */ }
+            out[o++] = (char)0xEF; out[o++] = (char)0xBF; out[o++] = (char)0xBD;
+            i = bad;
+            continue;
+        }
+        if (k < L) {
+            if (strict) { free(out); hs_err(line, "utf8_decode: unexpected end of data at byte %lld", (long long)i); }
+            out[o++] = (char)0xEF; out[o++] = (char)0xBF; out[o++] = (char)0xBD;
+            i = n;
+            continue;
+        }
+        memcpy(out + o, s->data + i, (size_t)L);
+        o += L;
+        i += L;
+    }
+    Val r = v_strn(out, o);
+    free(out);
+    return r;
 }
 
 Val b_has(Val *args, int nargs, int line) {

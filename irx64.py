@@ -38,7 +38,7 @@ NOT_A_VALUE = {
     "read_bytes", "write_text", "append_text", "append_bytes", "exists", "ls",
     "mkdir", "json_load",
     "json_save", "write_bytes", "alloc", "load8", "load32", "load64", "store8",
-    "store32", "store64", "as_ptr", "as_int", "asm",
+    "store32", "store64", "as_ptr", "as_int", "asm", "utf8_decode",
 }
 
 # builtins with an inline call emitter but no value form in x64gen-today.
@@ -174,7 +174,7 @@ class GenIR(Gen):
         self.js_entries = {}
         for k in sub["order"]:
             d = sub["funcs"][k]["dispname"]
-            if d in ("js_decode", "js_encode"):
+            if d in ("js_decode", "js_encode", "u8_decode"):
                 self.js_entries[d] = k
 
     def _load_mod_body(self, mpref, m, active):
@@ -267,7 +267,8 @@ class GenIR(Gen):
             if mpref:
                 self.modtab[mpref].setdefault("imports", {})[top] = topmod
 
-    JSON_CALLS = {"json_parse", "json_str", "json_load", "json_save"}
+    JSON_CALLS = {"json_parse", "json_str", "json_load", "json_save",
+                  "utf8_decode"}
     INT_BINOPS = {"+", "-", "*", "%", "<<", ">>", "&", "|", "^"}
 
     def _plan(self):
@@ -3098,11 +3099,72 @@ class GenIR(Gen):
         a.mov_rm("rax", "r11", 8)
         a.mov_mr("rbp", "rax", fr["slots"][dest])
 
+    def _utf8_decode_call(self, fr, dest, args, ln):
+        # transliterated Gen.ev_utf8_decode over temps: kind-check arg 1
+        # (Str passes, Bytes converts through x_bytes_as_str), require a
+        # Str mode when one is given, call the <json> u8_decode entry
+        # with the call_js_entry convention, unwrap like _js_finish.
+        a = self.a
+        if len(args) < 1 or len(args) > 2:
+            raise HSErr("utf8_decode wants utf8_decode(bytes)", ln)
+        a.call(self._init_label(self.modtab["<json>"]))
+        lab_str = self.new_tmp("u8")
+        lab_go = self.new_tmp("u8")
+        lab_bad = self.new_tmp("u8")
+        lab_mok = self.new_tmp("u8")
+        lab_mbad = self.new_tmp("u8")
+        self._load(fr, args[0], ln)
+        a.mov_rr("r11", "rax")
+        a.and_ri32("r11", 3)
+        a.jcc("ne", lab_bad)
+        a.mov_rm("r11", "rax", 0)
+        a.cmp_ri32("r11", Gen.K_STR)
+        a.jcc("e", lab_str)
+        if self.uses_bytes:
+            a.cmp_ri32("r11", Gen.K_BYTES)
+            a.jcc("ne", lab_bad)
+            a.mov_rr("rdi", "rax")
+            a.call("x_bytes_as_str")
+        else:
+            a.jmp(lab_bad)
+        a.label(lab_str)
+        a.jmp(lab_go)
+        a.label(lab_bad)
+        self.raise_static("utf8_decode wants utf8_decode(bytes)", ln)
+        a.label(lab_go)
+        a.push_r("rax")
+        if len(args) == 2:
+            self._load(fr, args[1], ln)
+            a.mov_rr("r11", "rax")
+            a.and_ri32("r11", 3)
+            a.jcc("ne", lab_mbad)
+            a.mov_rm("r11", "rax", 0)
+            a.cmp_ri32("r11", Gen.K_STR)
+            a.jcc("e", lab_mok)
+            a.label(lab_mbad)
+            self.raise_static("utf8_decode wants utf8_decode(bytes, mode)", ln)
+            a.label(lab_mok)
+        else:
+            a.mov_ri64("rax", Gen.HS_NULL)
+        a.push_r("rax")
+        a.pop_r("rcx")
+        a.pop_r("rdx")
+        a.push_r("rax")
+        a.push_r("rcx")
+        a.push_r("rdx")
+        a.push_r("rax")
+        a.call(self._js_entry("u8_decode", ln))
+        a.add_ri32("rsp", 32)
+        self._js_finish(dest, ln, fr)
+
     def _json_call(self, fr, dest, name, args, ln):
         # transliterated Gen.ev_json over temps (same checks, messages,
         # lines; entries are normal merged IR funcs reached through the
         # shared call_js_entry convention).
         a = self.a
+        if name == "utf8_decode":
+            self._utf8_decode_call(fr, dest, args, ln)
+            return
         want = {"json_parse": (1, "json_parse wants json_parse(str)"),
                 "json_str": (1, "json_str wants json_str(x)"),
                 "json_load": (1, "json_load wants json_load(path)"),

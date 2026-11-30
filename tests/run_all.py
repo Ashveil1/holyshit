@@ -95,6 +95,7 @@ SUITES = [
     ("test_py2hs_slice_step.py", "py2hs explicit slice steps fail closed"),
     ("test_py2hs_builtins.py", "py2hs HS_BUILTINS/HS_RESERVED cover interp builtins; nm collision renaming"),
     ("test_byteops.py", "byte_len/byte_find/byte_at parity and errors on interp/native/x64"),
+    ("test_utf8_decode.py", "utf8_decode CPython-exact replace/strict on interp/native/x64/AST (C17)"),
     ("test_json_chunks.py", "JSON shared-chunk encoder byte and depth boundaries"),
     ("test_jsonbytes.py", "JSON non-ASCII byte offsets, escaping and error surfaces"),
     ("test_json_str_routes.py", "json_str CPython ensure_ascii contract byte-identical on all routes"),

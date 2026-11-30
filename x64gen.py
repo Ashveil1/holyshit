@@ -883,7 +883,7 @@ class Gen:
             if name in ("print", "len", "range", "str", "int", "float", "input",
                         "open", "read", "write", "close", "argv", "env", "system",
                         "append", "split", "find", "join", "has", "contains", "keys", "values", "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event", "mouse_event",
-                        "byte_len", "byte_find", "byte_at",
+                        "byte_len", "byte_find", "byte_at", "utf8_decode",
                         "pmm_alloc", "meminfo", "tcp_connect", "tcp_send",
                         "tcp_recv", "tcp_close", "tcp_listen", "tcp_accept",
                         "http_get", "json_parse", "json_str", "read_text",
@@ -1488,6 +1488,9 @@ class Gen:
             return
         if fn["t"] == "var" and fn["name"] in Gen.JSON_CALLS:
             self.ev_json(e, sc, mod, ln)
+            return
+        if fn["t"] == "var" and fn["name"] in Gen.UTF8_CALLS:
+            self.ev_utf8_decode(e, sc, mod, ln)
             return
         if fn["t"] == "var" and fn["name"] == "print":
             self.ev_print(e["args"], sc, mod, ln)
@@ -2412,7 +2415,7 @@ class Gen:
                 "tcp_connect", "tcp_send", "tcp_recv", "tcp_close",
                 "tcp_listen", "tcp_accept", "http_get", "json_parse",
                 "json_str", "json_load", "json_save", "write_bytes",
-                "append_bytes", "asm"):
+                "append_bytes", "utf8_decode", "asm"):
             if self.freestanding and fn["name"] in (
                     "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event", "mouse_event", "pmm_alloc", "pmm_total", "pmm_free",
                     "mb_info", "mb_magic", "image_end", "cr2", "cr3",
@@ -2587,6 +2590,77 @@ class Gen:
         a.jmp("hs_raise_msg")
         a.label(lab_ok)
         a.mov_rm("rax", "r11", 8)           # element 1: the payload
+
+    def ev_utf8_decode(self, e, sc, mod, ln):
+        """utf8_decode(x [, mode]) -> Str.
+
+        The decoder (u8_decode) lives in runtime/json.holy next to the
+        JSON helpers and compiles into the image as <json>; this wrapper
+        mirrors ev_json: kind-check the args, coerce Bytes to Str through
+        x_bytes_as_str, call the entry, and turn ["<message>", null]
+        into a raise at the caller's line, exactly like interp.
+        """
+        a = self.a
+        args = e["args"]
+        if len(args) < 1 or len(args) > 2:
+            raise HSErr("utf8_decode wants utf8_decode(bytes)", ln)
+        lab_str = self.new_tmp("u8")
+        lab_go = self.new_tmp("u8")
+        lab_bad = self.new_tmp("u8")
+        lab_mok = self.new_tmp("u8")
+        lab_mbad = self.new_tmp("u8")
+        lab_ok = self.new_tmp("u8")
+        # arg 1: Str passes; Bytes converts; anything else raises
+        self.ev(args[0], sc, mod)
+        a.mov_rr("r11", "rax")
+        a.and_ri32("r11", 3)
+        a.jcc("ne", lab_bad)
+        a.mov_rm("r11", "rax", 0)      # the object kind
+        a.cmp_ri32("r11", Gen.K_STR)
+        a.jcc("e", lab_str)
+        if self.uses_bytes:
+            # (K_BYTES values can only exist when the Bytes runtime is
+            # emitted - scan_uses_bytes - so the label is defined)
+            a.cmp_ri32("r11", Gen.K_BYTES)
+            a.jcc("ne", lab_bad)
+            a.mov_rr("rdi", "rax")
+            a.call("x_bytes_as_str")
+        else:
+            a.jmp(lab_bad)
+        a.label(lab_str)
+        a.jmp(lab_go)
+        a.label(lab_bad)
+        self.raise_static("utf8_decode wants utf8_decode(bytes)", ln)
+        a.label(lab_go)
+        a.push_r("rax")                # arg 1, as a Str
+        if len(args) == 2:
+            # the mode must be a Str (interp rejects null here too)
+            self.ev(args[1], sc, mod)
+            a.mov_rr("r11", "rax")
+            a.and_ri32("r11", 3)
+            a.jcc("ne", lab_mbad)
+            a.mov_rm("r11", "rax", 0)
+            a.cmp_ri32("r11", Gen.K_STR)
+            a.jcc("e", lab_mok)
+            a.label(lab_mbad)
+            self.raise_static("utf8_decode wants utf8_decode(bytes, mode)", ln)
+            a.label(lab_mok)
+        else:
+            a.mov_ri64("rax", Gen.HS_NULL)   # u8_decode maps null to "replace"
+        a.push_r("rax")                # arg 2: the mode or null
+        # two-arg entry call, same convention as call_js_entry: a Func
+        # placeholder, then the args so s is at [rbp+24] and mode at
+        # [rbp+32], then the r15 placeholder
+        a.pop_r("rcx")                 # mode
+        a.pop_r("rdx")                 # s
+        a.push_r("rax")                # Func placeholder (never read)
+        a.push_r("rcx")                # mode
+        a.push_r("rdx")                # s
+        a.push_r("rax")                # r15 placeholder
+        a.call(self.js_label("u8_decode", ln))
+        a.add_ri32("rsp", 32)
+        self.js_finish(lab_ok, ln)
+        return
 
     def ev_user_call(self, e, sc, mod, ln):
         """Call through a user value: indirect through the Func struct with
@@ -4670,6 +4744,7 @@ class Gen:
 
     # ----- runtime/ helper modules (currently only JSON) -----
     JSON_CALLS = ("json_parse", "json_str", "json_load", "json_save")
+    UTF8_CALLS = ("utf8_decode",)
 
     def in_json(self, sc):
         """True while emitting code that belongs to the runtime/json.holy module."""
@@ -4759,7 +4834,7 @@ class Gen:
 
     def uses_json(self, mod):
         """True when the program mentions one of the json_* builtins."""
-        want = set(self.JSON_CALLS)
+        want = set(self.JSON_CALLS) | set(self.UTF8_CALLS)
         hit = [False]
         seen = set()
 
@@ -11445,6 +11520,15 @@ class Gen:
             a.mov_rr("rsp", "rbp")
             a.pop_r("rbp")
             a.ret()
+            # x_bytes_as_str: rdi = Bytes obj -> rax = a new Str holding
+            # the same bytes (utf8_decode's Bytes coercion; the caller
+            # checks the kind first). Bytes and Str share the object
+            # layout [kind][len][data], so x_str_at over the payload is
+            # the whole job.
+            a.label("x_bytes_as_str")
+            a.mov_rm("rsi", "rdi", 8)
+            a.add_ri32("rdi", 16)
+            a.jmp("x_str_at")
         a.label("x_str")
         a.mov_rr("r10", "rdi")
         a.mov_rr("rax", "r10")

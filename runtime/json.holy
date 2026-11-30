@@ -487,3 +487,102 @@ def js_decode(s):
   if i < byte_len(s):
     return js_bad("Extra data")
   return [null, r[1][0]]
+# ---------- utf8_decode (C17; spec: docs/string-semantics.md) ----------
+# CPython-exact UTF-8 decode of a Str's bytes with "replace" (default) or
+# "strict" modes. The output is byte slices of the input plus literal
+# U+FFFD, so no chr is needed and allocation stays O(output) on the x64
+# arena allocator (parts list, one join - the js_quote pattern).
+#
+# Replacement resync follows CPython's maximal subpart: one U+FFFD per
+# maximal invalid subpart - an invalid start byte consumes one byte; a
+# sequence whose continuation byte j fails consumes the valid prefix
+# i..j-1 and resumes at j; a sequence truncated by end of input consumes
+# through the end.
+
+def u8_seq(c):
+  # [length, second-byte lo, second-byte hi] for a valid start byte,
+  # else null. Second-byte ranges pin overlongs, surrogates and >U+10FFFF.
+  if c >= 194 and c < 224:
+    return [2, 128, 191]
+  if c == 224:
+    return [3, 160, 191]
+  if c >= 225 and c < 240 and c != 237:
+    return [3, 128, 191]
+  if c == 237:
+    return [3, 128, 159]
+  if c == 240:
+    return [4, 144, 191]
+  if c >= 241 and c < 244:
+    return [4, 128, 191]
+  if c == 244:
+    return [4, 128, 143]
+  return null
+
+def u8_rep(parts, s, run, i):
+  # flush the valid run before a replacement; returns nothing (mutates)
+  if i > run:
+    append(parts, s[run:i])
+  append(parts, "�")
+
+def u8_decode(s, mode):
+  # [null, decoded] or ["<message>", null]; message matches interp's
+  # "utf8_decode: <CPython reason> at byte <offset>".
+  if mode == null:
+    mode = "replace"
+  if mode != "replace" and mode != "strict":
+    return ["utf8_decode mode must be \"replace\" or \"strict\"", null]
+  n = byte_len(s)
+  parts = []
+  run = 0
+  i = 0
+  while i < n:
+    c = byte_at(s, i)
+    if c < 128:
+      i = i + 1
+      continue
+    q = u8_seq(c)
+    if q == null:
+      if mode == "strict":
+        return ["utf8_decode: invalid start byte at byte " + str(i), null]
+      u8_rep(parts, s, run, i)
+      i = i + 1
+      run = i
+      continue
+    L = q[0]
+    bad = -1
+    k = 1
+    while k < L:
+      if i + k >= n:
+        break
+      b2 = byte_at(s, i + k)
+      lo = 128
+      hi = 191
+      if k == 1:
+        lo = q[1]
+        hi = q[2]
+      if b2 < lo or b2 > hi:
+        bad = i + k
+        break
+      k = k + 1
+    if bad >= 0:
+      if mode == "strict":
+        # CPython's UnicodeDecodeError.start is the sequence start, not
+        # the failing continuation byte
+        return ["utf8_decode: invalid continuation byte at byte " + str(i), null]
+      u8_rep(parts, s, run, i)
+      i = bad
+      run = i
+      continue
+    if k < L:
+      if mode == "strict":
+        return ["utf8_decode: unexpected end of data at byte " + str(i), null]
+      u8_rep(parts, s, run, i)
+      i = n
+      run = i
+      continue
+    i = i + L
+  if n > run:
+    append(parts, s[run:n])
+  if len(parts) == 0:
+    return [null, ""]
+  return [null, join("", parts)]

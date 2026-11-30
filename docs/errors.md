@@ -28,7 +28,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 | `E011` | `json_parse not in x64 subset` | using `json_*` on the x64 side | see `x64-subset.md` |
 | `E012` | `cannot find module '<m>'` | `import` cannot find the file | set `HSPATH` to point at the module's directory |
 
-## interp.py - interpreter + parser (every language error) (254)
+## interp.py - interpreter + parser (every language error) (258)
 
 - `'in <Str>' needs a Str, got {tname(x)}`
 - `'in' needs a Str, List or Dict, got {tname(c)}`
@@ -266,6 +266,10 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `unsafe op needs Int, got {tname(a)}`
 - `unsafe: address out of bounds`
 - `unsafe: out of memory (1MB sim)`
+- `utf8_decode mode must be "replace" or "strict"`
+- `utf8_decode wants utf8_decode(bytes)`
+- `utf8_decode wants utf8_decode(bytes, mode)`
+- `utf8_decode: {e.reason} at byte {e.start}`
 - `values wants values(dict)`
 - `write failed: {e.strerror or e}`
 - `write wants write(f, str)`
@@ -371,7 +375,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p, v)`
 - `{t} not allowed in unsafe`
 
-## x64gen.py - direct x86-64 backend (xbuild/xkernel) (119)
+## x64gen.py - direct x86-64 backend (xbuild/xkernel) (120)
 
 - `'{n}' already defined in this scope`
 - `Int literal {v} is outside the 62-bit range`
@@ -482,6 +486,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `user_fault_arm wants user_fault_arm(1 or 0)`
 - `user_fault_take takes no args`
 - `user_stop takes no args`
+- `utf8_decode wants utf8_decode(bytes)`
 - `write wants write(f, str)`
 - `{fn['name']} wants 1 arg`
 - `{name} not in x64 subset`
@@ -620,7 +625,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-## irx64.py - IR to x86-64 (51)
+## irx64.py - IR to x86-64 (52)
 
 - `'{ins['name']}' already defined in this scope`
 - `'{name}' already defined in this scope`
@@ -670,8 +675,9 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `type_name wants type_name(x)`
 - `unknown struct '{st}'`
 - `unknown variable '{name}'`
+- `utf8_decode wants utf8_decode(bytes)`
 - `{name} wants 1 arg`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-628 messages total - duplicates across files are counted once per file
+634 messages total - duplicates across files are counted once per file

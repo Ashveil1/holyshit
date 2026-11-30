@@ -68,6 +68,7 @@ BUILTINS = {
     "byte_len": ("byte_len(s)", "byte length of Str or Bytes", ALL),
     "byte_find": ("byte_find(s, sub)", "byte index of sub or -1 (Str or Bytes)", ALL),
     "byte_at": ("byte_at(s, i)", "byte value 0..255 at byte index i (negative wraps; Str or Bytes)", ALL),
+    "utf8_decode": ("utf8_decode(s, mode=\"replace\")", "UTF-8 decode Str/Bytes to Str; CPython-exact, \"strict\" raises", ALL),
     "contains": ("contains(c, x)", "what `x in c` means: Str substring, List element or Dict key", ALL),
     "keys": ("keys(dict)", "List of the dict keys in insertion order", ALL),
     "values": ("values(dict)", "List of the dict values in insertion order", ALL),
