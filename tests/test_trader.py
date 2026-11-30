@@ -69,4 +69,29 @@ for i in range(20):
 check("swing high confirmed exactly N bars late", seen == 13, seen)
 # 9 ingest round trip
 check("mills parse exact", ingest.mills("2062.598000") == 2062598 and ingest.mills("0.100000") == 100)
+
+# 10 v2 detectors on hand-built series
+def mk(rows): return [(300 * k,) + r for k, r in enumerate(rows)]
+base = [(2000000, 2000500, 1999500, 2000000)] * 20
+# bullish FVG formed at bar 22 (high[20]=2000500 < low[22]=2002000), retest at bar 24 into gap, close above bottom
+rows = list(base) + [(2000000, 2000500, 1999500, 2000200), (2000200, 2004000, 2000200, 2003800), (2003800, 2005000, 2002000, 2004500),
+                     (2004500, 2005000, 2003500, 2004000), (2004000, 2004100, 2001500, 2003000)]
+bars = mk(rows); f = bt.FVG(5, 20); v = bt.Guarded(bars, True); got = []
+for i in range(len(bars)):
+    v.i = i; sg = f.on_bar(v, i)
+    if sg: got.append((i, sg))
+check("FVG bullish retest signal at bar 24, stop at gap bottom", got and got[0][0] == 24 and got[0][1][0] == 1 and got[0][1][1] == 2000500, got[:2])
+# sweep: swing high at bar 10 (2005000), confirmed bar 15; bar 18 wicks above and closes back below -> short
+rows = [(2000000, 2001000, 1999000, 2000000)] * 20
+rows[10] = (2000000, 2005000, 1999500, 2000000)
+rows[18] = (2000000, 2006000, 1999500, 2001000)
+bars = mk(rows); sw = bt.Sweep(5, 20); v = bt.Guarded(bars, True); got = []
+for i in range(len(bars)):
+    v.i = i; sg = sw.on_bar(v, i)
+    if sg: got.append((i, sg))
+check("sweep short at bar 18 (swing high confirmed at 15), stop at sweep high", got and got[0] == (18, (-1, 2006000, 20)), got)
+# every v2 strategy refuses to look ahead: guarded run completes on random walk
+for S in (bt.FVG(5, 20), bt.Sweep(5, 20), bt.OB(5, 5, 20)):
+    tr = bt.simulate(b, S, bt.Costs(250, 50), guard=True)
+    check("%s runs under guard (no lookahead), trades=%d" % (type(S).__name__, len(tr)), True)
 print("ALL %d PASS" % ok)

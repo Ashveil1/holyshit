@@ -123,3 +123,96 @@ class Scripted:
     """Test helper: fixed decisions by bar index."""
     def __init__(self, f): self.f = f
     def on_bar(self, view, i): return self.f(view, i)
+
+# ---- v2 strategies: FVG retest, liquidity sweep, order block retest ----
+class ATR:
+    """Wilder ATR(14), integer mills, causal (updated once per bar index, in order)."""
+    def __init__(self, n=14): self.n = n; self.v = None; self.last = -1; self.buf = []
+    def update(self, view, i):
+        if i == self.last: return self.v
+        self.last = i
+        _, o, h, l, c = view.at(i)
+        pc = view.at(i - 1)[4] if i > 0 else c
+        tr = max(h - l, abs(h - pc), abs(l - pc))
+        if self.v is None:
+            self.buf.append(tr)
+            if len(self.buf) == self.n: self.v = sum(self.buf) // self.n
+        else:
+            self.v = (self.v * (self.n - 1) + tr) // self.n
+        return self.v
+
+class FVG:
+    """3-candle gap: bull high[i-2] < low[i]; bear low[i-2] > high[i]; gap >= k_tenths/10 * ATR.
+    Signal: first retest within `expiry` bars that enters the gap without closing through it; stop at the far edge."""
+    def __init__(self, k_tenths=5, r_tenths=20, expiry=12):
+        self.k = k_tenths; self.rt = r_tenths; self.exp = expiry; self.atr = ATR(); self.gaps = []
+    def on_bar(self, view, i):
+        a = self.atr.update(view, i)
+        _, o, h, l, c = view.at(i)
+        sig = None; keep = []
+        for g in self.gaps:
+            d, bot, top, born = g
+            if i - born > self.exp: continue
+            if d > 0:
+                if l < bot: continue                      # gap filled through: dead
+                if l <= top and c > bot and sig is None: sig = (1, bot, self.rt); continue
+            else:
+                if h > top: continue
+                if h >= bot and c < top and sig is None: sig = (-1, top, self.rt); continue
+            keep.append(g)
+        self.gaps = keep
+        if i >= 2 and a:
+            h2 = view.at(i - 2)[2]; l2 = view.at(i - 2)[3]
+            if h2 < l and (l - h2) * 10 >= self.k * a: self.gaps.append((1, h2, l, i))
+            elif l2 > h and (l2 - h) * 10 >= self.k * a: self.gaps.append((-1, h, l2, i))
+            self.gaps = self.gaps[-5:]
+        return sig
+
+class Sweep:
+    """Liquidity sweep: wick beyond the last confirmed swing, close back inside on the same bar -> trade the reversal.
+    Stop at the sweep extreme. Each swing level used once."""
+    def __init__(self, n=5, r_tenths=20): self.s = Swings(n); self.rt = r_tenths; self.hi_used = None; self.lo_used = None
+    def on_bar(self, view, i):
+        self.s.update(view, i); s = self.s
+        _, o, h, l, c = view.at(i)
+        if s.hi is not None and s.hi != self.hi_used and h > s.hi and c < s.hi:
+            self.hi_used = s.hi; return (-1, h, self.rt)
+        if s.lo is not None and s.lo != self.lo_used and l < s.lo and c > s.lo:
+            self.lo_used = s.lo; return (1, l, self.rt)
+        return None
+
+class OB:
+    """Order block: last opposite-close candle (within 10 bars) before a close beyond the last confirmed swing by >= k*ATR.
+    Whole candle range is the zone. Signal: first retest within `expiry` bars that enters the zone without piercing the far edge."""
+    def __init__(self, n=5, k_tenths=5, r_tenths=20, expiry=24):
+        self.s = Swings(n); self.k = k_tenths; self.rt = r_tenths; self.exp = expiry; self.atr = ATR()
+        self.zones = []; self.hu = None; self.lu = None
+    def _find(self, view, i, want_bear):
+        for j in range(i - 1, max(-1, i - 11), -1):
+            b = view.at(j)
+            if (b[4] < b[1]) == want_bear and b[4] != b[1]: return b[3], b[2]
+        return None
+    def on_bar(self, view, i):
+        a = self.atr.update(view, i); self.s.update(view, i); s = self.s
+        _, o, h, l, c = view.at(i)
+        sig = None; keep = []
+        for z in self.zones:
+            d, zl, zh, born = z
+            if i - born > self.exp: continue
+            if d > 0:
+                if l < zl: continue
+                if l <= zh and c > zl and sig is None: sig = (1, zl, self.rt); continue
+            else:
+                if h > zh: continue
+                if h >= zl and c < zh and sig is None: sig = (-1, zh, self.rt); continue
+            keep.append(z)
+        self.zones = keep
+        if a:
+            if s.hi is not None and s.hi != self.hu and c > s.hi and (c - s.hi) * 10 >= self.k * a:
+                self.hu = s.hi; z = self._find(view, i, True)
+                if z: self.zones.append((1, z[0], z[1], i))
+            if s.lo is not None and s.lo != self.lu and c < s.lo and (s.lo - c) * 10 >= self.k * a:
+                self.lu = s.lo; z = self._find(view, i, False)
+                if z: self.zones.append((-1, z[0], z[1], i))
+            self.zones = self.zones[-5:]
+        return sig
