@@ -15,3 +15,5 @@
 {"experiment": "trend-holdout-v13h", "prereg_sha256": "dbf3537b9366095739b2c0b985ad9d33f21ce2c5696d8a78c2c456c485efd2f1", "etf_full_sha256": "6aed589aa472fc20cf7049dba371c3f6e337e1ba0375b4805382ac6bf37f18a9", "trials_this": 1, "trials_cumulative_N": 114, "holdout_touched": true, "verdict": "NOT CONFIRMED. One-shot 2021-01..2026-11 holdout for frozen S2: ETF (primary) net Sharpe -0.22 at 1x (gross -0.06), boot p 0.73, long-only -0.07, alpha -0.70%/yr: 0/4 gates. FRED (secondary) net Sharpe +0.29 (gross 0.42), p 0.22, alpha +1.0%/yr, beats long-only 0.15 but not significant. Holdout is now spent; no retuning. S2 was selected after the v13 ETF miss. AI-authored / not human-validated"}
 {"exp": "v14 crypto S2 dev", "N": 115, "result": "C3 fail; holdout sealed", "sharpe1x": 1.3, "long_only": 0.68}
 {"exp": "v15 broad crypto S2 dev", "N": 116, "result": "C2,C3,C4 fail; holdout sealed", "sharpe1x": 0.57, "long_only": 0.71}
+{"exp": "v16 XS_CARRY", "N": 117, "result": "fail C1,C2,C3,C6", "sharpe1x": 0.47}
+{"exp": "v16 XS_MOM", "N": 118, "result": "fail C2,C3,C6", "sharpe1x": 0.64}
