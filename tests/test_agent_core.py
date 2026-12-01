@@ -434,6 +434,8 @@ def thai_unspaced(sent):
                 continue
             if pol == 'pos' and sent[:k].endswith('ไม่'):
                 return None  # polarity guard: abstain for the whole sentence, no fall-through
+            if pol == 'pos' and sent[:k].startswith('ไม่มี'):
+                return None  # quantified-negation guard: whole-sentence abstain
             return [sent[:k], pred, obj, pol, pid]
     return None
 
