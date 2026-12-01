@@ -1,0 +1,37 @@
+{
+ "experiment": "crypto-trend-v14",
+ "why": "Next direction from the GPT/Claude consult (suggestions only): trend on a different market structure. Same frozen S2 signal (mean of signs of trailing 21/63/252-day returns), same construction as prereg_v13.json, on BTC and ETH only. Very small sample, expected to be inconclusive; run anyway as a cheap falsification check.",
+ "data": {
+  "source": "Binance public data (data.binance.vision) spot BTCUSDT and ETHUSDT daily klines, monthly zip files, closes",
+  "dev_months": "2017-08..2022-12",
+  "holdout": "2023-01..latest: NOT downloaded before this prereg is committed; opened once only if all dev gates pass",
+  "universe_note": "BTC and ETH only: both alive today (survivorship, selection of the two largest). Binance spot, USDT-quoted; no stablecoin depeg handling beyond USDT=USD.",
+  "rf": "0 (crypto excess return = USDT-quoted return; cash rate ignored, which flatters nothing since the benchmark does the same)"
+ },
+ "scored_period_dev": "2018-09-01..2022-12-31 (signals need 252 days after 2017-08 listing of both)",
+ "signal_construction_costs": "identical to prereg_v13.json (S2; weekly update; 60-day vol floor 2%; 10% annual vol per unit risk; equal risk budget across the two assets; |w| cap 3) except costs: 15 bps per unit traded (fee plus slippage) and a short cost of 10 percent per year on short notional (perp funding proxy). Stress 1x/2x/3x scales both.",
+ "benchmarks": [
+  "long-only same construction and costs",
+  "circular-shift null 200 reps"
+ ],
+ "trials": {
+  "this_experiment": 1,
+  "names": [
+   "S2"
+  ],
+  "cumulative_N_before": 114,
+  "cumulative_N_after": 115
+ },
+ "gates_dev_all_required": {
+  "C1": "net Sharpe at 1x >= 0.40",
+  "C2": "one-sided block-bootstrap p (21-day blocks, 4000 reps) that mean net <= 0 is below 0.05",
+  "C3": "net Sharpe at 1x above circular-shift null 97.5th pct",
+  "C4": "net Sharpe at 1x above long-only net Sharpe",
+  "C5": "net Sharpe >= 0 at 2x costs",
+  "C6": "net Sharpe > 0 in each of the two assets run alone"
+ },
+ "power_note": "about 4.3 years of daily data: the Sharpe standard error is about 0.5, so only a very large effect can pass; a fail means inconclusive/no evidence, not proof of no effect",
+ "if_pass": "open 2023+ once, same frozen rule, one result",
+ "if_fail": "report; no retuning; stop crypto",
+ "label": "AI-authored / not human-validated"
+}
