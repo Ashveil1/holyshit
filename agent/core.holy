@@ -1246,13 +1246,41 @@ def _subj_aux(subj):
     if len(subj) > len(a) and subj[len(subj) - len(a):] == a:
       return true
   return false
+# Carrier occurrences that are really relation word + a noun that starts
+# like the carrier: เป็นผล is a carrier, but ...เป็นผลไม้ is "is a fruit".
+# Continuation strings after the carrier that cancel it (Oracle mirrors).
+_LEXTH_CARRIER_CONT = {}
+_LEXTH_CARRIER_CONT["เป็นผล"] = ["ไม้"]
+def _subj_incomplete(subj):
+  # structurally incomplete or nominalised subjects: never let the exception
+  # create an extraction for them (master skipped these via the carrier)
+  if subj in ["ผู้", "สิ่ง", "ที่", "ผู้ที่", "สิ่งที่", "อะไร", "ใคร", "ผู้ใด", "สิ่งใด", "ซึ่ง", "ตัว", "อัน", "อย่าง", "หนึ่งใน", "และ", "แต่", "หรือ", "ว่า"]:
+    return true
+  if subj in _THAI_AUX:
+    return true
+  if subj[:len("ความ")] == "ความ" or subj[:len("การ")] == "การ":
+    return true
+  for sf in ["ที่", "ความ", "การ", "ผู้", "สิ่ง", "ซึ่ง", "อัน", "อย่าง", "ไม่"]:
+    if len(subj) >= len(sf) and subj[len(subj) - len(sf):] == sf:
+      return true
+  return false
+def _carrier_cancelled(s, st, w):
+  if w not in _LEXTH_CARRIER_CONT:
+    return false
+  if _subj_incomplete(s[:st]):
+    return false
+  for c in _LEXTH_CARRIER_CONT[w]:
+    e = st + len(w)
+    if s[e:e + len(c)] == c:
+      return true
+  return false
 def _rel_free(s, k, r):
   for w in _LEXTH_CARRIERS[r]:
     o = find(w, r)
     while o >= 0:
       # occurrence of w whose r-occurrence lands exactly on k
       st = k - o
-      if st >= 0 and s[st:st + len(w)] == w:
+      if st >= 0 and s[st:st + len(w)] == w and not _carrier_cancelled(s, st, w):
         return false
       nxt = find(w[o + 1:], r)
       if nxt < 0:

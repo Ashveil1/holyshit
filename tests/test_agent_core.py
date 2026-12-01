@@ -405,12 +405,24 @@ THAI_AUX = ('เคย', 'จะ', 'ยัง', 'ก็', 'คง', 'อาจ',
             'ย่อม', 'มัก', 'เพิ่ง', 'ล้วน', 'จึง', 'ได้')
 
 
+LEXTH_CARRIER_CONT = {'เป็นผล': ('ไม้',)}   # mirrors _LEXTH_CARRIER_CONT in agent/core.holy
+INCOMPLETE_SUBJ = ('ผู้', 'สิ่ง', 'ที่', 'ผู้ที่', 'สิ่งที่', 'อะไร', 'ใคร', 'ผู้ใด', 'สิ่งใด', 'ซึ่ง', 'ตัว', 'อัน', 'อย่าง', 'หนึ่งใน', 'และ', 'แต่', 'หรือ', 'ว่า')
+
+
+def subj_incomplete(subj):
+    """Mirrors _subj_incomplete in agent/core.holy."""
+    return (subj in INCOMPLETE_SUBJ or subj in THAI_AUX or subj.startswith('ความ') or subj.startswith('การ') or
+            any(len(subj) >= len(sf) and subj.endswith(sf) for sf in ('ที่', 'ความ', 'การ', 'ผู้', 'สิ่ง', 'ซึ่ง', 'อัน', 'อย่าง', 'ไม่')))
+
+
 def rel_free(s, k, r):
     """True unless a lexicon word containing r occurs over this r occurrence."""
     for w in LEXTH[r]:
         for o in [i for i in range(len(w)) if w.startswith(r, i)]:
             st = k - o
-            if st >= 0 and s[st:st + len(w)] == w:
+            if st >= 0 and s[st:st + len(w)] == w and not (
+                    not subj_incomplete(s[:st]) and
+                    any(s[st + len(w):].startswith(c) for c in LEXTH_CARRIER_CONT.get(w, ()))):
                 return False
     return True
 
