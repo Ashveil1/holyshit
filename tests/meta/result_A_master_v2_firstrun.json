@@ -1,0 +1,5093 @@
+{
+ "binary_sha256": "6f0c51d62a633df40e57ea02654bb240e1e8b7c5f30259c767714862e18bce22",
+ "seeds": [
+  {
+   "seed": {
+    "lang": "th",
+    "text": "แมวเป็นสัตว์เลี้ยง",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "แมว",
+     "is-a",
+     "สัตว์เลี้ยง",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) แมว | is-a | สัตว์เลี้ยง - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "แมวเป็นสัตว์เลี้ยง (read twice)",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " แมวเป็นสัตว์เลี้ยง",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "แมวเป็นสัตว์เลี้ยง ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   แมวเป็นสัตว์เลี้ยง   ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "แมวเป็นสัตว์เลี้ยงครับ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "แมวเป็นสัตว์เลี้ยงค่ะ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "แมวเป็นสัตว์เลี้ยงนะ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "แมวเป็นสัตว์เลี้ยง.",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "แมวเป็นกรกรก",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ช้างเป็นสัตว์ใหญ่",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ช้าง",
+     "is-a",
+     "สัตว์ใหญ่",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ช้าง | is-a | สัตว์ใหญ่ - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ช้างเป็นสัตว์ใหญ่ (read twice)",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ช้างเป็นสัตว์ใหญ่",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ช้างเป็นสัตว์ใหญ่ ",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ช้างเป็นสัตว์ใหญ่   ",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ช้างเป็นสัตว์ใหญ่ครับ",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ช้างเป็นสัตว์ใหญ่ค่ะ",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ช้างเป็นสัตว์ใหญ่นะ",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ช้างเป็นสัตว์ใหญ่.",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ช้างเป็นกรกรก",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "เสือไม่เป็นสัตว์เลี้ยง",
+    "has_neg": true
+   },
+   "base": [
+    [
+     "เสือ",
+     "is-a",
+     "สัตว์เลี้ยง",
+     "neg"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) เสือ | is-a | สัตว์เลี้ยง - negative support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "เสือไม่เป็นสัตว์เลี้ยง (read twice)",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " เสือไม่เป็นสัตว์เลี้ยง",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "เสือไม่เป็นสัตว์เลี้ยง ",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   เสือไม่เป็นสัตว์เลี้ยง   ",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "เสือไม่เป็นสัตว์เลี้ยงครับ",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "เสือไม่เป็นสัตว์เลี้ยงค่ะ",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "เสือไม่เป็นสัตว์เลี้ยงนะ",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "เสือไม่เป็นสัตว์เลี้ยง.",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "เสือไม่เป็นกรกรก",
+     "triples": [
+      [
+       "เสือ",
+       "is-a",
+       "กรกรก",
+       "neg"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ปลาวาฬไม่เป็นปลา",
+    "has_neg": true
+   },
+   "base": [
+    [
+     "ปลาวาฬ",
+     "is-a",
+     "ปลา",
+     "neg"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ปลาวาฬ | is-a | ปลา - negative support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ปลาวาฬไม่เป็นปลา (read twice)",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ปลาวาฬไม่เป็นปลา",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ปลาวาฬไม่เป็นปลา ",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ปลาวาฬไม่เป็นปลา   ",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ปลาวาฬไม่เป็นปลาครับ",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ปลาวาฬไม่เป็นปลาค่ะ",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ปลาวาฬไม่เป็นปลานะ",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ปลาวาฬไม่เป็นปลา.",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ปลาวาฬไม่เป็นกรกรก",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "กรกรก",
+       "neg"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "มะม่วงเป็นผลไม้",
+    "has_neg": false
+   },
+   "base": [],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 0 pattern matches, 0 candidates extracted (0 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 1 unmatched\nno readings\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "มะม่วงเป็นผลไม้ (read twice)",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " มะม่วงเป็นผลไม้",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "มะม่วงเป็นผลไม้ ",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   มะม่วงเป็นผลไม้   ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "มะม่วงเป็นผลไม้ครับ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "มะม่วงเป็นผลไม้ค่ะ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "มะม่วงเป็นผลไม้นะ",
+     "triples": [],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "มะม่วงเป็นผลไม้.",
+     "triples": [],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "มะม่วงเป็นกรกรก",
+     "triples": [
+      [
+       "มะม่วง",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "non_equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ทุเรียนเป็นผลไม้",
+    "has_neg": false
+   },
+   "base": [],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 0 pattern matches, 0 candidates extracted (0 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 1 unmatched\nno readings\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ทุเรียนเป็นผลไม้ (read twice)",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ทุเรียนเป็นผลไม้",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ทุเรียนเป็นผลไม้ ",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ทุเรียนเป็นผลไม้   ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ทุเรียนเป็นผลไม้ครับ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ทุเรียนเป็นผลไม้ค่ะ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ทุเรียนเป็นผลไม้นะ",
+     "triples": [],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ทุเรียนเป็นผลไม้.",
+     "triples": [],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ทุเรียนเป็นกรกรก",
+     "triples": [
+      [
+       "ทุเรียน",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "non_equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "กรุงเทพคือเมืองหลวงของประเทศไทย",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "กรุงเทพ",
+     "means",
+     "เมืองหลวงของประเทศไทย",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) กรุงเทพ | means | เมืองหลวงของประเทศไทย - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "กรุงเทพคือเมืองหลวงของประเทศไทย (read twice)",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "เมืองหลวงของประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " กรุงเทพคือเมืองหลวงของประเทศไทย",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "เมืองหลวงของประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "กรุงเทพคือเมืองหลวงของประเทศไทย ",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "เมืองหลวงของประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   กรุงเทพคือเมืองหลวงของประเทศไทย   ",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "เมืองหลวงของประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "กรุงเทพคือเมืองหลวงของประเทศไทยครับ",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "เมืองหลวงของประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "กรุงเทพคือเมืองหลวงของประเทศไทยค่ะ",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "เมืองหลวงของประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "กรุงเทพคือเมืองหลวงของประเทศไทยนะ",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "เมืองหลวงของประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "กรุงเทพคือเมืองหลวงของประเทศไทย.",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "เมืองหลวงของประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "กรุงเทพคือกรกรก",
+     "triples": [
+      [
+       "กรุงเทพ",
+       "means",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "เชียงใหม่อยู่ที่ภาคเหนือ",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "เชียงใหม่",
+     "is-in",
+     "ที่ภาคเหนือ",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) เชียงใหม่ | is-in | ที่ภาคเหนือ - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "เชียงใหม่อยู่ที่ภาคเหนือ (read twice)",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่ภาคเหนือ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " เชียงใหม่อยู่ที่ภาคเหนือ",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่ภาคเหนือ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "เชียงใหม่อยู่ที่ภาคเหนือ ",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่ภาคเหนือ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   เชียงใหม่อยู่ที่ภาคเหนือ   ",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่ภาคเหนือ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "เชียงใหม่อยู่ที่ภาคเหนือครับ",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่ภาคเหนือ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "เชียงใหม่อยู่ที่ภาคเหนือค่ะ",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่ภาคเหนือ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "เชียงใหม่อยู่ที่ภาคเหนือนะ",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่ภาคเหนือ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "เชียงใหม่อยู่ที่ภาคเหนือ.",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่ภาคเหนือ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "เชียงใหม่อยู่ที่กรกรก",
+     "triples": [
+      [
+       "เชียงใหม่",
+       "is-in",
+       "ที่กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ภูเก็ตอยู่ในประเทศไทย",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ภูเก็ต",
+     "is-in",
+     "ในประเทศไทย",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ภูเก็ต | is-in | ในประเทศไทย - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ภูเก็ตอยู่ในประเทศไทย (read twice)",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ภูเก็ตอยู่ในประเทศไทย",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ภูเก็ตอยู่ในประเทศไทย ",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ภูเก็ตอยู่ในประเทศไทย   ",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ภูเก็ตอยู่ในประเทศไทยครับ",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ภูเก็ตอยู่ในประเทศไทยค่ะ",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ภูเก็ตอยู่ในประเทศไทยนะ",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ภูเก็ตอยู่ในประเทศไทย.",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในประเทศไทย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ภูเก็ตอยู่ในกรกรก",
+     "triples": [
+      [
+       "ภูเก็ต",
+       "is-in",
+       "ในกรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "โตเกียวอยู่ในประเทศญี่ปุ่น",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "โตเกียว",
+     "is-in",
+     "ในประเทศญี่ปุ่น",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) โตเกียว | is-in | ในประเทศญี่ปุ่น - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "โตเกียวอยู่ในประเทศญี่ปุ่น (read twice)",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในประเทศญี่ปุ่น",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " โตเกียวอยู่ในประเทศญี่ปุ่น",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในประเทศญี่ปุ่น",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "โตเกียวอยู่ในประเทศญี่ปุ่น ",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในประเทศญี่ปุ่น",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   โตเกียวอยู่ในประเทศญี่ปุ่น   ",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในประเทศญี่ปุ่น",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "โตเกียวอยู่ในประเทศญี่ปุ่นครับ",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในประเทศญี่ปุ่น",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "โตเกียวอยู่ในประเทศญี่ปุ่นค่ะ",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในประเทศญี่ปุ่น",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "โตเกียวอยู่ในประเทศญี่ปุ่นนะ",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในประเทศญี่ปุ่น",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "โตเกียวอยู่ในประเทศญี่ปุ่น.",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในประเทศญี่ปุ่น",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "โตเกียวอยู่ในกรกรก",
+     "triples": [
+      [
+       "โตเกียว",
+       "is-in",
+       "ในกรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ดาวอังคารเป็นดาวเคราะห์",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ดาวอังคาร",
+     "is-a",
+     "ดาวเคราะห์",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ดาวอังคาร | is-a | ดาวเคราะห์ - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ดาวอังคารเป็นดาวเคราะห์ (read twice)",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "ดาวเคราะห์",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ดาวอังคารเป็นดาวเคราะห์",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "ดาวเคราะห์",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ดาวอังคารเป็นดาวเคราะห์ ",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "ดาวเคราะห์",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ดาวอังคารเป็นดาวเคราะห์   ",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "ดาวเคราะห์",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ดาวอังคารเป็นดาวเคราะห์ครับ",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "ดาวเคราะห์",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ดาวอังคารเป็นดาวเคราะห์ค่ะ",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "ดาวเคราะห์",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ดาวอังคารเป็นดาวเคราะห์นะ",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "ดาวเคราะห์",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ดาวอังคารเป็นดาวเคราะห์.",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "ดาวเคราะห์",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ดาวอังคารเป็นกรกรก",
+     "triples": [
+      [
+       "ดาวอังคาร",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ดวงจันทร์ไม่เป็นดาวฤกษ์",
+    "has_neg": true
+   },
+   "base": [
+    [
+     "ดวงจันทร์",
+     "is-a",
+     "ดาวฤกษ์",
+     "neg"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ดวงจันทร์ | is-a | ดาวฤกษ์ - negative support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ดวงจันทร์ไม่เป็นดาวฤกษ์ (read twice)",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "ดาวฤกษ์",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ดวงจันทร์ไม่เป็นดาวฤกษ์",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "ดาวฤกษ์",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ดวงจันทร์ไม่เป็นดาวฤกษ์ ",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "ดาวฤกษ์",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ดวงจันทร์ไม่เป็นดาวฤกษ์   ",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "ดาวฤกษ์",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ดวงจันทร์ไม่เป็นดาวฤกษ์ครับ",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "ดาวฤกษ์",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ดวงจันทร์ไม่เป็นดาวฤกษ์ค่ะ",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "ดาวฤกษ์",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ดวงจันทร์ไม่เป็นดาวฤกษ์นะ",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "ดาวฤกษ์",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ดวงจันทร์ไม่เป็นดาวฤกษ์.",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "ดาวฤกษ์",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ดวงจันทร์ไม่เป็นกรกรก",
+     "triples": [
+      [
+       "ดวงจันทร์",
+       "is-a",
+       "กรกรก",
+       "neg"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "นกเพนกวินเป็นนก",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "นกเพนกวิน",
+     "is-a",
+     "นก",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) นกเพนกวิน | is-a | นก - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "นกเพนกวินเป็นนก (read twice)",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " นกเพนกวินเป็นนก",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "นกเพนกวินเป็นนก ",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   นกเพนกวินเป็นนก   ",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "นกเพนกวินเป็นนกครับ",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "นกเพนกวินเป็นนกค่ะ",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "นกเพนกวินเป็นนกนะ",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "นกเพนกวินเป็นนก.",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "นก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "นกเพนกวินเป็นกรกรก",
+     "triples": [
+      [
+       "นกเพนกวิน",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ค้างคาว",
+     "is-a",
+     "สัตว์เลี้ยงลูกด้วยนม",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ค้างคาว | is-a | สัตว์เลี้ยงลูกด้วยนม - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม (read twice)",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม ",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม   ",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนมครับ",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนมค่ะ",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนมนะ",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม.",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ค้างคาวเป็นกรกรก",
+     "triples": [
+      [
+       "ค้างคาว",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "โลมาเป็นสัตว์เลี้ยงลูกด้วยนม",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "โลมา",
+     "is-a",
+     "สัตว์เลี้ยงลูกด้วยนม",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) โลมา | is-a | สัตว์เลี้ยงลูกด้วยนม - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "โลมาเป็นสัตว์เลี้ยงลูกด้วยนม (read twice)",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " โลมาเป็นสัตว์เลี้ยงลูกด้วยนม",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "โลมาเป็นสัตว์เลี้ยงลูกด้วยนม ",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   โลมาเป็นสัตว์เลี้ยงลูกด้วยนม   ",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "โลมาเป็นสัตว์เลี้ยงลูกด้วยนมครับ",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "โลมาเป็นสัตว์เลี้ยงลูกด้วยนมค่ะ",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "โลมาเป็นสัตว์เลี้ยงลูกด้วยนมนะ",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "โลมาเป็นสัตว์เลี้ยงลูกด้วยนม.",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "โลมาเป็นกรกรก",
+     "triples": [
+      [
+       "โลมา",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "กีตาร์เป็นเครื่องดนตรี",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "กีตาร์",
+     "is-a",
+     "เครื่องดนตรี",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) กีตาร์ | is-a | เครื่องดนตรี - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "กีตาร์เป็นเครื่องดนตรี (read twice)",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "เครื่องดนตรี",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " กีตาร์เป็นเครื่องดนตรี",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "เครื่องดนตรี",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "กีตาร์เป็นเครื่องดนตรี ",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "เครื่องดนตรี",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   กีตาร์เป็นเครื่องดนตรี   ",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "เครื่องดนตรี",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "กีตาร์เป็นเครื่องดนตรีครับ",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "เครื่องดนตรี",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "กีตาร์เป็นเครื่องดนตรีค่ะ",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "เครื่องดนตรี",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "กีตาร์เป็นเครื่องดนตรีนะ",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "เครื่องดนตรี",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "กีตาร์เป็นเครื่องดนตรี.",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "เครื่องดนตรี",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "กีตาร์เป็นกรกรก",
+     "triples": [
+      [
+       "กีตาร์",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ข้าวเป็นอาหารหลัก",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ข้าว",
+     "is-a",
+     "อาหารหลัก",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ข้าว | is-a | อาหารหลัก - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ข้าวเป็นอาหารหลัก (read twice)",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารหลัก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ข้าวเป็นอาหารหลัก",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารหลัก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ข้าวเป็นอาหารหลัก ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารหลัก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ข้าวเป็นอาหารหลัก   ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารหลัก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ข้าวเป็นอาหารหลักครับ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารหลัก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ข้าวเป็นอาหารหลักค่ะ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารหลัก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ข้าวเป็นอาหารหลักนะ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารหลัก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ข้าวเป็นอาหารหลัก.",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารหลัก",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ข้าวเป็นกรกรก",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม้เป็นวัสดุ",
+    "has_neg": false
+   },
+   "base": [],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 0 pattern matches, 0 candidates extracted (0 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 1 unmatched\nno readings\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ไม้เป็นวัสดุ (read twice)",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ไม้เป็นวัสดุ",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ไม้เป็นวัสดุ ",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ไม้เป็นวัสดุ   ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ไม้เป็นวัสดุครับ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ไม้เป็นวัสดุค่ะ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ไม้เป็นวัสดุนะ",
+     "triples": [],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ไม้เป็นวัสดุ.",
+     "triples": [],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ไม้เป็นกรกรก",
+     "triples": [],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่มีใครเป็นครู",
+    "has_neg": true
+   },
+   "base": [
+    [
+     "ไม่มีใคร",
+     "is-a",
+     "ครู",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ไม่มีใคร | is-a | ครู - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ไม่มีใครเป็นครู (read twice)",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ไม่มีใครเป็นครู",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ไม่มีใครเป็นครู ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ไม่มีใครเป็นครู   ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ไม่มีใครเป็นครูครับ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ไม่มีใครเป็นครูค่ะ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ไม่มีใครเป็นครูนะ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ไม่มีใครเป็นครู.",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ไม่มีใครเป็นกรกรก",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "bucket_Q(no expectation)",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ครูเป็นอาชีพ",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ครู",
+     "is-a",
+     "อาชีพ",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ครู | is-a | อาชีพ - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ครูเป็นอาชีพ (read twice)",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "อาชีพ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ครูเป็นอาชีพ",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "อาชีพ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ครูเป็นอาชีพ ",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "อาชีพ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ครูเป็นอาชีพ   ",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "อาชีพ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ครูเป็นอาชีพครับ",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "อาชีพ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ครูเป็นอาชีพค่ะ",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "อาชีพ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ครูเป็นอาชีพนะ",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "อาชีพ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ครูเป็นอาชีพ.",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "อาชีพ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ครูเป็นกรกรก",
+     "triples": [
+      [
+       "ครู",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "หนังสือเป็นของฉัน",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "หนังสือ",
+     "is-a",
+     "ของฉัน",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) หนังสือ | is-a | ของฉัน - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "หนังสือเป็นของฉัน (read twice)",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "ของฉัน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " หนังสือเป็นของฉัน",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "ของฉัน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "หนังสือเป็นของฉัน ",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "ของฉัน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   หนังสือเป็นของฉัน   ",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "ของฉัน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "หนังสือเป็นของฉันครับ",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "ของฉัน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "หนังสือเป็นของฉันค่ะ",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "ของฉัน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "หนังสือเป็นของฉันนะ",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "ของฉัน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "หนังสือเป็นของฉัน.",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "ของฉัน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "หนังสือเป็นกรกรก",
+     "triples": [
+      [
+       "หนังสือ",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ฉันเป็นนักเรียน",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ฉัน",
+     "is-a",
+     "นักเรียน",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ฉัน | is-a | นักเรียน - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ฉันเป็นนักเรียน (read twice)",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "นักเรียน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ฉันเป็นนักเรียน",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "นักเรียน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ฉันเป็นนักเรียน ",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "นักเรียน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ฉันเป็นนักเรียน   ",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "นักเรียน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ฉันเป็นนักเรียนครับ",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "นักเรียน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ฉันเป็นนักเรียนค่ะ",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "นักเรียน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ฉันเป็นนักเรียนนะ",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "นักเรียน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ฉันเป็นนักเรียน.",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "นักเรียน",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ฉันเป็นกรกรก",
+     "triples": [
+      [
+       "ฉัน",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "พ่อของฉันเป็นหมอ",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "พ่อของฉัน",
+     "is-a",
+     "หมอ",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) พ่อของฉัน | is-a | หมอ - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "พ่อของฉันเป็นหมอ (read twice)",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " พ่อของฉันเป็นหมอ",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "พ่อของฉันเป็นหมอ ",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   พ่อของฉันเป็นหมอ   ",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "พ่อของฉันเป็นหมอครับ",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "พ่อของฉันเป็นหมอค่ะ",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "พ่อของฉันเป็นหมอนะ",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "พ่อของฉันเป็นหมอ.",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "พ่อของฉันเป็นกรกรก",
+     "triples": [
+      [
+       "พ่อของฉัน",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ทะเลอยู่ที่ภาคใต้",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ทะเล",
+     "is-in",
+     "ที่ภาคใต้",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ทะเล | is-in | ที่ภาคใต้ - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ทะเลอยู่ที่ภาคใต้ (read twice)",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่ภาคใต้",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ทะเลอยู่ที่ภาคใต้",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่ภาคใต้",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ทะเลอยู่ที่ภาคใต้ ",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่ภาคใต้",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ทะเลอยู่ที่ภาคใต้   ",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่ภาคใต้",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ทะเลอยู่ที่ภาคใต้ครับ",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่ภาคใต้",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ทะเลอยู่ที่ภาคใต้ค่ะ",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่ภาคใต้",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ทะเลอยู่ที่ภาคใต้นะ",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่ภาคใต้",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ทะเลอยู่ที่ภาคใต้.",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่ภาคใต้",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ทะเลอยู่ที่กรกรก",
+     "triples": [
+      [
+       "ทะเล",
+       "is-in",
+       "ที่กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไทยคือประเทศในเอเชีย",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "ไทย",
+     "means",
+     "ประเทศในเอเชีย",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ไทย | means | ประเทศในเอเชีย - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ไทยคือประเทศในเอเชีย (read twice)",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "ประเทศในเอเชีย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ไทยคือประเทศในเอเชีย",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "ประเทศในเอเชีย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ไทยคือประเทศในเอเชีย ",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "ประเทศในเอเชีย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ไทยคือประเทศในเอเชีย   ",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "ประเทศในเอเชีย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ไทยคือประเทศในเอเชียครับ",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "ประเทศในเอเชีย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ไทยคือประเทศในเอเชียค่ะ",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "ประเทศในเอเชีย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ไทยคือประเทศในเอเชียนะ",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "ประเทศในเอเชีย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ไทยคือประเทศในเอเชีย.",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "ประเทศในเอเชีย",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ไทยคือกรกรก",
+     "triples": [
+      [
+       "ไทย",
+       "means",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "น้ำแข็งไม่ใช่ของเหลว",
+    "has_neg": true
+   },
+   "base": [],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 0 pattern matches, 0 candidates extracted (0 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 1 unmatched\nno readings\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "น้ำแข็งไม่ใช่ของเหลว (read twice)",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " น้ำแข็งไม่ใช่ของเหลว",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "น้ำแข็งไม่ใช่ของเหลว ",
+     "triples": [],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   น้ำแข็งไม่ใช่ของเหลว   ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "น้ำแข็งไม่ใช่ของเหลวครับ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "น้ำแข็งไม่ใช่ของเหลวค่ะ",
+     "triples": [],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "น้ำแข็งไม่ใช่ของเหลวนะ",
+     "triples": [],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "น้ำแข็งไม่ใช่ของเหลว.",
+     "triples": [],
+     "cls": "same"
+    }
+   },
+   "S1": [],
+   "S2": "bucket_Q(no expectation)",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "เหล็กเป็นโลหะ",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "เหล็ก",
+     "is-a",
+     "โลหะ",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) เหล็ก | is-a | โลหะ - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "เหล็กเป็นโลหะ (read twice)",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "โลหะ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " เหล็กเป็นโลหะ",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "โลหะ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "เหล็กเป็นโลหะ ",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "โลหะ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   เหล็กเป็นโลหะ   ",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "โลหะ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "เหล็กเป็นโลหะครับ",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "โลหะ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "เหล็กเป็นโลหะค่ะ",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "โลหะ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "เหล็กเป็นโลหะนะ",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "โลหะ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "เหล็กเป็นโลหะ.",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "โลหะ",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "เหล็กเป็นกรกรก",
+     "triples": [
+      [
+       "เหล็ก",
+       "is-a",
+       "กรกรก",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไก่ไม่เป็นสัตว์น้ำ",
+    "has_neg": true
+   },
+   "base": [
+    [
+     "ไก่",
+     "is-a",
+     "สัตว์น้ำ",
+     "neg"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) ไก่ | is-a | สัตว์น้ำ - negative support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "ไก่ไม่เป็นสัตว์น้ำ (read twice)",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "สัตว์น้ำ",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " ไก่ไม่เป็นสัตว์น้ำ",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "สัตว์น้ำ",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "ไก่ไม่เป็นสัตว์น้ำ ",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "สัตว์น้ำ",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   ไก่ไม่เป็นสัตว์น้ำ   ",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "สัตว์น้ำ",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ครับ": {
+     "tier": "T2",
+     "inp": "ไก่ไม่เป็นสัตว์น้ำครับ",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "สัตว์น้ำ",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_ค่ะ": {
+     "tier": "T2",
+     "inp": "ไก่ไม่เป็นสัตว์น้ำค่ะ",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "สัตว์น้ำ",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "P_นะ": {
+     "tier": "T2",
+     "inp": "ไก่ไม่เป็นสัตว์น้ำนะ",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "สัตว์น้ำ",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_dot": {
+     "tier": "T2",
+     "inp": "ไก่ไม่เป็นสัตว์น้ำ.",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "สัตว์น้ำ",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "ไก่ไม่เป็นกรกรก",
+     "triples": [
+      [
+       "ไก่",
+       "is-a",
+       "กรกรก",
+       "neg"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A whale is a mammal.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "a whale",
+     "is-a",
+     "a mammal",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) a whale | is-a | a mammal - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "A whale is a mammal. (read twice)",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " A whale is a mammal.",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "A whale is a mammal. ",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   A whale is a mammal.   ",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "A  whale  is  a  mammal.",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "A whale is a mammal",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "A ​whale ​is ​a ​mammal.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "A wa zorkblat.",
+     "triples": [],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A penguin is a bird.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "a penguin",
+     "is-a",
+     "a bird",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) a penguin | is-a | a bird - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "A penguin is a bird. (read twice)",
+     "triples": [
+      [
+       "a penguin",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " A penguin is a bird.",
+     "triples": [
+      [
+       "a penguin",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "A penguin is a bird. ",
+     "triples": [
+      [
+       "a penguin",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   A penguin is a bird.   ",
+     "triples": [
+      [
+       "a penguin",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "A  penguin  is  a  bird.",
+     "triples": [
+      [
+       "a penguin",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "A penguin is a bird",
+     "triples": [
+      [
+       "a penguin",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "A ​penguin ​is ​a ​bird.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "A pa zorkblat.",
+     "triples": [],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A bat is not a bird.",
+    "has_neg": true
+   },
+   "base": [
+    [
+     "a bat",
+     "is-a",
+     "a bird",
+     "neg"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) a bat | is-a | a bird - negative support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "A bat is not a bird. (read twice)",
+     "triples": [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " A bat is not a bird.",
+     "triples": [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "A bat is not a bird. ",
+     "triples": [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   A bat is not a bird.   ",
+     "triples": [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "A  bat  is  not  a  bird.",
+     "triples": [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "A bat is not a bird",
+     "triples": [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "A ​bat ​is ​not ​a ​bird.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "A bat ia zorkblat.",
+     "triples": [],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Tokyo is in Japan.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "tokyo",
+     "is-in",
+     "japan",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) tokyo | is-in | japan - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "Tokyo is in Japan. (read twice)",
+     "triples": [
+      [
+       "tokyo",
+       "is-in",
+       "japan",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " Tokyo is in Japan.",
+     "triples": [
+      [
+       "tokyo",
+       "is-in",
+       "japan",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "Tokyo is in Japan. ",
+     "triples": [
+      [
+       "tokyo",
+       "is-in",
+       "japan",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   Tokyo is in Japan.   ",
+     "triples": [
+      [
+       "tokyo",
+       "is-in",
+       "japan",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "Tokyo  is  in  Japan.",
+     "triples": [
+      [
+       "tokyo",
+       "is-in",
+       "japan",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "Tokyo is in Japan",
+     "triples": [
+      [
+       "tokyo",
+       "is-in",
+       "japan",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "Tokyo ​is ​in ​Japan.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "Tokyo is zorkblat.",
+     "triples": [
+      [
+       "tokyo",
+       "is-a",
+       "zorkblat",
+       "pos"
+      ]
+     ],
+     "cls": "non_equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Lima is in Peru.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "lima",
+     "is-in",
+     "peru",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) lima | is-in | peru - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "Lima is in Peru. (read twice)",
+     "triples": [
+      [
+       "lima",
+       "is-in",
+       "peru",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " Lima is in Peru.",
+     "triples": [
+      [
+       "lima",
+       "is-in",
+       "peru",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "Lima is in Peru. ",
+     "triples": [
+      [
+       "lima",
+       "is-in",
+       "peru",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   Lima is in Peru.   ",
+     "triples": [
+      [
+       "lima",
+       "is-in",
+       "peru",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "Lima  is  in  Peru.",
+     "triples": [
+      [
+       "lima",
+       "is-in",
+       "peru",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "Lima is in Peru",
+     "triples": [
+      [
+       "lima",
+       "is-in",
+       "peru",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "Lima ​is ​in ​Peru.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "Lima is zorkblat.",
+     "triples": [
+      [
+       "lima",
+       "is-a",
+       "zorkblat",
+       "pos"
+      ]
+     ],
+     "cls": "non_equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A guitar is an instrument.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "a guitar",
+     "is-a",
+     "an instrument",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) a guitar | is-a | an instrument - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "A guitar is an instrument. (read twice)",
+     "triples": [
+      [
+       "a guitar",
+       "is-a",
+       "an instrument",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " A guitar is an instrument.",
+     "triples": [
+      [
+       "a guitar",
+       "is-a",
+       "an instrument",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "A guitar is an instrument. ",
+     "triples": [
+      [
+       "a guitar",
+       "is-a",
+       "an instrument",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   A guitar is an instrument.   ",
+     "triples": [
+      [
+       "a guitar",
+       "is-a",
+       "an instrument",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "A  guitar  is  an  instrument.",
+     "triples": [
+      [
+       "a guitar",
+       "is-a",
+       "an instrument",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "A guitar is an instrument",
+     "triples": [
+      [
+       "a guitar",
+       "is-a",
+       "an instrument",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "A ​guitar ​is ​an ​instrument.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "A ga zorkblat.",
+     "triples": [],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Iron is a metal.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "iron",
+     "is-a",
+     "a metal",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) iron | is-a | a metal - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "Iron is a metal. (read twice)",
+     "triples": [
+      [
+       "iron",
+       "is-a",
+       "a metal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " Iron is a metal.",
+     "triples": [
+      [
+       "iron",
+       "is-a",
+       "a metal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "Iron is a metal. ",
+     "triples": [
+      [
+       "iron",
+       "is-a",
+       "a metal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   Iron is a metal.   ",
+     "triples": [
+      [
+       "iron",
+       "is-a",
+       "a metal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "Iron  is  a  metal.",
+     "triples": [
+      [
+       "iron",
+       "is-a",
+       "a metal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "Iron is a metal",
+     "triples": [
+      [
+       "iron",
+       "is-a",
+       "a metal",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "Iron ​is ​a ​metal.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "Iroa zorkblat.",
+     "triples": [],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A car has an engine.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "a car",
+     "has",
+     "an engine",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) a car | has | an engine - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "A car has an engine. (read twice)",
+     "triples": [
+      [
+       "a car",
+       "has",
+       "an engine",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " A car has an engine.",
+     "triples": [
+      [
+       "a car",
+       "has",
+       "an engine",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "A car has an engine. ",
+     "triples": [
+      [
+       "a car",
+       "has",
+       "an engine",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   A car has an engine.   ",
+     "triples": [
+      [
+       "a car",
+       "has",
+       "an engine",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "A  car  has  an  engine.",
+     "triples": [
+      [
+       "a car",
+       "has",
+       "an engine",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "A car has an engine",
+     "triples": [
+      [
+       "a car",
+       "has",
+       "an engine",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "A ​car ​has ​an ​engine.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "A caa zorkblat.",
+     "triples": [],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Snakes do not have legs.",
+    "has_neg": true
+   },
+   "base": [
+    [
+     "snakes",
+     "has",
+     "legs",
+     "neg"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) snakes | has | legs - negative support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "Snakes do not have legs. (read twice)",
+     "triples": [
+      [
+       "snakes",
+       "has",
+       "legs",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " Snakes do not have legs.",
+     "triples": [
+      [
+       "snakes",
+       "has",
+       "legs",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "Snakes do not have legs. ",
+     "triples": [
+      [
+       "snakes",
+       "has",
+       "legs",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   Snakes do not have legs.   ",
+     "triples": [
+      [
+       "snakes",
+       "has",
+       "legs",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "Snakes  do  not  have  legs.",
+     "triples": [
+      [
+       "snakes",
+       "has",
+       "legs",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "Snakes do not have legs",
+     "triples": [
+      [
+       "snakes",
+       "has",
+       "legs",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "Snakes ​do ​not ​have ​legs.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "Snakes do not have zorkblat.",
+     "triples": [
+      [
+       "snakes",
+       "has",
+       "zorkblat",
+       "neg"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Birds have wings.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "birds",
+     "has",
+     "wings",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) birds | has | wings - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "Birds have wings. (read twice)",
+     "triples": [
+      [
+       "birds",
+       "has",
+       "wings",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " Birds have wings.",
+     "triples": [
+      [
+       "birds",
+       "has",
+       "wings",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "Birds have wings. ",
+     "triples": [
+      [
+       "birds",
+       "has",
+       "wings",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   Birds have wings.   ",
+     "triples": [
+      [
+       "birds",
+       "has",
+       "wings",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "Birds  have  wings.",
+     "triples": [
+      [
+       "birds",
+       "has",
+       "wings",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "Birds have wings",
+     "triples": [
+      [
+       "birds",
+       "has",
+       "wings",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "Birds ​have ​wings.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "Birds have zorkblat.",
+     "triples": [
+      [
+       "birds",
+       "has",
+       "zorkblat",
+       "pos"
+      ]
+     ],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A spider is not an insect.",
+    "has_neg": true
+   },
+   "base": [
+    [
+     "a spider",
+     "is-a",
+     "an insect",
+     "neg"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) a spider | is-a | an insect - negative support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "A spider is not an insect. (read twice)",
+     "triples": [
+      [
+       "a spider",
+       "is-a",
+       "an insect",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " A spider is not an insect.",
+     "triples": [
+      [
+       "a spider",
+       "is-a",
+       "an insect",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "A spider is not an insect. ",
+     "triples": [
+      [
+       "a spider",
+       "is-a",
+       "an insect",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   A spider is not an insect.   ",
+     "triples": [
+      [
+       "a spider",
+       "is-a",
+       "an insect",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "A  spider  is  not  an  insect.",
+     "triples": [
+      [
+       "a spider",
+       "is-a",
+       "an insect",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "A spider is not an insect",
+     "triples": [
+      [
+       "a spider",
+       "is-a",
+       "an insect",
+       "neg"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "A ​spider ​is ​not ​an ​insect.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "A spidea zorkblat.",
+     "triples": [],
+     "cls": "equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Water can freeze.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "water",
+     "can",
+     "freeze",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) water | can | freeze - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "Water can freeze. (read twice)",
+     "triples": [
+      [
+       "water",
+       "can",
+       "freeze",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " Water can freeze.",
+     "triples": [
+      [
+       "water",
+       "can",
+       "freeze",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "Water can freeze. ",
+     "triples": [
+      [
+       "water",
+       "can",
+       "freeze",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   Water can freeze.   ",
+     "triples": [
+      [
+       "water",
+       "can",
+       "freeze",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "Water  can  freeze.",
+     "triples": [
+      [
+       "water",
+       "can",
+       "freeze",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "Water can freeze",
+     "triples": [
+      [
+       "water",
+       "can",
+       "freeze",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "Water ​can ​freeze.",
+     "triples": [],
+     "cls": "abstains"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Cairo is in Egypt.",
+    "has_neg": false
+   },
+   "base": [
+    [
+     "cairo",
+     "is-in",
+     "egypt",
+     "pos"
+    ]
+   ],
+   "base_raw": "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave\nread-1: 1 segments in, 1 pattern matches, 1 candidates extracted (1 new, 0 updated, 0 refused, 0 repeat), 0 skipped (0 quoted, 0 directive, 0 modal-hedged, 0 multi-clause, 0 thai-boundary-ambiguous), 0 unmatched\n1 read candidate (unverified readings, not facts):\n(a) cairo | is-in | egypt - positive support: 1 source (read-1); UNVERIFIED\nbye\n",
+   "ops": {
+    "R_twice": {
+     "tier": "T1",
+     "inp": "Cairo is in Egypt. (read twice)",
+     "triples": [
+      [
+       "cairo",
+       "is-in",
+       "egypt",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_lead1": {
+     "tier": "T1",
+     "inp": " Cairo is in Egypt.",
+     "triples": [
+      [
+       "cairo",
+       "is-in",
+       "egypt",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_trail1": {
+     "tier": "T1",
+     "inp": "Cairo is in Egypt. ",
+     "triples": [
+      [
+       "cairo",
+       "is-in",
+       "egypt",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "W_both3": {
+     "tier": "T1",
+     "inp": "   Cairo is in Egypt.   ",
+     "triples": [
+      [
+       "cairo",
+       "is-in",
+       "egypt",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "M_dblspace": {
+     "tier": "T1",
+     "inp": "Cairo  is  in  Egypt.",
+     "triples": [
+      [
+       "cairo",
+       "is-in",
+       "egypt",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "T_noterm": {
+     "tier": "T2",
+     "inp": "Cairo is in Egypt",
+     "triples": [
+      [
+       "cairo",
+       "is-in",
+       "egypt",
+       "pos"
+      ]
+     ],
+     "cls": "same"
+    },
+    "Z_zwsp": {
+     "tier": "T2",
+     "inp": "Cairo ​is ​in ​Egypt.",
+     "triples": [],
+     "cls": "abstains"
+    },
+    "N_nonce": {
+     "tier": "T2",
+     "inp": "Cairo is zorkblat.",
+     "triples": [
+      [
+       "cairo",
+       "is-a",
+       "zorkblat",
+       "pos"
+      ]
+     ],
+     "cls": "non_equivariant"
+    }
+   },
+   "S1": [],
+   "S2": "ok",
+   "xpol": []
+  }
+ ],
+ "fuzz": {
+  "n": 200,
+  "failures": []
+ },
+ "tier0_extra": {
+  "empty_line": {
+   "rc": 0,
+   "timeout": false,
+   "bad_lines": [
+    "i do not understand"
+   ]
+  },
+  "invalid_utf8": {
+   "rc": 0,
+   "timeout": false,
+   "bad_lines": []
+  },
+  "long_5000": {
+   "rc": 0,
+   "timeout": false,
+   "bad_lines": []
+  }
+ },
+ "tier0_failures": []
+}

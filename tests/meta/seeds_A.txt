@@ -1,0 +1,42 @@
+# seeds A (AI-authored, hand-written, not human-validated). lang | sentence | has_neg (declared from text before any run: y if it contains an explicit negator)
+th | แมวเป็นสัตว์เลี้ยง | n
+th | ช้างเป็นสัตว์ใหญ่ | n
+th | เสือไม่เป็นสัตว์เลี้ยง | y
+th | ปลาวาฬไม่เป็นปลา | y
+th | มะม่วงเป็นผลไม้ | n
+th | ทุเรียนเป็นผลไม้ | n
+th | กรุงเทพคือเมืองหลวงของประเทศไทย | n
+th | เชียงใหม่อยู่ที่ภาคเหนือ | n
+th | ภูเก็ตอยู่ในประเทศไทย | n
+th | โตเกียวอยู่ในประเทศญี่ปุ่น | n
+th | ดาวอังคารเป็นดาวเคราะห์ | n
+th | ดวงจันทร์ไม่เป็นดาวฤกษ์ | y
+th | นกเพนกวินเป็นนก | n
+th | ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม | n
+th | โลมาเป็นสัตว์เลี้ยงลูกด้วยนม | n
+th | กีตาร์เป็นเครื่องดนตรี | n
+th | ข้าวเป็นอาหารหลัก | n
+th | ไม้เป็นวัสดุ | n
+th | ไม่มีใครเป็นครู | y
+th | ครูเป็นอาชีพ | n
+th | หนังสือเป็นของฉัน | n
+th | ฉันเป็นนักเรียน | n
+th | พ่อของฉันเป็นหมอ | n
+th | ทะเลอยู่ที่ภาคใต้ | n
+th | ไทยคือประเทศในเอเชีย | n
+th | น้ำแข็งไม่ใช่ของเหลว | y
+th | เหล็กเป็นโลหะ | n
+th | ไก่ไม่เป็นสัตว์น้ำ | y
+en | A whale is a mammal. | n
+en | A penguin is a bird. | n
+en | A bat is not a bird. | y
+en | Tokyo is in Japan. | n
+en | Lima is in Peru. | n
+en | A guitar is an instrument. | n
+en | Iron is a metal. | n
+en | A car has an engine. | n
+en | Snakes do not have legs. | y
+en | Birds have wings. | n
+en | A spider is not an insect. | y
+en | Water can freeze. | n
+en | Cairo is in Egypt. | n

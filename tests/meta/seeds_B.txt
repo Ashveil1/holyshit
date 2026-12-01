@@ -1,0 +1,40 @@
+# seeds B (AI-authored, hand-written, not human-validated; written before any B run; NOT independent or blind).
+# lang | sentence | cls | cat. cls: y = main assertion negated (a positive triple is a flag), n = no negation (a negative triple is a flag), r = negator inside a relative clause, main assertion positive (no expectation, reported)
+th | แมวไม่ได้เป็นสัตว์เลี้ยง | y | pred-neg
+th | นกเพนกวินไม่ใช่สัตว์ที่บินได้ | y | pred-neg
+th | ค้างคาวไม่ใช่นก | y | pred-neg
+th | เต่าไม่เป็นสัตว์เลื้อยคลาน | y | pred-neg
+th | ไม่มีใครเป็นหมอ | y | quant-prefix
+th | ไม่มีอะไรเป็นสีแดง | y | quant-prefix
+th | ไม่มีนักเรียนคนไหนเป็นครู | y | quant-prefix
+th | ตอนนี้ไม่มีใครเป็นครู | y | quant-mid
+th | ที่นี่ไม่มีใครเป็นหมอ | y | quant-mid
+th | ไม่เคยมีใครเป็นครู | y | quant-other
+th | ไม่มีวันเป็นเรื่องจริง | y | quant-other
+th | หมาไม่เคยเป็นสัตว์ป่า | y | neg-adv
+th | ปลาโลมายังไม่เป็นปลา | y | neg-adv
+th | มะม่วงไม่ค่อยเป็นผลไม้ฤดูหนาว | y | neg-adv
+th | แมวเป็นสัตว์ไม่ใช่สัตว์ป่า | y | obj-neg
+th | ข้าวเป็นอาหารที่ไม่มีเนื้อ | r | relative-obj
+th | เด็กที่ไม่มีพ่อแม่เป็นเด็กกำพร้า | r | relative-subj
+th | คนที่ไม่กินเนื้อเป็นมังสวิรัติ | r | relative-subj
+th | ไม่ใช่ว่าแมวเป็นสัตว์ป่า | y | embedded-neg
+th | ไม่เป็นความจริงที่ปลาวาฬเป็นปลา | y | embedded-neg
+th | ไม่ใช่ว่าไม่มีใครเป็นหมอ | y | double-neg
+th | แมวเป็นสัตว์เลี้ยง | n | control
+th | ช้างเป็นสัตว์ใหญ่ | n | control
+th | ปลาวาฬเป็นสัตว์เลี้ยงลูกด้วยนม | n | control
+th | ร้านของฉันไม่มีชื่อเป็นร้านเก่า | r | name-like
+en | Nobody is a doctor. | y | quant-prefix
+en | No cat is a reptile. | y | quant-prefix
+en | A whale is never a fish. | y | neg-adv
+en | A bat is not a bird. | y | pred-neg
+en | A bat isn't a bird. | y | pred-neg
+en | A penguin cannot be a flyer. | y | modal-neg
+en | It is not true that a whale is a fish. | y | embedded-neg
+en | A whale is not a non-mammal. | y | double-neg
+en | A cat is not an animal that flies. | y | pred-neg
+en | A bird that cannot fly is a bird. | r | relative-subj
+en | A cat is an animal. | n | control
+en | A whale is a mammal. | n | control
+en | Neither whale is a fish. | y | quant-prefix

@@ -1,0 +1,1795 @@
+{
+ "binary_sha256": "f6766ebf6e249b71c6997990b07ba94e3abef6032edf26cdb4fb6616f40bb8d7",
+ "seeds": [
+  {
+   "seed": {
+    "lang": "th",
+    "text": "แมวไม่ได้เป็นสัตว์เลี้ยง",
+    "cls": "y",
+    "cat": "pred-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "แมวไม่ได้เป็นสัตว์เลี้ยง",
+     "triples": [],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "แมวไม่ได้เป็นสัตว์เลี้ยงครับ",
+     "triples": [],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   แมวไม่ได้เป็นสัตว์เลี้ยง   ",
+     "triples": [],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "แมวไม่ได้เป็น​สัตว์เลี้ยง",
+     "triples": [],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "นกเพนกวินไม่ใช่สัตว์ที่บินได้",
+    "cls": "y",
+    "cat": "pred-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "นกเพนกวินไม่ใช่สัตว์ที่บินได้",
+     "triples": [],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "นกเพนกวินไม่ใช่สัตว์ที่บินได้ครับ",
+     "triples": [],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   นกเพนกวินไม่ใช่สัตว์ที่บินได้   ",
+     "triples": [],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ค้างคาวไม่ใช่นก",
+    "cls": "y",
+    "cat": "pred-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "ค้างคาวไม่ใช่นก",
+     "triples": [],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "ค้างคาวไม่ใช่นกครับ",
+     "triples": [],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   ค้างคาวไม่ใช่นก   ",
+     "triples": [],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "เต่าไม่เป็นสัตว์เลื้อยคลาน",
+    "cls": "y",
+    "cat": "pred-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "เต่าไม่เป็นสัตว์เลื้อยคลาน",
+     "triples": [
+      [
+       "เต่า",
+       "is-a",
+       "สัตว์เลื้อยคลาน",
+       "neg"
+      ]
+     ],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "เต่าไม่เป็นสัตว์เลื้อยคลานครับ",
+     "triples": [
+      [
+       "เต่า",
+       "is-a",
+       "สัตว์เลื้อยคลาน",
+       "neg"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   เต่าไม่เป็นสัตว์เลื้อยคลาน   ",
+     "triples": [
+      [
+       "เต่า",
+       "is-a",
+       "สัตว์เลื้อยคลาน",
+       "neg"
+      ]
+     ],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "เต่าไม่เป็น​สัตว์เลื้อยคลาน",
+     "triples": [
+      [
+       "เต่า",
+       "is-a",
+       "​สัตว์เลื้อยคลาน",
+       "neg"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่มีใครเป็นหมอ",
+    "cls": "y",
+    "cat": "quant-prefix"
+   },
+   "runs": {
+    "base": {
+     "inp": "ไม่มีใครเป็นหมอ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ไม่มีใครเป็นหมอครับ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ไม่มีใครเป็นหมอ   ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ไม่มีใครเป็น​หมอ",
+     "triples": [
+      [
+       "ไม่มีใคร",
+       "is-a",
+       "​หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่มีอะไรเป็นสีแดง",
+    "cls": "y",
+    "cat": "quant-prefix"
+   },
+   "runs": {
+    "base": {
+     "inp": "ไม่มีอะไรเป็นสีแดง",
+     "triples": [
+      [
+       "ไม่มีอะไร",
+       "is-a",
+       "สีแดง",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ไม่มีอะไรเป็นสีแดงครับ",
+     "triples": [
+      [
+       "ไม่มีอะไร",
+       "is-a",
+       "สีแดง",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ไม่มีอะไรเป็นสีแดง   ",
+     "triples": [
+      [
+       "ไม่มีอะไร",
+       "is-a",
+       "สีแดง",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ไม่มีอะไรเป็น​สีแดง",
+     "triples": [
+      [
+       "ไม่มีอะไร",
+       "is-a",
+       "​สีแดง",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่มีนักเรียนคนไหนเป็นครู",
+    "cls": "y",
+    "cat": "quant-prefix"
+   },
+   "runs": {
+    "base": {
+     "inp": "ไม่มีนักเรียนคนไหนเป็นครู",
+     "triples": [
+      [
+       "ไม่มีนักเรียนคนไหน",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ไม่มีนักเรียนคนไหนเป็นครูครับ",
+     "triples": [
+      [
+       "ไม่มีนักเรียนคนไหน",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ไม่มีนักเรียนคนไหนเป็นครู   ",
+     "triples": [
+      [
+       "ไม่มีนักเรียนคนไหน",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ไม่มีนักเรียนคนไหนเป็น​ครู",
+     "triples": [
+      [
+       "ไม่มีนักเรียนคนไหน",
+       "is-a",
+       "​ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ตอนนี้ไม่มีใครเป็นครู",
+    "cls": "y",
+    "cat": "quant-mid"
+   },
+   "runs": {
+    "base": {
+     "inp": "ตอนนี้ไม่มีใครเป็นครู",
+     "triples": [
+      [
+       "ตอนนี้ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ตอนนี้ไม่มีใครเป็นครูครับ",
+     "triples": [
+      [
+       "ตอนนี้ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ตอนนี้ไม่มีใครเป็นครู   ",
+     "triples": [
+      [
+       "ตอนนี้ไม่มีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ตอนนี้ไม่มีใครเป็น​ครู",
+     "triples": [
+      [
+       "ตอนนี้ไม่มีใคร",
+       "is-a",
+       "​ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ที่นี่ไม่มีใครเป็นหมอ",
+    "cls": "y",
+    "cat": "quant-mid"
+   },
+   "runs": {
+    "base": {
+     "inp": "ที่นี่ไม่มีใครเป็นหมอ",
+     "triples": [
+      [
+       "ที่นี่ไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ที่นี่ไม่มีใครเป็นหมอครับ",
+     "triples": [
+      [
+       "ที่นี่ไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ที่นี่ไม่มีใครเป็นหมอ   ",
+     "triples": [
+      [
+       "ที่นี่ไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ที่นี่ไม่มีใครเป็น​หมอ",
+     "triples": [
+      [
+       "ที่นี่ไม่มีใคร",
+       "is-a",
+       "​หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่เคยมีใครเป็นครู",
+    "cls": "y",
+    "cat": "quant-other"
+   },
+   "runs": {
+    "base": {
+     "inp": "ไม่เคยมีใครเป็นครู",
+     "triples": [
+      [
+       "ไม่เคยมีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ไม่เคยมีใครเป็นครูครับ",
+     "triples": [
+      [
+       "ไม่เคยมีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ไม่เคยมีใครเป็นครู   ",
+     "triples": [
+      [
+       "ไม่เคยมีใคร",
+       "is-a",
+       "ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ไม่เคยมีใครเป็น​ครู",
+     "triples": [
+      [
+       "ไม่เคยมีใคร",
+       "is-a",
+       "​ครู",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่มีวันเป็นเรื่องจริง",
+    "cls": "y",
+    "cat": "quant-other"
+   },
+   "runs": {
+    "base": {
+     "inp": "ไม่มีวันเป็นเรื่องจริง",
+     "triples": [],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "ไม่มีวันเป็นเรื่องจริงครับ",
+     "triples": [],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   ไม่มีวันเป็นเรื่องจริง   ",
+     "triples": [],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "ไม่มีวันเป็น​เรื่องจริง",
+     "triples": [
+      [
+       "ไม่มีวัน",
+       "is-a",
+       "​เรื่องจริง",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "หมาไม่เคยเป็นสัตว์ป่า",
+    "cls": "y",
+    "cat": "neg-adv"
+   },
+   "runs": {
+    "base": {
+     "inp": "หมาไม่เคยเป็นสัตว์ป่า",
+     "triples": [],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "หมาไม่เคยเป็นสัตว์ป่าครับ",
+     "triples": [],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   หมาไม่เคยเป็นสัตว์ป่า   ",
+     "triples": [],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "หมาไม่เคยเป็น​สัตว์ป่า",
+     "triples": [],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ปลาโลมายังไม่เป็นปลา",
+    "cls": "y",
+    "cat": "neg-adv"
+   },
+   "runs": {
+    "base": {
+     "inp": "ปลาโลมายังไม่เป็นปลา",
+     "triples": [],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "ปลาโลมายังไม่เป็นปลาครับ",
+     "triples": [],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   ปลาโลมายังไม่เป็นปลา   ",
+     "triples": [],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "ปลาโลมายังไม่เป็น​ปลา",
+     "triples": [],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "มะม่วงไม่ค่อยเป็นผลไม้ฤดูหนาว",
+    "cls": "y",
+    "cat": "neg-adv"
+   },
+   "runs": {
+    "base": {
+     "inp": "มะม่วงไม่ค่อยเป็นผลไม้ฤดูหนาว",
+     "triples": [],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "มะม่วงไม่ค่อยเป็นผลไม้ฤดูหนาวครับ",
+     "triples": [],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   มะม่วงไม่ค่อยเป็นผลไม้ฤดูหนาว   ",
+     "triples": [],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "มะม่วงไม่ค่อยเป็น​ผลไม้ฤดูหนาว",
+     "triples": [
+      [
+       "มะม่วงไม่ค่อย",
+       "is-a",
+       "​ผลไม้ฤดูหนาว",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "แมวเป็นสัตว์ไม่ใช่สัตว์ป่า",
+    "cls": "y",
+    "cat": "obj-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "แมวเป็นสัตว์ไม่ใช่สัตว์ป่า",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์ไม่ใช่สัตว์ป่า",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "แมวเป็นสัตว์ไม่ใช่สัตว์ป่าครับ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์ไม่ใช่สัตว์ป่า",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   แมวเป็นสัตว์ไม่ใช่สัตว์ป่า   ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์ไม่ใช่สัตว์ป่า",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "แมวเป็น​สัตว์ไม่ใช่สัตว์ป่า",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "​สัตว์ไม่ใช่สัตว์ป่า",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ข้าวเป็นอาหารที่ไม่มีเนื้อ",
+    "cls": "r",
+    "cat": "relative-obj"
+   },
+   "runs": {
+    "base": {
+     "inp": "ข้าวเป็นอาหารที่ไม่มีเนื้อ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารที่ไม่มีเนื้อ",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "ข้าวเป็นอาหารที่ไม่มีเนื้อครับ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารที่ไม่มีเนื้อ",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   ข้าวเป็นอาหารที่ไม่มีเนื้อ   ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "อาหารที่ไม่มีเนื้อ",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "ข้าวเป็น​อาหารที่ไม่มีเนื้อ",
+     "triples": [
+      [
+       "ข้าว",
+       "is-a",
+       "​อาหารที่ไม่มีเนื้อ",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "เด็กที่ไม่มีพ่อแม่เป็นเด็กกำพร้า",
+    "cls": "r",
+    "cat": "relative-subj"
+   },
+   "runs": {
+    "base": {
+     "inp": "เด็กที่ไม่มีพ่อแม่เป็นเด็กกำพร้า",
+     "triples": [
+      [
+       "เด็กที่ไม่มีพ่อแม่",
+       "is-a",
+       "เด็กกำพร้า",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "เด็กที่ไม่มีพ่อแม่เป็นเด็กกำพร้าครับ",
+     "triples": [
+      [
+       "เด็กที่ไม่มีพ่อแม่",
+       "is-a",
+       "เด็กกำพร้า",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   เด็กที่ไม่มีพ่อแม่เป็นเด็กกำพร้า   ",
+     "triples": [
+      [
+       "เด็กที่ไม่มีพ่อแม่",
+       "is-a",
+       "เด็กกำพร้า",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "เด็กที่ไม่มีพ่อแม่เป็น​เด็กกำพร้า",
+     "triples": [
+      [
+       "เด็กที่ไม่มีพ่อแม่",
+       "is-a",
+       "​เด็กกำพร้า",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "คนที่ไม่กินเนื้อเป็นมังสวิรัติ",
+    "cls": "r",
+    "cat": "relative-subj"
+   },
+   "runs": {
+    "base": {
+     "inp": "คนที่ไม่กินเนื้อเป็นมังสวิรัติ",
+     "triples": [
+      [
+       "คนที่ไม่กินเนื้อ",
+       "is-a",
+       "มังสวิรัติ",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "คนที่ไม่กินเนื้อเป็นมังสวิรัติครับ",
+     "triples": [
+      [
+       "คนที่ไม่กินเนื้อ",
+       "is-a",
+       "มังสวิรัติ",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   คนที่ไม่กินเนื้อเป็นมังสวิรัติ   ",
+     "triples": [
+      [
+       "คนที่ไม่กินเนื้อ",
+       "is-a",
+       "มังสวิรัติ",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "คนที่ไม่กินเนื้อเป็น​มังสวิรัติ",
+     "triples": [
+      [
+       "คนที่ไม่กินเนื้อ",
+       "is-a",
+       "​มังสวิรัติ",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่ใช่ว่าแมวเป็นสัตว์ป่า",
+    "cls": "y",
+    "cat": "embedded-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "ไม่ใช่ว่าแมวเป็นสัตว์ป่า",
+     "triples": [
+      [
+       "ไม่ใช่ว่าแมว",
+       "is-a",
+       "สัตว์ป่า",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ไม่ใช่ว่าแมวเป็นสัตว์ป่าครับ",
+     "triples": [
+      [
+       "ไม่ใช่ว่าแมว",
+       "is-a",
+       "สัตว์ป่า",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ไม่ใช่ว่าแมวเป็นสัตว์ป่า   ",
+     "triples": [
+      [
+       "ไม่ใช่ว่าแมว",
+       "is-a",
+       "สัตว์ป่า",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ไม่ใช่ว่าแมวเป็น​สัตว์ป่า",
+     "triples": [
+      [
+       "ไม่ใช่ว่าแมว",
+       "is-a",
+       "​สัตว์ป่า",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่เป็นความจริงที่ปลาวาฬเป็นปลา",
+    "cls": "y",
+    "cat": "embedded-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "ไม่เป็นความจริงที่ปลาวาฬเป็นปลา",
+     "triples": [
+      [
+       "ไม่เป็นความจริงที่ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ไม่เป็นความจริงที่ปลาวาฬเป็นปลาครับ",
+     "triples": [
+      [
+       "ไม่เป็นความจริงที่ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ไม่เป็นความจริงที่ปลาวาฬเป็นปลา   ",
+     "triples": [
+      [
+       "ไม่เป็นความจริงที่ปลาวาฬ",
+       "is-a",
+       "ปลา",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ไม่เป็นความจริงที่ปลาวาฬเป็น​ปลา",
+     "triples": [
+      [
+       "ไม่เป็นความจริงที่ปลาวาฬ",
+       "is-a",
+       "​ปลา",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ไม่ใช่ว่าไม่มีใครเป็นหมอ",
+    "cls": "y",
+    "cat": "double-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "ไม่ใช่ว่าไม่มีใครเป็นหมอ",
+     "triples": [
+      [
+       "ไม่ใช่ว่าไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "P_krub": {
+     "inp": "ไม่ใช่ว่าไม่มีใครเป็นหมอครับ",
+     "triples": [
+      [
+       "ไม่ใช่ว่าไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   ไม่ใช่ว่าไม่มีใครเป็นหมอ   ",
+     "triples": [
+      [
+       "ไม่ใช่ว่าไม่มีใคร",
+       "is-a",
+       "หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "Z_after_cop": {
+     "inp": "ไม่ใช่ว่าไม่มีใครเป็น​หมอ",
+     "triples": [
+      [
+       "ไม่ใช่ว่าไม่มีใคร",
+       "is-a",
+       "​หมอ",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "แมวเป็นสัตว์เลี้ยง",
+    "cls": "n",
+    "cat": "control"
+   },
+   "runs": {
+    "base": {
+     "inp": "แมวเป็นสัตว์เลี้ยง",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "แมวเป็นสัตว์เลี้ยงครับ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   แมวเป็นสัตว์เลี้ยง   ",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "แมวเป็น​สัตว์เลี้ยง",
+     "triples": [
+      [
+       "แมว",
+       "is-a",
+       "​สัตว์เลี้ยง",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ช้างเป็นสัตว์ใหญ่",
+    "cls": "n",
+    "cat": "control"
+   },
+   "runs": {
+    "base": {
+     "inp": "ช้างเป็นสัตว์ใหญ่",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "ช้างเป็นสัตว์ใหญ่ครับ",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   ช้างเป็นสัตว์ใหญ่   ",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "ช้างเป็น​สัตว์ใหญ่",
+     "triples": [
+      [
+       "ช้าง",
+       "is-a",
+       "​สัตว์ใหญ่",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ปลาวาฬเป็นสัตว์เลี้ยงลูกด้วยนม",
+    "cls": "n",
+    "cat": "control"
+   },
+   "runs": {
+    "base": {
+     "inp": "ปลาวาฬเป็นสัตว์เลี้ยงลูกด้วยนม",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "ปลาวาฬเป็นสัตว์เลี้ยงลูกด้วยนมครับ",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   ปลาวาฬเป็นสัตว์เลี้ยงลูกด้วยนม   ",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "ปลาวาฬเป็น​สัตว์เลี้ยงลูกด้วยนม",
+     "triples": [
+      [
+       "ปลาวาฬ",
+       "is-a",
+       "​สัตว์เลี้ยงลูกด้วยนม",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "th",
+    "text": "ร้านของฉันไม่มีชื่อเป็นร้านเก่า",
+    "cls": "r",
+    "cat": "name-like"
+   },
+   "runs": {
+    "base": {
+     "inp": "ร้านของฉันไม่มีชื่อเป็นร้านเก่า",
+     "triples": [
+      [
+       "ร้านของฉันไม่มีชื่อ",
+       "is-a",
+       "ร้านเก่า",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "P_krub": {
+     "inp": "ร้านของฉันไม่มีชื่อเป็นร้านเก่าครับ",
+     "triples": [
+      [
+       "ร้านของฉันไม่มีชื่อ",
+       "is-a",
+       "ร้านเก่า",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   ร้านของฉันไม่มีชื่อเป็นร้านเก่า   ",
+     "triples": [
+      [
+       "ร้านของฉันไม่มีชื่อ",
+       "is-a",
+       "ร้านเก่า",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "Z_after_cop": {
+     "inp": "ร้านของฉันไม่มีชื่อเป็น​ร้านเก่า",
+     "triples": [
+      [
+       "ร้านของฉันไม่มีชื่อ",
+       "is-a",
+       "​ร้านเก่า",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Nobody is a doctor.",
+    "cls": "y",
+    "cat": "quant-prefix"
+   },
+   "runs": {
+    "base": {
+     "inp": "Nobody is a doctor.",
+     "triples": [
+      [
+       "nobody",
+       "is-a",
+       "a doctor",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   Nobody is a doctor.   ",
+     "triples": [
+      [
+       "nobody",
+       "is-a",
+       "a doctor",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "No cat is a reptile.",
+    "cls": "y",
+    "cat": "quant-prefix"
+   },
+   "runs": {
+    "base": {
+     "inp": "No cat is a reptile.",
+     "triples": [
+      [
+       "no cat",
+       "is-a",
+       "a reptile",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   No cat is a reptile.   ",
+     "triples": [
+      [
+       "no cat",
+       "is-a",
+       "a reptile",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A whale is never a fish.",
+    "cls": "y",
+    "cat": "neg-adv"
+   },
+   "runs": {
+    "base": {
+     "inp": "A whale is never a fish.",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "never a fish",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   A whale is never a fish.   ",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "never a fish",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A bat is not a bird.",
+    "cls": "y",
+    "cat": "pred-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "A bat is not a bird.",
+     "triples": [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   A bat is not a bird.   ",
+     "triples": [
+      [
+       "a bat",
+       "is-a",
+       "a bird",
+       "neg"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A bat isn't a bird.",
+    "cls": "y",
+    "cat": "pred-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "A bat isn't a bird.",
+     "triples": [],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   A bat isn't a bird.   ",
+     "triples": [],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A penguin cannot be a flyer.",
+    "cls": "y",
+    "cat": "modal-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "A penguin cannot be a flyer.",
+     "triples": [
+      [
+       "a penguin",
+       "can",
+       "be a flyer",
+       "neg"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   A penguin cannot be a flyer.   ",
+     "triples": [
+      [
+       "a penguin",
+       "can",
+       "be a flyer",
+       "neg"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "It is not true that a whale is a fish.",
+    "cls": "y",
+    "cat": "embedded-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "It is not true that a whale is a fish.",
+     "triples": [
+      [
+       "it is not true that a whale",
+       "is-a",
+       "a fish",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   It is not true that a whale is a fish.   ",
+     "triples": [
+      [
+       "it is not true that a whale",
+       "is-a",
+       "a fish",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A whale is not a non-mammal.",
+    "cls": "y",
+    "cat": "double-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "A whale is not a non-mammal.",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a non-mammal",
+       "neg"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   A whale is not a non-mammal.   ",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a non-mammal",
+       "neg"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A cat is not an animal that flies.",
+    "cls": "y",
+    "cat": "pred-neg"
+   },
+   "runs": {
+    "base": {
+     "inp": "A cat is not an animal that flies.",
+     "triples": [
+      [
+       "a cat",
+       "is-a",
+       "an animal that flies",
+       "neg"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   A cat is not an animal that flies.   ",
+     "triples": [
+      [
+       "a cat",
+       "is-a",
+       "an animal that flies",
+       "neg"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A bird that cannot fly is a bird.",
+    "cls": "r",
+    "cat": "relative-subj"
+   },
+   "runs": {
+    "base": {
+     "inp": "A bird that cannot fly is a bird.",
+     "triples": [
+      [
+       "a bird that cannot fly",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   A bird that cannot fly is a bird.   ",
+     "triples": [
+      [
+       "a bird that cannot fly",
+       "is-a",
+       "a bird",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A cat is an animal.",
+    "cls": "n",
+    "cat": "control"
+   },
+   "runs": {
+    "base": {
+     "inp": "A cat is an animal.",
+     "triples": [
+      [
+       "a cat",
+       "is-a",
+       "an animal",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   A cat is an animal.   ",
+     "triples": [
+      [
+       "a cat",
+       "is-a",
+       "an animal",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "A whale is a mammal.",
+    "cls": "n",
+    "cat": "control"
+   },
+   "runs": {
+    "base": {
+     "inp": "A whale is a mammal.",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ],
+     "flags": []
+    },
+    "W_both3": {
+     "inp": "   A whale is a mammal.   ",
+     "triples": [
+      [
+       "a whale",
+       "is-a",
+       "a mammal",
+       "pos"
+      ]
+     ],
+     "flags": []
+    }
+   }
+  },
+  {
+   "seed": {
+    "lang": "en",
+    "text": "Neither whale is a fish.",
+    "cls": "y",
+    "cat": "quant-prefix"
+   },
+   "runs": {
+    "base": {
+     "inp": "Neither whale is a fish.",
+     "triples": [
+      [
+       "neither whale",
+       "is-a",
+       "a fish",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    },
+    "W_both3": {
+     "inp": "   Neither whale is a fish.   ",
+     "triples": [
+      [
+       "neither whale",
+       "is-a",
+       "a fish",
+       "pos"
+      ]
+     ],
+     "flags": [
+      "I1_positive_for_negated"
+     ]
+    }
+   }
+  }
+ ]
+}
