@@ -109,6 +109,30 @@ rep, _ = session(T2 + [Q, 'selfeval', 'แมว'], True)
 ctl, _ = session(T2 + ['selfeval', 'แมว'], True)
 check('selfeval between ask and name drops the pending', rep[4] == ctl[3], (rep, ctl))
 
+# 5c every repl-only branch of the repl dispatch (read url, patterns manifest accept,
+# selfeval, patterns; quit ends the session) drops the pending
+for cmd in ('read url ftp://x.invalid/a', 'patterns manifest accept', 'selfeval', 'patterns', 'patterns list'):
+    rep, _ = session(T2 + [Q, cmd, 'แมว'], True)
+    ctl, _ = session(T2 + [cmd, 'แมว'], True)
+    check('repl-only branch %r drops the pending (name == control, not a resolution)' % cmd, rep[4] == ctl[3] and not rep[4].startswith('yes:'), (rep, ctl))
+
+# 5d alias vs key: displayed names are live keys; an alias spelling is never a candidate
+AL = ['remember แมว อยู่ บ้าน', 'remember หมา อยู่ สวน', 'เจ้านาย means หมา']
+al, _ = session(AL + ['เจ้านาย อยู่ไหน'], True)
+check('alias fixture works as an alias (เจ้านาย resolves to หมา)', 'สวน' in al[3], al)
+T4 = ['จำไว้ว่าแมวเป็นสัตว์เลี้ยง', 'จำไว้ว่าหมาเป็นสัตว์เลี้ยง', 'เจ้านาย means หมา']
+rep, _ = session(T4 + [Q, 'เจ้านาย'], True)
+ctl, _ = session(T4 + ['เจ้านาย'], True)
+check('typing an ALIAS spelling after the ask is not a candidate: dropped, equals control', rep[3].startswith(ASK_PREFIX) and rep[4] == ctl[3], (rep, ctl))
+# an alias whose spelling equals a displayed live key: the live key wins (_resolve checks keys first)
+T5 = ['จำไว้ว่าแมวเป็นสัตว์เลี้ยง', 'จำไว้ว่าหมาเป็นสัตว์เลี้ยง', 'แมว means หมา']
+rep, _ = session(T5 + [Q, 'แมว'], True)
+ctl, _ = session(T5 + ['แมวเป็นสัตว์เลี้ยงไหม'], True)
+chk, _ = session(T5 + ['หมาเป็นสัตว์เลี้ยงไหม'], True)
+check('key spelled like an alias: resolution targets the displayed live key, same as the direct ask (alias fixture=%r)' % T5[2],
+      rep[3] == ctl[2] and rep[3] != chk[2], (rep, ctl, chk))
+print('  info: T5 replies', rep[2:], '| direct', ctl[2:], '| other key', chk[2:])
+
 # 6 pending recursion: a new pronoun question replaces the pending, no stack
 rep, _ = session(T2 + [Q, 'มัน อยู่ไหน', 'แมว'], True)
 ctl, _ = session(T2 + ['แมว อยู่ไหน'], True)
