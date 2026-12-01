@@ -1,0 +1,60 @@
+{
+ "experiment": "fred-trend-v13b",
+ "family": "same family and same two frozen signals as etf-trend-v13 (S1, S2), replicated on a different dataset and a longer, earlier history",
+ "why": "v13 (ETF 2001-2020) did not pass: S1/S2 net Sharpe 0.41 at 1x but bootstrap p about 0.04 and below the circular-shift null p97.5 (0.50). Replicating the FROZEN rules (no retuning) on FRED-built instruments back to 1988 adds 13 years before the ETF sample and different instruments. A different data source and period, not a looser gate.",
+ "data": {
+  "source": "FRED daily series (fredgraph.csv), truncated at 2020-12-31",
+  "instruments": {
+   "equity": [
+    "NASDAQCOM"
+   ],
+   "bond": [
+    "DGS2",
+    "DGS5",
+    "DGS10",
+    "DGS30"
+   ],
+   "commodity": [
+    "DCOILWTICO",
+    "DCOILBRENTEU",
+    "DHHNGSP"
+   ],
+   "fx": [
+    "DEXJPUS",
+    "DEXUSEU",
+    "DEXUSUK",
+    "DEXCAUS",
+    "DEXSZUS",
+    "DEXUSAL",
+    "DEXNOUS",
+    "DEXSDUS"
+   ]
+  },
+  "construction_of_returns": {
+   "NASDAQCOM": "price index return minus DTB3/252 (dividends ignored, understated)",
+   "bond": "constant-maturity par-bond proxy: r = y[t-1]/252 - D*(y[t]-y[t-1]) - DTB3/252 with D=(1-(1+y/2)^(-2M))/y, M=2,5,10,30",
+   "commodity": "SPOT price returns minus DTB3/252, NO roll yield (spot is not investable); returns set missing when price or prior price <= 0",
+   "fx": "spot return of the foreign currency vs USD (inverted where quoted per USD), NO carry and no rf subtraction"
+  }
+ },
+ "split": {
+  "eval": "1988-01-01..2020-12-31",
+  "holdout": "2021-01-01..end, never read; this experiment does not open it",
+  "note": "holdout stays closed here; any holdout opening would be one joint decision across v13 and v13b"
+ },
+ "signals_construction_costs": "identical to prereg_v13.json (S1, S2, weekly, 60d vol, 10% per unit risk, class budgets, 2 bps / 5 bps commodity, 50 bps short fee, 252-day minimum history). The equity sleeve has one asset; bond proxies cost 2 bps.",
+ "trials": {
+  "this_experiment": 2,
+  "cumulative_N_before": 111,
+  "cumulative_N_after": 113
+ },
+ "gates": "same G1..G7 as prereg_v13.json, G2 threshold 0.0125; circular-shift null 200 reps. Also reported: sub-periods 1988-2000 and 2001-2020 net Sharpe, not gated.",
+ "limits": [
+  "spot commodity and FX returns omit roll yield and carry, so they differ from investable returns (possibly in either direction)",
+  "bond proxy ignores convexity and financing detail",
+  "NASDAQ price index ignores dividends",
+  "AI-authored / not human-validated"
+ ],
+ "if_pass": "the pass applies to dev only; open the 2021+ holdout once, jointly with v13's frozen finalist rule, using data from a fresh download",
+ "if_fail": "report no edge for this family on dev; do not retune"
+}
