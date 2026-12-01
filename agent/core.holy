@@ -2993,12 +2993,12 @@ def _inherit_reply(state, x, pred, y):
 # unconfirmed claims are NOT listed. X must be a known key; writes nothing.
 _RE_CAP = 20
 def _re_parse(m):
-  for fm in [["what does ", " have", "has"], ["what do ", " have", "has"], ["what can ", " do", "can"]]:
+  for fm in [["what does ", " have", "has", "has"], ["what do ", " have", "has", "have"], ["what can ", " do", "can", "can"]]:
     pre = fm[0]
     suf = fm[1]
     if m[:len(pre)] == pre and len(m) > len(pre) + len(suf):
       if m[len(m) - len(suf):] == suf:
-        return [m[len(pre):len(m) - len(suf)], fm[2]]
+        return [m[len(pre):len(m) - len(suf)], fm[2], fm[3]]
   return null
 def _re_known(state, x):
   if _has(state, x):
@@ -3010,14 +3010,14 @@ def _re_known(state, x):
         return true
   return false
 def _re_cap(items):
-  shown = []
-  for s in items:
-    if len(shown) < _RE_CAP:
-      append(shown, s)
-  txt = _join(shown)
-  if len(items) > _RE_CAP:
-    txt = txt + " and " + str(len(items) - _RE_CAP) + " more"
-  return txt
+  if len(items) <= _RE_CAP:
+    return _join(items)
+  out = items[0]
+  i = 1
+  while i < _RE_CAP:
+    out = out + ", " + items[i]
+    i = i + 1
+  return out + ", and " + str(len(items) - _RE_CAP) + " more"
 def _re_reply(state, m):
   pr = _re_parse(m)
   if pr == null:
@@ -3074,10 +3074,13 @@ def _re_reply(state, m):
   tail = "has"
   if rel == "can":
     tail = "can do"
-  if len(pos) == 0:
-    out = "i was not taught anything " + x + " " + tail
+  if len(pos) > 0:
+    out = x + " " + pr[2] + " " + _re_cap(pos)
   else:
-    out = x + " " + rel + " " + _re_cap(pos)
+    if len(neg) == 0 and len(both) == 0:
+      out = "i was not taught anything " + x + " " + tail
+    else:
+      out = "nothing taught as true for " + x
   if len(neg) > 0:
     out = out + "; taught not: " + _re_cap(neg)
   if len(both) > 0:

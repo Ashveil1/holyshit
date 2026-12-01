@@ -2786,13 +2786,13 @@ class Oracle:
 
     def _re_reply(self, m):
         pr = None
-        for pre, suf, rel in (('what does ', ' have', 'has'), ('what do ', ' have', 'has'), ('what can ', ' do', 'can')):
+        for pre, suf, rel, vb in (('what does ', ' have', 'has', 'has'), ('what do ', ' have', 'has', 'have'), ('what can ', ' do', 'can', 'can')):
             if m[:len(pre)] == pre and len(m) > len(pre) + len(suf) and m[len(m) - len(suf):] == suf:
-                pr = (m[len(pre):len(m) - len(suf)], rel)
+                pr = (m[len(pre):len(m) - len(suf)], rel, vb)
                 break
         if pr is None:
             return ''
-        x, rel = pr
+        x, rel, vb = pr
         if x == '' or x[0] == ' ' or x[-1] == ' ':
             return ''
         ns = stripart(x)
@@ -2834,9 +2834,16 @@ class Oracle:
                 both.append(c)
 
         def cap(items):
-            return join_values(items[:20]) + (' and ' + str(len(items) - 20) + ' more' if len(items) > 20 else '')
+            if len(items) <= 20:
+                return join_values(items)
+            return ', '.join(items[:20]) + ', and ' + str(len(items) - 20) + ' more'
         tail = 'can do' if rel == 'can' else 'has'
-        out = (x + ' ' + rel + ' ' + cap(pos)) if pos else ('i was not taught anything ' + x + ' ' + tail)
+        if pos:
+            out = x + ' ' + vb + ' ' + cap(pos)
+        elif not neg and not both:
+            out = 'i was not taught anything ' + x + ' ' + tail
+        else:
+            out = 'nothing taught as true for ' + x
         if neg:
             out += '; taught not: ' + cap(neg)
         if both:
