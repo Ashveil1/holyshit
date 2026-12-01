@@ -1,0 +1,88 @@
+{
+ "prereg_sha": "4a12995ad0f2",
+ "n_symbols": 355,
+ "sharpe": {
+  "1x": 0.5688724380061155,
+  "2x": 0.4391364556890031,
+  "3x": 0.3095752119821912
+ },
+ "long_only": 0.7149017746228223,
+ "btc_bh": 0.8866714756812775,
+ "ann_ret": 0.03670919207114924,
+ "vol": 0.06452974273075013,
+ "boot_p": 0.14925,
+ "null_p975": 0.9424153009163474,
+ "years": {
+  "2019": -0.05190589060299755,
+  "2020": 0.047556515778151454,
+  "2021": 0.15732224660663197,
+  "2022": -0.0006650258386965424
+ },
+ "avg_turn_per_year": 2.3635215954489985,
+ "sample_picks": [
+  [
+   "2019-01-02",
+   [
+    "BNBUSDT",
+    "BTCUSDT",
+    "NEOUSDT",
+    "LTCUSDT",
+    "ETHUSDT"
+   ]
+  ],
+  [
+   "2019-07-03",
+   [
+    "EOSUSDT",
+    "TRXUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "ADAUSDT",
+    "BTCUSDT",
+    "NEOUSDT",
+    "LTCUSDT",
+    "ETHUSDT",
+    "ETCUSDT"
+   ]
+  ],
+  [
+   "2020-01-01",
+   [
+    "LINKUSDT",
+    "EOSUSDT",
+    "TRXUSDT",
+    "VETUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "ADAUSDT",
+    "BTCUSDT",
+    "LTCUSDT",
+    "ETHUSDT"
+   ]
+  ],
+  [
+   "2020-07-01",
+   [
+    "LINKUSDT",
+    "EOSUSDT",
+    "VETUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "ADAUSDT",
+    "BTCUSDT",
+    "LTCUSDT",
+    "ETHUSDT",
+    "ETCUSDT"
+   ]
+  ]
+ ],
+ "gates": {
+  "C1": true,
+  "C2": false,
+  "C3": false,
+  "C4": false,
+  "C5": true,
+  "C6": false
+ },
+ "pass": false
+}

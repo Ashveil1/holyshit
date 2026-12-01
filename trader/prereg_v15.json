@@ -1,0 +1,29 @@
+{
+ "experiment": "crypto-trend-v15-broad",
+ "label": "AI-authored / not human-validated",
+ "why": "Follow-up to v14 (BTC/ETH, C3 failed). Same frozen S2 signal on a point-in-time liquid universe to reduce survivorship and widen the sample.",
+ "universe_rule": "All Binance spot *USDT pairs listed in data.binance.vision monthly klines (including delisted ones that still have files), excluding stablecoin bases (USDC,TUSD,BUSD,USDP,FDUSD,DAI,PAX,USDS,EUR,GBP,AUD etc), and leveraged tokens (UP/DOWN/BULL/BEAR suffix). At each weekly rebalance date t use only data up to t-1: eligible = at least 300 days of history; take the top 10 by mean daily USDT quote volume over the trailing 90 days. Volume rank is a point-in-time proxy for market cap (no point-in-time cap data is available); this is disclosed. Coins that stop trading: their return is 0 after the last bar (flagged, counts against the strategy only through zero return).",
+ "signal_construction": "S2 as prereg_v13/v14: mean of signs of trailing 21/63/252-day returns; weekly update; 60-day vol floor 2% daily; 10% annual vol per unit risk; equal risk budget over the 10 selected coins; |w| cap 3; one-day execution lag.",
+ "costs": "20 bps per unit traded (broader coins are less liquid), short cost 10%/yr on short notional. Stress 1x/2x/3x scales both.",
+ "data": "Binance public monthly daily klines 2017-08..2022-12 only. Dev scored 2019-01-01..2022-12-31. 2023+ NOT downloaded before this prereg is committed; opened once only if all dev gates pass.",
+ "benchmarks": [
+  "long-only equal-risk same universe, same costs",
+  "BTC buy and hold",
+  "circular-shift null 200 reps"
+ ],
+ "trials": {
+  "this_experiment": 1,
+  "cumulative_N_before": 115,
+  "cumulative_N_after": 116,
+  "note": "top-10 and 20 bps fixed here; no variants will be run"
+ },
+ "gates_dev_all_required": {
+  "C1": "net Sharpe 1x >= 0.40",
+  "C2": "one-sided 21-day block bootstrap p < 0.05 (4000 reps)",
+  "C3": "net Sharpe 1x above circular-shift null 97.5th pct",
+  "C4": "net Sharpe 1x above long-only net Sharpe",
+  "C5": "net Sharpe >= 0 at 2x costs",
+  "C6": "positive net return in at least 3 of 4 calendar years 2019-2022"
+ },
+ "power_note": "4 years, one cycle; SE of Sharpe about 0.5; a fail is inconclusive."
+}
