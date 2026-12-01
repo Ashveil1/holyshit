@@ -81,6 +81,56 @@ def readfile(path):
     text = text + read_mem(b, n)
   sc(SYS_CLOSE, fd, 0, 0, 0, 0, 0)
   return text
+def isfile(path):
+  fd = sc(SYS_OPEN, saddr(path), len(path), 0, 0, 0, 0)
+  if fd < 0:
+    return false
+  sc(SYS_CLOSE, fd, 0, 0, 0, 0, 0)
+  return true
+def isdir(path):
+  b = ubuf(16)
+  return sc(SYS_LS, saddr(path), len(path), b, 16, 0, 0) >= 0
+def putfile(path, text):
+  # create/truncate path and write text; true only when every byte landed.
+  # The open fails before anything is touched when the parent is missing or
+  # the path is a directory, so a refused write never damages a file.
+  fd = sc(SYS_OPEN, saddr(path), len(path), 1, 0, 0, 0)
+  if fd < 0:
+    return false
+  ok = true
+  if len(text) > 0:
+    if sc(SYS_WRITE, fd, saddr(text), len(text), 0, 0, 0) != len(text):
+      ok = false
+  sc(SYS_CLOSE, fd, 0, 0, 0, 0, 0)
+  return ok
+def cp(src, dst):
+  # copy one file; never overwrites (an existing file or directory at dst
+  # is refused before dst is opened), and a failed write removes the new dst
+  if not isfile(src):
+    print "cp: cannot read " + src
+    return
+  if isfile(dst) or isdir(dst):
+    print "cp: destination exists " + dst
+    return
+  if not putfile(dst, readfile(src)):
+    sc(SYS_UNLINK, saddr(dst), len(dst), 0, 0, 0, 0)
+    print "cp: cannot write " + dst
+    return
+  print "copied " + src + " to " + dst
+def append_line(path, text):
+  # add text and a newline at the end of path, creating it when missing; a
+  # newline is inserted first when the file does not already end with one
+  if isdir(path):
+    print "append: cannot write " + path
+    return
+  old = readfile(path)
+  sep = ""
+  if len(old) > 0 and old[len(old) - 1:] != "\n":
+    sep = "\n"
+  if not putfile(path, old + sep + text + "\n"):
+    print "append: cannot write " + path
+    return
+  print "appended " + path
 def edit(path):
   # line editor: typed text appends a line; commands start with a dot
   lines = []
@@ -146,7 +196,7 @@ def main():
     if cmd == "exit":
       return null
     if cmd == "help":
-      print "commands: help echo cat ls mkdir rm write edit run sync exit"
+      print "commands: help echo cat ls mkdir rm write append cp edit run sync exit"
       continue
     if cmd == "echo":
       print join(" ", parts[1:])
@@ -182,6 +232,18 @@ def main():
         writefile(parts[1], join(" ", parts[2:]))
       else:
         print "usage: write <file> <text...>"
+      continue
+    if cmd == "append":
+      if len(parts) > 2:
+        append_line(parts[1], join(" ", parts[2:]))
+      else:
+        print "usage: append <file> <text...>"
+      continue
+    if cmd == "cp":
+      if len(parts) == 3:
+        cp(parts[1], parts[2])
+      else:
+        print "usage: cp <src> <dst>"
       continue
     if cmd == "edit":
       if len(parts) > 1:

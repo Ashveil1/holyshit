@@ -223,7 +223,7 @@ User code reaches the VFS through the same syscall numbers as Linux (paths are
   `run()` - `run()` would overwrite the old session's continuation/stack and
   the new program could never return on exit
 - `kernel/uush.holy` = a real ring-3 shell (`help echo cat ls mkdir rm write
-  run exit`), talking to the kernel through `scall()`, newly added to the x64
+  append cp run exit`), talking to the kernel through `scall()`, newly added to the x64
   backend (hosted only - in ring 0 a `syscall` would return into ring 3 wrongly)
 - The boot program sees an empty `argv()`: `build_frame` plants argc=0 and
   argv[0]=NULL on top of the stack because the hosted `_start` reads argc

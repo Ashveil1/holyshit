@@ -14,9 +14,21 @@ Supported here:
 - the `shell` app mode of both packaging scripts, and it is the default when
   no app argument is given; the desktop modes (`scratchpad|desktop|
   desktop-disk|desktop-usb`) are unchanged and remain explicitly selectable;
-- commands: `help echo cat ls mkdir rm write edit run sync exit`, served by the
+- commands: `help echo cat ls mkdir rm write append cp edit run sync exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
+- `cp SRC DST` copies one file. It never overwrites: SRC must be a regular
+  file (a missing path or a directory prints `cp: cannot read SRC`), and DST
+  must not exist as a file or a directory (`cp: destination exists DST`,
+  nothing changed, including `cp f f`). A DST whose parent directory is
+  missing prints `cp: cannot write DST` and leaves no partial file. Bytes are
+  copied exactly, so `cp /bin/hi /hi2` yields a program that runs;
+- `append FILE TEXT...` adds TEXT and a newline to the end of FILE, creating
+  it when missing; when FILE is non-empty and does not end in a newline, one
+  is inserted first. A directory or a missing parent prints
+  `append: cannot write FILE` and changes nothing. `write` still replaces the
+  whole file. There is no `>` or `>>` redirection and no pipes: the PS/2 key
+  table has no shift keys, so those characters cannot be typed at this shell;
 - `edit FILE` is a line editor: typed text appends a line; `.list`,
   `.del N`, `.save` and `.quit` (discard) are the commands. It loads an
   existing file's lines, and save rewrites the whole file;
