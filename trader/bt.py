@@ -297,3 +297,57 @@ class Harmonic:
                                 break
             self.act = self.act[-4:]
         return sig
+
+# ---- v6: Elliott wave-3 entry (hard rules) and Gann 1x1 angle support/resistance ----
+class Elliott3:
+    """Frozen finite-state definition. Pivots N=5. After P0,P1,P2 (alternating, confirmed): bullish if P0 low, P1 high, P2 low with
+    P2 > P0 (hard rule: wave 2 never beyond the start) and wave-2 retrace of wave 1 in [382, 786] permille. Signal = first close above P1
+    within `expiry` bars (wave-3 start); stop = P2. Bearish mirrored. Waves 4/5 and counts are NOT used (ambiguous)."""
+    def __init__(self, n=5, r_tenths=20, expiry=60):
+        self.pv = Pivots(n); self.rt = r_tenths; self.exp = expiry; self.act = []; self.seen = set()
+    def on_bar(self, view, i):
+        ch = self.pv.update(view, i); p = self.pv.p
+        _, o, h, l, c = view.at(i); sig = None; keep = []
+        for a in self.act:
+            d, lvl, sl, born = a
+            if i - born > self.exp: continue
+            if d > 0:
+                if l < sl: continue
+                if c > lvl and sig is None: sig = (1, sl, self.rt); continue
+            else:
+                if h > sl: continue
+                if c < lvl and sig is None: sig = (-1, sl, self.rt); continue
+            keep.append(a)
+        self.act = keep
+        if ch and len(p) >= 3:
+            P0, P1, P2 = p[-3:]; key = (P0[0], P1[0], P2[0])
+            if key not in self.seen and P2[0] == i - self.pv.n:
+                self.seen.add(key); w1 = abs(P1[1] - P0[1])
+                if w1 > 0 and P0[2] != P1[2]:
+                    ret = abs(P1[1] - P2[1]) * 1000 // w1
+                    if 382 <= ret <= 786:
+                        if P0[2] < 0 and P2[1] > P0[1]: self.act.append((1, P1[1], P2[1], i))
+                        elif P0[2] > 0 and P2[1] < P0[1]: self.act.append((-1, P1[1], P2[1], i))
+            self.act = self.act[-3:]
+        return sig
+
+class Gann1x1:
+    """Gann 1x1 line: from the last confirmed swing low the support line rises `scale` mills per M5 bar (fixed scale, declared);
+    from the last confirmed swing high the resistance line falls `scale` mills per bar. Signal: bar touches the line from the
+    trend side and closes back on the right side (long at support, short at resistance), line valid for `expiry` bars after the anchor.
+    Stop = line -/+ 0 (floor-widened elsewhere)."""
+    def __init__(self, scale=100, r_tenths=20, expiry=144, n=5):
+        self.pv = Pivots(n); self.sc = scale; self.rt = r_tenths; self.exp = expiry; self.lo = None; self.hi = None
+    def on_bar(self, view, i):
+        self.pv.update(view, i)
+        for q in self.pv.p[-2:]:
+            if q[2] < 0: self.lo = q
+            else: self.hi = q
+        _, o, h, l, c = view.at(i)
+        if self.lo and i - self.lo[0] <= self.exp:
+            line = self.lo[1] + self.sc * (i - self.lo[0])
+            if o > line and l <= line and c > line: return (1, line - 1, self.rt)
+        if self.hi and i - self.hi[0] <= self.exp:
+            line = self.hi[1] - self.sc * (i - self.hi[0])
+            if o < line and h >= line and c < line: return (-1, line + 1, self.rt)
+        return None
