@@ -1,0 +1,27 @@
+{
+ "experiment": "vol-forecast-v20",
+ "label": "AI-authored / not human-validated EXPLORATORY",
+ "claims_kept_separate": [
+  "A forecast accuracy",
+  "B risk-management benefit",
+  "C net trading profitability"
+ ],
+ "exposure": "ETF dev window 1993-2020 only plus FRED VIXCLS to 2020-12-31 (a market close value; vintage not an issue for an index level but unverified, so provisional). Seen regime by earlier tests, so exploratory retrospective. No 2021+ data. No holdout claim.",
+ "data": "/tmp/etf_dev_adjclose.csv (sha256 b9848fd2...), /tmp/VIXCLS.csv, DTB3 /tmp/dtb3_dev.csv for cash and financing.",
+ "target": "y_{i,t} = log sqrt( mean of r^2 over days t+1..t+5 ) for each ETF i, daily returns r (floor 1e-8 on the mean).",
+ "models": {
+  "HAR": "pooled OLS with asset fixed intercepts: y on log sqrt(mean r^2 over 1,5,21 days) (floor 1e-8)",
+  "HARX": "HAR plus log sqrt(mean r^2 of the equal-weight average of the available assets) over 5 and 21 days, plus log(VIX/100) and its 5-day change"
+ },
+ "forecast_variance": "sigma2 = exp(2*pred + resid_var_train) (lognormal bias correction from the training window)",
+ "walk_forward": "expanding window from first valid date, refit each January, 10-day purge, test 2009-2020",
+ "claim_A": "QLIKE of daily 5-day variance forecasts, HARX vs HAR: mean difference (HARX minus HAR) over test days, 21-day block bootstrap one-sided p < 0.05 that the difference is >= 0; also report out-of-sample R^2 of log vol",
+ "claim_B": "per-asset risk-targeted long portfolio (weight_i = 0.10/(sqrt(252)*sigma_i)/N_available, cap 3 per asset, weekly update, one-day lag, cash/financing at DTB3 (+0.5% when gross > 1), costs 2 bps (5 for USO DBC GLD SLV)). Compare HARX-targeted, HAR-targeted, naive 21-day trailing-vol-targeted and unscaled equal weight: B1 HARX-targeted realized 63-day vol tracks 10% with RMSE at least 10% lower than naive-21d targeted; B2 max drawdown of HARX-targeted no worse than unscaled equal weight.",
+ "claim_C": "C1 net Sharpe(HARX-targeted) - net Sharpe(unscaled equal weight) >= 0.10 with 21-day block bootstrap one-sided p < 0.05 on the daily return difference; C2 same at 2x costs still >= 0.",
+ "trials": {
+  "this_experiment": 2,
+  "cumulative_N_before": 124,
+  "cumulative_N_after": 126
+ },
+ "reporting": "All three claims reported separately. A win on A or B is not a tradable edge; only C addresses net profitability, and long-only risk targeting is not an alpha strategy by construction (note: reduced beta/vol can improve Sharpe without being a new edge)."
+}
