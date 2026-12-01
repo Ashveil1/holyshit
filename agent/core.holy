@@ -3075,7 +3075,7 @@ def _re_reply(state, m):
   if rel == "can":
     tail = "can do"
   if len(pos) > 0:
-    out = x + " " + pr[2] + " " + _re_cap(pos)
+    out = "taught: " + x + " " + pr[2] + " " + _re_cap(pos)
   else:
     if len(neg) == 0 and len(both) == 0:
       out = "i was not taught anything " + x + " " + tail

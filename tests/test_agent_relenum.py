@@ -49,27 +49,27 @@ def Q(q, teach=TB):
     return session(teach + [q])[0][len(teach)]
 
 
-check('has: direct, inherited (via first parent), contradiction separate', Q('what does a bird have') == 'a bird has wings and a heart (via an animal); taught both ways: a tail', Q('what does a bird have'))
-check('can: direct positive and taught negative separate; direct positive beats inherited negative (existing _inherit rule)', Q('what can a bird do') == 'a bird can fly and sing; taught not: swim', Q('what can a bird do'))
+check('has: direct, inherited (via first parent), contradiction separate', Q('what does a bird have') == 'taught: a bird has wings and a heart (via an animal); taught both ways: a tail', Q('what does a bird have'))
+check('can: direct positive and taught negative separate; direct positive beats inherited negative (existing _inherit rule)', Q('what can a bird do') == 'taught: a bird can fly and sing; taught not: swim', Q('what can a bird do'))
 check('negative-only: does not claim "not taught anything" (something was taught)', Q('what can an animal do') == 'nothing taught as true for an animal; taught not: sing', Q('what can an animal do'))
 rep, _ = session(['remember a bird has a wing', 'remember a bird does not have a wing', 'what does a bird have'])
 check('contradiction-only: does not claim "not taught anything"', rep[2] == 'nothing taught as true for a bird; taught both ways: a wing', rep)
 rep, _ = session(['remember birds have a wing', 'what do birds have', 'what does birds have'])
-check('verb agreement follows the asked form (what do -> have)', rep[1] == 'birds have a wing' and rep[2] == 'birds has a wing', rep)
+check('verb agreement follows the asked form (what do -> have)', rep[1] == 'taught: birds have a wing' and rep[2] == 'taught: birds has a wing', rep)
 check('known key with nothing: explicit empty reply', Q('what does a rock have') == 'i was not taught anything a rock has' and Q('what can a rock do') == 'i was not taught anything a rock can do')
-check('article variants resolve through the existing identity (bird == a bird)', Q('what does bird have') == 'bird has wings and a heart (via an animal); taught both ways: a tail')
-check('"what do X have" form lists for an exact stored key, verb follows the form', Q('what do bird have') == 'bird have wings and a heart (via an animal); taught both ways: a tail')
+check('article variants resolve through the existing identity (bird == a bird)', Q('what does bird have') == 'taught: bird has wings and a heart (via an animal); taught both ways: a tail')
+check('"what do X have" form lists for an exact stored key, verb follows the form', Q('what do bird have') == 'taught: bird have wings and a heart (via an animal); taught both ways: a tail')
 for u in ['what does a fish have', 'what do birds have', 'what does "a bird" have', 'what does a bird have;', 'what does remember have', 'what can a fish do']:
     check('unsupported/unknown stays unchanged: %r' % u, Q(u) == 'i do not understand', Q(u))
 rep, _ = session(TB + ['does a bird have wings', 'does a bird have a heart', 'does a bird have a tail', 'can a bird fly', 'can a bird sing', 'can a bird swim', 'does a bird have a wing'])
 check('each listed positive is a yes in the existing question, negative/contradiction match', rep[n].startswith('yes') and rep[n + 1].startswith('yes') and rep[n + 2].startswith('i was taught both') and rep[n + 3].startswith('yes') and rep[n + 4].startswith('yes') and rep[n + 5].startswith('no'), rep[n:])
 check('object spelling is not folded: "a wing" is not asked into existence', not rep[n + 6].startswith('yes'), rep[n + 6])
 rep, _ = session(TB + ['forget an animal', 'what does a bird have'])
-check('forget of the parent key drops its inherited items', rep[n + 1] == 'a bird has wings; taught both ways: a tail', rep[n:])
+check('forget of the parent key drops its inherited items', rep[n + 1] == 'taught: a bird has wings; taught both ways: a tail', rep[n:])
 rep, _ = session(['what does a cat have', 'what can a cat do'])
 check('empty store: unsupported reply unchanged', rep == ['i do not understand', 'i do not understand'], rep)
 rep, _ = session(['remember a cat is a feline', 'remember a feline is a cat', 'remember a feline has fur', 'what does a cat have', 'what does a feline have'])
-check('is-a cycle terminates and lists the inherited item', rep[3] == 'a cat has fur (via a feline)' and rep[4] == 'a feline has fur', rep)
+check('is-a cycle terminates and lists the inherited item', rep[3] == 'taught: a cat has fur (via a feline)' and rep[4] == 'taught: a feline has fur', rep)
 chain = ['remember a c%d is a c%d' % (i, i + 1) for i in range(10)] + ['remember a c10 has a root']
 rep, _ = session(chain + ['what does a c0 have', 'does a c0 have a root'])
 k = len(chain)
@@ -83,14 +83,14 @@ check('rule-derived "can" conclusions are not listed (only taught/inherited edge
 AR = ['remember a bird has a wing', 'remember a bird has an egg', 'remember a bird has feathers', 'remember a penguin is a bird', 'remember a penguin does not have a wing']
 rep, _ = session(AR + ['what does a bird have', 'what does a penguin have', 'does a penguin have a wing', 'does a penguin have an egg', 'does a penguin have feathers'])
 check('article variants: nothing omitted (a wing, an egg, bare feathers), child negative beats parent positive, agrees with does-X-have',
-      rep[5] == 'a bird has a wing, an egg and feathers' and rep[6] == 'a penguin has an egg (via a bird) and feathers (via a bird); taught not: a wing' and rep[7].startswith('no') and rep[8].startswith('yes') and rep[9].startswith('yes'), rep[5:])
+      rep[5] == 'taught: a bird has a wing, an egg and feathers' and rep[6] == 'taught: a penguin has an egg (via a bird) and feathers (via a bird); taught not: a wing' and rep[7].startswith('no') and rep[8].startswith('yes') and rep[9].startswith('yes'), rep[5:])
 rep2, _ = session(list(reversed(AR[:3])) + AR[3:] + ['what does a bird have'])
-check('insertion order changes only display order, not membership', sorted(rep2[-1][len('a bird has '):].replace(' and ', ', ').split(', ')) == sorted(['a wing', 'an egg', 'feathers']), rep2[-1])
+check('insertion order changes only display order, not membership', sorted(rep2[-1][len('taught: a bird has '):].replace(' and ', ', ').split(', ')) == sorted(['a wing', 'an egg', 'feathers']), rep2[-1])
 # depth boundary agrees with the existing question (8 hops reach, 9 do not)
 for hops in (8, 9):
     ch = ['remember a d%d is a d%d' % (i, i + 1) for i in range(hops)] + ['remember a d%d has a root' % hops]
     rep, _ = session(ch + ['what does a d0 have', 'does a d0 have a root'])
-    listed = rep[len(ch)].startswith('a d0 has')
+    listed = rep[len(ch)].startswith('taught: a d0 has')
     check('depth %d hops: listing == existing question (listed=%s)' % (hops, listed), listed == rep[len(ch) + 1].startswith('yes'), rep[len(ch):])
 # equal-distance multiple parents: positive via one, negative via the other
 rep, _ = session(['remember a x is a p1', 'remember a x is a p2', 'remember a p1 has a leg', 'remember a p2 does not have a leg', 'what does a x have', 'does a x have a leg'])
@@ -98,9 +98,9 @@ check('equal-distance positive and negative parents agree with the existing answ
 rep, _ = session(['remember you can sing', 'what do you have', 'what does you have'])
 check('empty wording keeps the asked verb (what do you have)', rep[1] == 'i was not taught anything you have' and rep[2] == 'i was not taught anything you has', rep)
 rep, _ = session(['remember a bird has wings', 'forget a bird', 'what does a bird have', 'remember a bird has wings', 'remember a sparrow is a bird', 'forget a sparrow', 'what does a sparrow have', 'what does a bird have'])
-check('forgotten X is unknown again, parent unaffected', rep[2] == 'i do not understand' and rep[6] == 'i do not understand' and rep[7] == 'a bird has wings', rep)
+check('forgotten X is unknown again, parent unaffected', rep[2] == 'i do not understand' and rep[6] == 'i do not understand' and rep[7] == 'taught: a bird has wings', rep)
 rep, _ = session(['remember remember has a verb', 'remember a bird has wings', 'what does remember have', 'what does "forget a bird" have', 'what does forget a bird have', 'what does a bird have?'])
-check('entity merely named remember is listed; quoted/command-shaped subjects are not executed (bird intact)', rep[2] == 'remember has a verb' and rep[3] == 'i do not understand' and rep[4] == 'i do not understand' and rep[5] == 'a bird has wings', rep)
+check('entity merely named remember is listed; quoted/command-shaped subjects are not executed (bird intact)', rep[2] == 'taught: remember has a verb' and rep[3] == 'i do not understand' and rep[4] == 'i do not understand' and rep[5] == 'taught: a bird has wings', rep)
 _, m0 = session(TB)
 _, m1 = session(TB + ['what does a bird have', 'what can a bird do', 'what does a rock have', 'what does a fish have'])
 check('listing writes nothing (memory byte-identical)', m0 == m1)
