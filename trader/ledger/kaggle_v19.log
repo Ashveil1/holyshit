@@ -1,0 +1,103 @@
+[{"stream_name":"stdout","time":11.939174659,"data":"sha b9848fd2e640f495\n"}
+,{"stream_name":"stderr","time":12.130358061,"data":"/kaggle/src/script.py:24: RuntimeWarning: Mean of empty slice\n"}
+,{"stream_name":"stderr","time":12.130395303,"data":"  yd=np.where(yv,y,np.nan); yd=yd-np.nanmean(yd,axis=1,keepdims=True); yd=np.nan_to_num(np.clip(yd,-5,5))\n"}
+,{"stream_name":"stderr","time":28.282307453,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/transformer.py:531: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)\n"}
+,{"stream_name":"stderr","time":28.28234391,"data":"  output = torch._nested_tensor_from_mask(\n"}
+,{"stream_name":"stdout","time":182.771089626,"data":"pre done 170.63736629486084\n"}
+,{"stream_name":"stdout","time":241.557411909,"data":"rand done 229.42372059822083\n"}
+,{"stream_name":"stdout","time":295.412993291,"data":"null_shift 0 -0.27174832383212244\n"}
+,{"stream_name":"stdout","time":349.244935009,"data":"null_shift 1 -0.7261670178558597\n"}
+,{"stream_name":"stdout","time":402.368831409,"data":"null_shift 2 0.11683012553350826\n"}
+,{"stream_name":"stdout","time":455.641967889,"data":"null_shift 3 -0.22820969556594525\n"}
+,{"stream_name":"stdout","time":508.66701496,"data":"null_shift 4 -0.30643671559372865\n"}
+,{"stream_name":"stdout","time":561.88813266,"data":"null_shift 5 -0.3052194415954802\n"}
+,{"stream_name":"stdout","time":614.783599544,"data":"null_shift 6 -0.10794462861735156\n"}
+,{"stream_name":"stdout","time":667.737067133,"data":"null_shift 7 -0.6206275754416467\n"}
+,{"stream_name":"stdout","time":720.716318652,"data":"null_shift 8 -0.5959439596882634\n"}
+,{"stream_name":"stdout","time":773.606374188,"data":"null_shift 9 -0.243354315320588\n"}
+,{"stream_name":"stdout","time":826.29941393,"data":"null_permdates 0 0.21520597332931357\n"}
+,{"stream_name":"stdout","time":878.728021481,"data":"null_permdates 1 0.10591578477906159\n"}
+,{"stream_name":"stdout","time":931.595176981,"data":"null_permdates 2 0.4938252297224175\n"}
+,{"stream_name":"stdout","time":984.743347525,"data":"null_permdates 3 0.3008713435101281\n"}
+,{"stream_name":"stdout","time":1037.854025914,"data":"null_permdates 4 -0.3279159419023148\n"}
+,{"stream_name":"stdout","time":1090.926036292,"data":"null_permdates 5 0.04096300316613\n"}
+,{"stream_name":"stdout","time":1143.74280085,"data":"null_permdates 6 0.08397339741844786\n"}
+,{"stream_name":"stdout","time":1196.62403302,"data":"null_permdates 7 -0.07572990934381374\n"}
+,{"stream_name":"stdout","time":1249.988429949,"data":"null_permdates 8 0.3726762260670887\n"}
+,{"stream_name":"stdout","time":1303.520118615,"data":"null_permdates 9 0.3910147800066841\n"}
+,{"stream_name":"stdout","time":1307.270955508,"data":"{\n"}
+,{"stream_name":"stdout","time":1307.270987902,"data":" \"P_pre\": {\n"}
+,{"stream_name":"stdout","time":1307.270999741,"data":"  \"sharpe\": {\n"}
+,{"stream_name":"stdout","time":1307.271003158,"data":"   \"1x\": -0.14287439516815834,\n"}
+,{"stream_name":"stdout","time":1307.271006418,"data":"   \"2x\": -0.29417286232425305,\n"}
+,{"stream_name":"stdout","time":1307.271009339,"data":"   \"3x\": -0.44540244129353007\n"}
+,{"stream_name":"stdout","time":1307.271012271,"data":"  },\n"}
+,{"stream_name":"stdout","time":1307.271015116,"data":"  \"ann_ret\": -0.011472778505583122,\n"}
+,{"stream_name":"stdout","time":1307.271018189,"data":"  \"vol\": 0.08029975204500464,\n"}
+,{"stream_name":"stdout","time":1307.271033521,"data":"  \"boot_p\": 0.73425,\n"}
+,{"stream_name":"stdout","time":1307.271036113,"data":"  \"years\": {\n"}
+,{"stream_name":"stdout","time":1307.271038486,"data":"   \"2009\": -0.10562683339097378,\n"}
+,{"stream_name":"stdout","time":1307.271040985,"data":"   \"2010\": -0.0632649320461165,\n"}
+,{"stream_name":"stdout","time":1307.271043346,"data":"   \"2011\": -0.024446728131452322,\n"}
+,{"stream_name":"stdout","time":1307.271045711,"data":"   \"2012\": -0.05237319169838717,\n"}
+,{"stream_name":"stdout","time":1307.271048058,"data":"   \"2013\": -0.11743547299909007,\n"}
+,{"stream_name":"stdout","time":1307.271050473,"data":"   \"2014\": 0.11372760133464266,\n"}
+,{"stream_name":"stdout","time":1307.271052787,"data":"   \"2015\": 0.10203886134084827,\n"}
+,{"stream_name":"stdout","time":1307.271055114,"data":"   \"2016\": -0.025874820914680075,\n"}
+,{"stream_name":"stdout","time":1307.271057482,"data":"   \"2017\": -0.016452810840945187,\n"}
+,{"stream_name":"stdout","time":1307.271059896,"data":"   \"2018\": 0.022791579304878073,\n"}
+,{"stream_name":"stdout","time":1307.271062255,"data":"   \"2019\": 0.035590651009290486,\n"}
+,{"stream_name":"stdout","time":1307.271064679,"data":"   \"2020\": -0.01527831528096324\n"}
+,{"stream_name":"stdout","time":1307.271066994,"data":"  },\n"}
+,{"stream_name":"stdout","time":1307.271069261,"data":"  \"mean_ic\": 0.014442308906691043\n"}
+,{"stream_name":"stdout","time":1307.271071586,"data":" },\n"}
+,{"stream_name":"stdout","time":1307.271073879,"data":" \"P_rand\": {\n"}
+,{"stream_name":"stdout","time":1307.27107621,"data":"  \"sharpe\": {\n"}
+,{"stream_name":"stdout","time":1307.271078576,"data":"   \"1x\": 0.2726073696547089,\n"}
+,{"stream_name":"stdout","time":1307.271080883,"data":"   \"2x\": 0.11769274498720804\n"}
+,{"stream_name":"stdout","time":1307.271083276,"data":"  },\n"}
+,{"stream_name":"stdout","time":1307.271085496,"data":"  \"boot_p\": 0.11475\n"}
+,{"stream_name":"stdout","time":1307.271087815,"data":" },\n"}
+,{"stream_name":"stdout","time":1307.271090051,"data":" \"null_shift\": [\n"}
+,{"stream_name":"stdout","time":1307.271092388,"data":"  -0.27174832383212244,\n"}
+,{"stream_name":"stdout","time":1307.271094663,"data":"  -0.7261670178558597,\n"}
+,{"stream_name":"stdout","time":1307.271096931,"data":"  0.11683012553350826,\n"}
+,{"stream_name":"stdout","time":1307.271099184,"data":"  -0.22820969556594525,\n"}
+,{"stream_name":"stdout","time":1307.27110143,"data":"  -0.30643671559372865,\n"}
+,{"stream_name":"stdout","time":1307.271103801,"data":"  -0.3052194415954802,\n"}
+,{"stream_name":"stdout","time":1307.271106066,"data":"  -0.10794462861735156,\n"}
+,{"stream_name":"stdout","time":1307.271108321,"data":"  -0.6206275754416467,\n"}
+,{"stream_name":"stdout","time":1307.271110565,"data":"  -0.5959439596882634,\n"}
+,{"stream_name":"stdout","time":1307.271112807,"data":"  -0.243354315320588\n"}
+,{"stream_name":"stdout","time":1307.271115053,"data":" ],\n"}
+,{"stream_name":"stdout","time":1307.271117276,"data":" \"null_permdates\": [\n"}
+,{"stream_name":"stdout","time":1307.271119613,"data":"  0.21520597332931357,\n"}
+,{"stream_name":"stdout","time":1307.271122425,"data":"  0.10591578477906159,\n"}
+,{"stream_name":"stdout","time":1307.271124663,"data":"  0.4938252297224175,\n"}
+,{"stream_name":"stdout","time":1307.271126909,"data":"  0.3008713435101281,\n"}
+,{"stream_name":"stdout","time":1307.271129166,"data":"  -0.3279159419023148,\n"}
+,{"stream_name":"stdout","time":1307.27113142,"data":"  0.04096300316613,\n"}
+,{"stream_name":"stdout","time":1307.27113368,"data":"  0.08397339741844786,\n"}
+,{"stream_name":"stdout","time":1307.271138884,"data":"  -0.07572990934381374,\n"}
+,{"stream_name":"stdout","time":1307.271141321,"data":"  0.3726762260670887,\n"}
+,{"stream_name":"stdout","time":1307.271143581,"data":"  0.3910147800066841\n"}
+,{"stream_name":"stdout","time":1307.271145844,"data":" ],\n"}
+,{"stream_name":"stdout","time":1307.271148077,"data":" \"null_max\": 0.4938252297224175,\n"}
+,{"stream_name":"stdout","time":1307.27115043,"data":" \"gates\": {\n"}
+,{"stream_name":"stdout","time":1307.271152711,"data":"  \"G1\": false,\n"}
+,{"stream_name":"stdout","time":1307.27115501,"data":"  \"G2\": false,\n"}
+,{"stream_name":"stdout","time":1307.271157293,"data":"  \"G3\": false,\n"}
+,{"stream_name":"stdout","time":1307.271159564,"data":"  \"G4\": false,\n"}
+,{"stream_name":"stdout","time":1307.271161829,"data":"  \"G5\": false,\n"}
+,{"stream_name":"stdout","time":1307.271164081,"data":"  \"G6\": false\n"}
+,{"stream_name":"stdout","time":1307.271166351,"data":" },\n"}
+,{"stream_name":"stdout","time":1307.271168548,"data":" \"pass\": false,\n"}
+,{"stream_name":"stdout","time":1307.271170909,"data":" \"device\": \"cuda\"\n"}
+,{"stream_name":"stdout","time":1307.271173305,"data":"}\n"}
+,{"stream_name":"stderr","time":1313.540941806,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1313.540965674,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1313.846865265,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1313.84689289,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1314.74646625,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1315.815879472,"data":"[NbConvertApp] Writing 341407 bytes to __results__.html\n"}
+]
