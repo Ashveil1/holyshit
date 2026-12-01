@@ -1,0 +1,6 @@
+# Corrected-gold relabel (AI-authored / not human-validated). These sentences exist in the frozen reader_eval.txt and the pinned
+# mechanics-heldout-v1.txt with gold "unmatched" (old policy: unspaced Thai is never extracted). Since L1.1 the reader extracts
+# free-boundary unspaced Thai, and the extraction below is the semantically correct triple. Those two files are NOT edited;
+# the card reports BOTH numbers. Not a held-out set (the sentences are already public in the frozen files).
+th | ข้าวเป็นอาหารหลักของคนไทย | extract | ข้าว | is-a | อาหารหลักของคนไทย | pos | thai-is-a
+th | ช้างเป็นสัตว์ประจำชาติของไทย | extract | ช้าง | is-a | สัตว์ประจำชาติของไทย | pos | thai-is-a

@@ -216,6 +216,20 @@
    }
   }
  },
+ "corrected_gold_view": {
+  "in_sample": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_extraction_fixtures": 0
+  },
+  "heldout-v1": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_extraction_fixtures": 0
+  }
+ },
  "knowledge": {
   "v1 / dev": {
    "answer_correct": 6,

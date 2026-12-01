@@ -4,6 +4,7 @@
   "tests/l0/knowledge-qa-v1.json": "f56ae6a9888f2f053dfaf742d7b6480a5e0851f6225139b0dc29d155fe24aeea",
   "tests/l0/knowledge-qa-v2.json": "110ef29c613fdd371797297c8774a0afecee313ae439cc3d8eb30e8019d39987",
   "tests/l0/knowledge-qa-v3.json": "5861e884dc7c6a72b37f981ee9d5c91d17b6eb77d583b24fbb097658034b2f30",
+  "tests/l0/mechanics-corrected-gold-v1.txt": "3f0602d15b6ee3fbf1214a9f10fa95ee33d54394f4cdba0aaa8e64173916a3e5",
   "tests/l0/mechanics-heldout-v1.txt": "e2d7530c8cf81d605d3ddfaf64865711226965710766d4fd49f2db8d70b4ffc8",
   "tests/l0/mechanics-heldout-v2.txt": "8664f7bb3e6c984536331a0c9ab765afee38dca73fa5da1f704e2ad49ecd54cb",
   "tests/l0/mechanics-heldout-v3.txt": "be48f2ecaae44e6ceaba76f9917aac629f125edb17c0904761f595dfa6c8f22d",
