@@ -17,3 +17,4 @@
 {"exp": "v15 broad crypto S2 dev", "N": 116, "result": "C2,C3,C4 fail; holdout sealed", "sharpe1x": 0.57, "long_only": 0.71}
 {"exp": "v16 XS_CARRY", "N": 117, "result": "fail C1,C2,C3,C6", "sharpe1x": 0.47}
 {"exp": "v16 XS_MOM", "N": 118, "result": "fail C2,C3,C6", "sharpe1x": 0.64}
+{"exp": "v17a funding carry", "N": 119, "result": "dev 6/6; holdout not confirmed", "dev_sharpe": 7.93, "hold_sharpe": 0.83}

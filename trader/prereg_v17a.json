@@ -1,0 +1,26 @@
+{
+ "experiment": "funding-basis-carry-v17a",
+ "label": "AI-authored / not human-validated",
+ "source_of_idea": "Claude consult 2026-11-30 (cl_v17.txt, non-authoritative): ranked best odds, about 20% to pass a full protocol, likely near T-bill level after margin drag.",
+ "data": "Binance public: futures/um monthly fundingRate and 1d klines, spot 1d klines, BTCUSDT and ETHUSDT; FRED DTB3. Dev 2020-01-01..2022-12-31 (already downloaded). Holdout 2023-01-01..2026-10-31 NOT downloaded before commit, opened once only if all dev gates pass.",
+ "signal": "Each day t using data to t-1: F = mean of the last 21 funding prints x3 x365 (annualized). ON if F > DTB3 + 3% else OFF. ON: long spot and short perp for the day, equal notional 1 per asset, BTC and ETH equal weight. OFF: cash earning DTB3. One-day execution lag.",
+ "returns": "ON day return on notional = funding settled that day (short perp receives funding if positive, pays if negative) + spot return - perp return. Capital is 1.25x notional (margin), so ON return on capital = that/1.25. OFF return on capital = DTB3/365. Excess return = return - DTB3/365. Sharpe is on excess return, annualized x sqrt(365).",
+ "costs": "15 bps of notional per toggle per asset (spot 10 bps plus perp 5 bps), applied on each ON/OFF change. Stress 1x/2x/3x.",
+ "trials": {
+  "this_experiment": 1,
+  "cumulative_N_before": 118,
+  "cumulative_N_after": 119,
+  "note": "single configuration; no threshold grid. Later ideas from the same consult (short-vol term gate, taker-flow divergence) get their own preregs and trial counts."
+ },
+ "gates_dev_all_required": {
+  "C1": "net excess Sharpe 1x >= 0.50",
+  "C2": "one-sided 21-day block bootstrap p < 0.05 (4000 reps) that mean excess <= 0",
+  "C3": "net excess Sharpe 1x above the 97.5th percentile of 200 circular shifts of the ON/OFF vector",
+  "C4": "net excess Sharpe >= 0 at 2x costs",
+  "C5": "positive excess return in at least 2 of 3 calendar years",
+  "C6": "max drawdown of the excess-return equity curve no worse than -10%"
+ },
+ "holdout_gate": "if dev passes: frozen rule on 2023-01..2026-10, require net excess Sharpe > 0 with bootstrap p < 0.05 and positive excess return",
+ "caveats": "ignores exchange/ADL/counterparty risk, Binance account access and margin mechanics; dev years 2020-21 had ~0 T-bill rates, which flatters excess return; funding is price-independent only approximately.",
+ "power_note": "3 dev years; SE of Sharpe about 0.6"
+}
