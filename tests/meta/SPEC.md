@@ -35,3 +35,6 @@ Allowed explanations: case folding; kept articles; stripped terminator or partic
 
 ## Reporting and claims
 Counts only (denominators differ per operator: P 28, Z 13, M 13, T 41, N per site rule). No rates and no precision/recall (there are no gold triples). Claims allowed: observed behavior of the master binary on these 41 seeds, these operators and these 200 fuzz strings. Not claimed: correctness, false-extraction rate, robustness, Thai coverage beyond simple copular and locative sentences. The audit closes when all tiers and diagnostics have run and every flag is adjudicated; no stop rule depends on the number of findings. Set B is a new spec version if written; it is not part of this spec.
+
+## Amendment v2.1 (after the first run, disclosed)
+The first run (runner sha f5c6b2b2...) executed all tiers; Tier 0, W, M, R, T, P, Z results are final from that run. The en N operator in v2 had an implementation bug (it produced ill-formed sentences such as "A wa zorkblat." and treated "is in" as "is"); I saw those outputs. v2.1 replaces only the en site rule with ordered rules (is/are in; do not have/have/has; is/are (not)). Th N is unchanged. The rerun is the whole runner; unchanged operators must give identical results, which is checked. Both result files are kept. The first-run en N results are void and are not reported as findings.

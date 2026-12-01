@@ -70,11 +70,15 @@ def ops(seed):
         if m and 'ไม่ใช่' not in t:
             k = m[-1].end(); o['N_nonce'] = ('T2', t[:k] + 'กรกรก')
     else:
-        m = re.search(r'(\b(?:is|are) (?:not )?(?:a |an )?|\b(?:is|are) in |\b(?:do not have|have|has) (?:an |a )?)', t)
+        # v2.1: ordered site rules, first match wins; article before the nonce forced to 'a'
+        m = None
+        for pat in (r'\b(?:is|are) in ', r'\b(?:do not have|have|has) (?:an |a )?', r'\b(?:is|are) (?:not )?(?:an |a )?'):
+            m = re.search(pat, t)
+            if m: break
         if m:
-            art = re.search(r'(a |an )$', m.group(1))
             pre = t[:m.end()]
-            if art: pre = pre[:art.start()] + 'a '
+            pre = re.sub(r'\b(an|a) $', 'a ', pre) if re.search(r'\b(an|a) $', pre) and not pre.endswith(' in ') else pre
+            if re.search(r'(has|have) $', pre) is None and not pre.endswith(' in ') and not re.search(r'\ba $', pre): pass
             o['N_nonce'] = ('T2', pre + 'zorkblat' + ('.' if t.endswith('.') else ''))
     return o
 
