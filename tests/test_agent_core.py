@@ -395,6 +395,47 @@ def thai_line(s):
     return not any(('a' <= c <= 'z') or ('A' <= c <= 'Z') for c in s)
 
 
+
+LEXTH = json.loads((ROOT / 'agent' / 'lexth-carriers-v1.json').read_text(encoding='utf-8'))['carriers']
+THAI_ORIENT = ('เหนือ', 'ใต้', 'ข้าง', 'บน', 'ล่าง', 'ริม', 'ใกล้', 'ไกล', 'หน้า', 'หลัง')
+THAI_MIDWORD = ('ะ', 'ั', 'า', 'ำ', 'ิ', 'ี', 'ึ', 'ื', 'ุ', 'ู', '็', '่', '้', '๊', '๋', '์', 'ๆ')
+
+
+THAI_AUX = ('เคย', 'จะ', 'ยัง', 'ก็', 'คง', 'อาจ', 'น่าจะ', 'ควร', 'ต้อง', 'กำลัง',
+            'ย่อม', 'มัก', 'เพิ่ง', 'ล้วน', 'จึง', 'ได้')
+
+
+def rel_free(s, k, r):
+    """True unless a lexicon word containing r occurs over this r occurrence."""
+    for w in LEXTH[r]:
+        for o in [i for i in range(len(w)) if w.startswith(r, i)]:
+            st = k - o
+            if st >= 0 and s[st:st + len(w)] == w:
+                return False
+    return True
+
+
+def thai_unspaced(sent):
+    if ' ' in sent or not thai_line(sent):
+        return None
+    for r, pred, pol, pid in (('ไม่เป็น', 'is-a', 'neg', 'thai-not-is-a'),
+                              ('เป็น', 'is-a', 'pos', 'thai-is-a'),
+                              ('อยู่', 'is-in', 'pos', 'thai-is-in'),
+                              ('คือ', 'means', 'pos', 'thai-means')):
+        for k in [i for i in range(1, len(sent)) if sent.startswith(r, i)]:
+            obj = sent[k + len(r):]
+            if not obj or not rel_free(sent, k, r):
+                continue
+            if obj.startswith(THAI_MIDWORD):
+                continue
+            if any(len(sent[:k]) > len(a) and sent[:k].endswith(a) for a in THAI_AUX):
+                continue
+            if r == 'อยู่' and obj.startswith(THAI_ORIENT):
+                continue
+            return [sent[:k], pred, obj, pol, pid]
+    return None
+
+
 def join_th(values):
     if len(values) == 1:
         return values[0]
@@ -1254,6 +1295,9 @@ class Oracle:
             k = sent.find(marker)
             if k > 0 and k + len(marker) < len(sent):
                 return [sent[:k], pred, sent[k + len(marker):], pol, pid]
+        tu = thai_unspaced(sent)
+        if tu is not None:
+            return tu
         # objects keep their leading article, matching taught relations
         # A17: plural forms registered with distinct pattern ids,
         # negatives before positives. The trailing constant is the
@@ -4136,6 +4180,18 @@ R8_SCENARIOS = [
      'จำไว้ว่ากล่องเก็บของลาย “ดอกฝ้าย” คือกล่องหมายเลข “ฟ้าหนึ่ง”',
      'มันคือกล่องหมายเลขอะไร', 'มันมีรสอะไร'],
 ]
+L11_SCENARIOS = [
+    # unspaced Thai reader: free relation tokens extract
+    ['read ผีเสื้อเป็นแมลง', 'read กระรอกไม่เป็นปลา', 'read เกาะสมุยอยู่ประเทศไทย',
+     'read ปราสาทคือบ้านหลังใหญ่ของกษัตริย์', 'readings'],
+    # relation word inside a lexicon word is not a token: no reading
+    ['read ความเป็นจริงของเรื่องนี้ซับซ้อน', 'read เขาตั้งอยู่ในเมืองเก่า',
+     'read ฝนตกไม่เป็นไรหรอก', 'read กล่าวคือแผนนี้ใช้ได้', 'readings'],
+    # orientation prepositions after อยู่ are not containment; mid-word starts skip
+    ['read นกบินอยู่เหนือทะเล', 'read ลูกบอลอยู่ใต้โต๊ะ', 'read ปลาโลมาเป็นๆ', 'read ภูเขาเคยเป็นทะเล', 'read แมวจะเป็นสัตว์เลี้ยง', 'readings'],
+    # two sentences, spaced forms unchanged
+    ['read กวางเป็นสัตว์กินพืช. ม้าลายเป็นสัตว์ลายขาวดำ', 'read ลิง เป็น สัตว์', 'readings'],
+]
 W2_SCENARIOS = [
     # promote opens a generation; rollback restores the empty store
     ['read s1: a crow is a bird', 'approve cl-1', 'what is a crow',
@@ -4182,7 +4238,7 @@ for _sc in (A13_SCENARIOS + A14_SCENARIOS + A141_SCENARIOS +
             A15_SCENARIOS + A16_SCENARIOS + A17_SCENARIOS +
             A18_SCENARIOS + A19_SCENARIOS + A19LIN_SCENARIOS +
             R1A_SCENARIOS + W1_SCENARIOS + R3A_SCENARIOS +
-            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS + R7_SCENARIOS + R8_SCENARIOS):
+            R3B_SCENARIOS + R4_SCENARIOS + R5_SCENARIOS + W2_SCENARIOS + R6_SCENARIOS + R7_SCENARIOS + R8_SCENARIOS + L11_SCENARIOS):
     _o = Oracle()
     _lines = list(_sc)
     sessions.append((_lines, [_o.respond(l) for l in _lines], _o))

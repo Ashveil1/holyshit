@@ -6,6 +6,7 @@
   "tests/l0/knowledge-qa-v3.json": "5861e884dc7c6a72b37f981ee9d5c91d17b6eb77d583b24fbb097658034b2f30",
   "tests/l0/mechanics-heldout-v1.txt": "e2d7530c8cf81d605d3ddfaf64865711226965710766d4fd49f2db8d70b4ffc8",
   "tests/l0/mechanics-heldout-v2.txt": "8664f7bb3e6c984536331a0c9ab765afee38dca73fa5da1f704e2ad49ecd54cb",
+  "tests/l0/mechanics-heldout-v3.txt": "be48f2ecaae44e6ceaba76f9917aac629f125edb17c0904761f595dfa6c8f22d",
   "tests/reader_eval.txt": "f462f7dc0ffbaa1e71db6a9ed6c9ab8824d9fadb1a7188e1554e23c8c437bd6e",
   "tests/selfeval/thai-core-ai-v1/thai-core-ai-v1.annotations.json": "cd04b32dec5464f10c71270f49b346d2d7b495e35a0e7c46e3c5d057e62400ae",
   "tests/selfeval/thai-core-ai-v1/thai-core-ai-v1.corpus.json": "923dfd3d1ea48a80aacacd38ec24bb1da8c26879cddb95104a0338ff9e6606e2"

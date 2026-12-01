@@ -1,15 +1,15 @@
 {
  "label": "AI-authored / not human-validated",
- "binary_id": "b4df3b393a14ace5",
+ "binary_id": "fcf3214664f1a3b7",
  "mechanics": {
   "in_sample": {
    "tp": 52,
-   "produced": 52,
+   "produced": 53,
    "expected": 52,
-   "precision": 1.0,
+   "precision": 0.981,
    "recall": 1.0,
-   "f1": 1.0,
-   "false_extraction_fixtures": 0,
+   "f1": 0.99,
+   "false_extraction_fixtures": 1,
    "by_lang": {
     "en": {
      "tp": 39,
@@ -21,23 +21,23 @@
     },
     "th": {
      "tp": 13,
-     "produced": 13,
+     "produced": 14,
      "expected": 13,
-     "precision": 1.0,
+     "precision": 0.929,
      "recall": 1.0,
-     "f1": 1.0
+     "f1": 0.963
     }
    },
    "misses": []
   },
   "heldout-v1": {
    "tp": 28,
-   "produced": 28,
+   "produced": 29,
    "expected": 28,
-   "precision": 1.0,
+   "precision": 0.966,
    "recall": 1.0,
-   "f1": 1.0,
-   "false_extraction_fixtures": 0,
+   "f1": 0.982,
+   "false_extraction_fixtures": 1,
    "by_lang": {
     "en": {
      "tp": 21,
@@ -49,22 +49,22 @@
     },
     "th": {
      "tp": 7,
-     "produced": 7,
+     "produced": 8,
      "expected": 7,
-     "precision": 1.0,
+     "precision": 0.875,
      "recall": 1.0,
-     "f1": 1.0
+     "f1": 0.933
     }
    },
    "misses": []
   },
   "heldout-v2 (harder)": {
-   "tp": 14,
-   "produced": 15,
+   "tp": 19,
+   "produced": 20,
    "expected": 21,
-   "precision": 0.933,
-   "recall": 0.667,
-   "f1": 0.778,
+   "precision": 0.95,
+   "recall": 0.905,
+   "f1": 0.927,
    "false_extraction_fixtures": 1,
    "by_lang": {
     "en": {
@@ -76,26 +76,15 @@
      "f1": 0.963
     },
     "th": {
-     "tp": 1,
-     "produced": 1,
+     "tp": 6,
+     "produced": 6,
      "expected": 8,
      "precision": 1.0,
-     "recall": 0.125,
-     "f1": 0.222
+     "recall": 0.75,
+     "f1": 0.857
     }
    },
    "misses": [
-    [
-     "โลมาปากขวดเป็นสัตว์เลี้ยงลูกด้วยนม",
-     [
-      [
-       "โลมาปากขวด",
-       "is-a",
-       "สัตว์เลี้ยงลูกด้วยนม",
-       "pos"
-      ]
-     ]
-    ],
     [
      "ลำไยเป็นผลไม้",
      [
@@ -108,47 +97,8 @@
      ]
     ],
     [
-     "แมงมุมไม่เป็นแมลง",
-     [
-      [
-       "แมงมุม",
-       "is-a",
-       "แมลง",
-       "neg"
-      ]
-     ]
-    ],
-    [
-     "หัวหินอยู่ประเทศไทย",
-     [
-      [
-       "หัวหิน",
-       "is-in",
-       "ประเทศไทย",
-       "pos"
-      ]
-     ]
-    ],
-    [
-     "โรงเรียนคือสถานที่เรียนหนังสือ",
-     [
-      [
-       "โรงเรียน",
-       "means",
-       "สถานที่เรียนหนังสือ",
-       "pos"
-      ]
-     ]
-    ],
-    [
      "ค้างคาวเป็นสัตว์เลี้ยงลูกด้วยนม. ลำไยเป็นผลไม้",
      [
-      [
-       "ค้างคาว",
-       "is-a",
-       "สัตว์เลี้ยงลูกด้วยนม",
-       "pos"
-      ],
       [
        "ลำไย",
        "is-a",
@@ -158,10 +108,30 @@
      ]
     ]
    ]
+  },
+  "v3 (post-L1.1 spec set)": {
+   "tp": 6,
+   "produced": 6,
+   "expected": 6,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_extraction_fixtures": 0,
+   "by_lang": {
+    "th": {
+     "tp": 6,
+     "produced": 6,
+     "expected": 6,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "misses": []
   }
  },
  "understanding": {
-  "examinee_build": "r8",
+  "examinee_build": "l11",
   "corpus_sha256": "923dfd3d1ea48a80aacacd38ec24bb1da8c26879cddb95104a0338ff9e6606e2",
   "overall": {
    "turns": 90,
@@ -668,7 +638,7 @@
   "leakage": {
    "verbatim_hits": [],
    "entity_hits": [],
-   "checked_texts": 163,
+   "checked_texts": 174,
    "sources": [
     "agent/claimview.holy",
     "agent/core.holy",

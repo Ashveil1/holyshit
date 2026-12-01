@@ -123,3 +123,8 @@ assert names.count("test_trader.py") == 1
 assert "test_trader.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_trader.py"))
 print("1/1 run_all registers trader v1 self-tests exactly once on quick and full paths")
+
+assert names.count("test_lexth.py") == 1
+assert "test_lexth.py" in quick_selected
+assert os.path.isfile(os.path.join(HERE, "test_lexth.py"))
+print("1/1 run_all registers lexth lexicon boundary exactly once on quick and full paths")
