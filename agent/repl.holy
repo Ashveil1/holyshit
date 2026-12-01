@@ -30,6 +30,12 @@ tfv = env("HS_AGENT_TEST_FETCH")
 state["test_fetch"] = tfv != null and tfv == "1"
 wpath = "wiki-memory.json"
 wiki = agent.wikiqa.load(wpath)
+# PRON2 EXPERIMENTAL: opt-in only through HS_AGENT_PRON2=1 in the
+# environment. The key is ABSENT otherwise (never set to false) and is
+# never saved; no command sets it.
+p2v = env("HS_AGENT_PRON2")
+if p2v != null and p2v == "1":
+  state["pron2"] = true
 print "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave"
 ppath = "agent-patterns.json"
 apath = "agent-attestations.json"

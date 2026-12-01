@@ -3721,6 +3721,60 @@ def _pron_subject(m, qmark):
     if k > 0 and k + d < len(q):
       return q[:k]
   return null
+# PRON2 EXPERIMENTAL (opt-in, test harness only, default absent): a
+# stateful Thai pronoun clarification. Active only when state has the key
+# "pron2" (set by the repl from HS_AGENT_PRON2=1; never persisted, never
+# set by any command). Ask: the visible candidates are the live topic
+# plus up to two live keys from the session referent set (state["recent"])
+# newest first; the ORIGINAL question is stored as prefix/suffix so the
+# chosen key replaces the pronoun. The pending lives exactly one turn:
+# the next line either names exactly one live candidate (the original
+# question is then answered through respond, so topic/log behaviour is
+# the ordinary one) or drops it and is processed as the base would.
+# No facts are written by asking or by the fragment.
+def _pron2_ask(state, m, subj, qmark, t):
+  cands = [t]
+  i = len(state["recent"]) - 1
+  while i >= 0:
+    k = state["recent"][i]
+    if k != t and _has(state, k) and len(cands) < 3:
+      append(cands, k)
+    i = i - 1
+  pre = ""
+  suf = m[len(subj):]
+  fp = "เกี่ยวกับ "
+  if find(m, fp) == 0 and m[len(fp):] == subj:
+    pre = fp
+    suf = ""
+  state["pending"] = {"kind": "pron2", "cands": cands, "pre": pre, "suf": suf, "qm": qmark}
+  joined = cands[0]
+  j = 1
+  while j < len(cands):
+    joined = joined + " หรือ " + cands[j]
+    j = j + 1
+  return "หมายถึง " + joined + _particle(state) + "? พิมพ์ชื่อที่หมายถึง"
+def _pron2_take(state, m):
+  p = state["pending"]
+  if p["kind"] != "pron2":
+    return null
+  state["pending"] = null
+  t = m
+  while len(t) > 0 and t[:1] == " ":
+    t = t[1:]
+  while len(t) > 0 and t[len(t) - 1:] == " ":
+    t = t[:len(t) - 1]
+  hit = null
+  n = 0
+  for c in p["cands"]:
+    if c == t:
+      hit = c
+      n = n + 1
+  if n != 1 or not _has(state, hit):
+    return null
+  q = p["pre"] + hit + p["suf"]
+  if p["qm"]:
+    q = q + "?"
+  return respond(state, q)
 def _pron_clarify(state, m, qmark):
   subj = _pron_subject(m, qmark)
   if subj == null:
@@ -3730,6 +3784,8 @@ def _pron_clarify(state, m, qmark):
   if _resolve(state, subj) != null:
     return null
   t = state["topic"]
+  if "pron2" in state and t != null and _has(state, t):
+    return _pron2_ask(state, m, subj, qmark, t)
   if t != null and _has(state, t):
     return "did you mean " + t + "? clarify by saying the name"
   return "clarify: which thing do you mean by " + subj + "? say its name"
@@ -4026,6 +4082,10 @@ def respond(state, line):
       text = text[:len(text) - 1]
   text = _strip_particle(text)
   m = lower_ascii(text)
+  if "pron2" in state and state["pending"] != null and "kind" in state["pending"]:
+    p2 = _pron2_take(state, m)
+    if p2 != null:
+      return p2
   state["lang"] = "en"
   if _thai_line(text):
     state["lang"] = "th"

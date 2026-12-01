@@ -488,6 +488,7 @@ class Oracle:
         self.topic = None
         self.recent = []
         self.pending = None  # {'cands': [...], 'keys': [...]}
+        self.pron2 = False   # PRON2 EXPERIMENTAL opt-in; absent/False by default
         self.rels = []       # [subject, predicate, object]
         self.cooc = {}       # word -> {context word -> count}
         self.relset = {}     # subject -> predicate -> {object: True}
@@ -2435,6 +2436,10 @@ class Oracle:
             text = text[:-1]
         text = strip_particle(text)
         m = lower_ascii(text)
+        if self.pron2 and self.pending is not None and 'kind' in self.pending:
+            p2 = self._pron2_take(m)
+            if p2 is not None:
+                return p2
         self.lang = 'th' if thai_line(text) else 'en'
         if self.lang == 'th':
             tp = None
@@ -3013,9 +3018,39 @@ class Oracle:
         if self._resolve(subj) is not None:
             return None
         t = self.topic
+        if self.pron2 and t is not None and t in self.facts:
+            return self._pron2_ask(m, subj, qmark, t)
         if t is not None and t in self.facts:
             return 'did you mean ' + t + '? clarify by saying the name'
         return 'clarify: which thing do you mean by ' + subj + '? say its name'
+
+    def _pron2_ask(self, m, subj, qmark, t):
+        cands = [t]
+        for k in reversed(self.recent):
+            if k != t and k in self.facts and len(cands) < 3:
+                cands.append(k)
+        pre = ''
+        suf = m[len(subj):]
+        fp = 'เกี่ยวกับ '
+        if m.startswith(fp) and m[len(fp):] == subj:
+            pre = fp
+            suf = ''
+        self.pending = {'kind': 'pron2', 'cands': cands, 'pre': pre, 'suf': suf, 'qm': qmark}
+        return 'หมายถึง ' + ' หรือ '.join(cands) + self._particle() + '? พิมพ์ชื่อที่หมายถึง'
+
+    def _pron2_take(self, m):
+        p = self.pending
+        if p['kind'] != 'pron2':
+            return None
+        self.pending = None
+        t = m.strip(' ')
+        hits = [c for c in p['cands'] if c == t]
+        if len(hits) != 1 or hits[0] not in self.facts:
+            return None
+        q = p['pre'] + hits[0] + p['suf']
+        if p['qm']:
+            q += '?'
+        return self.respond(q)
 
     def _correct_thai(self, rest, mrest):
         for word in ('อยู่', 'คือ', 'เป็น', 'มี'):
