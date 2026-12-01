@@ -1,0 +1,31 @@
+{
+ "experiment": "tail-risk-forecast-v21",
+ "label": "AI-authored / not human-validated EXPLORATORY",
+ "design_review": "Claude design review 2026-11-30/12-01 (non-authoritative) fixed the metric mapping: primary comparator is B2 (vol + VIX), log-loss difference, block bootstrap of the difference, fixed-sequence testing, portfolio half descriptive only.",
+ "exposure": "US market 1990-2020 only. The market, VIX and the 1993-2020 ETF period were all seen by v13-v20 dev tests; 2021+ is spent and not used. Every p-value is descriptive, not confirmatory.",
+ "data": "Ken French daily Mkt-RF and RF (value-weighted US market, total return = Mkt-RF+RF), FRED VIXCLS, FRED BAA10Y (publication timing unverified: lagged one extra day and used only as a 20-day change; provisional). Dev window 1990-01-02..2020-12-31. OOS test 1995-01-03..2020-12-31.",
+ "timing": "All features are computed at close t, then lagged one further day (VIX and BAA10Y values are assumed not tradable at the 4pm close). The forecast target covers days t+2..t+6 (first tradable return after execution one day after the feature close). Refit each January using only rows with t+6 <= refit date (purge 6 trading days). Standardisation uses the training window only.",
+ "target": "y_t = 1 if the cumulative market return over days t+2..t+6 is below -3%, else 0.",
+ "features": {
+  "B1": "log trailing realized vol 5d and 21d (market daily returns)",
+  "B2": "B1 + log VIX level + 5-day change in log VIX",
+  "M": "B2 + drawdown depth from the trailing 252-day high + 20-day change in BAA10Y (both with the extra lag)"
+ },
+ "models": "same class for all: L2 logistic regression (C=1.0, sklearn), plus B0 constant base rate from the training window.",
+ "primary_claim": "M improves out-of-sample log loss over B2: d_t = logloss(B2) - logloss(M), mean over OOS days. One-sided circular block bootstrap (block 21 days, 4000 reps, p that mean d <= 0). Minimum effect of interest: mean d >= 0.0005 nats per day. Report sensitivity at blocks 10 and 60, Brier skill and AUC (secondary), and leave-one-episode-out dropping 2008-09..2009-06 and 2020-02..2020-06.",
+ "no_evidence_definition": "primary p >= 0.05 or mean d < 0.0005, or the result flips when either episode is dropped.",
+ "fixed_sequence": "the portfolio claim is only evaluated and reported as descriptive; it is not tested for significance unless the primary passes.",
+ "secondary_portfolio_descriptive": "exposure to the market (cash = RF): expanding-window percentile rank of predicted probability mapped to exposure grid {1.0,0.75,0.5,0.25,0} for rank buckets lowest-risk to highest-risk (quintiles), identical mapping for M and B2 so the exposure distributions match; execution one day after the feature close with the extra lag; 1 bp per unit exposure change. Report excess-return Sharpe, max drawdown, mean exposure, turnover for M, B2, static exposure equal to mean exposure, and the 200-run circular-shift placebo (shift >= 60 days) of M's exposure series. Paired studentised block bootstrap of the Sharpe difference M - B2 only if the primary passes.",
+ "power_note": "about 25 years, a Claude estimate of about 20-30 independent crash episodes; a null result will be uninformative about small incremental gains",
+ "trials": {
+  "this_experiment": 3,
+  "names": [
+   "B1",
+   "B2",
+   "M"
+  ],
+  "cumulative_N_before": 126,
+  "cumulative_N_after": 129,
+  "note": "close variants (other thresholds, horizons, C values) are not run; any later variant is counted"
+ }
+}
