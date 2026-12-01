@@ -432,6 +432,8 @@ def thai_unspaced(sent):
                 continue
             if r == 'อยู่' and obj.startswith(THAI_ORIENT):
                 continue
+            if pol == 'pos' and sent[:k].endswith('ไม่'):
+                return None  # polarity guard: abstain for the whole sentence, no fall-through
             return [sent[:k], pred, obj, pol, pid]
     return None
 
