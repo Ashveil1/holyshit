@@ -1,0 +1,68 @@
+dev bars 132714 prereg 5ff2a39f79a4
+bos {'floor': 'atr1040', 'r': 3} n 2912 meanR pm 0x/1x/2x/3x [-8, -81, -132, -178] folds+ {'n': 9, 'pos': 0} null50/97.5 -72 -57 beats_null False win1x 69.4 maxLossStreak 7 worstLoss -2.50R gate no
+bos {'floor': 'atr1040', 'r': 5} n 2312 meanR pm 0x/1x/2x/3x [-22, -78, -137, -178] folds+ {'n': 9, 'pos': 1} null50/97.5 -70 -50 beats_null False win1x 59.6 maxLossStreak 9 worstLoss -5.32R gate no
+bos {'floor': 'atr1080', 'r': 3} n 1853 meanR pm 0x/1x/2x/3x [-31, -50, -86, -118] folds+ {'n': 9, 'pos': 1} null50/97.5 -41 -22 beats_null False win1x 67.5 maxLossStreak 5 worstLoss -2.69R gate no
+bos {'floor': 'atr1080', 'r': 5} n 1468 meanR pm 0x/1x/2x/3x [-19, -46, -78, -110] folds+ {'n': 9, 'pos': 0} null50/97.5 -40 -14 beats_null False win1x 58.1 maxLossStreak 7 worstLoss -3.13R gate no
+fvg {'floor': 'atr1040', 'r': 3} n 1344 meanR pm 0x/1x/2x/3x [-26, -99, -149, -201] folds+ {'n': 9, 'pos': 1} null50/97.5 -76 -60 beats_null False win1x 69.3 maxLossStreak 5 worstLoss -3.16R gate no
+fvg {'floor': 'atr1040', 'r': 5} n 1246 meanR pm 0x/1x/2x/3x [-26, -88, -154, -215] folds+ {'n': 9, 'pos': 1} null50/97.5 -77 -56 beats_null False win1x 60.0 maxLossStreak 7 worstLoss -3.15R gate no
+fvg {'floor': 'atr1080', 'r': 3} n 1037 meanR pm 0x/1x/2x/3x [-26, -48, -86, -131] folds+ {'n': 9, 'pos': 3} null50/97.5 -42 -20 beats_null False win1x 68.0 maxLossStreak 6 worstLoss -1.56R gate no
+fvg {'floor': 'atr1080', 'r': 5} n 909 meanR pm 0x/1x/2x/3x [-33, -54, -93, -106] folds+ {'n': 9, 'pos': 2} null50/97.5 -41 -17 beats_null False win1x 57.2 maxLossStreak 8 worstLoss -1.81R gate no
+sweep {'floor': 'atr1040', 'r': 3} n 3305 meanR pm 0x/1x/2x/3x [-12, -86, -151, -196] folds+ {'n': 9, 'pos': 0} null50/97.5 -79 -70 beats_null False win1x 70.5 maxLossStreak 8 worstLoss -6.00R gate no
+sweep {'floor': 'atr1040', 'r': 5} n 2649 meanR pm 0x/1x/2x/3x [-11, -83, -143, -201] folds+ {'n': 9, 'pos': 0} null50/97.5 -78 -59 beats_null False win1x 61.0 maxLossStreak 7 worstLoss -6.01R gate no
+sweep {'floor': 'atr1080', 'r': 3} n 1854 meanR pm 0x/1x/2x/3x [1, -34, -62, -80] folds+ {'n': 9, 'pos': 3} null50/97.5 -43 -23 beats_null False win1x 69.7 maxLossStreak 6 worstLoss -2.94R gate no
+sweep {'floor': 'atr1080', 'r': 5} n 1398 meanR pm 0x/1x/2x/3x [4, -27, -65, -97] folds+ {'n': 9, 'pos': 4} null50/97.5 -43 -15 beats_null False win1x 59.8 maxLossStreak 9 worstLoss -3.54R gate no
+ob {'floor': 'atr1040', 'r': 3} n 1547 meanR pm 0x/1x/2x/3x [-22, -94, -164, -222] folds+ {'n': 9, 'pos': 0} null50/97.5 -83 -68 beats_null False win1x 69.8 maxLossStreak 5 worstLoss -2.60R gate no
+ob {'floor': 'atr1040', 'r': 5} n 1421 meanR pm 0x/1x/2x/3x [-23, -94, -171, -231] folds+ {'n': 9, 'pos': 2} null50/97.5 -85 -61 beats_null False win1x 60.3 maxLossStreak 7 worstLoss -5.19R gate no
+ob {'floor': 'atr1080', 'r': 3} n 1125 meanR pm 0x/1x/2x/3x [4, -29, -72, -93] folds+ {'n': 9, 'pos': 3} null50/97.5 -46 -27 beats_null False win1x 69.6 maxLossStreak 5 worstLoss -2.65R gate no
+ob {'floor': 'atr1080', 'r': 5} n 1005 meanR pm 0x/1x/2x/3x [-9, -27, -65, -116] folds+ {'n': 9, 'pos': 2} null50/97.5 -47 -23 beats_null False win1x 59.2 maxLossStreak 7 worstLoss -2.65R gate no
+
+WIN RATE TABLE (dev only; win = net R>0 after costs)
+system cfg             costs     n   win%    PF  avgWinR avgLossR  meanR  maxLossStreak worstLossR worst5%ofLoss maxDD_R
+bos    {"floor":"atr1040","r":3} 0x   3152  74.9  0.96   +0.30   -0.92  -0.008      7    -2.48      1%     48.6
+bos    {"floor":"atr1040","r":3} 1x   2912  69.4  0.72   +0.30   -0.94  -0.081      7    -2.50      1%    236.9
+bos    {"floor":"atr1040","r":3} 2x   2752  65.6  0.60   +0.30   -0.95  -0.132      8    -1.98      0%    362.8
+bos    {"floor":"atr1040","r":5} 0x   2415  63.2  0.94   +0.49   -0.90  -0.022      8    -2.10      1%     75.2
+bos    {"floor":"atr1040","r":5} 1x   2312  59.6  0.79   +0.49   -0.92  -0.078      9    -5.32      1%    190.7
+bos    {"floor":"atr1040","r":5} 2x   2244  55.8  0.66   +0.48   -0.92  -0.137     11    -5.34      1%    307.4
+bos    {"floor":"atr1080","r":3} 0x   1940  69.0  0.87   +0.29   -0.76  -0.031      5    -2.36      1%     66.2
+bos    {"floor":"atr1080","r":3} 1x   1853  67.5  0.80   +0.29   -0.76  -0.050      5    -2.69      1%     98.1
+bos    {"floor":"atr1080","r":3} 2x   1740  64.1  0.69   +0.29   -0.76  -0.086      9    -2.73      1%    150.3
+bos    {"floor":"atr1080","r":5} 0x   1515  60.5  0.94   +0.46   -0.76  -0.019      7    -3.10      2%     42.7
+bos    {"floor":"atr1080","r":5} 1x   1468  58.1  0.85   +0.46   -0.75  -0.046      7    -3.13      2%     74.2
+bos    {"floor":"atr1080","r":5} 2x   1431  55.9  0.77   +0.46   -0.76  -0.078      8    -3.15      2%    113.8
+fvg    {"floor":"atr1040","r":3} 0x   1378  74.7  0.90   +0.30   -0.98  -0.026      4    -3.33      3%     38.6
+fvg    {"floor":"atr1040","r":3} 1x   1344  69.3  0.68   +0.30   -1.00  -0.099      5    -3.16      3%    134.2
+fvg    {"floor":"atr1040","r":3} 2x   1318  65.4  0.57   +0.30   -0.99  -0.149      6    -3.00      2%    197.8
+fvg    {"floor":"atr1040","r":5} 0x   1265  64.2  0.93   +0.49   -0.96  -0.026      6    -3.33      2%     38.6
+fvg    {"floor":"atr1040","r":5} 1x   1246  60.0  0.77   +0.49   -0.96  -0.088      7    -3.15      2%    109.6
+fvg    {"floor":"atr1040","r":5} 2x   1241  55.8  0.64   +0.49   -0.97  -0.154     10    -2.88      1%    191.9
+fvg    {"floor":"atr1080","r":3} 0x   1064  70.2  0.89   +0.29   -0.78  -0.026      4    -1.67      2%     29.1
+fvg    {"floor":"atr1080","r":3} 1x   1037  68.0  0.81   +0.29   -0.78  -0.048      6    -1.56      2%     51.2
+fvg    {"floor":"atr1080","r":3} 2x   1009  64.6  0.69   +0.29   -0.78  -0.086      8    -1.54      2%     88.3
+fvg    {"floor":"atr1080","r":5} 0x    932  59.0  0.90   +0.47   -0.75  -0.033      8    -1.82      2%     35.0
+fvg    {"floor":"atr1080","r":5} 1x    909  57.2  0.83   +0.47   -0.75  -0.054      8    -1.81      2%     50.6
+fvg    {"floor":"atr1080","r":5} 2x    902  54.6  0.73   +0.46   -0.76  -0.093      8    -2.11      2%     84.8
+sweep  {"floor":"atr1040","r":3} 0x   3662  75.9  0.95   +0.30   -0.99  -0.012      6    -5.82      1%     64.3
+sweep  {"floor":"atr1040","r":3} 1x   3305  70.5  0.71   +0.30   -1.01  -0.086      8    -6.00      1%    286.6
+sweep  {"floor":"atr1040","r":3} 2x   3017  65.7  0.56   +0.30   -1.01  -0.151      7    -5.73      1%    454.9
+sweep  {"floor":"atr1040","r":5} 0x   2804  65.7  0.97   +0.50   -0.98  -0.011      7    -6.34      1%     43.2
+sweep  {"floor":"atr1040","r":5} 1x   2649  61.0  0.79   +0.49   -0.99  -0.083      7    -6.01      1%    222.3
+sweep  {"floor":"atr1040","r":5} 2x   2488  57.3  0.67   +0.49   -1.00  -0.143      7    -5.61      1%    356.6
+sweep  {"floor":"atr1080","r":3} 0x   1973  72.5  1.00   +0.29   -0.77  +0.001      5    -1.30      1%     20.0
+sweep  {"floor":"atr1080","r":3} 1x   1854  69.7  0.86   +0.29   -0.79  -0.034      6    -2.94      2%     69.9
+sweep  {"floor":"atr1080","r":3} 2x   1770  67.4  0.76   +0.29   -0.80  -0.062      6    -2.96      2%    111.6
+sweep  {"floor":"atr1080","r":5} 0x   1460  62.7  1.01   +0.47   -0.78  +0.004      6    -3.51      2%     24.2
+sweep  {"floor":"atr1080","r":5} 1x   1398  59.8  0.91   +0.46   -0.76  -0.027      9    -3.54      2%     46.9
+sweep  {"floor":"atr1080","r":5} 2x   1346  56.7  0.80   +0.46   -0.75  -0.065      8    -3.57      2%     93.3
+ob     {"floor":"atr1040","r":3} 0x   1603  75.1  0.91   +0.30   -0.99  -0.022      5    -2.05      1%     41.0
+ob     {"floor":"atr1040","r":3} 1x   1547  69.8  0.69   +0.30   -1.00  -0.094      5    -2.60      2%    146.7
+ob     {"floor":"atr1040","r":3} 2x   1506  64.8  0.54   +0.30   -1.02  -0.164      7    -5.21      2%    248.0
+ob     {"floor":"atr1040","r":5} 0x   1457  64.8  0.93   +0.50   -0.98  -0.023      6    -5.17      2%     37.8
+ob     {"floor":"atr1040","r":5} 1x   1421  60.3  0.76   +0.50   -0.99  -0.094      7    -5.19      2%    135.6
+ob     {"floor":"atr1040","r":5} 2x   1394  55.5  0.62   +0.50   -1.00  -0.171      8    -5.21      2%    238.2
+ob     {"floor":"atr1080","r":3} 0x   1173  72.4  1.02   +0.30   -0.77  +0.004      5    -2.59      3%     15.4
+ob     {"floor":"atr1080","r":3} 1x   1125  69.6  0.88   +0.30   -0.77  -0.029      5    -2.65      3%     37.7
+ob     {"floor":"atr1080","r":3} 2x   1109  66.5  0.73   +0.29   -0.80  -0.072      7    -2.65      3%     82.1
+ob     {"floor":"atr1080","r":5} 0x   1010  60.7  0.97   +0.47   -0.76  -0.009      7    -2.85      3%     24.0
+ob     {"floor":"atr1080","r":5} 1x   1005  59.2  0.91   +0.48   -0.76  -0.027      7    -2.65      3%     33.3
+ob     {"floor":"atr1080","r":5} 2x    988  56.7  0.81   +0.47   -0.77  -0.065      7    -2.65      2%     72.0
