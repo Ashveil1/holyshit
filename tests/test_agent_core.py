@@ -2779,7 +2779,69 @@ class Oracle:
                     not any(qm in bs[0] for qm in THAI_QMARK)):
                 return self._thai_teach(bs[0], bs[1], bs[2])
             return 'ไม่เข้าใจ' + self._particle()
+        rr = self._re_reply(m)
+        if rr != '':
+            return rr
         return 'i do not understand'
+
+    def _re_reply(self, m):
+        pr = None
+        for pre, suf, rel in (('what does ', ' have', 'has'), ('what do ', ' have', 'has'), ('what can ', ' do', 'can')):
+            if m[:len(pre)] == pre and len(m) > len(pre) + len(suf) and m[len(m) - len(suf):] == suf:
+                pr = (m[len(pre):len(m) - len(suf)], rel)
+                break
+        if pr is None:
+            return ''
+        x, rel = pr
+        if x == '' or x[0] == ' ' or x[-1] == ' ':
+            return ''
+        ns = stripart(x)
+        if not (x in self.facts or any(self.relby.get(p, {}).get(ns) for p in self.relby)):
+            return ''
+        npred = 'not-' + rel
+        frontier = [stripart(x)]
+        visited = set()
+        cands = []
+        cseen = set()
+        dist = 0
+        while frontier and dist <= 8:
+            nxt = []
+            for node in frontier:
+                if node in visited:
+                    continue
+                visited.add(node)
+                for p in (rel, npred):
+                    for e in self.relby.get(p, {}).get(node, []):
+                        o = stripart(e[1])
+                        if o not in cseen:
+                            cseen.add(o)
+                            cands.append(e[1])
+                if dist < 8:
+                    for e in self.relby.get('is-a', {}).get(node, []):
+                        ns2 = stripart(e[1])
+                        if ns2 not in visited:
+                            nxt.append(ns2)
+            frontier = nxt
+            dist += 1
+        pos, neg, both = [], [], []
+        for c in cands:
+            r = self._inherit(x, rel, c)
+            if r[0] == 'true':
+                pos.append(c if len(r[1]) == 0 else c + ' (via ' + r[1][0][1] + ')')
+            elif r[0] == 'false':
+                neg.append(c)
+            elif r[0] == 'both':
+                both.append(c)
+
+        def cap(items):
+            return join_values(items[:20]) + (' and ' + str(len(items) - 20) + ' more' if len(items) > 20 else '')
+        tail = 'can do' if rel == 'can' else 'has'
+        out = (x + ' ' + rel + ' ' + cap(pos)) if pos else ('i was not taught anything ' + x + ' ' + tail)
+        if neg:
+            out += '; taught not: ' + cap(neg)
+        if both:
+            out += '; taught both ways: ' + cap(both)
+        return out
 
     def _pending_reply(self, m):
         p = self.pending

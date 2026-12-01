@@ -2984,6 +2984,105 @@ def _inherit_reply(state, x, pred, y):
   if len(r[1]) == 0:
     return "no: " + _edgefmt(r[2], pred, true) + " (taught)"
   return "no: " + _pathfmt(r[1]) + _edgefmt(r[2], pred, true)
+# RE: forward relation enumeration. 'what does X have', 'what do X have',
+# 'what can X do' list what TAUGHT has/can edges (own or inherited through
+# the is-a chain, via _inherit verdicts) say about X. Direct items print
+# plainly, inherited ones '(via <first parent>)'; taught negatives and
+# taught contradictions are listed separately, never merged into the
+# positive list. Rule-derived (A13 machine rule) conclusions, readings and
+# unconfirmed claims are NOT listed. X must be a known key; writes nothing.
+_RE_CAP = 20
+def _re_parse(m):
+  for fm in [["what does ", " have", "has"], ["what do ", " have", "has"], ["what can ", " do", "can"]]:
+    pre = fm[0]
+    suf = fm[1]
+    if m[:len(pre)] == pre and len(m) > len(pre) + len(suf):
+      if m[len(m) - len(suf):] == suf:
+        return [m[len(pre):len(m) - len(suf)], fm[2]]
+  return null
+def _re_known(state, x):
+  if _has(state, x):
+    return true
+  ns = _stripart(x)
+  for p in state["relby"]:
+    if ns in state["relby"][p]:
+      if len(state["relby"][p][ns]) > 0:
+        return true
+  return false
+def _re_cap(items):
+  shown = []
+  for s in items:
+    if len(shown) < _RE_CAP:
+      append(shown, s)
+  txt = _join(shown)
+  if len(items) > _RE_CAP:
+    txt = txt + " and " + str(len(items) - _RE_CAP) + " more"
+  return txt
+def _re_reply(state, m):
+  pr = _re_parse(m)
+  if pr == null:
+    return ""
+  x = pr[0]
+  rel = pr[1]
+  if x == "" or x[0] == " " or x[len(x) - 1] == " " or not _re_known(state, x):
+    return ""
+  npred = "not-" + rel
+  frontier = [[_stripart(x), []]]
+  visited = {}
+  cands = []
+  cseen = {}
+  dist = 0
+  while len(frontier) > 0 and dist <= 8:
+    nxt = []
+    for item in frontier:
+      node = item[0]
+      if not (node in visited):
+        visited[node] = true
+        for p in [rel, npred]:
+          if p in state["relby"]:
+            if node in state["relby"][p]:
+              for e in state["relby"][p][node]:
+                o = _stripart(e[1])
+                if not (o in cseen):
+                  cseen[o] = true
+                  append(cands, e[1])
+        if dist < 8:
+          if "is-a" in state["relby"]:
+            if node in state["relby"]["is-a"]:
+              for e in state["relby"]["is-a"][node]:
+                ns = _stripart(e[1])
+                if not (ns in visited):
+                  append(nxt, [ns, []])
+    frontier = nxt
+    dist = dist + 1
+  pos = []
+  neg = []
+  both = []
+  for c in cands:
+    r = _inherit(state, x, rel, c)
+    if r[0] == "true":
+      if len(r[1]) == 0:
+        append(pos, c)
+      else:
+        append(pos, c + " (via " + r[1][0][1] + ")")
+    else:
+      if r[0] == "false":
+        append(neg, c)
+      else:
+        if r[0] == "both":
+          append(both, c)
+  tail = "has"
+  if rel == "can":
+    tail = "can do"
+  if len(pos) == 0:
+    out = "i was not taught anything " + x + " " + tail
+  else:
+    out = x + " " + rel + " " + _re_cap(pos)
+  if len(neg) > 0:
+    out = out + "; taught not: " + _re_cap(neg)
+  if len(both) > 0:
+    out = out + "; taught both ways: " + _re_cap(both)
+  return out
 # is-a questions keep their established reply shape exactly (the chain
 # itself, no '(taught)' marker); negatives and contradictions are new.
 def _isa_reply(state, x, y):
@@ -4307,4 +4406,7 @@ def respond(state, line):
     if bs != null and len(bs[0]) <= len(_THAI_KEY_CAP) and (find(bs[0], " ") < 0 or _has(state, bs[0])) and find(bs[0], ":") < 0 and not _in(bs[0], _THAI_PRON) and find(bs[0], "ไม่") < 0 and find(bs[0], "อย่า") < 0 and find(bs[0], "ลบ") < 0 and not _thai_q_obj(bs[2]) and not _thai_q_obj(bs[0]):
       return _thai_teach(state, bs[0], bs[1], bs[2])
     return "ไม่เข้าใจ" + _particle(state)
+  rr = _re_reply(state, m)
+  if rr != "":
+    return rr
   return "i do not understand"
