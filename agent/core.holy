@@ -1280,6 +1280,11 @@ def _thai_unspaced(sent):
           for c in _THAI_ORIENT:
             if find(obj, c) == 0:
               bad = true
+        # polarity guard: a positive reading whose subject ends with the negator ไม่
+        # (เขาจะไม่|อยู่) is a negated sentence. Abstain for the WHOLE sentence: never fall
+        # through to a later occurrence or relation, so output is master's output or null.
+        if not bad and sp[2] == "pos" and len(sent[:k]) >= len("ไม่") and sent[k - len("ไม่"):k] == "ไม่":
+          return null
         if not bad:
           return [sent[:k], sp[1], obj, sp[2], sp[3]]
       nk = find(sent[k + 1:], r)
