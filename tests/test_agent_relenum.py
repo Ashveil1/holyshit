@@ -95,6 +95,12 @@ for hops in (8, 9):
 # equal-distance multiple parents: positive via one, negative via the other
 rep, _ = session(['remember a x is a p1', 'remember a x is a p2', 'remember a p1 has a leg', 'remember a p2 does not have a leg', 'what does a x have', 'does a x have a leg'])
 check('equal-distance positive and negative parents agree with the existing answer', ('a leg' in rep[4].split('taught both ways')[-1]) == rep[5].startswith('i was taught both'), rep[4:])
+rep, _ = session(['remember you can sing', 'what do you have', 'what does you have'])
+check('empty wording keeps the asked verb (what do you have)', rep[1] == 'i was not taught anything you have' and rep[2] == 'i was not taught anything you has', rep)
+rep, _ = session(['remember a bird has wings', 'forget a bird', 'what does a bird have', 'remember a bird has wings', 'remember a sparrow is a bird', 'forget a sparrow', 'what does a sparrow have', 'what does a bird have'])
+check('forgotten X is unknown again, parent unaffected', rep[2] == 'i do not understand' and rep[6] == 'i do not understand' and rep[7] == 'a bird has wings', rep)
+rep, _ = session(['remember remember has a verb', 'remember a bird has wings', 'what does remember have', 'what does "forget a bird" have', 'what does forget a bird have', 'what does a bird have?'])
+check('entity merely named remember is listed; quoted/command-shaped subjects are not executed (bird intact)', rep[2] == 'remember has a verb' and rep[3] == 'i do not understand' and rep[4] == 'i do not understand' and rep[5] == 'a bird has wings', rep)
 _, m0 = session(TB)
 _, m1 = session(TB + ['what does a bird have', 'what can a bird do', 'what does a rock have', 'what does a fish have'])
 check('listing writes nothing (memory byte-identical)', m0 == m1)

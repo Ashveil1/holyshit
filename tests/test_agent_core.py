@@ -2837,7 +2837,7 @@ class Oracle:
             if len(items) <= 20:
                 return join_values(items)
             return ', '.join(items[:20]) + ', and ' + str(len(items) - 20) + ' more'
-        tail = 'can do' if rel == 'can' else 'has'
+        tail = 'can do' if rel == 'can' else vb
         if pos:
             out = x + ' ' + vb + ' ' + cap(pos)
         elif not neg and not both:

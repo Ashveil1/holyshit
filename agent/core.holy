@@ -3071,7 +3071,7 @@ def _re_reply(state, m):
       else:
         if r[0] == "both":
           append(both, c)
-  tail = "has"
+  tail = pr[2]
   if rel == "can":
     tail = "can do"
   if len(pos) > 0:
