@@ -1,0 +1,36 @@
+dev bars 132714 prereg df8ee043da03
+gartley {'floor': 'atr1040', 'r': 20} n 183 meanR pm 0x/1x/2x/3x [-136, -218, -258, -295] folds+ {'n': 8, 'pos': 2} null50/97.5 -88 -36 beats_null False
+gartley {'floor': 'atr1080', 'r': 20} n 172 meanR pm 0x/1x/2x/3x [-55, -80, -104, -140] folds+ {'n': 8, 'pos': 2} null50/97.5 -51 6 beats_null False
+bat {'floor': 'atr1040', 'r': 20} n 112 meanR pm 0x/1x/2x/3x [129, 42, -81, -146] folds+ {'n': 8, 'pos': 3} null50/97.5 -83 -25 beats_null True
+bat {'floor': 'atr1080', 'r': 20} n 110 meanR pm 0x/1x/2x/3x [48, -31, -86, -129] folds+ {'n': 8, 'pos': 3} null50/97.5 -46 5 beats_null False
+butterfly {'floor': 'atr1040', 'r': 20} n 141 meanR pm 0x/1x/2x/3x [-32, -115, -226, -254] folds+ {'n': 9, 'pos': 2} null50/97.5 -78 -19 beats_null False
+butterfly {'floor': 'atr1080', 'r': 20} n 130 meanR pm 0x/1x/2x/3x [107, 22, -20, -77] folds+ {'n': 9, 'pos': 3} null50/97.5 -46 8 beats_null True
+crab {'floor': 'atr1040', 'r': 20} n 106 meanR pm 0x/1x/2x/3x [13, -87, -195, -281] folds+ {'n': 8, 'pos': 1} null50/97.5 -77 -13 beats_null False
+crab {'floor': 'atr1080', 'r': 20} n 102 meanR pm 0x/1x/2x/3x [21, -21, -66, -103] folds+ {'n': 8, 'pos': 2} null50/97.5 -35 16 beats_null False
+
+WIN RATE TABLE (dev only; win = net R>0 after costs)
+system cfg             costs     n   win%    PF  avgWinR avgLossR  meanR
+gartley {"floor":"atr1040","r":20} 0x    184  31.5  0.80   +1.67   -0.97  -0.136
+gartley {"floor":"atr1040","r":20} 1x    183  28.9  0.69   +1.66   -0.98  -0.218
+gartley {"floor":"atr1040","r":20} 2x    182  28.5  0.64   +1.60   -1.00  -0.258
+gartley {"floor":"atr1080","r":20} 0x    172  38.3  0.89   +1.17   -0.82  -0.055
+gartley {"floor":"atr1080","r":20} 1x    172  37.7  0.84   +1.15   -0.82  -0.080
+gartley {"floor":"atr1080","r":20} 2x    172  37.7  0.80   +1.10   -0.84  -0.104
+bat    {"floor":"atr1040","r":20} 0x    112  39.2  1.21   +1.88   -1.00  +0.129
+bat    {"floor":"atr1040","r":20} 1x    112  37.5  1.07   +1.81   -1.02  +0.042
+bat    {"floor":"atr1040","r":20} 2x    112  33.9  0.88   +1.77   -1.03  -0.081
+bat    {"floor":"atr1080","r":20} 0x    110  42.7  1.11   +1.15   -0.77  +0.048
+bat    {"floor":"atr1080","r":20} 1x    110  40.9  0.93   +1.07   -0.80  -0.031
+bat    {"floor":"atr1080","r":20} 2x    110  39.0  0.82   +1.03   -0.80  -0.086
+butterfly {"floor":"atr1040","r":20} 0x    142  36.6  0.95   +1.63   -0.99  -0.032
+butterfly {"floor":"atr1040","r":20} 1x    141  34.0  0.82   +1.59   -0.99  -0.115
+butterfly {"floor":"atr1040","r":20} 2x    140  30.7  0.67   +1.52   -1.00  -0.226
+butterfly {"floor":"atr1080","r":20} 0x    131  48.8  1.23   +1.16   -0.90  +0.107
+butterfly {"floor":"atr1080","r":20} 1x    130  45.3  1.05   +1.10   -0.87  +0.022
+butterfly {"floor":"atr1080","r":20} 2x    129  44.9  0.96   +1.02   -0.87  -0.020
+crab   {"floor":"atr1040","r":20} 0x    108  38.8  1.02   +1.53   -0.95  +0.013
+crab   {"floor":"atr1040","r":20} 1x    106  35.8  0.86   +1.47   -0.96  -0.087
+crab   {"floor":"atr1040","r":20} 2x    106  33.0  0.70   +1.38   -0.97  -0.195
+crab   {"floor":"atr1080","r":20} 0x    102  48.0  1.05   +0.87   -0.76  +0.021
+crab   {"floor":"atr1080","r":20} 1x    102  45.0  0.95   +0.85   -0.73  -0.021
+crab   {"floor":"atr1080","r":20} 2x    102  44.1  0.84   +0.80   -0.75  -0.066
