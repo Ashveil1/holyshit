@@ -132,3 +132,7 @@ assert names.count("test_agent_negation_polarity.py") == 1
 assert "test_agent_negation_polarity.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_agent_negation_polarity.py"))
 print("1/1 run_all registers negation polarity guard exactly once on quick and full paths")
+assert names.count("test_agent_negation_quant.py") == 1
+assert "test_agent_negation_quant.py" in quick_selected
+assert os.path.isfile(os.path.join(HERE, "test_agent_negation_quant.py"))
+print("1/1 run_all registers quantified negation guard exactly once on quick and full paths")
