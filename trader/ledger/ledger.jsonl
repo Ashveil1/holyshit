@@ -21,3 +21,5 @@
 {"exp": "v17d credit-vol dislocation dev", "N": 120, "result": "fail C2 (p 0.38); holdout sealed", "diff_vs_bh": 0.26}
 {"exp": "v18 M_rel", "N": 121, "result": "fail G1-G4", "sharpe1x": 0.25}
 {"exp": "v18 M_ind", "N": 122, "result": "baseline", "sharpe1x": 0.22}
+{"exp": "v19 P_pre", "N": 123, "result": "fail all gates", "sharpe1x": -0.14}
+{"exp": "v19 P_rand", "N": 124, "result": "baseline", "sharpe1x": 0.27}
