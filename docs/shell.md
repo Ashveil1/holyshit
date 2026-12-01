@@ -26,7 +26,11 @@ Supported here:
 - `append FILE TEXT...` adds TEXT and a newline to the end of FILE, creating
   it when missing; when FILE is non-empty and does not end in a newline, one
   is inserted first. A directory or a missing parent prints
-  `append: cannot write FILE` and changes nothing. `write` still replaces the
+  `append: cannot write FILE` and changes nothing. Neither command is atomic:
+  the kernel's write open truncates first, so `append` rebuilds the file
+  (old text plus the new line) and, if the write is short, rewrites the old
+  text once; a failure in between could still lose it. `cp` only ever
+  writes a new file and removes it again if the write is short; `write` still replaces the
   whole file. There is no `>` or `>>` redirection and no pipes: the PS/2 key
   table has no shift keys, so those characters cannot be typed at this shell;
 - `edit FILE` is a line editor: typed text appends a line; `.list`,

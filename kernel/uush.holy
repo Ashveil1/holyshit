@@ -128,6 +128,10 @@ def append_line(path, text):
   if len(old) > 0 and old[len(old) - 1:] != "\n":
     sep = "\n"
   if not putfile(path, old + sep + text + "\n"):
+    # the open truncates before the write, so put the old bytes back
+    # (best effort; not atomic, a failure in between can lose them)
+    if len(old) > 0:
+      putfile(path, old)
     print "append: cannot write " + path
     return
   print "appended " + path
