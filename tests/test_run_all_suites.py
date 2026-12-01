@@ -137,3 +137,7 @@ assert "test_shell_files.py" in names, "shell-files suite must run on the full p
 assert "test_shell_files.py" in run_all.QUICK_SKIP, "shell-files boots QEMU; pinned to the full path like test_shell_boot"
 assert os.path.isfile(os.path.join(HERE, "test_shell_files.py"))
 print("1/1 run_all registers shell-files exactly once on the full path, quick-skipped with the other QEMU suites")
+assert names.count("test_agent_negation_polarity.py") == 1
+assert "test_agent_negation_polarity.py" in quick_selected
+assert os.path.isfile(os.path.join(HERE, "test_agent_negation_polarity.py"))
+print("1/1 run_all registers negation polarity guard exactly once on quick and full paths")

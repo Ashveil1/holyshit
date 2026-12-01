@@ -107,6 +107,7 @@ SUITES = [
     ("test_trader.py", "trader v1 self-tests: ingest/backtest/ledger units, pure python, no broker or money path"),
     ("test_lexth.py", "L1.1 Thai lexicon boundary check: carrier list integrity + CC0 license presence"),
     ("test_agent_whsubject.py", "wh-word subject inputs: known fact answered, never taught, no fact written; oracle == hosted interpreter"),
+    ("test_agent_negation_polarity.py", "polarity guard: positive reading whose subject ends in the negator abstains for the whole sentence; oracle == hosted interpreter"),
     ("test_rawbytes.py", "read_mem raw-byte path pins current per-backend divergence"),
     ("test_bytes_type.py", "Bytes stage 1: read_bytes and byte_* on Bytes (interp only)"),
     ("test_irx64_text_errors.py", "IR direct text errors keep source lines; alias/arity/native gaps pinned"),
