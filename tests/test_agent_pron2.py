@@ -101,6 +101,14 @@ rep, _ = session(T2 + [Q, 'ลืมแมว', 'แมว'], True)
 ctl, _ = session(T2 + ['ลืมแมว', 'แมว'], True)
 check('Thai forget then name: equals control', rep[3:] == ctl[2:], (rep, ctl))
 
+# 5b repl-only commands never reach respond; they must still drop the pending
+rep, _ = session(T2 + [Q, 'patterns', 'แมว'], True)
+ctl, _ = session(T2 + ['patterns', 'แมว'], True)
+check('repl-only command between ask and name drops the pending (name == control)', rep[4] == ctl[3] and not rep[4].startswith('yes'), (rep, ctl))
+rep, _ = session(T2 + [Q, 'selfeval', 'แมว'], True)
+ctl, _ = session(T2 + ['selfeval', 'แมว'], True)
+check('selfeval between ask and name drops the pending', rep[4] == ctl[3], (rep, ctl))
+
 # 6 pending recursion: a new pronoun question replaces the pending, no stack
 rep, _ = session(T2 + [Q, 'มัน อยู่ไหน', 'แมว'], True)
 ctl, _ = session(T2 + ['แมว อยู่ไหน'], True)
