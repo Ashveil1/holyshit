@@ -19,3 +19,5 @@
 {"exp": "v16 XS_MOM", "N": 118, "result": "fail C2,C3,C6", "sharpe1x": 0.64}
 {"exp": "v17a funding carry", "N": 119, "result": "dev 6/6; holdout not confirmed", "dev_sharpe": 7.93, "hold_sharpe": 0.83}
 {"exp": "v17d credit-vol dislocation dev", "N": 120, "result": "fail C2 (p 0.38); holdout sealed", "diff_vs_bh": 0.26}
+{"exp": "v18 M_rel", "N": 121, "result": "fail G1-G4", "sharpe1x": 0.25}
+{"exp": "v18 M_ind", "N": 122, "result": "baseline", "sharpe1x": 0.22}
