@@ -25,3 +25,6 @@
 {"exp": "v19 P_rand", "N": 124, "result": "baseline", "sharpe1x": 0.27}
 {"exp": "v20 HAR", "N": 125, "result": "baseline"}
 {"exp": "v20 HARX", "N": 126, "result": "A pass, C1 fail", "sharpe_diff_vs_unscaled": 0.15}
+{"exp": "v21 B1", "N": 127, "result": "baseline"}
+{"exp": "v21 B2", "N": 128, "result": "baseline"}
+{"exp": "v21 M", "N": 129, "result": "primary fail"}
