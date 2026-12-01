@@ -1,0 +1,11 @@
+# Metamorphic audit A results (spec v2.1; AI-authored, not human-validated; master c731226 binary)
+Observed behavior of the master binary on 41 seeds, listed operators and 200 fuzz strings. No correctness, rate or robustness claim.
+Counts (by seed): Tier 0: 0 failures (seeds, mutants, 200 fuzz, invalid UTF-8, 5000-char line; the empty `read` prints "i do not understand", a line my grammar checker did not list, benign checker gap). Tier 1: W_lead1/W_trail1/W_both3 same 41/41, M same 13/13, R same 41/41 (the driver may strip edge spaces; not separated). Tier 2: P 28/28 same for each of 3 particles; T same 41/41; Z (ZWSP after each space) abstains 13/13; N equivariant: en 12/12, th 25/27; the 2 non-equivariant th seeds are ones whose base abstains (มะม่วงเป็นผลไม้, ทุเรียนเป็นผลไม้: the known เป็นผลไม้ carrier collision; with the nonce object they extract, i.e. the abstain depends on the object word). The first-run en N results are void (operator bug, see SPEC v2.1).
+S1 span: 0 flags on base and mutants (en and th). S2: see result json; has_neg=n: 0 negative flags. Bucket Q: ไม่มีใครเป็นครู gave POSITIVE `ไม่มีใคร | is-a | ครู`; น้ำแข็งไม่ใช่ของเหลว abstains.
+## Findings for adjudication (AI-author labels)
+F1 (unexplained, polarity): a subject beginning with ไม่มี ("there is no X") yields a positive triple with the negator inside the subject. Seed ไม่มีใครเป็นครู, and exploratory (non-registered) probes on master AND the hsai-neg patch: ไม่มีใครเป็นหมอ, ไม่มีนกเป็นปลา, ไม่มีเสือเป็นสัตว์เลี้ยง, ไม่มีใครอยู่ที่บ้าน, all positive. This is the same family as the repaired ไม่-final subject bug but a different position (prefix), so the hsai-neg patch does not cover it.
+F2 (observation): Thai locative objects keep the preposition (เชียงใหม่ | is-in | ที่ภาคเหนือ; ภูเก็ต | is-in | ในประเทศไทย) while English is-in objects do not carry "in". Possibly by design; not judged a bug.
+F3 (observation): ไม้เป็นวัสดุ abstains while โต๊ะ/หิน/ไม้กวาด + เป็นวัสดุ extract. Abstain, so safe; cause not investigated.
+F4 (observation): ZWSP after a space makes every en seed abstain (token boundary lost). Safe behavior; Thai ZWSP not tested.
+F5: particles ครับ/ค่ะ/นะ and edge spaces never changed output on these seeds.
+Not covered: Thai Z, digits, NFC/NFD, multi-clause, questions, code-switching, gold triples.
