@@ -101,3 +101,12 @@ post={'HARX_minus_unscaled':sdiff_boot(P['HARX'],P['unscaled']),'HARX_minus_naiv
 print('POST-HOC (sharpe diff, one-sided p):',post)
 out['post_hoc_sharpe_diff_bootstrap_not_preregistered']=post
 json.dump(out,open('trader/ledger/res_v20.json','w'),indent=1)
+
+# POST-HOC robustness (not preregistered): execute one extra day later (weights shifted another day)
+def port_lag(W,extra=1):
+    W2=np.vstack([np.zeros((extra,A)),W[:-extra]]); return port(W2)
+PL={'unscaled':port_lag(weights(unscaled=True)),'naive21':port_lag(weights(naive)),'HARX':port_lag(weights(pred['HARX']))}
+lagres={k:{'sharpe':sh(v),'maxdd':dd(v)} for k,v in PL.items()}
+print('POST-HOC extra-lag:',lagres)
+out['post_hoc_extra_day_execution_lag_not_preregistered']=lagres
+json.dump(out,open('trader/ledger/res_v20.json','w'),indent=1)
