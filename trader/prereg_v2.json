@@ -1,0 +1,23 @@
+{
+ "experiment": "xauusd-m5-smc-v2",
+ "label": "AI-authored / not human-validated",
+ "definition_sources_note": "Educational pages, not peer-reviewed; cited for the textual definition only. Operational definitions below are mine, frozen before any result, and are one reading of each concept.",
+ "definition_sources": {
+  "fvg": ["https://innercircletraders.net/ict-fair-value-gap/", "https://ictradingconcepts.com/ict/fair-value-gap/"],
+  "order_block": ["https://www.thedtterminal.com/academy/ict-order-blocks", "https://priceactionlover.com/learn/order-block"],
+  "liquidity_sweep": ["https://swaphunt.dev/learn/liquidity-sweep", "https://pullwave.net/en/learn/liquidity-sweep-stop-hunt-explained.html"]
+ },
+ "operational_definitions": {
+  "swing": "fractal left N right N strict; known only at bar j+N",
+  "fvg": "bull: high[i-2] < low[i]; bear: low[i-2] > high[i]; gap >= k/10 * ATR14(Wilder, integer); signal = first retest within 12 bars that enters the gap and closes beyond its far edge side without piercing it; stop at far edge; fill at next open",
+  "sweep": "bar trades beyond last confirmed swing and closes back inside on the same bar; trade the reversal; stop at sweep extreme; each swing level once",
+  "order_block": "close beyond last confirmed swing (N=5) by >= k/10 * ATR14; zone = full range of last opposite-close candle within 10 bars before; signal = first retest within 24 bars entering zone without piercing far edge; stop at far edge"
+ },
+ "data": {"symbol": "XAUUSD", "tf_s": 300, "side": "bid", "bars_sha256": "b954894259182a47cfcae80f6fc820fae9e05d294935c3d748d6b578f4f200cb"},
+ "split": {"dev_end_unix": 1704067200, "holdout": "2024-01-01..end, NOT read; still unread after v1"},
+ "grid": {"fvg": {"k_tenths": [5, 10], "r_tenths": [10, 20]}, "sweep": {"n": [3, 5], "r_tenths": [10, 20]}, "ob": {"k_tenths": [5, 10], "r_tenths": [10, 20]}},
+ "trial_count_this_experiment": 12, "trial_count_cumulative_N": 20,
+ "costs_mills": {"spread": 250, "slip_per_fill": 50, "stress_mult": [1, 2, 3]},
+ "gates": {"min_oos_trades_eligible": 300, "ci": "block bootstrap, lower tail 0.125% (0.05/20/2 haircut for N=20), 4000 reps seed 12345", "positive_folds_pct": 70, "null": "200 random-entry runs, 97.5th pct"},
+ "max_hold_bars": 48
+}
