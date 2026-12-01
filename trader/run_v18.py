@@ -24,7 +24,7 @@ yv=np.isfinite(y)&valid
 yd=np.where(yv,y,np.nan); yd=yd-np.nanmean(yd,axis=1,keepdims=True); yd=np.nan_to_num(np.clip(yd,-5,5))
 class Rel(nn.Module):
     def __init__(s,rel=True):
-        super().__init__(); s.rel=rel; s.inp=nn.Linear(6,32); s.emb=nn.Embedding(A,32)
+        super().__init__(); s.rel=rel; s.inp=nn.Linear(7,32); s.emb=nn.Embedding(A,32)
         if rel: s.enc=nn.TransformerEncoder(nn.TransformerEncoderLayer(32,4,64,0.2,batch_first=True),2)
         else: s.mlp=nn.Sequential(nn.Linear(32,32),nn.ReLU(),nn.Dropout(0.2),nn.Linear(32,32),nn.ReLU())
         s.head=nn.Linear(32,1)

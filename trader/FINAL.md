@@ -1,4 +1,4 @@
-# hs trader: final summary (as of N=120 trials)
+# hs trader: final summary (as of N=122 trials)
 AI-authored / not human-validated. Paper/backtest only. No money, no broker, no execution.
 
 ## Protocol
@@ -15,11 +15,13 @@ Every experiment had a preregistration file, hashed and committed before the run
 | v14 | crypto trend BTC+ETH, dev 2018-2022 | Sharpe 1.30 vs long-only 0.68, but fails the shift-null gate (1.51). Holdout sealed. |
 | v15 | crypto trend, point-in-time top-10 by volume (355 pairs) | Sharpe 0.57 vs long-only 0.71, fails C2/C3/C4/C6. No edge. Holdout sealed. |
 
-| v16 | market-neutral crypto perps L3/S3, carry and momentum, dev 2020-2022 | carry Sharpe 0.47, momentum 0.64; neither passes (bootstrap p 0.26/0.13, shift/random null, drawdown -50%/-35%). Holdout sealed. N=120. |
+| v16 | market-neutral crypto perps L3/S3, carry and momentum, dev 2020-2022 | carry Sharpe 0.47, momentum 0.64; neither passes (bootstrap p 0.26/0.13, shift/random null, drawdown -50%/-35%). Holdout sealed. N=122. |
 
-| v17a | funding/basis carry BTC+ETH (idea from Claude consult), dev 2020-2022 | dev 6/6 gates, excess Sharpe 7.9 (T-bills ~0 era). Holdout 2023-01..2026-10 opened once: excess +0.4%/yr over T-bills, Sharpe 0.83, p 0.25, negative at 2x costs. NOT CONFIRMED. N=120. |
+| v17a | funding/basis carry BTC+ETH (idea from Claude consult), dev 2020-2022 | dev 6/6 gates, excess Sharpe 7.9 (T-bills ~0 era). Holdout 2023-01..2026-10 opened once: excess +0.4%/yr over T-bills, Sharpe 0.83, p 0.25, negative at 2x costs. NOT CONFIRMED. N=122. |
 
-| v17d | credit-vs-VIX dislocation gate on US market, dev 1995-2012 (Claude idea) | Sharpe 0.78 vs buy-and-hold 0.52 but bootstrap p 0.38; gain all in 1995-2003 (second half diff +0.00). Fails C2. Holdout sealed. N=120. |
+| v17d | credit-vs-VIX dislocation gate on US market, dev 1995-2012 (Claude idea) | Sharpe 0.78 vs buy-and-hold 0.52 but bootstrap p 0.38; gain all in 1995-2003 (second half diff +0.00). Fails C2. Holdout sealed. N=122. |
+
+| v18 | cross-asset attention net vs per-asset net, 32 ETFs, walk-forward 2009-2020, Kaggle GPU (exploratory) | Sharpe 0.25 vs 0.22 (no cross-asset), shift-null max 0.36, p 0.16, IC 0.026. No edge; relational structure adds nothing. N=122. |
 
 See EXPOSURE.md (which periods are spent) and AUDIT_v17a.md (funding-carry audit).
 
