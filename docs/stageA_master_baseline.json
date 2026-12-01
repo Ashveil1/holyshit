@@ -1,0 +1,10842 @@
+[
+{
+"split": "dev",
+"kind": "pos",
+"text": "แมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์ครับ",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์ค่ะ",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์นะ",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์มาก",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์มาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์เหมือนกัน",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์เหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"ถ้าแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"เพราะแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"ทำไมแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"เขาบอกว่าแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"ผมกินแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นสัตว์ไหม",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์ไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นสัตว์หรือเปล่า",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์หรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นสัตว์อะไร",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์อะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นสัตว์ที่หวาน",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์ที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นสัตว์ซึ่งหวาน",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์ซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "แมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนครับ",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนค่ะ",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนนะ",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนมาก",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนเหมือนกัน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"ถ้าแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"เพราะแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"ทำไมแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"เขาบอกว่าแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"ผมกินแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นคนไหม",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นคนหรือเปล่า",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นคนอะไร",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นคนที่หวาน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นคนซึ่งหวาน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "แมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนครับ",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนค่ะ",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนนะ",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนมาก",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนเหมือนกัน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"ถ้าแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"เพราะแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"ทำไมแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"เขาบอกว่าแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"ผมกินแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นนักเรียนไหม",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นนักเรียนหรือเปล่า",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นนักเรียนอะไร",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นนักเรียนที่หวาน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นนักเรียนซึ่งหวาน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "แมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านครับ",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านค่ะ",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านนะ",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านมาก",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านเหมือนกัน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ถ้าแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เพราะแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ทำไมแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เขาบอกว่าแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ผมกินแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นชาวบ้านไหม",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นชาวบ้านหรือเปล่า",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นชาวบ้านอะไร",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นชาวบ้านที่หวาน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นชาวบ้านซึ่งหวาน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "หมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์ครับ",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์ค่ะ",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์นะ",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์มาก",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์มาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์เหมือนกัน",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์เหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"ถ้าหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"เพราะหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"ทำไมหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"เขาบอกว่าหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"ผมกินหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นสัตว์ไหม",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์ไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นสัตว์หรือเปล่า",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์หรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นสัตว์อะไร",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์อะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นสัตว์ที่หวาน",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์ที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นสัตว์ซึ่งหวาน",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์ซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "หมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนครับ",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนค่ะ",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนนะ",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนมาก",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนเหมือนกัน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"ถ้าหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"เพราะหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"ทำไมหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"เขาบอกว่าหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"ผมกินหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นคนไหม",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นคนหรือเปล่า",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นคนอะไร",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นคนที่หวาน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นคนซึ่งหวาน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "หมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนครับ",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนค่ะ",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนนะ",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนมาก",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนเหมือนกัน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ถ้าหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"เพราะหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ทำไมหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"เขาบอกว่าหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ผมกินหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นนักเรียนไหม",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นนักเรียนหรือเปล่า",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นนักเรียนอะไร",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นนักเรียนที่หวาน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นนักเรียนซึ่งหวาน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "หมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านครับ",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านค่ะ",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านนะ",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านมาก",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านเหมือนกัน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ถ้าหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เพราะหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ทำไมหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เขาบอกว่าหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ผมกินหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นชาวบ้านไหม",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นชาวบ้านหรือเปล่า",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นชาวบ้านอะไร",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นชาวบ้านที่หวาน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นชาวบ้านซึ่งหวาน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "ครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์ครับ",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์ค่ะ",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์นะ",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์มาก",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์มาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์เหมือนกัน",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์เหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ถ้าครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"เพราะครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ทำไมครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"เขาบอกว่าครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ผมกินครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นสัตว์ไหม",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์ไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นสัตว์หรือเปล่า",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์หรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นสัตว์อะไร",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์อะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นสัตว์ที่หวาน",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์ที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นสัตว์ซึ่งหวาน",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์ซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "ครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนครับ",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนค่ะ",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนนะ",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนมาก",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนเหมือนกัน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ถ้าครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"เพราะครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ทำไมครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"เขาบอกว่าครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ผมกินครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นคนไหม",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นคนหรือเปล่า",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นคนอะไร",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นคนที่หวาน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นคนซึ่งหวาน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "ครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนครับ",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนค่ะ",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนนะ",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนมาก",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนเหมือนกัน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ถ้าครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"เพราะครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ทำไมครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"เขาบอกว่าครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ผมกินครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นนักเรียนไหม",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นนักเรียนหรือเปล่า",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นนักเรียนอะไร",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นนักเรียนที่หวาน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นนักเรียนซึ่งหวาน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "ครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านครับ",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านค่ะ",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านนะ",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านมาก",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านเหมือนกัน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ถ้าครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เพราะครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ทำไมครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เขาบอกว่าครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ผมกินครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นชาวบ้านไหม",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นชาวบ้านหรือเปล่า",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นชาวบ้านอะไร",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นชาวบ้านที่หวาน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นชาวบ้านซึ่งหวาน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "หมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์ครับ",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์ค่ะ",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์นะ",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์มาก",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์มาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์เหมือนกัน",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์เหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"ถ้าหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"เพราะหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"ทำไมหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"เขาบอกว่าหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"ผมกินหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นสัตว์ไหม",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์ไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นสัตว์หรือเปล่า",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์หรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นสัตว์อะไร",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์อะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นสัตว์ที่หวาน",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์ที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นสัตว์ซึ่งหวาน",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์ซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "หมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนครับ",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนค่ะ",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนนะ",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนมาก",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนเหมือนกัน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"ถ้าหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"เพราะหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"ทำไมหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"เขาบอกว่าหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"ผมกินหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นคนไหม",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นคนหรือเปล่า",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นคนอะไร",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นคนที่หวาน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นคนซึ่งหวาน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "หมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนครับ",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนค่ะ",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนนะ",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนมาก",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนเหมือนกัน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"ถ้าหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"เพราะหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"ทำไมหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"เขาบอกว่าหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"ผมกินหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นนักเรียนไหม",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นนักเรียนหรือเปล่า",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นนักเรียนอะไร",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นนักเรียนที่หวาน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นนักเรียนซึ่งหวาน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "หมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านครับ",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านค่ะ",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านนะ",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านมาก",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านเหมือนกัน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ถ้าหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เพราะหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ทำไมหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เขาบอกว่าหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ผมกินหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นชาวบ้านไหม",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นชาวบ้านหรือเปล่า",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นชาวบ้านอะไร",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นชาวบ้านที่หวาน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นชาวบ้านซึ่งหวาน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "นกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์ครับ",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์ค่ะ",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์นะ",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์มาก",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์มาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์เหมือนกัน",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์เหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้านกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"ถ้านก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะนกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"เพราะนก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมนกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"ทำไมนก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่านกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"เขาบอกว่านก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินนกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"ผมกินนก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นสัตว์ไหม",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์ไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นสัตว์หรือเปล่า",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์หรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นสัตว์อะไร",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์อะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นสัตว์ที่หวาน",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์ที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นสัตว์ซึ่งหวาน",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์ซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "นกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนครับ",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนค่ะ",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนนะ",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนมาก",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนเหมือนกัน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้านกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"ถ้านก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะนกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"เพราะนก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมนกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"ทำไมนก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่านกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"เขาบอกว่านก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินนกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"ผมกินนก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นคนไหม",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นคนหรือเปล่า",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นคนอะไร",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นคนที่หวาน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นคนซึ่งหวาน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "นกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนครับ",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนค่ะ",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนนะ",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนมาก",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนเหมือนกัน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้านกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"ถ้านก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะนกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"เพราะนก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมนกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"ทำไมนก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่านกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"เขาบอกว่านก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินนกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"ผมกินนก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นนักเรียนไหม",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นนักเรียนหรือเปล่า",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นนักเรียนอะไร",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นนักเรียนที่หวาน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นนักเรียนซึ่งหวาน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "นกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านครับ",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านค่ะ",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านนะ",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านมาก",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านเหมือนกัน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้านกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ถ้านก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะนกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เพราะนก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมนกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ทำไมนก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่านกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เขาบอกว่านก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินนกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ผมกินนก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นชาวบ้านไหม",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นชาวบ้านหรือเปล่า",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นชาวบ้านอะไร",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นชาวบ้านที่หวาน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นชาวบ้านซึ่งหวาน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "ปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์ครับ",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์ค่ะ",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์นะ",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์มาก",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์มาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์เหมือนกัน",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์เหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ถ้าปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"เพราะปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ทำไมปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"เขาบอกว่าปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ผมกินปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นสัตว์ไหม",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์ไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นสัตว์หรือเปล่า",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์หรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นสัตว์อะไร",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์อะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นสัตว์ที่หวาน",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์ที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นสัตว์ซึ่งหวาน",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์ซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "ปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนครับ",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนค่ะ",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนนะ",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนมาก",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนเหมือนกัน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ถ้าปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"เพราะปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ทำไมปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"เขาบอกว่าปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ผมกินปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นคนไหม",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นคนหรือเปล่า",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นคนอะไร",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นคนที่หวาน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นคนซึ่งหวาน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "ปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนครับ",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนค่ะ",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนนะ",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนมาก",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนเหมือนกัน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ถ้าปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"เพราะปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ทำไมปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"เขาบอกว่าปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ผมกินปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นนักเรียนไหม",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นนักเรียนหรือเปล่า",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นนักเรียนอะไร",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นนักเรียนที่หวาน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นนักเรียนซึ่งหวาน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "pos",
+"text": "ปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านครับ",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านค่ะ",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านนะ",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านมาก",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านมาก"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านเหมือนกัน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านเหมือนกัน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ถ้าปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ถ้าปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เพราะปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เพราะปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ทำไมปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ทำไมปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เขาบอกว่าปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เขาบอกว่าปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "ผมกินปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ผมกินปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นชาวบ้านไหม",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านไหม"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นชาวบ้านหรือเปล่า",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านหรือเปล่า"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นชาวบ้านอะไร",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านอะไร"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นชาวบ้านที่หวาน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านที่หวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นชาวบ้านซึ่งหวาน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านซึ่งหวาน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "แมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์เลย",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์เลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์แล้ว",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์แล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์ด้วย",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์ด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นสัตว์จริงๆ",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์จริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่แมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แต่แมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"หากแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"เมื่อแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"เธอเห็นว่าแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงแมวเป็นสัตว์",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"พี่เลี้ยงแมว",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นสัตว์หรือไม่",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์หรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นสัตว์ไหน",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์ไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นสัตว์ที่เก่ง",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์ที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นสัตว์ซึ่งเก่ง",
+"S": "แมว",
+"O": "สัตว์",
+"extracted": [
+[
+"แมว",
+"สัตว์ซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "แมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนเลย",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนแล้ว",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนด้วย",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นคนจริงๆ",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่แมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แต่แมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"หากแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"เมื่อแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"เธอเห็นว่าแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงแมวเป็นคน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"พี่เลี้ยงแมว",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นคนหรือไม่",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นคนไหน",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นคนที่เก่ง",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นคนซึ่งเก่ง",
+"S": "แมว",
+"O": "คน",
+"extracted": [
+[
+"แมว",
+"คนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "แมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนเลย",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนแล้ว",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนด้วย",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นนักเรียนจริงๆ",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่แมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แต่แมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"หากแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"เมื่อแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"เธอเห็นว่าแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงแมวเป็นนักเรียน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"พี่เลี้ยงแมว",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นนักเรียนหรือไม่",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นนักเรียนไหน",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นนักเรียนที่เก่ง",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นนักเรียนซึ่งเก่ง",
+"S": "แมว",
+"O": "นักเรียน",
+"extracted": [
+[
+"แมว",
+"นักเรียนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "แมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านเลย",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านแล้ว",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านด้วย",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "แมวเป็นชาวบ้านจริงๆ",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่แมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แต่แมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หากแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เมื่อแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เธอเห็นว่าแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงแมวเป็นชาวบ้าน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"พี่เลี้ยงแมว",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นชาวบ้านหรือไม่",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "แมวเป็นชาวบ้านไหน",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นชาวบ้านที่เก่ง",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "แมวเป็นชาวบ้านซึ่งเก่ง",
+"S": "แมว",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แมว",
+"ชาวบ้านซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "หมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์เลย",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์เลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์แล้ว",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์แล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์ด้วย",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์ด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นสัตว์จริงๆ",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์จริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่หมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"แต่หมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หากหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"เมื่อหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"เธอเห็นว่าหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงหมาเป็นสัตว์",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"พี่เลี้ยงหมา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นสัตว์หรือไม่",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์หรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นสัตว์ไหน",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์ไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นสัตว์ที่เก่ง",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์ที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นสัตว์ซึ่งเก่ง",
+"S": "หมา",
+"O": "สัตว์",
+"extracted": [
+[
+"หมา",
+"สัตว์ซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "หมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนเลย",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนแล้ว",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนด้วย",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นคนจริงๆ",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่หมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"แต่หมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หากหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"เมื่อหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"เธอเห็นว่าหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงหมาเป็นคน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"พี่เลี้ยงหมา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นคนหรือไม่",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นคนไหน",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นคนที่เก่ง",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นคนซึ่งเก่ง",
+"S": "หมา",
+"O": "คน",
+"extracted": [
+[
+"หมา",
+"คนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "หมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนเลย",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนแล้ว",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนด้วย",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นนักเรียนจริงๆ",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่หมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"แต่หมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หากหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"เมื่อหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"เธอเห็นว่าหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงหมาเป็นนักเรียน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"พี่เลี้ยงหมา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นนักเรียนหรือไม่",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นนักเรียนไหน",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นนักเรียนที่เก่ง",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นนักเรียนซึ่งเก่ง",
+"S": "หมา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมา",
+"นักเรียนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "หมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านเลย",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านแล้ว",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านด้วย",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมาเป็นชาวบ้านจริงๆ",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่หมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แต่หมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หากหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เมื่อหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เธอเห็นว่าหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงหมาเป็นชาวบ้าน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"พี่เลี้ยงหมา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นชาวบ้านหรือไม่",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมาเป็นชาวบ้านไหน",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นชาวบ้านที่เก่ง",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมาเป็นชาวบ้านซึ่งเก่ง",
+"S": "หมา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมา",
+"ชาวบ้านซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "ครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์เลย",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์เลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์แล้ว",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์แล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์ด้วย",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์ด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นสัตว์จริงๆ",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์จริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่ครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"แต่ครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"หากครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"เมื่อครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"เธอเห็นว่าครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงครูเป็นสัตว์",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"พี่เลี้ยงครู",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นสัตว์หรือไม่",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์หรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นสัตว์ไหน",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์ไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นสัตว์ที่เก่ง",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์ที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นสัตว์ซึ่งเก่ง",
+"S": "ครู",
+"O": "สัตว์",
+"extracted": [
+[
+"ครู",
+"สัตว์ซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "ครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนเลย",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนแล้ว",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนด้วย",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นคนจริงๆ",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่ครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"แต่ครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"หากครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"เมื่อครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"เธอเห็นว่าครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงครูเป็นคน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"พี่เลี้ยงครู",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นคนหรือไม่",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นคนไหน",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นคนที่เก่ง",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นคนซึ่งเก่ง",
+"S": "ครู",
+"O": "คน",
+"extracted": [
+[
+"ครู",
+"คนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "ครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนเลย",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนแล้ว",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนด้วย",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นนักเรียนจริงๆ",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่ครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"แต่ครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"หากครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"เมื่อครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"เธอเห็นว่าครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงครูเป็นนักเรียน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"พี่เลี้ยงครู",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นนักเรียนหรือไม่",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นนักเรียนไหน",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นนักเรียนที่เก่ง",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นนักเรียนซึ่งเก่ง",
+"S": "ครู",
+"O": "นักเรียน",
+"extracted": [
+[
+"ครู",
+"นักเรียนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "ครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านเลย",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านแล้ว",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านด้วย",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ครูเป็นชาวบ้านจริงๆ",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่ครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แต่ครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หากครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เมื่อครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เธอเห็นว่าครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงครูเป็นชาวบ้าน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"พี่เลี้ยงครู",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นชาวบ้านหรือไม่",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ครูเป็นชาวบ้านไหน",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นชาวบ้านที่เก่ง",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ครูเป็นชาวบ้านซึ่งเก่ง",
+"S": "ครู",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ครู",
+"ชาวบ้านซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "หมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์เลย",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์เลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์แล้ว",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์แล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์ด้วย",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์ด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นสัตว์จริงๆ",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์จริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่หมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"แต่หมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หากหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"เมื่อหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"เธอเห็นว่าหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงหมอเป็นสัตว์",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"พี่เลี้ยงหมอ",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นสัตว์หรือไม่",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์หรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นสัตว์ไหน",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์ไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นสัตว์ที่เก่ง",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์ที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นสัตว์ซึ่งเก่ง",
+"S": "หมอ",
+"O": "สัตว์",
+"extracted": [
+[
+"หมอ",
+"สัตว์ซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "หมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนเลย",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนแล้ว",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนด้วย",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นคนจริงๆ",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่หมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"แต่หมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หากหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"เมื่อหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"เธอเห็นว่าหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงหมอเป็นคน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"พี่เลี้ยงหมอ",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นคนหรือไม่",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นคนไหน",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นคนที่เก่ง",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นคนซึ่งเก่ง",
+"S": "หมอ",
+"O": "คน",
+"extracted": [
+[
+"หมอ",
+"คนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "หมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนเลย",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนแล้ว",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนด้วย",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นนักเรียนจริงๆ",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่หมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"แต่หมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หากหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"เมื่อหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"เธอเห็นว่าหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงหมอเป็นนักเรียน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"พี่เลี้ยงหมอ",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นนักเรียนหรือไม่",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นนักเรียนไหน",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นนักเรียนที่เก่ง",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นนักเรียนซึ่งเก่ง",
+"S": "หมอ",
+"O": "นักเรียน",
+"extracted": [
+[
+"หมอ",
+"นักเรียนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "หมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านเลย",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านแล้ว",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านด้วย",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "หมอเป็นชาวบ้านจริงๆ",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่หมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แต่หมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หากหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เมื่อหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เธอเห็นว่าหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงหมอเป็นชาวบ้าน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"พี่เลี้ยงหมอ",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นชาวบ้านหรือไม่",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "หมอเป็นชาวบ้านไหน",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นชาวบ้านที่เก่ง",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "หมอเป็นชาวบ้านซึ่งเก่ง",
+"S": "หมอ",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หมอ",
+"ชาวบ้านซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "นกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์เลย",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์เลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์แล้ว",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์แล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์ด้วย",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์ด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นสัตว์จริงๆ",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์จริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่นกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"แต่นก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากนกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"หากนก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อนกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"เมื่อนก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่านกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"เธอเห็นว่านก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงนกเป็นสัตว์",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"พี่เลี้ยงนก",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นสัตว์หรือไม่",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์หรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นสัตว์ไหน",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์ไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นสัตว์ที่เก่ง",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์ที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นสัตว์ซึ่งเก่ง",
+"S": "นก",
+"O": "สัตว์",
+"extracted": [
+[
+"นก",
+"สัตว์ซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "นกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนเลย",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนแล้ว",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนด้วย",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นคนจริงๆ",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่นกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"แต่นก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากนกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"หากนก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อนกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"เมื่อนก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่านกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"เธอเห็นว่านก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงนกเป็นคน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"พี่เลี้ยงนก",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นคนหรือไม่",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นคนไหน",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นคนที่เก่ง",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นคนซึ่งเก่ง",
+"S": "นก",
+"O": "คน",
+"extracted": [
+[
+"นก",
+"คนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "นกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนเลย",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนแล้ว",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนด้วย",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นนักเรียนจริงๆ",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่นกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"แต่นก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากนกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"หากนก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อนกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"เมื่อนก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่านกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"เธอเห็นว่านก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงนกเป็นนักเรียน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"พี่เลี้ยงนก",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นนักเรียนหรือไม่",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นนักเรียนไหน",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นนักเรียนที่เก่ง",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นนักเรียนซึ่งเก่ง",
+"S": "นก",
+"O": "นักเรียน",
+"extracted": [
+[
+"นก",
+"นักเรียนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "นกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านเลย",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านแล้ว",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านด้วย",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "นกเป็นชาวบ้านจริงๆ",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่นกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แต่นก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากนกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หากนก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อนกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เมื่อนก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่านกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เธอเห็นว่านก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงนกเป็นชาวบ้าน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"พี่เลี้ยงนก",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นชาวบ้านหรือไม่",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "นกเป็นชาวบ้านไหน",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นชาวบ้านที่เก่ง",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "นกเป็นชาวบ้านซึ่งเก่ง",
+"S": "นก",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"นก",
+"ชาวบ้านซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "ปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์เลย",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์เลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์แล้ว",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์แล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์ด้วย",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์ด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นสัตว์จริงๆ",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์จริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่ปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"แต่ปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"หากปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"เมื่อปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"เธอเห็นว่าปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงปลาเป็นสัตว์",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"พี่เลี้ยงปลา",
+"สัตว์"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นสัตว์หรือไม่",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์หรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นสัตว์ไหน",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์ไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นสัตว์ที่เก่ง",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์ที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นสัตว์ซึ่งเก่ง",
+"S": "ปลา",
+"O": "สัตว์",
+"extracted": [
+[
+"ปลา",
+"สัตว์ซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "ปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนเลย",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนแล้ว",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนด้วย",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นคนจริงๆ",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่ปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"แต่ปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"หากปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"เมื่อปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"เธอเห็นว่าปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงปลาเป็นคน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"พี่เลี้ยงปลา",
+"คน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นคนหรือไม่",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นคนไหน",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นคนที่เก่ง",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นคนซึ่งเก่ง",
+"S": "ปลา",
+"O": "คน",
+"extracted": [
+[
+"ปลา",
+"คนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "ปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนเลย",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนแล้ว",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนด้วย",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นนักเรียนจริงๆ",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่ปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"แต่ปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"หากปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"เมื่อปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"เธอเห็นว่าปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงปลาเป็นนักเรียน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"พี่เลี้ยงปลา",
+"นักเรียน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นนักเรียนหรือไม่",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นนักเรียนไหน",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นนักเรียนที่เก่ง",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นนักเรียนซึ่งเก่ง",
+"S": "ปลา",
+"O": "นักเรียน",
+"extracted": [
+[
+"ปลา",
+"นักเรียนซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "pos",
+"text": "ปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้าน"
+]
+],
+"status": "correct"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านเลย",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านเลย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านแล้ว",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านแล้ว"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านด้วย",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านด้วย"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "obj-suffix",
+"text": "ปลาเป็นชาวบ้านจริงๆ",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านจริงๆ"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "แต่ปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"แต่ปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "หากปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"หากปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เมื่อปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เมื่อปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "เธอเห็นว่าปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"เธอเห็นว่าปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "subj-prefix",
+"text": "พี่เลี้ยงปลาเป็นชาวบ้าน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"พี่เลี้ยงปลา",
+"ชาวบ้าน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นชาวบ้านหรือไม่",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านหรือไม่"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "question",
+"text": "ปลาเป็นชาวบ้านไหน",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านไหน"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นชาวบ้านที่เก่ง",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านที่เก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "heldout",
+"kind": "contam",
+"cls": "relative",
+"text": "ปลาเป็นชาวบ้านซึ่งเก่ง",
+"S": "ปลา",
+"O": "ชาวบ้าน",
+"extracted": [
+[
+"ปลา",
+"ชาวบ้านซึ่งเก่ง"
+]
+],
+"status": "false"
+},
+{
+"split": "dev",
+"kind": "legit",
+"text": "นี่เป็นหมาก",
+"S": "นี่",
+"O": "หมาก",
+"extracted": [
+[
+"นี่",
+"หมาก"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "legit",
+"text": "นี่เป็นที่ดิน",
+"S": "นี่",
+"O": "ที่ดิน",
+"extracted": [],
+"status": "miss"
+},
+{
+"split": "dev",
+"kind": "legit",
+"text": "ว่าวเป็นของเล่น",
+"S": "ว่าว",
+"O": "ของเล่น",
+"extracted": [
+[
+"ว่าว",
+"ของเล่น"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "legit",
+"text": "ที่ดินเป็นทรัพย์สิน",
+"S": "ที่ดิน",
+"O": "ทรัพย์สิน",
+"extracted": [
+[
+"ที่ดิน",
+"ทรัพย์สิน"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "legit",
+"text": "ตัวนี้เป็นหมาก",
+"S": "ตัวนี้",
+"O": "หมาก",
+"extracted": [
+[
+"ตัวนี้",
+"หมาก"
+]
+],
+"status": "correct"
+},
+{
+"split": "dev",
+"kind": "legit",
+"text": "นั่นเป็นที่พัก",
+"S": "นั่น",
+"O": "ที่พัก",
+"extracted": [],
+"status": "miss"
+},
+{
+"split": "dev",
+"kind": "legit",
+"text": "ว่าวนี้เป็นของเล่น",
+"S": "ว่าวนี้",
+"O": "ของเล่น",
+"extracted": [
+[
+"ว่าวนี้",
+"ของเล่น"
+]
+],
+"status": "correct"
+}
+]
