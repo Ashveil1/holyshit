@@ -130,7 +130,7 @@ rep, _ = session(T5 + [Q, 'แมว'], True)
 ctl, _ = session(T5 + ['แมวเป็นสัตว์เลี้ยงไหม'], True)
 chk, _ = session(T5 + ['หมาเป็นสัตว์เลี้ยงไหม'], True)
 check('key spelled like an alias: resolution targets the displayed live key, same as the direct ask (alias fixture=%r)' % T5[2],
-      rep[3] == ctl[2] and rep[3] != chk[2], (rep, ctl, chk))
+      rep[4] == ctl[3] and rep[4] != chk[3], (rep, ctl, chk))
 print('  info: T5 replies', rep[2:], '| direct', ctl[2:], '| other key', chk[2:])
 
 # 6 pending recursion: a new pronoun question replaces the pending, no stack
