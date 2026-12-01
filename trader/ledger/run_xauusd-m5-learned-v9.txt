@@ -1,0 +1,28 @@
+dev bars 132714 samples 22082 prereg 66aafe81ccb2 label base rate long/short 0.316 0.309
+test folds 7
+always_long n 5306 meanR pm 0x/1x/1.5x/2x/3x [-7, -103, -151, -189, -249] win% 44.5
+momentum n 5458 meanR pm 0x/1x/1.5x/2x/3x [-29, -120, -169, -212, -282] win% 43.5
+reversion n 5443 meanR pm 0x/1x/1.5x/2x/3x [9, -104, -162, -198, -283] win% 44.8
+==> /tmp/run_v9_log.txt <==
+dev bars 132714 samples 22082 prereg 66aafe81ccb2 label base rate long/short 0.316 0.309
+test folds 7
+logistic folds [{'q': 210, 'n': 0, 'note': 'no-trade'}, {'q': 211, 'n': 96, 'meanR_pm': -193, 'sel_q': 0.05, 'val_meanR_pm': 18, 'lo': 40406, 'hi': 58337}, {'q': 212, 'n': 0, 'note': 'no-trade'}, {'q': 213, 'n': 147, 'meanR_pm': -131, 'sel_q': 0.05, 'val_meanR_pm': 105, 'lo': 75572, 'hi': 89603}, {'q': 214, 'n': 0, 'note': 'no-trade'}, {'q': 215, 'n': 0, 'note': 'no-trade'}, {'q': 216, 'n': 0, 'note': 'no-trade'}]
+logistic n 243 meanR pm 0x/1x/1.5x/2x/3x [-62, -155, -193, -247, -360] win% 44.0 ci (-325, 36) folds+ 0 / 2
+logistic random null {'p50': -97, 'p97.5': -12}
+logistic shuffled null {'reps': 20, 'max': 4, 'median': -74, 'all': [0, -51, -154, -91, -97, -74, -115, -89, 0, -124, 4, -64, -64, -195, 0, -125, -79, -185, 0, 0]}
+
+real	0m6.553s
+user	0m10.968s
+sys	0m0.136s
+
+==> /tmp/run_v9_lgb.txt <==
+dev bars 132714 samples 22082 prereg 66aafe81ccb2 label base rate long/short 0.316 0.309
+test folds 7
+lightgbm folds [{'q': 210, 'n': 173, 'meanR_pm': -96, 'sel_q': 0.1, 'val_meanR_pm': 97, 'lo': 22556, 'hi': 40427}, {'q': 211, 'n': 0, 'note': 'no-trade'}, {'q': 212, 'n': 95, 'meanR_pm': -135, 'sel_q': 0.05, 'val_meanR_pm': 1, 'lo': 58316, 'hi': 75593}, {'q': 213, 'n': 75, 'meanR_pm': -449, 'sel_q': 0.05, 'val_meanR_pm': 35, 'lo': 75572, 'hi': 89603}, {'q': 214, 'n': 0, 'note': 'no-trade'}, {'q': 215, 'n': 0, 'note': 'no-trade'}, {'q': 216, 'n': 0, 'note': 'no-trade'}]
+lightgbm n 343 meanR pm 0x/1x/1.5x/2x/3x [-63, -184, -241, -302, -373] win% 42.2 ci (-400, -7) folds+ 0 / 3
+lightgbm random null {'p50': -101, 'p97.5': -26}
+lightgbm shuffled null {'reps': 10, 'max': 0, 'median': -39, 'all': [-57, 0, 0, -100, -39, -99, 0, -152, 0, -88]}
+
+real	0m18.807s
+user	0m18.833s
+sys	0m0.120s
