@@ -30,6 +30,12 @@ tfv = env("HS_AGENT_TEST_FETCH")
 state["test_fetch"] = tfv != null and tfv == "1"
 wpath = "wiki-memory.json"
 wiki = agent.wikiqa.load(wpath)
+# PRON2 EXPERIMENTAL: opt-in only through HS_AGENT_PRON2=1 in the
+# environment. The key is ABSENT otherwise (never set to false) and is
+# never saved; no command sets it.
+p2v = env("HS_AGENT_PRON2")
+if p2v != null and p2v == "1":
+  state["pron2"] = true
 print "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave"
 ppath = "agent-patterns.json"
 apath = "agent-attestations.json"
@@ -416,6 +422,9 @@ while not done:
     done = true
   if not done:
     m = agent.core.lower_ascii(agent.core.normalize(line))
+    # PRON2: a pron2 clarification lives one input line; repl-only commands
+    # never reach respond, so they drop it here (flag absent: no effect).
+    p2held = "pron2" in state and state["pending"] != null and "kind" in state["pending"]
     if m == "quit" or m == "exit":
       done = true
     elif m[:13] == "read article " and len(line) > 13:
@@ -452,9 +461,12 @@ while not done:
         integ["bad"] = len(agent.integrity.verify(mpath, mfiles)) > 0
       print patterns_cmd(line)
     else:
+      p2held = false
       for note in agent.learned.refresh(state, ppath, apath, dpath, mpath, mfiles, integ, tpath, rvpath):
         print note
       print agent.core.respond(state, line)
+    if p2held:
+      state["pending"] = null
     if not done and not (m[:9] == "patterns " or m == "patterns"):
       shadow_pass(state, seen)
       if "learned_readings" in state and len(state["learned_readings"]) > logged:

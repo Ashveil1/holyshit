@@ -154,6 +154,26 @@ preview below); the core itself stays network-free.
   state, topic or log change, no topic resolution. A taught key or alias with the
   same spelling resolves normally. English pronouns are unchanged. Not covered:
   ใคร, ที่ไหน, and มี-questions (they stay `i do not understand`).
+  PRON2 (EXPERIMENTAL, off by default, test-harness opt-in only): a separate
+  stateful path for the same pronoun questions. It is active only when the
+  repl is started with HS_AGENT_PRON2=1; there is no command or help entry
+  for it, the key is absent otherwise and is never saved. With a live topic
+  it asks in Thai which candidate is meant, listing exactly the candidates
+  it holds: the topic, then up to two other live keys from the session
+  referent set (the last keys taught in Thai), newest first. The original
+  question is kept; the next line either names exactly one listed live
+  candidate (outer spaces trimmed, exact match only, no alias or
+  normalization policy), which answers the original question about it, or
+  drops the clarification and is processed as it would have been without
+  it. Asking and the bare name write no facts. It lives one turn, so a
+  forget, correction, reset or undo line always drops it. Supported forms:
+  `<pron> อยู่ไหน`, `<pron> หมายความว่าอะไร`, `เกี่ยวกับ <pron>`,
+  `<pron> คือ ... หรือไม่`, `<pron> เป็น ... ไหม` (spaced and unspaced).
+  `<pron> คืออะไร` with a live topic is answered from the topic by the
+  front door and is not clarified. No topic: the fixed prompt above, no
+  candidates. Not covered: ordinals, yes/no answers, coreference, and
+  English questions. Known contract differences when enabled: the ask
+  leaves a pending state and its reply is Thai with a candidate list.
   Also fixed: the about-reply length guard now counts non-ASCII tokens as long
   (matches native; only the interp route changed).
   `is paris in europe` then answers by transitive closure over those
