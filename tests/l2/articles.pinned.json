@@ -1,0 +1,92 @@
+[
+ {
+  "lang": "simple",
+  "title": "Giraffe",
+  "revid": 10993061,
+  "url": "https://simple.wikipedia.org/wiki/Giraffe",
+  "sha256": "abc19a72150cd1007984d6492f74747f488ea32f14fd857460c9b8b0ab9109d9",
+  "license": "CC BY-SA 4.0",
+  "chars": 3384
+ },
+ {
+  "lang": "simple",
+  "title": "Mount Everest",
+  "revid": 11072944,
+  "url": "https://simple.wikipedia.org/wiki/Mount_Everest",
+  "sha256": "06b044ecaf74df36995a276f6953dbc3384b5071c2375c10b6863d4e8d943d7c",
+  "license": "CC BY-SA 4.0",
+  "chars": 6399
+ },
+ {
+  "lang": "simple",
+  "title": "Photosynthesis",
+  "revid": 10903963,
+  "url": "https://simple.wikipedia.org/wiki/Photosynthesis",
+  "sha256": "3c004648bc6ba05e0e74b5ba554e26b56796df14349ea9d60fc2bae9cf4460ee",
+  "license": "CC BY-SA 4.0",
+  "chars": 6491
+ },
+ {
+  "lang": "simple",
+  "title": "Moon",
+  "revid": 11051259,
+  "url": "https://simple.wikipedia.org/wiki/Moon",
+  "sha256": "8aee4121cc46dff6aa1e04668584fcb834f2b1daa32065a8d4bd8e522b02d880",
+  "license": "CC BY-SA 4.0",
+  "chars": 8484
+ },
+ {
+  "lang": "simple",
+  "title": "Honey bee",
+  "revid": 10938569,
+  "url": "https://simple.wikipedia.org/wiki/Honey_bee",
+  "sha256": "9ec6d7bb4de9383b70ace1e29c6605b82889ebc379a5f8189d034415ce44fe2b",
+  "license": "CC BY-SA 4.0",
+  "chars": 2802
+ },
+ {
+  "lang": "th",
+  "title": "ช้าง",
+  "revid": 13389483,
+  "url": "https://th.wikipedia.org/wiki/%E0%B8%8A%E0%B9%89%E0%B8%B2%E0%B8%87",
+  "sha256": "7fa661179c7e42935b3d71c1c0e71c4ddffda865f368de1260b0a72ff7d6edde",
+  "license": "CC BY-SA 4.0",
+  "chars": 38349
+ },
+ {
+  "lang": "th",
+  "title": "ข้าว",
+  "revid": 12429953,
+  "url": "https://th.wikipedia.org/wiki/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7",
+  "sha256": "a1bb07911eb0e048713288f903540bb10c1e82bee7ebb61ce0a10f5a31c71e0a",
+  "license": "CC BY-SA 4.0",
+  "chars": 7340
+ },
+ {
+  "lang": "th",
+  "title": "ดวงจันทร์",
+  "revid": 13390294,
+  "url": "https://th.wikipedia.org/wiki/%E0%B8%94%E0%B8%A7%E0%B8%87%E0%B8%88%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B9%8C",
+  "sha256": "ddf202851ed030aaf334d7229c46e1ce4a36051474631ece125e9c5843b18283",
+  "license": "CC BY-SA 4.0",
+  "chars": 14050
+ },
+ {
+  "lang": "th",
+  "title": "แม่น้ำเจ้าพระยา",
+  "revid": 13424838,
+  "url": "https://th.wikipedia.org/wiki/%E0%B9%81%E0%B8%A1%E0%B9%88%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B9%80%E0%B8%88%E0%B9%89%E0%B8%B2%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A2%E0%B8%B2",
+  "sha256": "e896a3e0668816a3f56bc5c68fa9fe6cf770e5ac90f3880a6e70d467b9a238c3",
+  "license": "CC BY-SA 4.0",
+  "chars": 6732
+ },
+ {
+  "lang": "th",
+  "title": "กรุงเทพมหานคร",
+  "revid": 13436426,
+  "url": "https://th.wikipedia.org/wiki/%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3",
+  "sha256": "ab808b05e8148ae030c9cd979b413b1cadbcd5270945d5bd9c14fe60071adc95",
+  "license": "CC BY-SA 4.0",
+  "chars": 66603
+ }
+]

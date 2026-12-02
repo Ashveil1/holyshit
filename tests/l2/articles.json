@@ -1,0 +1,56 @@
+{
+ "label": "AI-authored / not human-validated",
+ "note": "Articles chosen BEFORE any content was read; split by sha256 parity of lang:title (doc-level).",
+ "articles": [
+  {
+   "lang": "simple",
+   "title": "Giraffe",
+   "split": "heldout"
+  },
+  {
+   "lang": "simple",
+   "title": "Mount Everest",
+   "split": "dev"
+  },
+  {
+   "lang": "simple",
+   "title": "Photosynthesis",
+   "split": "dev"
+  },
+  {
+   "lang": "simple",
+   "title": "Moon",
+   "split": "dev"
+  },
+  {
+   "lang": "simple",
+   "title": "Honey bee",
+   "split": "dev"
+  },
+  {
+   "lang": "th",
+   "title": "ช้าง",
+   "split": "heldout"
+  },
+  {
+   "lang": "th",
+   "title": "ข้าว",
+   "split": "heldout"
+  },
+  {
+   "lang": "th",
+   "title": "ดวงจันทร์",
+   "split": "dev"
+  },
+  {
+   "lang": "th",
+   "title": "แม่น้ำเจ้าพระยา",
+   "split": "heldout"
+  },
+  {
+   "lang": "th",
+   "title": "กรุงเทพมหานคร",
+   "split": "heldout"
+  }
+ ]
+}

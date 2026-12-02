@@ -1,0 +1,205 @@
+[
+ {
+  "id": "l2q-01",
+  "split": "heldout",
+  "q": "How tall is a fully grown giraffe?",
+  "reply": "According to Wikipedia (simple) article 'Giraffe', rev 10993061: Fully grown giraffes stand 4.3–5.7 m (14.1–18.7 ft) tall, with males taller than females The tallest recorded male was 5.88 m (19.3 ft) and the tallest recorded female was 5.17 m (17.0 ft) tall [unverified reading, not a fact; score 1035 raw 690]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-02",
+  "split": "heldout",
+  "q": "What colour is the tongue of a giraffe?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-03",
+  "split": "heldout",
+  "q": "Which continent do giraffes live in?",
+  "reply": "According to Wikipedia (simple) article 'Giraffe', rev 10993061: A giraffe (Giraffa camelopardalis) is a mammal which lives in Africa Giraffes have an even number of toes and are the tallest land animals [unverified reading, not a fact; score 731 raw 492]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-04",
+  "split": "heldout",
+  "q": "Which family do giraffes belong to?",
+  "reply": "According to Wikipedia (simple) article 'Giraffe', rev 10993061: A giraffe (Giraffa camelopardalis) is a mammal which lives in Africa Giraffes have an even number of toes and are the tallest land animals [unverified reading, not a fact; score 729 raw 490]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-05",
+  "split": "heldout",
+  "q": "How many hearts does a giraffe have?",
+  "reply": "According to Wikipedia (simple) article 'Giraffe', rev 10993061: Giraffes have an even number of toes and are the tallest land animals Giraffes and Okapi are the family Giraffidae, and are the only extant giraffids. [unverified reading, not a fact; score 682 raw 451]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-06",
+  "split": "heldout",
+  "q": "ช้างมีกี่สปีชีส์",
+  "reply": "ตาม Wikipedia (th) article 'ช้าง', rev 13389483: ปัจจุบันรับรองว่ามีอยู่ 3 สปีชีส์ คือ ช้างแอฟริกา, ช้างป่าแอฟริกาและช้างเอเชีย วงศ์ Elephantidaeเป็นวงศ์เดียวที่ยังไม่สูญพันธุ์ในอันดับ Proboscidea [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 1088 ดิบ 712]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-07",
+  "split": "heldout",
+  "q": "ช้างใช้งวงทำอะไร",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-08",
+  "split": "heldout",
+  "q": "ช้างกินอะไรเป็นอาหาร",
+  "reply": "ตาม Wikipedia (th) article 'ช้าง', rev 13389483: เฉลี่ยถึง 0.5 ถึง 1 กิโลกรัมต่อปี งาของช้างเอเชียและช้างแอฟริกาส่วนใหญ่มีแคลเซียมฟอสเฟตเป็นองค์ประกอบในรูปอะพาไทต์ งาเป็นชิ้นส่วนของเนื้อเยื่อที่มีชีวิต มันจึงค่อนข้างอ่อนเมื่อเทียบกับแร่อื่น [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 708 ดิบ 583]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-09",
+  "split": "heldout",
+  "q": "ช้างแอฟริกามีหูขนาดอย่างไร",
+  "reply": "ตาม Wikipedia (th) article 'ช้าง', rev 13389483: ช้างแอฟริกามีหูขนาดใหญ่กว่าและหลังเว้า ส่วนช้างเอเชียมีหูขนาดเล็กกว่าและมีหลังนูนหรือราบ ลักษณะเด่นของช้างทุกชนิดได้แก่ งวงยาว หูกางขนาดใหญ่ ขาใหญ่ และผิวหนังที่หนาแต่ละเอียดอ่อน [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 1021 ดิบ 832]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-10",
+  "split": "heldout",
+  "q": "ช้างอุ้มท้องนานกี่เดือน",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2q-11",
+  "split": "heldout",
+  "q": "ข้าวเป็นธัญพืชที่ปลูกมากที่สุดเป็นอันดับที่เท่าไร",
+  "reply": "ตาม Wikipedia (th) article 'ข้าว', rev 12429953: โดยเฉพาะอย่างยิ่งในทวีปเอเชีย จากข้อมูลเมื่อปี 2553 ข้าวเป็นธัญพืชซึ่งมีการปลูกมากที่สุดเป็นอันดับสามทั่วโลก รองจากข้าวสาลีและข้าวโพด [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 947 ดิบ 588]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-12",
+  "split": "heldout",
+  "q": "ข้าวมาจากการนำมาปลูกในภูมิภาคใด",
+  "reply": "ตาม Wikipedia (th) article 'ข้าว', rev 12429953: หลักฐานพันธุศาสตร์แสดงว่าข้าวมาจากการนำมาปลูกเมื่อราว 8,200–13,500 ปีก่อน ในภูมิภาคหุบแม่น้ำจูเจียงของจีน ก่อนหน้านี้ หลักฐานโบราณคดีเสนอว่า [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 587 ดิบ 408]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-13",
+  "split": "heldout",
+  "q": "ต้นข้าวสูงได้เท่าไร",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-14",
+  "split": "heldout",
+  "q": "ข้าวมีกี่พันธุ์ในประเทศไทย",
+  "reply": "ตาม Wikipedia (th) article 'ข้าว', rev 12429953: หมวดหมู่พันธุ์ข้าว:สำนักวิจัยและพัฒนาข้าว กรมการข้าว กระทรวงเกษตรและสหกรณ์ เก็บถาวร 2021-03-07 ที่ เวย์แบ็กแมชชีน รายละเอียดข้าว:สารานุกรมสำหรับเยาวชนเว็บกาญจนาภิเษก เก็บถาวร 2006-01-06 ที่ เวย์แบ็กแมชชีน [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 699 ดิบ 424]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-15",
+  "split": "heldout",
+  "q": "แม่น้ำเจ้าพระยายาวเท่าไร",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำเจ้าพระยา', rev 13424838: แม่น้ำเจ้าพระยาไหลผ่านพื้นที่เมืองใหญ่อย่างกรุงเทพมหานครและปริมณฑลซึ่งมีซึ่งมีประชากรเกินสิบล้านคน หนาแน่นทั้งสองฝั่งแม่น้ำทำให้มีผู้ต้องการเดินทางจำนวนมาก แม่น้ำเจ้าพระยาเป็นหนึ่งในเส้นทางจราจรอีกเส้นทางหนึ่งของกรุงเทพฯ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 949 ดิบ 673]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-16",
+  "split": "heldout",
+  "q": "แม่น้ำเจ้าพระยาเริ่มต้นที่ไหน",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำเจ้าพระยา', rev 13424838: และด้วยแม่น้ำเจ้าพระยาที่ไหลผ่านเมืองสำคัญอย่างกรุงเทพมหานครและพระนครศรีอยุธยาซึ่งเป็นเมืองที่มีแหล่งท่องเที่ยวเชิงประวัติศาสตร์และวัฒนธรรม สถิติการท่องเที่ยวด้วยเรือในแม่น้ำเจ้าพระยาในช่วงเทศกาลวันหยุดมีเรือภัตตาคารบริการถึงวันละ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 886 ดิบ 770]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-17",
+  "split": "heldout",
+  "q": "น้ำในแม่น้ำสายใดมีสีออกแดง",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำเจ้าพระยา', rev 13424838: กล่าวคือ แม่น้ำน่านจะมีน้ำที่มีสีออกแดงจากตะกอนดินและแร่ธาตุจากลุ่มน้ำทางทิศตะวันออก ขณะที่แม่น้ำปิงมีสีเขียวอมฟ้าใสสะอาด ไหลมาจากแถบเทือกเขาในจังหวัดเชียงใหม่และจังหวัดตาก [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 527 ดิบ 479]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-18",
+  "split": "heldout",
+  "q": "แม่น้ำเจ้าพระยามีความลึกเท่าไร",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2q-19",
+  "split": "heldout",
+  "q": "กรุงเทพมหานครมีพื้นที่เท่าไร",
+  "reply": "ตาม Wikipedia (th) article 'กรุงเทพมหานคร', rev 13436426: กรุงเทพมหานครมีพื้นที่ทั้งสิ้น 1,568.737 ตารางกิโลเมตร และมีประชากรใน พ.ศ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 913 ดิบ 560]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-20",
+  "split": "heldout",
+  "q": "กรุงเทพมหานครแบ่งเป็นกี่เขต",
+  "reply": "ตาม Wikipedia (th) article 'กรุงเทพมหานคร', rev 13436426: ในการเลือกตั้งระดับชาติ กรุงเทพมหานครเป็นพื้นที่ที่มีจำนวนสมาชิกสภาผู้แทนราษฎรแบบแบ่งเขตมากที่สุดในประเทศ พฤติกรรมการลงคะแนนเสียงของผู้มีสิทธิเลือกตั้งในกรุงเทพมหานครมีความผันผวนสูงเมื่อเทียบกับภูมิภาคอื่น [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 859 ดิบ 734]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-21",
+  "split": "heldout",
+  "q": "ผู้ว่าราชการกรุงเทพมหานครมาจากอะไร",
+  "reply": "ตาม Wikipedia (th) article 'กรุงเทพมหานคร', rev 13436426: มีผู้ว่าราชการกรุงเทพมหานครซึ่งมาจากการเลือกตั้งโดยตรงของประชาชน และมีสภากรุงเทพมหานครทำหน้าที่ควบคุมและถ่วงดุลฝ่ายบริหาร กรุงเทพมหานครมีการแบ่งพื้นที่การบริหารเป็นเขตจำนวน [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 577 ดิบ 442]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-22",
+  "split": "heldout",
+  "q": "ตลาดนัดจตุจักรมีร้านค้ากี่ร้าน",
+  "reply": "ตาม Wikipedia (th) article 'กรุงเทพมหานคร', rev 13436426: ส่วนอาคารสำนักงานก็กระจุกตัวอยู่รอบสี่แยกรัชโยธินในเขตจตุจักรทางตอนเหนือ ในพื้นที่ที่ห่างจากใจกลางเมืองออกไป ส่วนใหญ่เป็นที่อยู่อาศัยความหนาแน่นปานกลางถึงต่ำ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 719 ดิบ 586]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-23",
+  "split": "dev",
+  "q": "How high is Mount Everest?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-24",
+  "split": "dev",
+  "q": "Who were the first people to reach the top?",
+  "reply": "According to Wikipedia (simple) article 'Mount Everest', rev 11072944: The first people to get to the top were Edmund Hillary and Tenzing Norgay in 1953. There are 18 ways (paths or routes) to get to the top, but most people use only two ways. [unverified reading, not a fact; score 488 raw 456]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-25",
+  "split": "dev",
+  "q": "How strong is the gravity on the Moon?",
+  "reply": "According to Wikipedia (simple) article 'Moon', rev 11051259: The gravity on the Moon is one-sixth of the Earth's gravity It means that an object will be one-sixth as heavy on the Moon compared to Earth. [unverified reading, not a fact; score 811 raw 452]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-26",
+  "split": "dev",
+  "q": "What do green plants make in photosynthesis?",
+  "reply": "According to Wikipedia (simple) article 'Photosynthesis', rev 10903963: Photosynthesis is a process in which green plants make their own food from sunlight, using the help of leaves to produce sugar It is the process by which these organisms convert light energy into chemical energy, which is used to produce food [unverified reading, not a fact; score 900 raw 670]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-27",
+  "split": "dev",
+  "q": "How many species of honey bee are there?",
+  "reply": "According to Wikipedia (simple) article 'Honey bee', rev 10938569: A honey bee (or honeybee) is any bee that is a member of the genus Apis They are all eusocial flying insects which live in colonies of various sizes [unverified reading, not a fact; score 813 raw 423]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2q-28",
+  "split": "dev",
+  "q": "ดวงจันทร์ก่อกำเนิดเมื่อไร",
+  "reply": "ตาม Wikipedia (th) article 'ดวงจันทร์', rev 13390294: คาดว่าดวงจันทร์ก่อกำเนิดประมาณ 4.51 พันล้านปีก่อน ไม่นานหลังจากโลก คำอธิบายที่ได้รับการยอมรับกว้างขวางที่สุดคือดวงจันทร์ก่อกำเนิดจากเศษที่เหลือจากการชนขนาดยักษ์ระหว่างโลกกับเทห์ขนาดประมาณดาวอังคารชื่อ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 922 ดิบ 576]",
+  "status": "correct"
+ },
+ {
+  "id": "l2q-29",
+  "split": "dev",
+  "q": "เทห์ที่ชนโลกชื่ออะไร",
+  "reply": "ตาม Wikipedia (th) article 'ดวงจันทร์', rev 13390294: คำอธิบายที่ได้รับการยอมรับกว้างขวางที่สุดคือดวงจันทร์ก่อกำเนิดจากเศษที่เหลือจากการชนขนาดยักษ์ระหว่างโลกกับเทห์ขนาดประมาณดาวอังคารชื่อ ธีอา (Theia) [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 457 ดิบ 438]",
+  "status": "correct"
+ }
+]

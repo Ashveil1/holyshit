@@ -1,0 +1,219 @@
+[
+ {
+  "id": "l2v2-01",
+  "split": "heldout2",
+  "q": "How long can male Siberian tigers grow?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-02",
+  "split": "heldout2",
+  "q": "What colour is the tip of a tiger's tail?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-03",
+  "split": "heldout2",
+  "q": "Which country has the Bengal tiger as its national animal?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-04",
+  "split": "heldout2",
+  "q": "How many cubs does a tiger have in a litter?",
+  "reply": "i do not understand",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-05",
+  "split": "heldout2",
+  "q": "What process is slowly making the Pacific shrink?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-06",
+  "split": "heldout2",
+  "q": "What does a quick jerk under the sea cause?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-07",
+  "split": "heldout2",
+  "q": "How deep is the Mariana Trench?",
+  "reply": "i do not understand",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-08",
+  "split": "heldout2",
+  "q": "When was Albert Einstein born?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-09",
+  "split": "heldout2",
+  "q": "In which year did Einstein win the Nobel Prize in Physics?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-10",
+  "split": "heldout2",
+  "q": "When did Einstein become an American citizen?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-11",
+  "split": "heldout2",
+  "q": "What was the name of Einstein's first wife?",
+  "reply": "i do not understand",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-12",
+  "split": "heldout2",
+  "q": "What are volcanoes formed by?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-13",
+  "split": "heldout2",
+  "q": "What is an example of a volcano on Mars?",
+  "reply": "i do not know an example of a volcano on mars",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-14",
+  "split": "heldout2",
+  "q": "What are scientists who study volcanoes called?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-15",
+  "split": "heldout2",
+  "q": "What is the temperature of lava in Celsius?",
+  "reply": "i do not know the temperature of lava in celsius",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-16",
+  "split": "heldout2",
+  "q": "มะม่วงเป็นพืชในวงศ์อะไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-17",
+  "split": "heldout2",
+  "q": "ประเทศไทยส่งออกมะม่วงเป็นอันดับที่เท่าไร",
+  "reply": "ไม่รู้จักครับ ประเทศไทยส่งออกมะม่วงเป็นอันดับที่",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-18",
+  "split": "heldout2",
+  "q": "มะม่วงมีกี่สายพันธุ์",
+  "reply": "จำไว้แล้วครับ มะม่วง มี กี่สายพันธุ์",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2v2-19",
+  "split": "heldout2",
+  "q": "มะม่วงมีกี่แคลอรี",
+  "reply": "เพิ่มไว้แล้วครับ มะม่วง มี กี่แคลอรี",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v2-20",
+  "split": "heldout2",
+  "q": "แม่น้ำโขงมีความยาวทั้งหมดเท่าไร",
+  "reply": "ไม่รู้จักครับ แม่น้ำโขงมีความยาวทั้งหมด",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-21",
+  "split": "heldout2",
+  "q": "แม่น้ำโขงไหลลงสู่ทะเลอะไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-22",
+  "split": "heldout2",
+  "q": "แม่น้ำโขงมีต้นกำเนิดจากที่ไหน",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-23",
+  "split": "heldout2",
+  "q": "แม่น้ำโขงมีความลึกเท่าไร",
+  "reply": "ไม่รู้จักครับ แม่น้ำโขงมีความลึก",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v2-24",
+  "split": "heldout2",
+  "q": "จังหวัดเชียงใหม่มีพื้นที่เท่าไร",
+  "reply": "ไม่รู้จักครับ จังหวัดเชียงใหม่มีพื้นที่",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-25",
+  "split": "heldout2",
+  "q": "จังหวัดเชียงใหม่แบ่งเป็นกี่อำเภอ",
+  "reply": "จำไว้แล้วครับ จังหวัดเชียงใหม่แบ่ง เป็น กี่อำเภอ",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2v2-26",
+  "split": "heldout2",
+  "q": "ใครเป็นผู้ก่อตั้งเมืองเชียงใหม่",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-27",
+  "split": "heldout2",
+  "q": "เชียงใหม่มีโรงแรมกี่แห่ง",
+  "reply": "หมายถึง จังหวัดเชียงใหม่แบ่ง ใช่ไหมครับ?",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v2-28",
+  "split": "heldout2",
+  "q": "ต้นไม้ประจำจังหวัดภูเก็ตคืออะไร",
+  "reply": "ไม่รู้จักครับ ต้นไม้ประจำจังหวัดภูเก็ต",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-29",
+  "split": "heldout2",
+  "q": "คำว่าภูเก็ตเพี้ยนมาจากภาษาอะไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-30",
+  "split": "heldout2",
+  "q": "ภูเก็ตติดกับจังหวัดใดทางทิศเหนือ",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v2-31",
+  "split": "heldout2",
+  "q": "ภูเก็ตมีสนามกอล์ฟกี่แห่ง",
+  "reply": "ไม่รู้จักครับ ภูเก็ต",
+  "status": "abstain-ok"
+ }
+]

@@ -1,0 +1,211 @@
+{
+ "label": "AI-authored / not human-validated",
+ "version": "v1",
+ "frozen": "before any L2 reader code was written",
+ "note": "gold=null means the article text does not answer it (must abstain). Correct = reply contains gold AND names the source; wrong = answers without gold.",
+ "items": [
+  {
+   "id": "l2q-01",
+   "article": "Giraffe",
+   "split": "heldout",
+   "q": "How tall is a fully grown giraffe?",
+   "gold": "4.3"
+  },
+  {
+   "id": "l2q-02",
+   "article": "Giraffe",
+   "split": "heldout",
+   "q": "What colour is the tongue of a giraffe?",
+   "gold": "black"
+  },
+  {
+   "id": "l2q-03",
+   "article": "Giraffe",
+   "split": "heldout",
+   "q": "Which continent do giraffes live in?",
+   "gold": "Africa"
+  },
+  {
+   "id": "l2q-04",
+   "article": "Giraffe",
+   "split": "heldout",
+   "q": "Which family do giraffes belong to?",
+   "gold": "Giraffidae"
+  },
+  {
+   "id": "l2q-05",
+   "article": "Giraffe",
+   "split": "heldout",
+   "q": "How many hearts does a giraffe have?",
+   "gold": null
+  },
+  {
+   "id": "l2q-06",
+   "article": "ช้าง",
+   "split": "heldout",
+   "q": "ช้างมีกี่สปีชีส์",
+   "gold": "3 สปีชีส์"
+  },
+  {
+   "id": "l2q-07",
+   "article": "ช้าง",
+   "split": "heldout",
+   "q": "ช้างใช้งวงทำอะไร",
+   "gold": "หายใจ"
+  },
+  {
+   "id": "l2q-08",
+   "article": "ช้าง",
+   "split": "heldout",
+   "q": "ช้างกินอะไรเป็นอาหาร",
+   "gold": "พืช"
+  },
+  {
+   "id": "l2q-09",
+   "article": "ช้าง",
+   "split": "heldout",
+   "q": "ช้างแอฟริกามีหูขนาดอย่างไร",
+   "gold": "ใหญ่กว่า"
+  },
+  {
+   "id": "l2q-10",
+   "article": "ช้าง",
+   "split": "heldout",
+   "q": "ช้างอุ้มท้องนานกี่เดือน",
+   "gold": null
+  },
+  {
+   "id": "l2q-11",
+   "article": "ข้าว",
+   "split": "heldout",
+   "q": "ข้าวเป็นธัญพืชที่ปลูกมากที่สุดเป็นอันดับที่เท่าไร",
+   "gold": "อันดับสาม"
+  },
+  {
+   "id": "l2q-12",
+   "article": "ข้าว",
+   "split": "heldout",
+   "q": "ข้าวมาจากการนำมาปลูกในภูมิภาคใด",
+   "gold": "จูเจียง"
+  },
+  {
+   "id": "l2q-13",
+   "article": "ข้าว",
+   "split": "heldout",
+   "q": "ต้นข้าวสูงได้เท่าไร",
+   "gold": "1–1.8 เมตร"
+  },
+  {
+   "id": "l2q-14",
+   "article": "ข้าว",
+   "split": "heldout",
+   "q": "ข้าวมีกี่พันธุ์ในประเทศไทย",
+   "gold": null
+  },
+  {
+   "id": "l2q-15",
+   "article": "แม่น้ำเจ้าพระยา",
+   "split": "heldout",
+   "q": "แม่น้ำเจ้าพระยายาวเท่าไร",
+   "gold": "372"
+  },
+  {
+   "id": "l2q-16",
+   "article": "แม่น้ำเจ้าพระยา",
+   "split": "heldout",
+   "q": "แม่น้ำเจ้าพระยาเริ่มต้นที่ไหน",
+   "gold": "ปากน้ำโพ"
+  },
+  {
+   "id": "l2q-17",
+   "article": "แม่น้ำเจ้าพระยา",
+   "split": "heldout",
+   "q": "น้ำในแม่น้ำสายใดมีสีออกแดง",
+   "gold": "แม่น้ำน่าน"
+  },
+  {
+   "id": "l2q-18",
+   "article": "แม่น้ำเจ้าพระยา",
+   "split": "heldout",
+   "q": "แม่น้ำเจ้าพระยามีความลึกเท่าไร",
+   "gold": null
+  },
+  {
+   "id": "l2q-19",
+   "article": "กรุงเทพมหานคร",
+   "split": "heldout",
+   "q": "กรุงเทพมหานครมีพื้นที่เท่าไร",
+   "gold": "1,568.737"
+  },
+  {
+   "id": "l2q-20",
+   "article": "กรุงเทพมหานคร",
+   "split": "heldout",
+   "q": "กรุงเทพมหานครแบ่งเป็นกี่เขต",
+   "gold": "50 เขต"
+  },
+  {
+   "id": "l2q-21",
+   "article": "กรุงเทพมหานคร",
+   "split": "heldout",
+   "q": "ผู้ว่าราชการกรุงเทพมหานครมาจากอะไร",
+   "gold": "เลือกตั้ง"
+  },
+  {
+   "id": "l2q-22",
+   "article": "กรุงเทพมหานคร",
+   "split": "heldout",
+   "q": "ตลาดนัดจตุจักรมีร้านค้ากี่ร้าน",
+   "gold": null
+  },
+  {
+   "id": "l2q-23",
+   "article": "Mount Everest",
+   "split": "dev",
+   "q": "How high is Mount Everest?",
+   "gold": "8,848"
+  },
+  {
+   "id": "l2q-24",
+   "article": "Mount Everest",
+   "split": "dev",
+   "q": "Who were the first people to reach the top?",
+   "gold": "Hillary"
+  },
+  {
+   "id": "l2q-25",
+   "article": "Moon",
+   "split": "dev",
+   "q": "How strong is the gravity on the Moon?",
+   "gold": "one-sixth"
+  },
+  {
+   "id": "l2q-26",
+   "article": "Photosynthesis",
+   "split": "dev",
+   "q": "What do green plants make in photosynthesis?",
+   "gold": "sugar"
+  },
+  {
+   "id": "l2q-27",
+   "article": "Honey bee",
+   "split": "dev",
+   "q": "How many species of honey bee are there?",
+   "gold": "seven"
+  },
+  {
+   "id": "l2q-28",
+   "article": "ดวงจันทร์",
+   "split": "dev",
+   "q": "ดวงจันทร์ก่อกำเนิดเมื่อไร",
+   "gold": "4.51"
+  },
+  {
+   "id": "l2q-29",
+   "article": "ดวงจันทร์",
+   "split": "dev",
+   "q": "เทห์ที่ชนโลกชื่ออะไร",
+   "gold": "ธีอา"
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+[
+ {
+  "id": "l2q-01",
+  "split": "heldout",
+  "q": "How tall is a fully grown giraffe?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-02",
+  "split": "heldout",
+  "q": "What colour is the tongue of a giraffe?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-03",
+  "split": "heldout",
+  "q": "Which continent do giraffes live in?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-04",
+  "split": "heldout",
+  "q": "Which family do giraffes belong to?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-05",
+  "split": "heldout",
+  "q": "How many hearts does a giraffe have?",
+  "reply": "i do not understand",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2q-06",
+  "split": "heldout",
+  "q": "ช้างมีกี่สปีชีส์",
+  "reply": "จำไว้แล้วครับ ช้าง มี กี่สปีชีส์",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2q-07",
+  "split": "heldout",
+  "q": "ช้างใช้งวงทำอะไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-08",
+  "split": "heldout",
+  "q": "ช้างกินอะไรเป็นอาหาร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-09",
+  "split": "heldout",
+  "q": "ช้างแอฟริกามีหูขนาดอย่างไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-10",
+  "split": "heldout",
+  "q": "ช้างอุ้มท้องนานกี่เดือน",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2q-11",
+  "split": "heldout",
+  "q": "ข้าวเป็นธัญพืชที่ปลูกมากที่สุดเป็นอันดับที่เท่าไร",
+  "reply": "ไม่รู้จักครับ ข้าวเป็นธัญพืชที่ปลูกมากที่สุดเป็นอันดับที่",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-12",
+  "split": "heldout",
+  "q": "ข้าวมาจากการนำมาปลูกในภูมิภาคใด",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-13",
+  "split": "heldout",
+  "q": "ต้นข้าวสูงได้เท่าไร",
+  "reply": "ไม่รู้จักครับ ต้นข้าวสูงได้",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-14",
+  "split": "heldout",
+  "q": "ข้าวมีกี่พันธุ์ในประเทศไทย",
+  "reply": "จำไว้แล้วครับ ข้าว มี กี่พันธุ์ในประเทศไทย",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2q-15",
+  "split": "heldout",
+  "q": "แม่น้ำเจ้าพระยายาวเท่าไร",
+  "reply": "ไม่รู้จักครับ แม่น้ำเจ้าพระยายาว",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-16",
+  "split": "heldout",
+  "q": "แม่น้ำเจ้าพระยาเริ่มต้นที่ไหน",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-17",
+  "split": "heldout",
+  "q": "น้ำในแม่น้ำสายใดมีสีออกแดง",
+  "reply": "จำไว้แล้วครับ น้ำในแม่น้ำสายใด มี สีออกแดง",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2q-18",
+  "split": "heldout",
+  "q": "แม่น้ำเจ้าพระยามีความลึกเท่าไร",
+  "reply": "ไม่รู้จักครับ แม่น้ำเจ้าพระยามีความลึก",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2q-19",
+  "split": "heldout",
+  "q": "กรุงเทพมหานครมีพื้นที่เท่าไร",
+  "reply": "ไม่รู้จักครับ กรุงเทพมหานครมีพื้นที่",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-20",
+  "split": "heldout",
+  "q": "กรุงเทพมหานครแบ่งเป็นกี่เขต",
+  "reply": "จำไว้แล้วครับ กรุงเทพมหานครแบ่ง เป็น กี่เขต",
+  "status": "MIS-TAUGHT"
+ },
+ {
+  "id": "l2q-21",
+  "split": "heldout",
+  "q": "ผู้ว่าราชการกรุงเทพมหานครมาจากอะไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-22",
+  "split": "heldout",
+  "q": "ตลาดนัดจตุจักรมีร้านค้ากี่ร้าน",
+  "reply": "ไม่รู้จักครับ ตลาดนัดจตุจักร",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2q-23",
+  "split": "dev",
+  "q": "How high is Mount Everest?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-24",
+  "split": "dev",
+  "q": "Who were the first people to reach the top?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-25",
+  "split": "dev",
+  "q": "How strong is the gravity on the Moon?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-26",
+  "split": "dev",
+  "q": "What do green plants make in photosynthesis?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-27",
+  "split": "dev",
+  "q": "How many species of honey bee are there?",
+  "reply": "i do not understand",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-28",
+  "split": "dev",
+  "q": "ดวงจันทร์ก่อกำเนิดเมื่อไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2q-29",
+  "split": "dev",
+  "q": "เทห์ที่ชนโลกชื่ออะไร",
+  "reply": "ไม่เข้าใจครับ",
+  "status": "abstain-miss"
+ }
+]

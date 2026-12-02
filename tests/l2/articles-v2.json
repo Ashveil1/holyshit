@@ -1,0 +1,46 @@
+{
+ "label": "AI-authored / not human-validated",
+ "note": "v2: FRESH held-out articles chosen AFTER v1 heldout failures were analysed and BEFORE any v2 tuning; all v2 articles are heldout.",
+ "articles": [
+  {
+   "lang": "simple",
+   "title": "Tiger",
+   "split": "heldout2"
+  },
+  {
+   "lang": "simple",
+   "title": "Pacific Ocean",
+   "split": "heldout2"
+  },
+  {
+   "lang": "simple",
+   "title": "Albert Einstein",
+   "split": "heldout2"
+  },
+  {
+   "lang": "simple",
+   "title": "Volcano",
+   "split": "heldout2"
+  },
+  {
+   "lang": "th",
+   "title": "มะม่วง",
+   "split": "heldout2"
+  },
+  {
+   "lang": "th",
+   "title": "แม่น้ำโขง",
+   "split": "heldout2"
+  },
+  {
+   "lang": "th",
+   "title": "เชียงใหม่",
+   "split": "heldout2"
+  },
+  {
+   "lang": "th",
+   "title": "ภูเก็ต",
+   "split": "heldout2"
+  }
+ ]
+}

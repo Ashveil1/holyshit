@@ -1,0 +1,298 @@
+# agent/wikiqa.holy - L2: read a Wikipedia article into source-attributed
+# readings and answer questions from them, naming the source.
+# AI-authored / not human-validated. REPL-ONLY (uses byte builtins), so it
+# never reaches the IR-subset core.
+#
+# What this is: sentence/clause retrieval with character-bigram overlap
+# weighted by rarity across the loaded articles. It EXTRACTS a stored
+# sentence; it does not understand or compute. Answers are UNVERIFIED
+# readings from a named article and revision; nothing here writes to the
+# facts store. Promotion to a fact goes only through the W1 claims path
+# (the same text is also fed to `read corpus`, so `claims` / `approve`
+# apply unchanged).
+import agent.core
+import agent.utf8
+def _cps(s):
+  out = []
+  i = 0
+  n = byte_len(s)
+  while i < n:
+    c = byte_at(s, i)
+    if c < 128:
+      if c >= 65 and c <= 90:
+        c = c + 32
+      append(out, c)
+      i = i + 1
+    elif c >= 224 and c < 240 and i + 2 < n:
+      append(out, (c - 224) * 4096 + (byte_at(s, i + 1) - 128) * 64 + byte_at(s, i + 2) - 128)
+      i = i + 3
+    elif c >= 194 and c < 224 and i + 1 < n:
+      append(out, (c - 192) * 64 + byte_at(s, i + 1) - 128)
+      i = i + 2
+    else:
+      append(out, 65533)
+      i = i + 1
+  return out
+def _bigrams(cp):
+  out = []
+  i = 0
+  while i + 1 < len(cp):
+    a = cp[i]
+    b = cp[i + 1]
+    # drop bigrams of two spaces/punctuation; keep letters/digits/Thai
+    if a > 32 and b > 32:
+      append(out, a * 65536 + b)
+    i = i + 1
+  return out
+def _is_thai_heavy(cp):
+  t = 0
+  for c in cp:
+    if c >= 3584 and c < 3712:
+      t = t + 1
+  return t * 2 > len(cp)
+# Split one article body into retrieval units.
+def split_units(body):
+  units = []
+  for para in split(body, " /// "):
+    p = para
+    if len(p) == 0 or p[:2] == "==":
+      continue
+    for piece in split(p, ". "):
+      if len(piece) == 0:
+        continue
+      cp = _cps(piece)
+      if len(cp) > 160 and _is_thai_heavy(cp):
+        cur = ""
+        curn = 0
+        for w in split(piece, " "):
+          cur = cur + (" " if len(cur) > 0 else "") + w
+          curn = curn + len(_cps(w)) + 1
+          if curn >= 60:
+            append(units, cur)
+            cur = ""
+            curn = 0
+        if len(cur) > 0:
+          append(units, cur)
+      elif len(cp) > 300:
+        cur = ""
+        curn = 0
+        for w in split(piece, " "):
+          cur = cur + (" " if len(cur) > 0 else "") + w
+          curn = curn + len(_cps(w)) + 1
+          if curn >= 120:
+            append(units, cur)
+            cur = ""
+            curn = 0
+        if len(cur) > 0:
+          append(units, cur)
+      else:
+        append(units, piece)
+  return units
+# Body for the W1 claims path: headings (== X ==) dropped, paragraphs joined.
+def _claims_body(body):
+  keep = []
+  for p in split(body, " /// "):
+    if len(p) > 0 and p[:2] != "==":
+      append(keep, p)
+  return join(" ", keep)
+def new_store():
+  return {"arts": []}
+def load(path):
+  st = new_store()
+  if exists(path):
+    try:
+      d = json_load(path)
+      st["arts"] = d["arts"]
+    except:
+      st = new_store()
+  _index_all(st)
+  return st
+def save(st, path):
+  arts = []
+  for a in st["arts"]:
+    append(arts, {"lang": a["lang"], "rev": a["rev"], "lineage": a["lineage"], "title": a["title"], "units": a["units"]})
+  json_save(path, {"arts": arts})
+def _index_all(st):
+  for a in st["arts"]:
+    a["bg"] = []
+    for u in a["units"]:
+      append(a["bg"], _bigrams(_cps(u)))
+    a["tl"] = lower_title(a["title"])
+    a["nm"] = []
+    for u in a["units"]:
+      append(a["nm"], _numeric(u))
+def lower_title(t):
+  return agent.core.lower_ascii(t)
+# Command: read article <lang> <revid> <lineage> <title>: <text>
+# Returns [reply, text_for_corpus_or_empty].
+def ingest(st, rest):
+  k = find(rest, ": ")
+  if k <= 0 or k > 160:
+    return ["read article: expected 'read article <lang> <revid> <lineage> <title>: <text>'", ""]
+  head = split(rest[:k], " ")
+  if len(head) < 4:
+    return ["read article: expected 'read article <lang> <revid> <lineage> <title>: <text>'", ""]
+  lang = head[0]
+  rev = head[1]
+  lineage = head[2]
+  title = join(" ", head[3:])
+  body = rest[k + 2:]
+  if len(body) > 150000:
+    body = body[:150000]
+  if len(st["arts"]) >= 20:
+    return ["read article: article cap (20) reached", ""]
+  units = split_units(body)
+  if len(units) > 800:
+    units = units[:800]
+  art = {"lang": lang, "rev": rev, "lineage": lineage, "title": title, "units": units, "bg": [], "nm": [], "tl": lower_title(title)}
+  for u in units:
+    append(art["bg"], _bigrams(_cps(u)))
+    append(art["nm"], _numeric(u))
+  i = 0
+  while i < len(st["arts"]):
+    if st["arts"][i]["title"] == title and st["arts"][i]["lang"] == lang:
+      st["arts"][i] = art
+      return ["read article: " + lang + " Wikipedia '" + title + "' rev " + rev + ": " + str(len(units)) + " units stored as UNVERIFIED readings (not facts)", _claims_body(body)]
+    i = i + 1
+  append(st["arts"], art)
+  return ["read article: " + lang + " Wikipedia '" + title + "' rev " + rev + ": " + str(len(units)) + " units stored as UNVERIFIED readings (not facts)", _claims_body(body)]
+_QTH = ["กี่", "อะไร", "ใด", "ไหน", "เท่าไร", "เท่าใด", "อย่างไร", "เมื่อไร", "ใคร", "หรือไม่", "หรือเปล่า", "ทำไม", "ไหม"]
+_QEN = ["how ", "what ", "who ", "which ", "where ", "when ", "why ", "is ", "are ", "does ", "do ", "did ", "can ", "was ", "were "]
+_NOTQ = ["read ", "remember ", "จำไว้", "forget ", "note ", "say ", "no, ", "approve ", "mode ", "clear "]
+def is_question(line):
+  low = agent.core.lower_ascii(line)
+  for p in _NOTQ:
+    if low[:len(p)] == p:
+      return false
+  if find(low, "?") >= 0:
+    return true
+  for p in _QEN:
+    if low[:len(p)] == p:
+      return true
+  for w in _QTH:
+    if find(line, w) >= 0:
+      return true
+  return false
+_NUMEN = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "hundred", "thousand", "million", "half"]
+_NUMTH = ["หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน", "ล้าน"]
+_NUMQ = ["how many", "how much", "how high", "how tall", "how long", "how old", "how big", "how far", "how heavy", "how strong", "how fast", "how deep", "when ", "what year", "กี่", "เท่าไร", "เท่าใด", "เมื่อไร", "ปีใด", "นานเท่า"]
+# True when the unit carries a digit or a number word.
+def _numeric(u):
+  for c in _cps(u):
+    if c >= 48 and c <= 57:
+      return true
+  low = agent.core.lower_ascii(u)
+  for w in _NUMEN:
+    if find(low, w) >= 0:
+      return true
+  for w in _NUMTH:
+    if find(u, w) >= 0:
+      return true
+  return false
+def _is_numq(line):
+  low = agent.core.lower_ascii(line)
+  for w in _NUMQ:
+    if find(low, w) >= 0:
+      return true
+  return false
+def _has(unit_bg, key):
+  for k in unit_bg:
+    if k == key:
+      return true
+  return false
+# Returns [status, text] where status is "answer" or "abstain".
+def answer(st, line):
+  qraw = line
+  qcp = _cps(qraw)
+  qb = _bigrams(qcp)
+  if len(qb) == 0:
+    return ["abstain", ""]
+  # unique question bigrams
+  uq = []
+  for b in qb:
+    if not _has(uq, b):
+      append(uq, b)
+  # document frequency over all units
+  total = 0
+  for a in st["arts"]:
+    total = total + len(a["bg"])
+  wts = []
+  for b in uq:
+    df = 0
+    for a in st["arts"]:
+      for ub in a["bg"]:
+        if _has(ub, b):
+          df = df + 1
+    w = 1
+    if df == 0:
+      w = 0
+    else:
+      w = int(total / df)
+      if w > 300:
+        w = 300
+    append(wts, w)
+  # a bigram absent from every article still counts against coverage
+  den = 0
+  i = 0
+  while i < len(uq):
+    if wts[i] == 0:
+      den = den + 300
+    else:
+      den = den + wts[i]
+    i = i + 1
+  low = agent.core.lower_ascii(qraw)
+  numq = _is_numq(qraw)
+  best = -1
+  braw = 0
+  bi = -1
+  bj = -1
+  named = false
+  for a in st["arts"]:
+    if len(a["tl"]) > 0 and find(low, a["tl"]) >= 0:
+      named = true
+  ai = 0
+  while ai < len(st["arts"]):
+    a = st["arts"][ai]
+    bonus = 0
+    inq = len(a["tl"]) > 0 and find(low, a["tl"]) >= 0
+    if inq:
+      bonus = 150
+    if named and not inq:
+      ai = ai + 1
+      continue
+    uj = 0
+    while uj < len(a["bg"]):
+      ub = a["bg"][uj]
+      num = 0
+      i = 0
+      while i < len(uq):
+        if wts[i] > 0 and _has(ub, uq[i]):
+          num = num + wts[i]
+        i = i + 1
+      sc = int(1000 * num / den) + bonus - int(len(ub) / 4)
+      if uj < 12:
+        sc = sc + 100 - uj * 8
+      if numq and a["nm"][uj]:
+        sc = sc + 150
+      if sc > best:
+        best = sc
+        braw = int(1000 * num / den)
+        bi = ai
+        bj = uj
+      uj = uj + 1
+    ai = ai + 1
+  if bi < 0 or braw < 400:
+    return ["abstain", str(braw)]
+  a = st["arts"][bi]
+  utext = a["units"][bj]
+  if bj + 1 < len(a["units"]):
+    utext = utext + " " + a["units"][bj + 1]
+  en = not _is_thai_heavy(qcp)
+  src = "Wikipedia (" + a["lang"] + ") article '" + a["title"] + "', rev " + a["rev"]
+  if en:
+    return ["answer", "According to " + src + ": " + utext + " [unverified reading, not a fact; score " + str(best) + " raw " + str(braw) + "]"]
+  return ["answer", "ตาม " + src + ": " + utext + " [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน " + str(best) + " ดิบ " + str(braw) + "]"]
+def abstain_text(line):
+  if _is_thai_heavy(_cps(line)):
+    return "ไม่ทราบจากบทความที่อ่านไว้ครับ"
+  return "I don't know from the articles I have read."
