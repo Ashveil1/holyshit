@@ -49,7 +49,6 @@ def draw(frame, x, y, text, color, scale):
           col = col + 1
         row = row + 1
       x = x + 6 * scale
-
 # Kernel-only trusted byte spans. Owner keeps memory valid for the whole call.
 def byte_at(address, index):
   unsafe:
@@ -57,7 +56,9 @@ def byte_at(address, index):
 def glyph_address(text):
   unsafe:
     return as_int(as_ptr(text)) + 16
-def glyph_byte(byte):
+def std_index(byte):
+  # index into std.font.characters (lowercase folds to upper), -1 when the
+  # shared font has no glyph for this byte
   if byte >= 97 and byte <= 122:
     byte = byte - 32
   address = glyph_address(std.font.characters)
@@ -66,10 +67,29 @@ def glyph_byte(byte):
     if byte_at(address, index) == byte:
       return index
     index = index + 1
-  return 41
+  return -1
+def glyph_byte(byte):
+  index = std_index(byte)
+  if index < 0:
+    return 41
+  return index
+# Kernel-only 5x7 glyphs for printable ASCII that std.font lacks: the
+# symbols the USB shell can type (shifted digit row and punctuation). The
+# shared std.font stays as it is; raw-byte drawing (console, compositor)
+# tries these before falling back to `?`.
+ext_codes = [34, 35, 36, 37, 38, 39, 42, 59, 64, 92, 94, 96, 123, 124, 125, 126]
+ext_table = [[10, 10, 10, 0, 0, 0, 0], [10, 10, 31, 10, 31, 10, 10], [4, 15, 20, 14, 5, 30, 4], [24, 25, 2, 4, 8, 19, 3], [12, 18, 20, 8, 21, 18, 13], [4, 4, 8, 0, 0, 0, 0], [0, 4, 21, 14, 21, 4, 0], [0, 6, 6, 0, 6, 4, 8], [14, 17, 23, 21, 23, 16, 14], [16, 8, 8, 4, 2, 2, 1], [4, 10, 17, 0, 0, 0, 0], [8, 4, 2, 0, 0, 0, 0], [3, 4, 4, 8, 4, 4, 3], [4, 4, 4, 4, 4, 4, 4], [24, 4, 4, 2, 4, 4, 24], [0, 0, 13, 22, 0, 0, 0]]
 def rows_byte(byte):
   # Shared immutable rows for a byte glyph; callers must not mutate them.
-  return std.font.rows[glyph_byte(byte)]
+  index = std_index(byte)
+  if index >= 0:
+    return std.font.rows[index]
+  slot = 0
+  while slot < len(ext_codes):
+    if ext_codes[slot] == byte:
+      return ext_table[slot]
+    slot = slot + 1
+  return std.font.rows[41]
 # Valid spans/rendering use no source allocation after module initialization.
 # Like other raw framebuffer helpers this is not a hostile-pointer boundary.
 def draw_bytes(frame, x, y, address, length, color, scale):
@@ -93,7 +113,7 @@ def draw_bytes(frame, x, y, address, length, color, scale):
       x = left
       y = y + 8 * scale
     else:
-      bits = std.font.rows[glyph_byte(byte)]
+      bits = rows_byte(byte)
       row = 0
       while row < 7:
         col = 0

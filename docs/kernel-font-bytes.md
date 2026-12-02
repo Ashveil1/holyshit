@@ -33,3 +33,15 @@ This does not yet connect the fixed console byte state to keyboard/rendering.
 `readkey`, string APIs, logging and snapshots may allocate. General kernel
 heap reclamation, hostile-memory protection and indefinitely usable terminal
 sessions remain unresolved. No GC or measured speedup claim.
+
+## Extra ASCII symbols (B26)
+
+`std.font` has no glyph for `" # $ % & ' * ; @ \ ^ ` { | } ~`, so they drew as
+`?` in the console and compositor. `kfont.rows_byte` (used by `draw_bytes`, the
+console and `kcomp`) now looks them up in a kernel-only 5x7 table before the `?`
+fallback; `std.font` and the string path `kfont.draw` are unchanged. Letters and
+the existing symbols keep their glyphs, and bytes with no glyph (0, 255, other
+non-printables) still draw `?`. `tests/test_kfont_ext.py` draws every one of
+the sixteen symbols plus `A / ?` on a QEMU-run native kernel image into a
+guarded RGB32 buffer and compares each pixel with its own bitmap table. The
+glyph shapes are plain 5x7 designs, not a typographic claim.
