@@ -1,0 +1,212 @@
+[
+ {
+  "id": "l2v3-01",
+  "split": "heldout3",
+  "q": "Why is the ground on Mars red?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-02",
+  "split": "heldout3",
+  "q": "What is the atmosphere of Mars mostly made of?",
+  "reply": "According to Wikipedia (simple) article 'Mars', rev 11072287: Mars has a very thin atmosphere with barely any oxygen (it is mostly carbon dioxide) Because there is an atmosphere, however thin it is, the sky changes colour when the sun rises and sets [unverified reading, not a fact; score 654 raw 517 abs 413]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-03",
+  "split": "heldout3",
+  "q": "What is the gravity on Mars?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-04",
+  "split": "heldout3",
+  "q": "How long does the Great Wall of China stretch in total?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-05",
+  "split": "heldout3",
+  "q": "Which dynasty built the best-known sections of the Great Wall?",
+  "reply": "According to Wikipedia (simple) article 'Great Wall of China', rev 11000135: The Ming dynasty (which ruled from 1368 AD to 1644 AD) built the best-known sections, which stretch between 4,000 and 5,500 kilometers (2,500 and 3,400 miles). The Great Wall is one of the largest man-made projects in the world [unverified reading, not a fact; score 774 raw 757 abs 195]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-06",
+  "split": "heldout3",
+  "q": "How many soldiers guarded the Great Wall of China?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-07",
+  "split": "heldout3",
+  "q": "How many breeds of cat are there?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-08",
+  "split": "heldout3",
+  "q": "For how long have cats been domesticated?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-09",
+  "split": "heldout3",
+  "q": "How long is the lifespan of a cat?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-10",
+  "split": "heldout3",
+  "q": "What do penguins eat?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-11",
+  "split": "heldout3",
+  "q": "What is a group of penguins sometimes called?",
+  "reply": "According to Wikipedia (simple) article 'Penguin', rev 11089183: A group of penguins are called a raft sometimes. All penguins have a white belly and a dark, mostly black, back [unverified reading, not a fact; score 650 raw 495 abs 445]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-12",
+  "split": "heldout3",
+  "q": "How fast can penguins swim?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-13",
+  "split": "heldout3",
+  "q": "ทุเรียนได้ชื่อว่าเป็นอะไรของผลไม้",
+  "reply": "ตาม Wikipedia (th) article 'ทุเรียน', rev 13392904: ทุเรียนเป็นผลไม้ซึ่งได้ชื่อว่าเป็นราชาของผลไม้ ผลทุเรียนมีขนาดใหญ่และมีหนามแข็งปกคลุมทั่วเปลือก อาจมีขนาดยาวถึง 30 ซม [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 774 ดิบ 551 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-14",
+  "split": "heldout3",
+  "q": "ทุเรียนโดยทั่วไปมีน้ำหนักเท่าไร",
+  "reply": "ตาม Wikipedia (th) article 'ทุเรียน', rev 13392904: โดยทั่วไปมีน้ำหนัก 1-3 กิโลกรัม ผลมีรูปรีถึงกลม เปลือกมีสีเขียวถึงน้ำตาล เนื้อในมีสีเหลืองซีดถึงแดง แตกต่างกันไปตามสปีชีส์ ทุเรียนเป็นผลไม้ที่มีกลิ่นเฉพาะตัว ซึ่งเป็นส่วนผสมของสารระเหยที่ประกอบไปด้วยเอสเทอร์ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 1028 ดิบ 695 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-15",
+  "split": "heldout3",
+  "q": "ทุเรียนมีแคลอรีเท่าไร",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-16",
+  "split": "heldout3",
+  "q": "จังหวัดอุบลราชธานีมีประเพณีอะไรที่ขึ้นชื่อ",
+  "reply": "ตาม Wikipedia (th) article 'จังหวัดอุบลราชธานี', rev 13436983: และยังมีแหล่งท่องเที่ยวที่สำคัญหลายแห่ง ประเพณีที่ขึ้นชื่อของจังหวัดนี้คือแห่เทียนพรรษา มีอาณาเขตติดต่อกับจังหวัดอำนาจเจริญ จังหวัดยโสธร จังหวัดศรีสะเกษ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 674 ดิบ 477 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-17",
+  "split": "heldout3",
+  "q": "จังหวัดอุบลราชธานีมีพื้นที่ใหญ่เป็นอันดับที่เท่าไรของประเทศไทย",
+  "reply": "ตาม Wikipedia (th) article 'จังหวัดอุบลราชธานี', rev 13436983: ปัจจุบันจังหวัดอุบลราชธานีมีพื้นที่เป็นอันดับ 5 ของไทย และมีประชากรลำดับที่ 3 ของประเทศ ทิศเหนือ ติดต่อกับอำเภอหัวตะพาน อำเภอลืออำนาจ อำเภอพนา อำเภอปทุมราชวงศา อำเภอชานุมาน จังหวัดอำนาจเจริญและแขวงสุวรรณเขต (ประเทศลาว) [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 902 ดิบ 621 abs 0]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v3-18",
+  "split": "heldout3",
+  "q": "กล้วยอยู่ในสกุลอะไร",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-19",
+  "split": "heldout3",
+  "q": "กล้วยมีวิตามินกี่ชนิด",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-20",
+  "split": "heldout3",
+  "q": "แม่น้ำมูลมีความยาวประมาณเท่าไร",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำมูล', rev 13269967: แม่น้ำมูล เป็นแม่น้ำสายหลักในภาคตะวันออกเฉียงเหนือของประเทศไทย มีความยาวประมาณ 640 กิโลเมตร ขนาดพื้นที่ลุ่มน้ำประมาณ 69,701 ตร.กม ทำให้เป็นแม่น้ำที่มีปริมาณน้ำมากที่สุดของภาคอีสาน ไหลจากต้นน้ำจากบริเวณเขื่อนมูลบน [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 1039 ดิบ 667 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-21",
+  "split": "heldout3",
+  "q": "แม่น้ำมูลไปบรรจบกับแม่น้ำโขงที่จังหวัดใด",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำมูล', rev 13269967: จังหวัดร้อยเอ็ด จังหวัดศรีสะเกษ และไปบรรจบกับแม่น้ำโขงที่จังหวัดอุบลราชธานี ปัจจุบัน ชื่อของแม่น้ำสายนี้ สะกด \"มูล\" แต่เดิมนั้น ชาวบ้านในท้องถิ่นใช้คำสะกด [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 902 ดิบ 693 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-22",
+  "split": "heldout3",
+  "q": "แม่น้ำมูลมีสะพานกี่แห่ง",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-ok"
+ },
+ {
+  "id": "l2v3-23",
+  "split": "heldout3",
+  "q": "How long is the wall that Chinese emperors built to protect the north of their empire?",
+  "reply": "According to Wikipedia (simple) article 'Great Wall of China', rev 11000135: Chinese emperors and dynasties built the wall (and joined together existing walls) to protect the north of their empire from enemy attacks In total, the wall stretches 21,196.18 km (13,170.70 mi). [unverified reading, not a fact; score 674 raw 605 abs 321]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-24",
+  "split": "heldout3",
+  "q": "Which planet is called The Red Planet?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2v3-25",
+  "split": "heldout3",
+  "q": "Which seabirds use their flippers to swim underwater but cannot fly?",
+  "reply": "According to Wikipedia (simple) article 'Penguin', rev 11089183: They use their flippers to swim underwater, but they cannot fly in the air They eat fish and other seafood [unverified reading, not a fact; score 757 raw 676 abs 198]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v3-26",
+  "split": "heldout3",
+  "q": "ผลไม้ชนิดใดได้ชื่อว่าเป็นราชาของผลไม้",
+  "reply": "ตาม Wikipedia (th) article 'ทุเรียน', rev 13392904: ทุเรียนเป็นผลไม้ซึ่งได้ชื่อว่าเป็นราชาของผลไม้ ผลทุเรียนมีขนาดใหญ่และมีหนามแข็งปกคลุมทั่วเปลือก อาจมีขนาดยาวถึง 30 ซม [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 689 ดิบ 616 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-27",
+  "split": "heldout3",
+  "q": "แม่น้ำสายใดมีความยาวประมาณ 640 กิโลเมตร",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำมูล', rev 13269967: แม่น้ำมูล เป็นแม่น้ำสายหลักในภาคตะวันออกเฉียงเหนือของประเทศไทย มีความยาวประมาณ 640 กิโลเมตร ขนาดพื้นที่ลุ่มน้ำประมาณ 69,701 ตร.กม ทำให้เป็นแม่น้ำที่มีปริมาณน้ำมากที่สุดของภาคอีสาน ไหลจากต้นน้ำจากบริเวณเขื่อนมูลบน [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 852 ดิบ 780 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-28",
+  "split": "heldout3",
+  "q": "ประเพณีแห่เทียนพรรษาขึ้นชื่ออยู่ที่จังหวัดใด",
+  "reply": "ตาม Wikipedia (th) article 'จังหวัดอุบลราชธานี', rev 13436983: และยังมีแหล่งท่องเที่ยวที่สำคัญหลายแห่ง ประเพณีที่ขึ้นชื่อของจังหวัดนี้คือแห่เทียนพรรษา มีอาณาเขตติดต่อกับจังหวัดอำนาจเจริญ จังหวัดยโสธร จังหวัดศรีสะเกษ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 689 ดิบ 642 abs 0]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2v3-29",
+  "split": "heldout3",
+  "q": "How many pet cats were there in the world in 2021?",
+  "reply": "According to Wikipedia (simple) article 'Cat', rev 11082248: In 2021, there were about 220 million pet cats and 480 million feral cats in the world. There are about 92 breeds of cat [unverified reading, not a fact; score 955 raw 624 abs 283]",
+  "status": "correct"
+ },
+ {
+  "id": "l2v3-30",
+  "split": "heldout3",
+  "q": "พืชชนิดใดมีลำต้นเทียมและออกผลเป็นเครือ",
+  "reply": "ไม่ทราบจากบทความที่อ่านไว้ครับ",
+  "status": "abstain-miss"
+ }
+]

@@ -1,0 +1,100 @@
+[
+ {
+  "id": "l2dn-01",
+  "split": "devnt",
+  "q": "Which mountain is on the line between Nepal and China?",
+  "reply": "According to Wikipedia (simple) article 'Mount Everest', rev 11072944: Mount Everest is on the line between two countries: Nepal and China The top of the mountain is in the \"death zone\", where the air is too thin for a human to live [unverified reading, not a fact; score 586 raw 529 abs 364]",
+  "status": "correct"
+ },
+ {
+  "id": "l2dn-02",
+  "split": "devnt",
+  "q": "Which natural satellite orbits the Earth and is not man-made?",
+  "reply": "According to Wikipedia (simple) article 'Moon', rev 11051259: The Moon, also known as Luna, is Earth's only natural satellite (the only object which orbits the Earth and is not man-made) It is usually visible in the night sky, but is sometimes seen during the day. [unverified reading, not a fact; score 888 raw 808 abs 191]",
+  "status": "correct"
+ },
+ {
+  "id": "l2dn-03",
+  "split": "devnt",
+  "q": "Which insects are eusocial and belong to the genus Apis?",
+  "reply": "According to Wikipedia (simple) article 'Honey bee', rev 10938569: They are all eusocial flying insects which live in colonies of various sizes All honey bees are native to Afro-Eurasia. [unverified reading, not a fact; score 591 raw 511 abs 243]",
+  "status": "correct"
+ },
+ {
+  "id": "l2dn-04",
+  "split": "devnt",
+  "q": "Which animal is the largest living member of the cat family?",
+  "reply": "According to Wikipedia (simple) article 'Tiger', rev 10967347: The tiger (Panthera tigris) is the largest living member of the cat family, the Felidae It feeds by hunting, and it lives in Asia [unverified reading, not a fact; score 626 raw 540 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2dn-05",
+  "split": "devnt",
+  "q": "Which ocean covers one third of the surface of the entire world?",
+  "reply": "According to Wikipedia (simple) article 'Pacific Ocean', rev 10787431: The Pacific Ocean is the largest ocean and covers one third of the surface of the entire world The body of water is between Asia and Australia in the west, the Americas in the east, the Southern Ocean to the south, and the Arctic Ocean to the north [unverified reading, not a fact; score 818 raw 732 abs 233]",
+  "status": "correct"
+ },
+ {
+  "id": "l2dn-06",
+  "split": "devnt",
+  "q": "Which scientist won the Nobel Prize in Physics in 1921?",
+  "reply": "According to Wikipedia (simple) article 'Albert Einstein', rev 11067928: He won the Nobel Prize in Physics in 1921 for theoretical physics. His most famous equation is E=mc2 in which E is for Energy, m for mass, c is the speed of light is therefore Energy equals mass multiplied by the speed of light squared. [unverified reading, not a fact; score 749 raw 683 abs 180]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2dn-07",
+  "split": "devnt",
+  "q": "What is a mountain that has lava coming out from a magma chamber called?",
+  "reply": "According to Wikipedia (simple) article 'Volcano', rev 11074962: A volcano is a mountain that has lava (hot, liquid rock) coming out from a magma chamber under the ground, or did have in the past Volcanoes are formed by the movement of tectonic plates. [unverified reading, not a fact; score 787 raw 706 abs 238]",
+  "status": "correct"
+ },
+ {
+  "id": "l2dn-08",
+  "split": "devnt",
+  "q": "ผลไม้ชนิดใดเป็นผลไม้ประจำชาติของอินเดีย ปากีสถาน และฟิลิปปินส์",
+  "reply": "ตาม Wikipedia (th) article 'มะม่วง', rev 13401097: 3 รองจากฟิลิปปินส์ และ เม็กซิโก เป็นผลไม้ประจำชาติของอินเดีย ปากีสถาน และฟิลิปปินส์ รวมทั้ง บังกลาเทศ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 720 ดิบ 712 abs 0]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2dn-09",
+  "split": "devnt",
+  "q": "แม่น้ำสายใดมีความยาวทั้งหมด 4,909 กิโลเมตร",
+  "reply": "ตาม Wikipedia (th) article 'แม่น้ำโขง', rev 13260032: ไหลลงสู่ทะเลจีนใต้ มีความยาวทั้งหมด 4,909 กิโลเมตร เป็นความยาวในประเทศจีน 2,130 กิโลเมตร [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 725 ดิบ 741 abs 0]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2dn-10",
+  "split": "devnt",
+  "q": "สัตว์ชนิดใดเป็นสัตว์บกขนาดใหญ่สุดเท่าที่มีอยู่ในปัจจุบัน",
+  "reply": "ตาม Wikipedia (th) article 'ช้าง', rev 13389483: ขาใหญ่เหมือนเสารองรับน้ำหนักตัว ช้างเป็นสัตว์บกขนาดใหญ่สุดเท่าที่มีอยู่ในปัจจุบัน ช้างกระจัดกระจายอยู่ทั่วแอฟริกาใต้สะฮารา เอเชียใต้และเอเชียตะวันออกเฉียงใต้ [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 662 ดิบ 661 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2dn-11",
+  "split": "devnt",
+  "q": "อะไรเป็นดาวบริวารถาวรดวงเดียวของโลก",
+  "reply": "ตาม Wikipedia (th) article 'ดวงจันทร์', rev 13390294: เป็นดาวบริวารถาวรดวงเดียวของโลก เป็นดาวบริวารใหญ่ที่สุดอันดับที่ 5 ในระบบสุริยะ และเป็นดาวบริวารขนาดใหญ่สุดเมื่อเทียบกับขนาดของดาวเคราะห์ที่โคจร [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 754 ดิบ 677 abs 0]",
+  "status": "WRONG"
+ },
+ {
+  "id": "l2dn-12",
+  "split": "devnt",
+  "q": "จังหวัดใดเป็นเกาะที่มีขนาดใหญ่ที่สุดในประเทศไทย",
+  "reply": "ตาม Wikipedia (th) article 'ภูเก็ต', rev 13388198: ภูเก็ต (เดิมสะกดว่า ภูเก็จ) เป็นจังหวัดหนึ่งทางภาคใต้ และเป็นเกาะที่มีขนาดใหญ่ที่สุดในประเทศไทย อยู่บนทะเลอันดามัน มีจังหวัดที่ใกล้เคียงทางทิศเหนือและทิศตะวันออก [ยังไม่ยืนยัน ไม่ใช่ข้อเท็จจริง; คะแนน 798 ดิบ 719 abs 0]",
+  "status": "correct"
+ },
+ {
+  "id": "l2dn-13",
+  "split": "devnt",
+  "q": "Which land animals are the tallest on Earth?",
+  "reply": "I don't know from the articles I have read.",
+  "status": "abstain-miss"
+ },
+ {
+  "id": "l2dn-14",
+  "split": "devnt",
+  "q": "Which process do green plants use to make food from sunlight?",
+  "reply": "According to Wikipedia (simple) article 'Photosynthesis', rev 10903963: Photosynthesis is a process in which green plants make their own food from sunlight, using the help of leaves to produce sugar It is the process by which these organisms convert light energy into chemical energy, which is used to produce food [unverified reading, not a fact; score 790 raw 710 abs 0]",
+  "status": "correct"
+ }
+]

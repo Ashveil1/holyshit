@@ -1,0 +1,119 @@
+{
+ "label": "AI-authored / not human-validated",
+ "version": "dev-notitle",
+ "note": "DEV set (seen articles): no-title questions for calibration",
+ "items": [
+  {
+   "id": "l2dn-01",
+   "article": "Mount Everest",
+   "split": "devnt",
+   "notitle": true,
+   "q": "Which mountain is on the line between Nepal and China?",
+   "gold": "Everest"
+  },
+  {
+   "id": "l2dn-02",
+   "article": "Moon",
+   "split": "devnt",
+   "notitle": true,
+   "q": "Which natural satellite orbits the Earth and is not man-made?",
+   "gold": "Moon"
+  },
+  {
+   "id": "l2dn-03",
+   "article": "Honey bee",
+   "split": "devnt",
+   "notitle": true,
+   "q": "Which insects are eusocial and belong to the genus Apis?",
+   "gold": "bee"
+  },
+  {
+   "id": "l2dn-04",
+   "article": "Tiger",
+   "split": "devnt",
+   "notitle": true,
+   "q": "Which animal is the largest living member of the cat family?",
+   "gold": "tiger"
+  },
+  {
+   "id": "l2dn-05",
+   "article": "Pacific Ocean",
+   "split": "devnt",
+   "notitle": true,
+   "q": "Which ocean covers one third of the surface of the entire world?",
+   "gold": "Pacific"
+  },
+  {
+   "id": "l2dn-06",
+   "article": "Albert Einstein",
+   "split": "devnt",
+   "notitle": true,
+   "q": "Which scientist won the Nobel Prize in Physics in 1921?",
+   "gold": "Einstein"
+  },
+  {
+   "id": "l2dn-07",
+   "article": "Volcano",
+   "split": "devnt",
+   "notitle": true,
+   "q": "What is a mountain that has lava coming out from a magma chamber called?",
+   "gold": "volcano"
+  },
+  {
+   "id": "l2dn-08",
+   "article": "มะม่วง",
+   "split": "devnt",
+   "notitle": true,
+   "q": "ผลไม้ชนิดใดเป็นผลไม้ประจำชาติของอินเดีย ปากีสถาน และฟิลิปปินส์",
+   "gold": "มะม่วง"
+  },
+  {
+   "id": "l2dn-09",
+   "article": "แม่น้ำโขง",
+   "split": "devnt",
+   "notitle": true,
+   "q": "แม่น้ำสายใดมีความยาวทั้งหมด 4,909 กิโลเมตร",
+   "gold": "แม่น้ำโขง"
+  },
+  {
+   "id": "l2dn-10",
+   "article": "ช้าง",
+   "split": "devnt",
+   "notitle": true,
+   "q": "สัตว์ชนิดใดเป็นสัตว์บกขนาดใหญ่สุดเท่าที่มีอยู่ในปัจจุบัน",
+   "gold": "ช้าง"
+  },
+  {
+   "id": "l2dn-11",
+   "article": "ดวงจันทร์",
+   "split": "devnt",
+   "notitle": true,
+   "q": "อะไรเป็นดาวบริวารถาวรดวงเดียวของโลก",
+   "gold": "ดวงจันทร์"
+  },
+  {
+   "id": "l2dn-12",
+   "article": "จังหวัดภูเก็ต",
+   "split": "devnt",
+   "notitle": true,
+   "q": "จังหวัดใดเป็นเกาะที่มีขนาดใหญ่ที่สุดในประเทศไทย",
+   "gold": "ภูเก็ต"
+  },
+  {
+   "id": "l2dn-13",
+   "article": "Giraffe",
+   "split": "devnt",
+   "notitle": true,
+   "q": "Which land animals are the tallest on Earth?",
+   "gold": "iraffe"
+  },
+  {
+   "id": "l2dn-14",
+   "article": "Photosynthesis",
+   "split": "devnt",
+   "notitle": true,
+   "q": "Which process do green plants use to make food from sunlight?",
+   "gold": "hotosynthesis"
+  }
+ ]
+}

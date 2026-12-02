@@ -1,0 +1,247 @@
+{
+ "label": "AI-authored / not human-validated",
+ "version": "v3",
+ "frozen": "fresh held-out, frozen before calibration; notitle=true means the question does not name the article",
+ "items": [
+  {
+   "id": "l2v3-01",
+   "article": "Mars",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "Why is the ground on Mars red?",
+   "gold": "iron oxide"
+  },
+  {
+   "id": "l2v3-02",
+   "article": "Mars",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "What is the atmosphere of Mars mostly made of?",
+   "gold": "carbon dioxide"
+  },
+  {
+   "id": "l2v3-03",
+   "article": "Mars",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "What is the gravity on Mars?",
+   "gold": null
+  },
+  {
+   "id": "l2v3-04",
+   "article": "Great Wall of China",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "How long does the Great Wall of China stretch in total?",
+   "gold": "21,196.18"
+  },
+  {
+   "id": "l2v3-05",
+   "article": "Great Wall of China",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "Which dynasty built the best-known sections of the Great Wall?",
+   "gold": "Ming"
+  },
+  {
+   "id": "l2v3-06",
+   "article": "Great Wall of China",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "How many soldiers guarded the Great Wall of China?",
+   "gold": null
+  },
+  {
+   "id": "l2v3-07",
+   "article": "Cat",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "How many breeds of cat are there?",
+   "gold": "92"
+  },
+  {
+   "id": "l2v3-08",
+   "article": "Cat",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "For how long have cats been domesticated?",
+   "gold": "10,000"
+  },
+  {
+   "id": "l2v3-09",
+   "article": "Cat",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "How long is the lifespan of a cat?",
+   "gold": null
+  },
+  {
+   "id": "l2v3-10",
+   "article": "Penguin",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "What do penguins eat?",
+   "gold": "fish"
+  },
+  {
+   "id": "l2v3-11",
+   "article": "Penguin",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "What is a group of penguins sometimes called?",
+   "gold": "raft"
+  },
+  {
+   "id": "l2v3-12",
+   "article": "Penguin",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "How fast can penguins swim?",
+   "gold": null
+  },
+  {
+   "id": "l2v3-13",
+   "article": "ทุเรียน",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "ทุเรียนได้ชื่อว่าเป็นอะไรของผลไม้",
+   "gold": "ราชา"
+  },
+  {
+   "id": "l2v3-14",
+   "article": "ทุเรียน",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "ทุเรียนโดยทั่วไปมีน้ำหนักเท่าไร",
+   "gold": "1-3 กิโลกรัม"
+  },
+  {
+   "id": "l2v3-15",
+   "article": "ทุเรียน",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "ทุเรียนมีแคลอรีเท่าไร",
+   "gold": null
+  },
+  {
+   "id": "l2v3-16",
+   "article": "จังหวัดอุบลราชธานี",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "จังหวัดอุบลราชธานีมีประเพณีอะไรที่ขึ้นชื่อ",
+   "gold": "แห่เทียนพรรษา"
+  },
+  {
+   "id": "l2v3-17",
+   "article": "จังหวัดอุบลราชธานี",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "จังหวัดอุบลราชธานีมีพื้นที่ใหญ่เป็นอันดับที่เท่าไรของประเทศไทย",
+   "gold": "อันดับที่ 4"
+  },
+  {
+   "id": "l2v3-18",
+   "article": "กล้วย",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "กล้วยอยู่ในสกุลอะไร",
+   "gold": "Musa"
+  },
+  {
+   "id": "l2v3-19",
+   "article": "กล้วย",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "กล้วยมีวิตามินกี่ชนิด",
+   "gold": null
+  },
+  {
+   "id": "l2v3-20",
+   "article": "แม่น้ำมูล",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "แม่น้ำมูลมีความยาวประมาณเท่าไร",
+   "gold": "640"
+  },
+  {
+   "id": "l2v3-21",
+   "article": "แม่น้ำมูล",
+   "split": "heldout3",
+   "notitle": false,
+   "q": "แม่น้ำมูลไปบรรจบกับแม่น้ำโขงที่จังหวัดใด",
+   "gold": "อุบลราชธานี"
+  },
+  {
+   "id": "l2v3-22",
+   "article": "แม่น้ำมูล",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "แม่น้ำมูลมีสะพานกี่แห่ง",
+   "gold": null
+  },
+  {
+   "id": "l2v3-23",
+   "article": "Great Wall of China",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "How long is the wall that Chinese emperors built to protect the north of their empire?",
+   "gold": "21,196.18"
+  },
+  {
+   "id": "l2v3-24",
+   "article": "Mars",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "Which planet is called The Red Planet?",
+   "gold": "Mars"
+  },
+  {
+   "id": "l2v3-25",
+   "article": "Penguin",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "Which seabirds use their flippers to swim underwater but cannot fly?",
+   "gold": "Penguins"
+  },
+  {
+   "id": "l2v3-26",
+   "article": "ทุเรียน",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "ผลไม้ชนิดใดได้ชื่อว่าเป็นราชาของผลไม้",
+   "gold": "ทุเรียน"
+  },
+  {
+   "id": "l2v3-27",
+   "article": "แม่น้ำมูล",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "แม่น้ำสายใดมีความยาวประมาณ 640 กิโลเมตร",
+   "gold": "แม่น้ำมูล"
+  },
+  {
+   "id": "l2v3-28",
+   "article": "จังหวัดอุบลราชธานี",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "ประเพณีแห่เทียนพรรษาขึ้นชื่ออยู่ที่จังหวัดใด",
+   "gold": "อุบลราชธานี"
+  },
+  {
+   "id": "l2v3-29",
+   "article": "Cat",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "How many pet cats were there in the world in 2021?",
+   "gold": "220 million"
+  },
+  {
+   "id": "l2v3-30",
+   "article": "กล้วย",
+   "split": "heldout3",
+   "notitle": true,
+   "q": "พืชชนิดใดมีลำต้นเทียมและออกผลเป็นเครือ",
+   "gold": "กล้วย"
+  }
+ ]
+}
