@@ -12,6 +12,8 @@ import subprocess, sys, tempfile, time
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 from x64gen import build_xkernel
+sys.path.insert(0,str(ROOT/'tests'))
+import serialwait
 QEMU=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
 if not QEMU:
     if os.environ.get('HS_REQUIRE_XHCI')=='1':raise SystemExit('FAIL required XHCI: QEMU missing')
@@ -88,7 +90,10 @@ def boot(d,image,args,want_pci=False,actions=(),firmware=None,allow_stderr=None,
                     call('human-monitor-command',{'command-line':monitor_command})
                     time.sleep(.25)
             end=time.monotonic()+90
-            out=wait_token('XHCI DONE',end)
+            # Wait for the complete footer: the guest prints it in pieces, and a
+            # prefix match can read the serial file between them.
+            try:out=serialwait.wait_serial(lambda:serial.read_text(errors='replace') if serial.exists() else '',lambda:p.poll() is None,r'XHCI DONE [0-9]+\r?\n',end,'XHCI DONE footer')
+            except AssertionError as e:raise AssertionError(f'{e}\nqemu stderr: {err.read_text()}')
             assert re.search(r'XHCI DONE [0-9]+\r?\n',out),out
             # The complete footer avoids partial serial-token races.
             assert 'FAIL' not in out and re.search(r'XHCI DONE 0\r?\n',out),out
