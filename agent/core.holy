@@ -256,8 +256,34 @@ def _thai_swap(state, key, oldv, newv):
   _cv_inval(state)
 # Teach through the existing machinery, with a Thai ack. A quoted name
 # after ชื่อ becomes an alias of the full subject.
+# R9: a teach whose subject is a QUOTED name and whose predicate has no
+# relation word ("ตัวนิ่มชื่อ “เกล็ดหิน” คุ้ยหาแมลงใต้ดิน"). The closing
+# quote is an explicit boundary: subject up to it, the rest is the value
+# stored verbatim. Only when the ordinary relation split found nothing.
+def _teach_body(m):
+  for pre in ["จำไว้ว่า", "จำว่า"]:
+    if find(m, pre) == 0:
+      return m[len(pre):]
+    k = find(m, " " + pre)
+    if k > 0:
+      return m[k + len(" " + pre):]
+  return null
+def _thai_quoted_pred(body):
+  q1 = find(body, "“")
+  q2 = find(body, "”")
+  if q1 <= 0 or q2 <= q1 + len("“"):
+    return null
+  key = body[:q2 + len("”")]
+  pred = body[q2 + len("”"):]
+  while len(pred) > 0 and pred[:1] == " ":
+    pred = pred[1:]
+  if len(pred) == 0 or _thai_q_obj(pred) or find(pred, "ไม่") == 0:
+    return null
+  return [key, "", pred]
 def _thai_teach(state, key, rel, obj):
   value = rel + " " + obj
+  if rel == "":
+    value = obj
   known = false
   new = not _has(state, key)
   if not new:
@@ -4025,8 +4051,23 @@ def respond(state, line):
         kj = find(m, " จำว่า")
         if kj > 0:
           tp = _thai_prop_split(m[kj + len(" จำว่า"):])
+    # A weak "มี" found AFTER the closing quote sits inside a verb phrase
+    # ("...ว่ายหนีเมื่อมีเสียงดัง"): the quoted name bounds the subject.
+    if tp != null and tp[1] == "มี":
+      kq = find(tp[0], "”")
+      if kq >= 0 and kq + len("”") < len(tp[0]):
+        tbody0 = _teach_body(m)
+        if tbody0 != null:
+          qp0 = _thai_quoted_pred(tbody0)
+          if qp0 != null:
+            tp = qp0
     if tp != null:
       return _thai_teach(state, tp[0], tp[1], tp[2])
+    tbody = _teach_body(m)
+    if tbody != null:
+      qp = _thai_quoted_pred(tbody)
+      if qp != null:
+        return _thai_teach(state, qp[0], qp[1], qp[2])
     # R3b: forget and correction frames precede the question suffixes;
     # their inputs never end in a question suffix, and the bare-statement
     # guards below stay as the backstop for anything unparsed.
