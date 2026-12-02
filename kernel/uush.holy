@@ -117,6 +117,22 @@ def cp(src, dst):
     print "cp: cannot write " + dst
     return
   print "copied " + src + " to " + dst
+def mv(src, dst):
+  # move one file: copy, check the copy is byte-identical, then unlink src.
+  # Never overwrites; any refusal or failed copy leaves src intact.
+  if not isfile(src):
+    print "mv: cannot read " + src
+    return
+  if isfile(dst) or isdir(dst):
+    print "mv: destination exists " + dst
+    return
+  text = readfile(src)
+  if not putfile(dst, text) or readfile(dst) != text:
+    sc(SYS_UNLINK, saddr(dst), len(dst), 0, 0, 0, 0)
+    print "mv: cannot write " + dst
+    return
+  sc(SYS_UNLINK, saddr(src), len(src), 0, 0, 0, 0)
+  print "moved " + src + " to " + dst
 def append_line(path, text):
   # add text and a newline at the end of path, creating it when missing; a
   # newline is inserted first when the file does not already end with one
@@ -246,7 +262,7 @@ def main():
     if cmd == "exit":
       return null
     if cmd == "help":
-      print "commands: help echo cat ls mkdir rm write append cp edit run sync exit"
+      print "commands: help echo cat ls mkdir rm write append cp mv edit run sync exit"
       continue
     if cmd == "echo":
       if echo_redirect(parts):
@@ -297,6 +313,12 @@ def main():
         cp(parts[1], parts[2])
       else:
         print "usage: cp <src> <dst>"
+      continue
+    if cmd == "mv":
+      if len(parts) == 3:
+        mv(parts[1], parts[2])
+      else:
+        print "usage: mv <src> <dst>"
       continue
     if cmd == "edit":
       if len(parts) > 1:
