@@ -163,6 +163,7 @@ SUITES = [
     ("test_ksurface.py", "GRUB double-buffered surface full and partial flush pixels"),
     ("test_ahci.py", "opt-in AHCI read-only DMA, high LBA, UEFI, EIO/timeout and immutable disks"),
     ("test_nvme.py", "opt-in NVMe read-only DMA, high LBA, UEFI, EIO/timeout and immutable disks"),
+    ("test_serialwait.py", "serial wait helper: complete footer line, partial prefix rejected, timeout and exit loud"),
     ("test_xhci.py", "opt-in USB HID over xHCI, QMP-injected reports, stall terminal and refusals"),
     ("test_usb_desktop.py", "opt-in USB xHCI desktop input routing, QMP typing and window drag in pixels"),
     ("test_usb_boot.py", "GPT/ESP USB image booted as usb-storage under OVMF, packaging identity, no writes"),

@@ -72,7 +72,7 @@ def run(d,iso,disk,phase):
             click(48,170)
             for k in ['h','ret','i','left','a','end']:key(k)
             click(200,346);key('b');field('H\nAI',24,132);field('B',176,308)
-            click(60,50);key('5');assert 'DESKTOP SAVE true' in ' '.join(out().split()),out()
+            click(60,50);key('5');wait(lambda:'DESKTOP SAVE true' in ' '.join(out().split()),'save true')
             saved_footer=footer(snap('saved'))
             saved=disk.read_bytes();assert saved[:4]==b'KVOL'
             # An edit and clean GUI exit are NOT implicit saves.
@@ -83,12 +83,12 @@ def run(d,iso,disk,phase):
         elif phase==1:
             field('H\nAI',24,132);field('B',176,308);snap('restored')
             click(60,50);key('3');key('4');click(48,170);key('h');key('i')
-            click(60,50);key('5');assert 'DESKTOP SAVE true' in ' '.join(out().split()),out()
+            click(60,50);key('5');wait(lambda:'DESKTOP SAVE true' in ' '.join(out().split()),'save true')
         elif phase==2:
             field('HI',24,132);field('',176,308);snap('restored-second')
         else:
             field('',24,132);click(48,170);key('h')
-            click(60,50);key('5');assert 'DESKTOP SAVE false' in ' '.join(out().split()),out()
+            click(60,50);key('5');wait(lambda:'DESKTOP SAVE false' in ' '.join(out().split()),'save false')
             field('H',24,132);snap('save-failed')
         click(60,50);h('sendkey esc');wait(lambda:re.search(r'GUI SESSION STOPPED\s+0\s+0\s+0\s+0',out()),'complete exit')
         assert re.search(r'GUI SESSION STOPPED\s+0\s+0\s+0\s+0',out()),out()

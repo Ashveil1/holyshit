@@ -148,3 +148,6 @@ print("1/1 run_all registers RE forward relation enumeration exactly once on qui
 assert names.count("test_kfont_ext.py") == 1 and "test_kfont_ext.py" in run_all.QUICK_SKIP
 assert os.path.isfile(os.path.join(HERE, "test_kfont_ext.py"))
 print("1/1 run_all registers kernel font ext exactly once on the full path, quick-skipped")
+assert names.count("test_serialwait.py") == 1
+assert "test_serialwait.py" in names and "test_serialwait.py" not in run_all.QUICK_SKIP, "serialwait unit test has no QEMU and runs on the quick path"
+assert os.path.isfile(os.path.join(HERE, "test_serialwait.py"))
