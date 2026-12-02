@@ -10,7 +10,7 @@ if not qemu:print('skip direct framebuffer font: QEMU unavailable');sys.exit(0)
 env=dict(os.environ,HSPATH=str(ROOT)+':'+str(ROOT/'kernel')+':'+str(ROOT/'selfhost')+':'+str(ROOT/'selfhost/be'),HSROOT=str(ROOT))
 os.environ['HSPATH']=env['HSPATH']
 forms={'H':[17,17,17,31,17,17,17],'I':[31,4,4,4,4,4,31],
-       'A':[14,17,17,31,17,17,17],'?':[14,17,1,2,4,0,4],' ':[0]*7}
+       'A':[14,17,17,31,17,17,17],'?':[14,17,1,2,4,0,4],' ':[0]*7,'@':[14,17,23,21,23,16,14]}
 passed=0
 with tempfile.TemporaryDirectory()as temp:
     d=Path(temp);driver=d/'driver'

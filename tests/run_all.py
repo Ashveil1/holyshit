@@ -145,6 +145,7 @@ SUITES = [
     ("test_fbinfo.py", "strict direct RGB framebuffer tag decoding"),
     ("test_kfont_bytes.py", "raw-byte framebuffer font spans and finite allocation proof"),
     ("test_kfont.py", "direct framebuffer font guarded RGB24/32 QEMU oracle"),
+    ("test_kfont_ext.py", "kernel console font draws the extra typeable ASCII symbols exactly (QEMU)"),
     ("test_owned_space.py", "owned frame/table rollback and 100-cycle reclamation"),
     ("test_low_elf.py", "bounded ELF load and ring3 execution in private root"),
     ("test_owned_elf.py", "owned ELF load/run/exit/cleanup 100-cycle lifecycle"),
@@ -267,7 +268,7 @@ SUITES = [
 ]
 
 
-QUICK_SKIP = ("test_netguard.py", "test_agent_fetch_timeouts.py", "test_ahci.py", "test_nvme.py", "test_xhci.py", "test_usb_desktop.py", "test_usb_boot.py", "test_shell_boot.py", "test_shell_disk.py", "test_shell_edit.py", "test_shell_run.py", "test_shell_run_args.py", "test_shell_recycle.py", "test_shell_files.py", "test_uefi_desktop.py", "test_desktop_disk.py", "test_winscale.py", "test_winkey_any.py", "test_desktop_session.py", "test_mbmodules.py", "test_gui_session.py", "test_xkernel.py", "test_kernel_ir.py", "test_timer_irq.py", "test_keyboard_queue.py", "test_kfont.py", "test_mouse_packet.py", "test_mouse_syscalls.py", "test_winevents.py", "test_winlifecycle.py", "test_winkeys.py", "test_winpaint.py", "test_winpresent.py", "test_wintext.py", "test_ksurface.py", "test_pci.py", "test_kcomp.py")
+QUICK_SKIP = ("test_netguard.py", "test_agent_fetch_timeouts.py", "test_ahci.py", "test_nvme.py", "test_xhci.py", "test_usb_desktop.py", "test_usb_boot.py", "test_shell_boot.py", "test_shell_disk.py", "test_shell_edit.py", "test_shell_run.py", "test_shell_run_args.py", "test_shell_recycle.py", "test_shell_files.py", "test_uefi_desktop.py", "test_desktop_disk.py", "test_winscale.py", "test_winkey_any.py", "test_desktop_session.py", "test_mbmodules.py", "test_gui_session.py", "test_xkernel.py", "test_kernel_ir.py", "test_timer_irq.py", "test_keyboard_queue.py", "test_kfont.py", "test_kfont_ext.py", "test_mouse_packet.py", "test_mouse_syscalls.py", "test_winevents.py", "test_winlifecycle.py", "test_winkeys.py", "test_winpaint.py", "test_winpresent.py", "test_wintext.py", "test_ksurface.py", "test_pci.py", "test_kcomp.py")
 
 
 def main(argv):

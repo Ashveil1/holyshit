@@ -145,3 +145,6 @@ assert names.count("test_agent_relenum.py") == 1
 assert "test_agent_relenum.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_agent_relenum.py"))
 print("1/1 run_all registers RE forward relation enumeration exactly once on quick and full paths")
+assert names.count("test_kfont_ext.py") == 1 and "test_kfont_ext.py" in run_all.QUICK_SKIP
+assert os.path.isfile(os.path.join(HERE, "test_kfont_ext.py"))
+print("1/1 run_all registers kernel font ext exactly once on the full path, quick-skipped")
