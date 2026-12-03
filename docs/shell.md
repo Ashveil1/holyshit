@@ -38,7 +38,11 @@ Supported here:
   `append: cannot write FILE` and changes nothing. Neither command is atomic:
   the kernel's write open truncates first, so `append` rebuilds the file
   (old text plus the new line) and, if the write is short, rewrites the old
-  text once; a failure in between could still lose it. `cp` only ever
+  text once; a failure in between could still lose it. That short-write
+  restore branch is defensive and untested: the shell's VFS is the RAM
+  filesystem, which never writes short, and the 128 KiB KVOL cap refuses
+  at `sync`, so no typed input reaches it (the kernel-level refusals are
+  gated by `kernel/kvolsafety.holy`); `cp` only ever
   writes a new file and removes it again if the write is short; `write` still replaces the
   whole file. There are no pipes. `echo TEXT > FILE` creates or truncates FILE and
   `echo TEXT >> FILE` appends (a newline is inserted first when FILE does not end
@@ -67,7 +71,10 @@ Supported here:
   line past the bound fails with `exec failed` before anything is replaced;
 - `exit` respawns the shell getty-style, so a fresh prompt follows normal exit;
 - PS/2 keyboard input with echo and backspace on the framebuffer console
-  (48 columns x 16 retained lines, scrolling), 640x480 and up;
+  (48 columns x 16 retained lines, scrolling), 640x480 and up; backspace
+  line editing (correct, erase to an empty line, no-op at an empty
+  prompt) is gated end to end on both the PS/2 and USB shells by
+  `tests/test_shell_backspace.py`;
 - the `shell-usb` variant (`scripts/build-gui-iso.sh out.iso shell-usb`)
   takes keyboard input from a USB keyboard over xHCI instead of PS/2 (the
   kernel never reads PS/2 in this mode); the default image stays the PS/2
