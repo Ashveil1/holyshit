@@ -2,8 +2,11 @@
 # PS/2-spelling events the desktop router already speaks, so kwinroute
 # needs no USB knowledge. Keyboard: 8-byte boot reports are edge-detected
 # against the previous report; each newly pressed usage emits exactly one
-# key code, spelled as readkey_event spells it (lowercase ASCII subset,
-# Enter=10, Backspace=8, navigation 128..135, Escape=135). Mouse: buttons
+# key code, spelled as readkey_event spells it (printable ASCII, Enter=10,
+# Backspace=8, navigation 128..135, Escape=135). Left or right Shift (boot
+# report modifier byte bits 1 and 5) selects the shifted spelling at the
+# moment the usage is first seen; this table is USB only (the PS/2 table
+# kbdmap_ in x64gen.py stays unshifted). Mouse: buttons
 # and deltas accumulate into packed kinput words; USB +dy is screen-down,
 # PS/2 +dy is up, so dy is negated.
 #
@@ -23,15 +26,20 @@ acc_dx = 0
 acc_dy = 0
 dropped = 0
 started = false
-def kbd_map(u):
-  # USB HID usage -> readkey_event spelling, same subset as the PS/2
-  # kbdmap_ table: no shift, letters/digits/space lowercase, - , . / only.
+def kbd_map(u, shift):
+  # USB HID usage -> readkey_event spelling for a US layout. shift picks
+  # the shifted spelling: uppercase letters, the digit-row symbols and the
+  # shifted punctuation keys. Anything unmapped returns 0.
   if u >= 4 and u <= 29:
+    if shift:
+      return u + 61
     return u + 93
-  if u >= 30 and u <= 38:
+  if u >= 30 and u <= 39:
+    if shift:
+      return shift_digit(u)
+    if u == 39:
+      return 48
     return u + 19
-  if u == 39:
-    return 48
   if u == 40:
     return 10
   if u == 41:
@@ -40,14 +48,8 @@ def kbd_map(u):
     return 8
   if u == 44:
     return 32
-  if u == 45:
-    return 45
-  if u == 54:
-    return 44
-  if u == 55:
-    return 46
-  if u == 56:
-    return 47
+  if u >= 45 and u <= 56:
+    return punct(u, shift)
   if u == 74:
     return 132
   if u == 76:
@@ -63,6 +65,74 @@ def kbd_map(u):
   if u == 82:
     return 128
   return 0
+def shift_digit(u):
+  # shifted 1 2 3 4 5 6 7 8 9 0 -> ! @ # $ % ^ & * ( )
+  if u == 30:
+    return 33
+  if u == 31:
+    return 64
+  if u == 32:
+    return 35
+  if u == 33:
+    return 36
+  if u == 34:
+    return 37
+  if u == 35:
+    return 94
+  if u == 36:
+    return 38
+  if u == 37:
+    return 42
+  if u == 38:
+    return 40
+  return 41
+def punct(u, shift):
+  # usages 45..56: - = [ ] \ (50 is non-US-hash, unmapped) ; ' ` , . /
+  if u == 45:
+    if shift:
+      return 95
+    return 45
+  if u == 46:
+    if shift:
+      return 43
+    return 61
+  if u == 47:
+    if shift:
+      return 123
+    return 91
+  if u == 48:
+    if shift:
+      return 125
+    return 93
+  if u == 49:
+    if shift:
+      return 124
+    return 92
+  if u == 51:
+    if shift:
+      return 58
+    return 59
+  if u == 52:
+    if shift:
+      return 34
+    return 39
+  if u == 53:
+    if shift:
+      return 126
+    return 96
+  if u == 54:
+    if shift:
+      return 60
+    return 44
+  if u == 55:
+    if shift:
+      return 62
+    return 46
+  if u == 56:
+    if shift:
+      return 63
+    return 47
+  return 0
 def kbd_edge():
   # Emit one code per usage that is down in this report but was not down
   # in the previous one; the boot report repeats held keys, which must
@@ -70,6 +140,8 @@ def kbd_edge():
   global prev, dropped
   if kxhci.report_bytes() < 8:
     return 0
+  mods = kxhci.report_byte(0) & 34
+  shift = mods != 0
   i = 0
   while i < 6:
     u = kxhci.report_byte(i + 2)
@@ -81,7 +153,7 @@ def kbd_edge():
           held = true
         j = j + 1
       if not held:
-        code = kbd_map(u)
+        code = kbd_map(u, shift)
         if code != 0:
           if len(keys) >= QUEUE_MAX:
             dropped = dropped + 1

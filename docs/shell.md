@@ -31,8 +31,12 @@ Supported here:
   (old text plus the new line) and, if the write is short, rewrites the old
   text once; a failure in between could still lose it. `cp` only ever
   writes a new file and removes it again if the write is short; `write` still replaces the
-  whole file. There is no `>` or `>>` redirection and no pipes: the PS/2 key
-  table has no shift keys, so those characters cannot be typed at this shell;
+  whole file. There is no `>` or `>>` redirection and no pipes yet. The USB-keyboard
+  shell image (kshellusb, xHCI) now types Shift: uppercase letters, `! @ # $ % ^ & * ( )`,
+  `_ + : ? " ~ { }` and `> < |`, plus unshifted `= [ ] \ ; ' ` and the existing set
+  (QEMU sendkey gate `tests/test_shell_shift.py`). The default PS/2 shell image still has
+  no shift keys: its `kbdmap_` table is emitted by `x64gen.py` (language lane), so shifted
+  characters cannot be typed there until that table gains a shift path;
 - `edit FILE` is a line editor: typed text appends a line; `.list`,
   `.del N`, `.save` and `.quit` (discard) are the commands. It loads an
   existing file's lines, and save rewrites the whole file;

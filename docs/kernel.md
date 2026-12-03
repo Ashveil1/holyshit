@@ -242,7 +242,7 @@ User code reaches the VFS through the same syscall numbers as Linux (paths are
   QEMU-only (no hardware probing), one volume, whole-image sync (no
   write-back cache), 128 KiB cap; no multi-process
   user mode yet (one process + basic syscalls + one-shot `exec`, no fork/permissions)
-- `ticks` starts counting after boot; the keyboard is scancode set 1 (no shift)
+- `ticks` starts counting after boot; the PS/2 keyboard is scancode set 1 (no shift); the USB keyboard path (`kusbin.holy`) handles left/right Shift
 
 Tests: `python3 tests/test_xkernel.py` - real boots on QEMU (291 cases)
 
