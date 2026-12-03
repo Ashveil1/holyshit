@@ -72,6 +72,9 @@ Supported here:
   real-hardware disk support. The default image never touches a disk;
 - `cat` and `ls` end their output with a newline so the next prompt starts
   on its own line.
+- `cat <file>...` (B27) prints each named file in argument order. A missing
+  file prints `no such file <path>` and the files after it are still printed.
+  A directory counts as a missing file. Gate: tests/test_shell_cat.py (QEMU).
 
 This does not provide a USB keyboard at the shell (the desktop's xHCI path
 is a separate target), a scripting language, pipes or redirection, disk

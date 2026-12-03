@@ -35,7 +35,7 @@ def readline():
 def cat(path):
   fd = sc(SYS_OPEN, saddr(path), len(path), 0, 0, 0, 0)
   if fd < 0:
-    print "no such file"
+    print "no such file " + path
     return
   b = ubuf(256)
   last = "\n"
@@ -255,9 +255,10 @@ def main():
       continue
     if cmd == "cat":
       if len(parts) > 1:
-        cat(parts[1])
+        for f in parts[1:]:
+          cat(f)
       else:
-        print "usage: cat <file>"
+        print "usage: cat <file>..."
       continue
     if cmd == "ls":
       if len(parts) > 1:
