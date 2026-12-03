@@ -14,7 +14,7 @@ Supported here:
 - the `shell` app mode of both packaging scripts, and it is the default when
   no app argument is given; the desktop modes (`scratchpad|desktop|
   desktop-disk|desktop-usb`) are unchanged and remain explicitly selectable;
-- commands: `help echo cat ls mkdir rm write append cp edit run sync exit`, served by the
+- commands: `help echo cat ls mkdir rm write append cp mv edit run sync exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
 - `cp SRC DST` copies one file. It never overwrites: SRC must be a regular
@@ -77,6 +77,10 @@ Supported here:
 - `cat <file>...` (B27) prints each named file in argument order. A missing
   file prints `no such file <path>` and the files after it are still printed.
   A directory counts as a missing file. Gate: tests/test_shell_cat.py (QEMU).
+- `mv <src> <dst>` (B28) copies the file, checks the copy is byte-identical,
+  then removes the source. It never overwrites an existing file or directory,
+  refuses a missing or directory source and a missing destination parent, and
+  leaves the source intact after every refusal. Gate: tests/test_shell_mv.py (QEMU).
 
 This does not provide a USB keyboard at the shell (the desktop's xHCI path
 is a separate target), a scripting language, pipes or redirection, disk
