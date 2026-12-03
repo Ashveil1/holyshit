@@ -4426,7 +4426,7 @@ class Gen:
         kb[code] = pyrt.py_ord(ch)
       pyrt.py_extend(asm.state()["code"], pyrt.py_bytes(kb))
       sh = pyrt.py_bytes(kb)
-      for code in range(16, 50):
+      for code in range(16, 51):
         if 97 <= kb[code] and kb[code] <= 122:
           sh[code] = kb[code] - 32
       for code, ch in [[2, "!"], [3, "@"], [4, "#"], [5, "$"], [6, "%"], [7, "^"], [8, "&"], [9, "*"], [10, "("], [11, ")"], [12, "_"], [13, "+"], [26, "{"], [27, "}"], [39, ":"], [40, "\""], [41, "~"], [43, "|"], [51, "<"], [52, ">"], [53, "?"]]:

@@ -16,7 +16,7 @@ x86-64 only, 10,794,752 bytes. It uses the repository source and runtime data;
 it is not a standalone distribution. To rebuild without trusting the seed,
 use `scripts/bootstrap-hosted.sh` (Python stage zero, native later stages).
 
-SHA256: `fee27739650cecdce85504f8a0c1e00cabcbebeab8625e2cf727865374c396d2`.
+SHA256: `54e2bee656d34a3e3ec452c1e40cf59bf57f209d9d36a1de6aabaceced42ad40`.
 Changing compiler sources may change the fixed point. Regenerate and verify
 the seed rather than silently accepting an old binary or updating the hash.
 

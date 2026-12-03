@@ -4995,7 +4995,7 @@ class Gen:
                 kb[code] = ord(ch)
             self.a.code += bytes(kb)
             sh = bytearray(kb)
-            for code in range(0x10, 0x32):
+            for code in range(0x10, 0x33):
                 if 0x61 <= kb[code] <= 0x7A:
                     sh[code] = kb[code] - 32
             for code, ch in ((0x02, "!"), (0x03, "@"), (0x04, "#"), (0x05, "$"),
