@@ -4425,6 +4425,13 @@ class Gen:
       for code, ch in [[2, "1"], [3, "2"], [4, "3"], [5, "4"], [6, "5"], [7, "6"], [8, "7"], [9, "8"], [10, "9"], [11, "0"], [12, "-"], [14, "" + pyrt.py_chr(8) + ""], [16, "q"], [17, "w"], [18, "e"], [19, "r"], [20, "t"], [21, "y"], [22, "u"], [23, "i"], [24, "o"], [25, "p"], [30, "a"], [31, "s"], [32, "d"], [33, "f"], [34, "g"], [35, "h"], [36, "j"], [37, "k"], [38, "l"], [44, "z"], [45, "x"], [46, "c"], [47, "v"], [48, "b"], [49, "n"], [50, "m"], [51, ","], [52, "."], [53, "/"], [57, " "], [28, "\n"]]:
         kb[code] = pyrt.py_ord(ch)
       pyrt.py_extend(asm.state()["code"], pyrt.py_bytes(kb))
+      sh = pyrt.py_bytes(kb)
+      for code in range(16, 51):
+        if 97 <= kb[code] and kb[code] <= 122:
+          sh[code] = kb[code] - 32
+      for code, ch in [[2, "!"], [3, "@"], [4, "#"], [5, "$"], [6, "%"], [7, "^"], [8, "&"], [9, "*"], [10, "("], [11, ")"], [12, "_"], [13, "+"], [26, "{"], [27, "}"], [39, ":"], [40, "\""], [41, "~"], [43, "|"], [51, "<"], [52, ">"], [53, "?"]]:
+        sh[code] = pyrt.py_ord(ch)
+      pyrt.py_extend(asm.state()["code"], pyrt.py_bytes(sh))
     self.emit_str_table()
     asm.data_label("pbuf_")
     asm.data_bytes(pyrt.py_rep([0], 32))
@@ -4437,7 +4444,7 @@ class Gen:
       asm.data_qword(Gen_KHEAP_BASE)
       asm.data_label("bump_end_")
       asm.data_qword(Gen_KHEAP_BASE + Gen_KHEAP_SIZE)
-      for nm in ["ticks_", "keyhead_", "keytail_", "keydrops_", "navhead_", "navtail_", "navdrops_", "keyextended_", "eventhead_", "eventtail_", "eventdrops_", "mshead_", "mstail_", "msdrops_", "msphase_", "pmm_next_"]:
+      for nm in ["ticks_", "keyhead_", "keytail_", "keydrops_", "navhead_", "navtail_", "navdrops_", "keyextended_", "keyshift_", "eventhead_", "eventtail_", "eventdrops_", "mshead_", "mstail_", "msdrops_", "msphase_", "pmm_next_"]:
         asm.data_label(nm)
         asm.data_qword(0)
       asm.data_label("eventqueue_")
@@ -4522,9 +4529,9 @@ class Gen:
     return out
   def k_write(self):
     asm.mov_rr("rcx", "rdx")
-    _t4418 = [self.new_tmp("kw"), self.new_tmp("kw")]
-    lab_l = _t4418[0]
-    lab_d = _t4418[1]
+    _t4425 = [self.new_tmp("kw"), self.new_tmp("kw")]
+    lab_l = _t4425[0]
+    lab_d = _t4425[1]
     asm.label(lab_l)
     asm.test_rr("rcx", "rcx")
     asm.jcc("e", lab_d)
@@ -4803,6 +4810,32 @@ class Gen:
     asm.call("event_enqueue")
     asm.ret()
     asm.label(lab_char)
+    lab_shnot = self.new_tmp("kbshnot")
+    lab_shset = self.new_tmp("kbshset")
+    lab_shclr = self.new_tmp("kbshclr")
+    lab_look = self.new_tmp("kblook")
+    asm.cmp_ri32("rax", 42)
+    asm.jcc("e", lab_shset)
+    asm.cmp_ri32("rax", 54)
+    asm.jcc("e", lab_shset)
+    asm.cmp_ri32("rax", 170)
+    asm.jcc("e", lab_shclr)
+    asm.cmp_ri32("rax", 182)
+    asm.jcc("ne", lab_look)
+    asm.label(lab_shclr)
+    asm.mov_ri32("r10", 0)
+    asm.jmp(lab_shnot)
+    asm.label(lab_shset)
+    asm.mov_ri32("r10", 1)
+    asm.label(lab_shnot)
+    asm.lea_rip("rcx", "keyshift_")
+    asm.mov_mr("rcx", "r10", 0)
+    asm.ret()
+    asm.label(lab_look)
+    asm.lea_rip("rcx", "keyshift_")
+    asm.mov_rm("rdx", "rcx", 0)
+    asm.shl_ri8("rdx", 8)
+    asm.add_rr("rax", "rdx")
     asm.lea_rip("rcx", "kbdmap_")
     asm.movzx_eax_mx("rcx", "rax", 1, 0)
     asm.test_rr("rax", "rax")
@@ -5103,7 +5136,7 @@ class Gen:
     asm.jmp("ctx_swap_inner")
     self.reserve("exit_save_", 136)
   def emit_syscall_runtime(self):
-    reg = pyrt.py_dict([[_p4999_0[1], 8 * _p4999_0[0]] for _p4999_0 in pyrt.py_enumerate(Gen_GPREGS)])
+    reg = pyrt.py_dict([[_p5032_0[1], 8 * _p5032_0[0]] for _p5032_0 in pyrt.py_enumerate(Gen_GPREGS)])
     asm.label("syscall_entry")
     asm.xchg_rip("rcx", "ret_rip_")
     asm.xchg_rip("r11", "ret_rfl_")
@@ -5465,13 +5498,13 @@ class Gen:
     asm.mov_rr("r10", "rdi")
     asm.mov_rr("rax", "r10")
     asm.and_ri32("rax", 3)
-    _t5361 = [self.new_tmp("tn"), self.new_tmp("tn"), self.new_tmp("tn")]
-    lab_ti = _t5361[0]
-    lab_tb = _t5361[1]
-    lab_tn = _t5361[2]
-    _t5365 = [self.new_tmp("tn"), self.new_tmp("tn")]
-    lab_th = _t5365[0]
-    lab_tu = _t5365[1]
+    _t5394 = [self.new_tmp("tn"), self.new_tmp("tn"), self.new_tmp("tn")]
+    lab_ti = _t5394[0]
+    lab_tb = _t5394[1]
+    lab_tn = _t5394[2]
+    _t5398 = [self.new_tmp("tn"), self.new_tmp("tn")]
+    lab_th = _t5398[0]
+    lab_tu = _t5398[1]
     asm.cmp_ri32("rax", Gen_TAG_INT)
     asm.jcc("e", lab_ti)
     asm.cmp_ri32("rax", Gen_TAG_BOOL)
@@ -5481,17 +5514,17 @@ class Gen:
     asm.test_rr("rax", "rax")
     asm.jcc("ne", lab_tu)
     asm.mov_rm("rax", "r10", 0)
-    _t5377 = [self.new_tmp("tn"), self.new_tmp("tn"), self.new_tmp("tn")]
-    lab_ts = _t5377[0]
-    lab_tl = _t5377[1]
-    lab_tf = _t5377[2]
-    _t5381 = [self.new_tmp("tn"), self.new_tmp("tn")]
-    lab_tfl = _t5381[0]
-    lab_tdc = _t5381[1]
+    _t5410 = [self.new_tmp("tn"), self.new_tmp("tn"), self.new_tmp("tn")]
+    lab_ts = _t5410[0]
+    lab_tl = _t5410[1]
+    lab_tf = _t5410[2]
+    _t5414 = [self.new_tmp("tn"), self.new_tmp("tn")]
+    lab_tfl = _t5414[0]
+    lab_tdc = _t5414[1]
     lab_tft = self.new_tmp("tn")
-    _t5385 = [self.new_tmp("tn"), self.new_tmp("tn")]
-    lab_tbi = _t5385[0]
-    lab_tfn = _t5385[1]
+    _t5418 = [self.new_tmp("tn"), self.new_tmp("tn")]
+    lab_tbi = _t5418[0]
+    lab_tfn = _t5418[1]
     lab_tby = self.new_tmp("tn") if self.uses_bytes else null
     asm.cmp_ri32("rax", Gen_K_STR)
     asm.jcc("e", lab_ts)
@@ -5587,12 +5620,12 @@ class Gen:
     asm.mov_mr("rbp", "rdx", 0 - 24)
     asm.mov_mr("rbp", "rcx", 0 - 32)
     asm.cmp_ri32("rdi", 0)
-    _t5483 = [self.new_tmp("be"), self.new_tmp("be")]
-    lab_badd = _t5483[0]
-    lab_barith = _t5483[1]
-    _t5486 = [self.new_tmp("be"), self.new_tmp("be")]
-    lab_bcmp = _t5486[0]
-    lab_bjoin = _t5486[1]
+    _t5516 = [self.new_tmp("be"), self.new_tmp("be")]
+    lab_badd = _t5516[0]
+    lab_barith = _t5516[1]
+    _t5519 = [self.new_tmp("be"), self.new_tmp("be")]
+    lab_bcmp = _t5519[0]
+    lab_bjoin = _t5519[1]
     asm.jcc("e", lab_badd)
     asm.cmp_ri32("rdi", 5)
     asm.jcc("e", lab_bcmp)
@@ -5663,17 +5696,17 @@ class Gen:
     asm.mov_mr("rbp", "rdi", 0 - 8)
     asm.mov_mr("rbp", "rsi", 0 - 16)
     asm.mov_mr("rbp", "rdx", 0 - 24)
-    _t5559 = [self.new_tmp("ue"), self.new_tmp("ue"), self.new_tmp("ue")]
-    lab_u0 = _t5559[0]
-    lab_u1 = _t5559[1]
-    lab_u2 = _t5559[2]
-    _t5563 = [self.new_tmp("ue"), self.new_tmp("ue"), self.new_tmp("ue")]
-    lab_u3 = _t5563[0]
-    lab_u4 = _t5563[1]
-    lab_u5 = _t5563[2]
-    _t5567 = [self.new_tmp("ue"), self.new_tmp("ue")]
-    lab_u6 = _t5567[0]
-    lab_u7 = _t5567[1]
+    _t5592 = [self.new_tmp("ue"), self.new_tmp("ue"), self.new_tmp("ue")]
+    lab_u0 = _t5592[0]
+    lab_u1 = _t5592[1]
+    lab_u2 = _t5592[2]
+    _t5596 = [self.new_tmp("ue"), self.new_tmp("ue"), self.new_tmp("ue")]
+    lab_u3 = _t5596[0]
+    lab_u4 = _t5596[1]
+    lab_u5 = _t5596[2]
+    _t5600 = [self.new_tmp("ue"), self.new_tmp("ue")]
+    lab_u6 = _t5600[0]
+    lab_u7 = _t5600[1]
     lab_u9 = self.new_tmp("ue")
     lab_ugo = self.new_tmp("ue")
     asm.cmp_ri32("rdi", 0)
@@ -5810,9 +5843,9 @@ class Gen:
       asm.mov_ri32("rax", 60)
       asm.syscall()
   def copy_bytes(self):
-    _t5706 = [self.new_tmp("cp"), self.new_tmp("cp")]
-    lab_top = _t5706[0]
-    lab_done = _t5706[1]
+    _t5739 = [self.new_tmp("cp"), self.new_tmp("cp")]
+    lab_top = _t5739[0]
+    lab_done = _t5739[1]
     asm.label(lab_top)
     asm.test_rr("rcx", "rcx")
     asm.jcc("e", lab_done)
@@ -5916,12 +5949,12 @@ class Gen:
     asm.mov_mr("rbp", "rax", 0 - 16)
     asm.mov_ri32("rax", 128)
     asm.mov_mr("rbp", "rax", 0 - 24)
-    _t5812 = [self.new_tmp("in"), self.new_tmp("in")]
-    lab_top = _t5812[0]
-    lab_read = _t5812[1]
-    _t5815 = [self.new_tmp("in"), self.new_tmp("in")]
-    lab_eof = _t5815[0]
-    lab_done = _t5815[1]
+    _t5845 = [self.new_tmp("in"), self.new_tmp("in")]
+    lab_top = _t5845[0]
+    lab_read = _t5845[1]
+    _t5848 = [self.new_tmp("in"), self.new_tmp("in")]
+    lab_eof = _t5848[0]
+    lab_done = _t5848[1]
     asm.label(lab_top)
     asm.mov_rm("rax", "rbp", 0 - 16)
     asm.mov_rm("rcx", "rbp", 0 - 24)
@@ -5989,12 +6022,12 @@ class Gen:
     asm.mov_mr("rbp", "r10", 0 - 24)
     asm.mov_ri32("rax", 0)
     asm.mov_mr("rbp", "rax", 0 - 32)
-    _t5885 = [self.new_tmp("ev"), self.new_tmp("ev")]
-    lab_top = _t5885[0]
-    lab_next = _t5885[1]
-    _t5888 = [self.new_tmp("ev"), self.new_tmp("ev")]
-    lab_nomatch = _t5888[0]
-    lab_missing = _t5888[1]
+    _t5918 = [self.new_tmp("ev"), self.new_tmp("ev")]
+    lab_top = _t5918[0]
+    lab_next = _t5918[1]
+    _t5921 = [self.new_tmp("ev"), self.new_tmp("ev")]
+    lab_nomatch = _t5921[0]
+    lab_missing = _t5921[1]
     asm.label(lab_top)
     asm.mov_rm("r10", "rbp", 0 - 24)
     asm.mov_rm("rax", "rbp", 0 - 32)
@@ -6032,9 +6065,9 @@ class Gen:
     asm.lea_mx("rsi", "r10", "rcx", 1, 1)
     asm.mov_mr("rbp", "rsi", 0 - 40)
     asm.mov_ri32("rcx", 0)
-    _t5928 = [self.new_tmp("ev"), self.new_tmp("ev")]
-    lab_vlen = _t5928[0]
-    lab_hit = _t5928[1]
+    _t5961 = [self.new_tmp("ev"), self.new_tmp("ev")]
+    lab_vlen = _t5961[0]
+    lab_hit = _t5961[1]
     asm.label(lab_vlen)
     asm.movzx_eax_m8("rsi", 0)
     asm.test_rr("rax", "rax")
@@ -6101,10 +6134,10 @@ class Gen:
     asm.mov_ri32("rax", 57)
     asm.syscall()
     asm.test_rr("rax", "rax")
-    _t5997 = [self.new_tmp("sy"), self.new_tmp("sy"), self.new_tmp("sy")]
-    lab_child = _t5997[0]
-    lab_parent = _t5997[1]
-    lab_forkerr = _t5997[2]
+    _t6030 = [self.new_tmp("sy"), self.new_tmp("sy"), self.new_tmp("sy")]
+    lab_child = _t6030[0]
+    lab_parent = _t6030[1]
+    lab_forkerr = _t6030[2]
     asm.jcc("l", lab_forkerr)
     asm.jcc("e", lab_child)
     asm.jmp(lab_parent)
@@ -6284,9 +6317,9 @@ class Gen:
     asm.mov_mr("rbp", "rax", 0 - 40)
     asm.mov_ri32("rax", 128)
     asm.mov_mr("rbp", "rax", 0 - 48)
-    _t6180 = [self.new_tmp("fh"), self.new_tmp("fh")]
-    lab_rtop = _t6180[0]
-    lab_rread = _t6180[1]
+    _t6213 = [self.new_tmp("fh"), self.new_tmp("fh")]
+    lab_rtop = _t6213[0]
+    lab_rread = _t6213[1]
     lab_rdone = self.new_tmp("fh")
     asm.label(lab_rtop)
     asm.mov_rm("rax", "rbp", 0 - 40)
@@ -6356,9 +6389,9 @@ class Gen:
     asm.mov_mr("rbp", "rax", 0 - 40)
     asm.mov_ri32("rax", 0)
     asm.mov_mr("rbp", "rax", 0 - 48)
-    _t6252 = [self.new_tmp("fh"), self.new_tmp("fh")]
-    lab_wtop = _t6252[0]
-    lab_wdone = _t6252[1]
+    _t6285 = [self.new_tmp("fh"), self.new_tmp("fh")]
+    lab_wtop = _t6285[0]
+    lab_wdone = _t6285[1]
     asm.label(lab_wtop)
     asm.mov_rm("rax", "rbp", 0 - 48)
     asm.mov_rm("rcx", "rbp", 0 - 40)
@@ -6715,10 +6748,10 @@ class Gen:
     if not wanted:
       return null
     for name in wanted:
-      _t6611 = Gen_BI_VALUES[name]
-      lo = _t6611[0]
-      hi = _t6611[1]
-      _msg = _t6611[2]
+      _t6644 = Gen_BI_VALUES[name]
+      lo = _t6644[0]
+      hi = _t6644[1]
+      _msg = _t6644[2]
       bid = self.bi_id(name)
       for n in range(lo, hi + 1):
         self.bi_stubs[pyrt.py_key([name, n])] = [n, "hsBI_" + str(bid) + "_" + str(n)]
@@ -6731,10 +6764,10 @@ class Gen:
     asm.mov_rm("rax", "r15", 0)
     lab_ret = self.new_tmp("bic")
     for name in wanted:
-      _t6627 = Gen_BI_VALUES[name]
-      lo = _t6627[0]
-      hi = _t6627[1]
-      msg = _t6627[2]
+      _t6660 = Gen_BI_VALUES[name]
+      lo = _t6660[0]
+      hi = _t6660[1]
+      msg = _t6660[2]
       bid = self.bi_id(name)
       lab_next = self.new_tmp("bic")
       asm.cmp_ri32("rax", bid)
@@ -6869,10 +6902,10 @@ class Gen:
     asm.mov_rr("rbp", "rsp")
     asm.movq_xr(0, "rdi")
     asm.movq_xr(1, "rsi")
-    _t6764 = [self.new_tmp("fo"), self.new_tmp("fo"), self.new_tmp("fo")]
-    lab_f1 = _t6764[0]
-    lab_f2 = _t6764[1]
-    lab_f3 = _t6764[2]
+    _t6797 = [self.new_tmp("fo"), self.new_tmp("fo"), self.new_tmp("fo")]
+    lab_f1 = _t6797[0]
+    lab_f2 = _t6797[1]
+    lab_f3 = _t6797[2]
     asm.cmp_ri32("rdx", 0)
     asm.jcc("e", lab_f1)
     asm.cmp_ri32("rdx", 1)
@@ -9039,9 +9072,9 @@ class Gen:
     asm.mov_ri64_bytes("rax", [37, 35, 34, 132, 228, 156, 242, 203])
     asm.mov_ri64("r8", 1099511628211)
     asm.mov_ri32("rdx", 0)
-    _t8933 = [self.new_tmp("dc"), self.new_tmp("dc")]
-    lab_ht = _t8933[0]
-    lab_hd = _t8933[1]
+    _t8966 = [self.new_tmp("dc"), self.new_tmp("dc")]
+    lab_ht = _t8966[0]
+    lab_hd = _t8966[1]
     asm.label(lab_ht)
     asm.cmp_rr("rdx", "rcx")
     asm.jcc("ae", lab_hd)
@@ -9069,9 +9102,9 @@ class Gen:
     asm.mov_rm("rcx", "rdx", 32)
     asm.mov_rm("rsi", "rcx", 0)
     asm.and_rr("rax", "rsi")
-    _t8963 = [self.new_tmp("dc"), self.new_tmp("dc")]
-    lab_ap = _t8963[0]
-    lab_ad = _t8963[1]
+    _t8996 = [self.new_tmp("dc"), self.new_tmp("dc")]
+    lab_ap = _t8996[0]
+    lab_ad = _t8996[1]
     asm.label(lab_ap)
     asm.mov_rmx("rdx", "rcx", "rax", 8, 8)
     asm.test_rr("rdx", "rdx")
@@ -9094,9 +9127,9 @@ class Gen:
     asm.mov_rm("rax", "rdi", 16)
     asm.shl_ri8("rax", 1)
     asm.mov_ri32("rcx", 8)
-    _t8988 = [self.new_tmp("dc"), self.new_tmp("dc")]
-    lab_rn = _t8988[0]
-    lab_rd = _t8988[1]
+    _t9021 = [self.new_tmp("dc"), self.new_tmp("dc")]
+    lab_rn = _t9021[0]
+    lab_rd = _t9021[1]
     asm.label(lab_rn)
     asm.cmp_rr("rcx", "rax")
     asm.jcc("ae", lab_rd)
@@ -9111,9 +9144,9 @@ class Gen:
     asm.call("x_malloc")
     asm.mov_mr("rbp", "rax", 0 - 24)
     asm.mov_ri32("rdx", 0)
-    _t9005 = [self.new_tmp("dc"), self.new_tmp("dc")]
-    lab_zt = _t9005[0]
-    lab_zd = _t9005[1]
+    _t9038 = [self.new_tmp("dc"), self.new_tmp("dc")]
+    lab_zt = _t9038[0]
+    lab_zd = _t9038[1]
     asm.mov_rm("rcx", "rbp", 0 - 40)
     asm.mov_ri32("rsi", 0)
     asm.label(lab_zt)
@@ -9130,9 +9163,9 @@ class Gen:
     asm.mov_mr("rdx", "rax", 32)
     asm.mov_ri32("rcx", 0)
     asm.mov_mr("rbp", "rcx", 0 - 32)
-    _t9024 = [self.new_tmp("dc"), self.new_tmp("dc")]
-    lab_ri = _t9024[0]
-    lab_rf = _t9024[1]
+    _t9057 = [self.new_tmp("dc"), self.new_tmp("dc")]
+    lab_ri = _t9057[0]
+    lab_rf = _t9057[1]
     asm.label(lab_ri)
     asm.mov_rm("rax", "rbp", 0 - 32)
     asm.mov_rm("rdx", "rbp", 0 - 8)
@@ -9289,9 +9322,9 @@ class Gen:
     asm.mov_mr("rbp", "rax", 0 - 24)
     asm.mov_ri32("rcx", 0)
     asm.mov_mr("rbp", "rcx", 0 - 32)
-    _t9183 = [self.new_tmp("di"), self.new_tmp("di")]
-    lab_ditop = _t9183[0]
-    lab_didone = _t9183[1]
+    _t9216 = [self.new_tmp("di"), self.new_tmp("di")]
+    lab_ditop = _t9216[0]
+    lab_didone = _t9216[1]
     asm.label(lab_ditop)
     asm.mov_rm("rcx", "rbp", 0 - 32)
     asm.mov_rm("rax", "rbp", 0 - 8)
@@ -9323,10 +9356,10 @@ class Gen:
     asm.mov_mr("rbp", "rsi", 0 - 16)
     asm.mov_mr("rbp", "rdx", 0 - 24)
     lab_cbad = self.new_tmp("cn")
-    _t9217 = [self.new_tmp("cn"), self.new_tmp("cn"), self.new_tmp("cn")]
-    lab_cstr = _t9217[0]
-    lab_clist = _t9217[1]
-    lab_cdict = _t9217[2]
+    _t9250 = [self.new_tmp("cn"), self.new_tmp("cn"), self.new_tmp("cn")]
+    lab_cstr = _t9250[0]
+    lab_clist = _t9250[1]
+    lab_cdict = _t9250[2]
     asm.mov_rr("r11", "rdi")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -9378,9 +9411,9 @@ class Gen:
     asm.mov_rm("rdi", "rbp", 0 - 8)
     asm.mov_rm("rsi", "rbp", 0 - 16)
     asm.call("x_find")
-    _t9272 = [self.new_tmp("cn"), self.new_tmp("cn")]
-    lab_cstrno = _t9272[0]
-    lab_cret = _t9272[1]
+    _t9305 = [self.new_tmp("cn"), self.new_tmp("cn")]
+    lab_cstrno = _t9305[0]
+    lab_cret = _t9305[1]
     asm.cmp_ri32("rax", 0 - 3)
     asm.jcc("e", lab_cstrno)
     asm.mov_ri64("rax", Gen_HS_TRUE)
@@ -9389,9 +9422,9 @@ class Gen:
     asm.mov_ri64("rax", Gen_HS_FALSE)
     asm.jmp(lab_cret)
     asm.label(lab_cdict)
-    _t9283 = [self.new_tmp("cn"), self.new_tmp("cn")]
-    lab_cdok = _t9283[0]
-    lab_cdbad = _t9283[1]
+    _t9316 = [self.new_tmp("cn"), self.new_tmp("cn")]
+    lab_cdok = _t9316[0]
+    lab_cdbad = _t9316[1]
     asm.mov_rr("r11", "rsi")
     asm.and_ri32("r11", 3)
     asm.cmp_ri32("r11", Gen_TAG_INT)
@@ -9590,9 +9623,9 @@ class Gen:
     asm.mov_mr("rbp", "rax", 0 - 24)
     asm.mov_ri32("rax", 1)
     asm.mov_mr("rbp", "rax", 0 - 32)
-    _t9484 = [self.new_tmp("av"), self.new_tmp("av")]
-    lab_top = _t9484[0]
-    lab_done = _t9484[1]
+    _t9517 = [self.new_tmp("av"), self.new_tmp("av")]
+    lab_top = _t9517[0]
+    lab_done = _t9517[1]
     asm.label(lab_top)
     asm.mov_rm("rax", "rbp", 0 - 32)
     asm.mov_rm("rcx", "rbp", 0 - 16)
@@ -9602,9 +9635,9 @@ class Gen:
     asm.mov_rmx("rsi", "r10", "rax", 8, 0)
     asm.mov_mr("rbp", "rsi", 0 - 40)
     asm.mov_ri32("rcx", 0)
-    _t9496 = [self.new_tmp("av"), self.new_tmp("av")]
-    lab_len = _t9496[0]
-    lab_lend = _t9496[1]
+    _t9529 = [self.new_tmp("av"), self.new_tmp("av")]
+    lab_len = _t9529[0]
+    lab_lend = _t9529[1]
     asm.label(lab_len)
     asm.movzx_eax_m8("rsi", 0)
     asm.test_rr("rax", "rax")
@@ -9722,10 +9755,10 @@ class Gen:
     asm.push_r("rsi")
     asm.mov_rr("rax", "rdi")
     asm.test_rr("rax", "rax")
-    _t9616 = [self.new_tmp("fi"), self.new_tmp("fi"), self.new_tmp("fi")]
-    lab_nz = _t9616[0]
-    lab_lp = _t9616[1]
-    lab_dn = _t9616[2]
+    _t9649 = [self.new_tmp("fi"), self.new_tmp("fi"), self.new_tmp("fi")]
+    lab_nz = _t9649[0]
+    lab_lp = _t9649[1]
+    lab_dn = _t9649[2]
     asm.jcc("ne", lab_nz)
     asm.sub_ri32("rsi", 1)
     asm.mov_ri32("rcx", 48)
@@ -9774,19 +9807,19 @@ class Gen:
     self.rt_out(1)
     asm.ret()
   def emit_val_runtime(self):
-    _t9668 = [Gen_TAG_INT, Gen_TAG_BOOL, Gen_TAG_NULL, Gen_K_STR]
-    I = _t9668[0]
-    B = _t9668[1]
-    N = _t9668[2]
-    KS = _t9668[3]
+    _t9701 = [Gen_TAG_INT, Gen_TAG_BOOL, Gen_TAG_NULL, Gen_K_STR]
+    I = _t9701[0]
+    B = _t9701[1]
+    N = _t9701[2]
+    KS = _t9701[3]
     asm.label("x_truth")
     asm.mov_rr("rax", "rdi")
     asm.and_ri32("rax", 3)
-    _t9676 = [self.new_tmp("tr"), self.new_tmp("tr"), self.new_tmp("tr"), self.new_tmp("tr")]
-    lab_int = _t9676[0]
-    lab_bool = _t9676[1]
-    lab_null = _t9676[2]
-    lab_heap = _t9676[3]
+    _t9709 = [self.new_tmp("tr"), self.new_tmp("tr"), self.new_tmp("tr"), self.new_tmp("tr")]
+    lab_int = _t9709[0]
+    lab_bool = _t9709[1]
+    lab_null = _t9709[2]
+    lab_heap = _t9709[3]
     lab_bad_truth = self.new_tmp("tr")
     lab_heap_len = self.new_tmp("tr")
     asm.cmp_ri32("rax", I)
@@ -9848,22 +9881,22 @@ class Gen:
     asm.mov_rr("r10", "rdi")
     asm.mov_rr("rax", "r10")
     asm.and_ri32("rax", 3)
-    _t9742 = [self.new_tmp("pv"), self.new_tmp("pv")]
-    lab_pv_int = _t9742[0]
-    lab_pv_bool = _t9742[1]
-    _t9745 = [self.new_tmp("pv"), self.new_tmp("pv"), self.new_tmp("pv")]
-    lab_pv_null = _t9745[0]
-    lab_pv_heap = _t9745[1]
-    lab_pv_out = _t9745[2]
-    _t9749 = [self.new_tmp("pv"), self.new_tmp("pv")]
-    lab_pv_unb = _t9749[0]
-    lab_pv_bad = _t9749[1]
+    _t9775 = [self.new_tmp("pv"), self.new_tmp("pv")]
+    lab_pv_int = _t9775[0]
+    lab_pv_bool = _t9775[1]
+    _t9778 = [self.new_tmp("pv"), self.new_tmp("pv"), self.new_tmp("pv")]
+    lab_pv_null = _t9778[0]
+    lab_pv_heap = _t9778[1]
+    lab_pv_out = _t9778[2]
+    _t9782 = [self.new_tmp("pv"), self.new_tmp("pv")]
+    lab_pv_unb = _t9782[0]
+    lab_pv_bad = _t9782[1]
     lab_pv_done = self.new_tmp("pv")
     lab_pv_str = self.new_tmp("pv")
     lab_pv_list = self.new_tmp("pv")
-    _t9755 = [self.new_tmp("pv"), self.new_tmp("pv")]
-    lab_pv_file = _t9755[0]
-    lab_pv_dict = _t9755[1]
+    _t9788 = [self.new_tmp("pv"), self.new_tmp("pv")]
+    lab_pv_file = _t9788[0]
+    lab_pv_dict = _t9788[1]
     lab_pv_float = self.new_tmp("pv")
     lab_pv_bytes = self.new_tmp("pv") if self.uses_bytes else null
     asm.cmp_ri32("rax", I)
@@ -10025,16 +10058,16 @@ class Gen:
     asm.mov_rr("r11", "rsi")
     asm.mov_rm("rax", "r10", 8)
     asm.mov_rm("rcx", "r11", 8)
-    _t9919 = [self.new_tmp("sm"), self.new_tmp("sm")]
-    lab_len = _t9919[0]
-    lab_eq = _t9919[1]
-    _t9922 = [self.new_tmp("sm"), self.new_tmp("sm")]
-    lab_loop = _t9922[0]
-    lab_diff = _t9922[1]
+    _t9952 = [self.new_tmp("sm"), self.new_tmp("sm")]
+    lab_len = _t9952[0]
+    lab_eq = _t9952[1]
+    _t9955 = [self.new_tmp("sm"), self.new_tmp("sm")]
+    lab_loop = _t9955[0]
+    lab_diff = _t9955[1]
     lab_fin = self.new_tmp("sm")
-    _t9926 = [self.new_tmp("sm"), self.new_tmp("sm")]
-    lab_min_b = _t9926[0]
-    lab_min_go = _t9926[1]
+    _t9959 = [self.new_tmp("sm"), self.new_tmp("sm")]
+    lab_min_b = _t9959[0]
+    lab_min_go = _t9959[1]
     lab_prefix = self.new_tmp("sm")
     asm.cmp_rr("rax", "rcx")
     asm.jcc("b", lab_min_b)
@@ -10168,9 +10201,9 @@ class Gen:
     asm.mov_rr("rax", "r10")
     asm.and_ri32("rax", 3)
     asm.cmp_ri32("rax", I)
-    _t10062 = [self.new_tmp("eq"), self.new_tmp("eq")]
-    lab_eq_h1 = _t10062[0]
-    lab_eq_h2 = _t10062[1]
+    _t10095 = [self.new_tmp("eq"), self.new_tmp("eq")]
+    lab_eq_h1 = _t10095[0]
+    lab_eq_h2 = _t10095[1]
     asm.jcc("ne", lab_eq_h1)
     asm.mov_rr("rax", "r11")
     asm.and_ri32("rax", 3)
@@ -10319,12 +10352,12 @@ class Gen:
       asm.xor_rr("r9", "r9")
       asm.mov_ri32("rax", 0)
       asm.mov_mr("rbp", "rax", 0 - 56)
-      _t10213 = [self.new_tmp("bs"), self.new_tmp("bs")]
-      lab_scan = _t10213[0]
-      lab_scdone = _t10213[1]
-      _t10216 = [self.new_tmp("bs"), self.new_tmp("bs")]
-      lab_sq = _t10216[0]
-      lab_sq2 = _t10216[1]
+      _t10246 = [self.new_tmp("bs"), self.new_tmp("bs")]
+      lab_scan = _t10246[0]
+      lab_scdone = _t10246[1]
+      _t10249 = [self.new_tmp("bs"), self.new_tmp("bs")]
+      lab_sq = _t10249[0]
+      lab_sq2 = _t10249[1]
       asm.label(lab_scan)
       asm.mov_rm("rax", "rbp", 0 - 56)
       asm.mov_rm("rcx", "rbp", 0 - 16)
@@ -10375,21 +10408,21 @@ class Gen:
       emit_rax()
       asm.mov_ri32("rax", 0)
       asm.mov_mr("rbp", "rax", 0 - 56)
-      _t10269 = [self.new_tmp("bs"), self.new_tmp("bs")]
-      lab_loop = _t10269[0]
-      lab_ldone = _t10269[1]
-      _t10272 = [self.new_tmp("bs"), self.new_tmp("bs"), self.new_tmp("bs"), self.new_tmp("bs")]
-      lab_escq = _t10272[0]
-      lab_esct = _t10272[1]
-      lab_escn = _t10272[2]
-      lab_escr = _t10272[3]
-      _t10277 = [self.new_tmp("bs"), self.new_tmp("bs"), self.new_tmp("bs")]
-      lab_plain = _t10277[0]
-      lab_hex = _t10277[1]
-      lab_next = _t10277[2]
-      _t10281 = [self.new_tmp("bs"), self.new_tmp("bs")]
-      lab_dig1 = _t10281[0]
-      lab_dig2 = _t10281[1]
+      _t10302 = [self.new_tmp("bs"), self.new_tmp("bs")]
+      lab_loop = _t10302[0]
+      lab_ldone = _t10302[1]
+      _t10305 = [self.new_tmp("bs"), self.new_tmp("bs"), self.new_tmp("bs"), self.new_tmp("bs")]
+      lab_escq = _t10305[0]
+      lab_esct = _t10305[1]
+      lab_escn = _t10305[2]
+      lab_escr = _t10305[3]
+      _t10310 = [self.new_tmp("bs"), self.new_tmp("bs"), self.new_tmp("bs")]
+      lab_plain = _t10310[0]
+      lab_hex = _t10310[1]
+      lab_next = _t10310[2]
+      _t10314 = [self.new_tmp("bs"), self.new_tmp("bs")]
+      lab_dig1 = _t10314[0]
+      lab_dig2 = _t10314[1]
       asm.label(lab_loop)
       asm.mov_rm("rax", "rbp", 0 - 56)
       asm.mov_rm("rcx", "rbp", 0 - 16)
@@ -10642,9 +10675,9 @@ class Gen:
     asm.mov_rr("rax", "r10")
     asm.and_ri32("rax", 3)
     asm.test_rr("rax", "rax")
-    _t10536 = [self.new_tmp("lq"), self.new_tmp("lq")]
-    lab_ap_bad = _t10536[0]
-    lab_ap_fit = _t10536[1]
+    _t10569 = [self.new_tmp("lq"), self.new_tmp("lq")]
+    lab_ap_bad = _t10569[0]
+    lab_ap_fit = _t10569[1]
     asm.jcc("ne", lab_ap_bad)
     asm.mov_rm("rax", "r10", 0)
     asm.cmp_ri32("rax", Gen_K_LIST)
@@ -10741,9 +10774,9 @@ class Gen:
     asm.mov_rm("rax", "rdi", 8)
     asm.mov_rm("rcx", "rsi", 8)
     asm.cmp_rr("rax", "rcx")
-    _t10635 = [self.new_tmp("lq"), self.new_tmp("lq")]
-    lab_lq_ne = _t10635[0]
-    lab_lq_eq = _t10635[1]
+    _t10668 = [self.new_tmp("lq"), self.new_tmp("lq")]
+    lab_lq_ne = _t10668[0]
+    lab_lq_eq = _t10668[1]
     asm.jcc("ne", lab_lq_ne)
     asm.mov_mr("rbp", "rax", 0 - 32)
     asm.mov_ri32("rax", 0)
@@ -10927,12 +10960,12 @@ class Gen:
     asm.mov_mr("rbp", "rax", 0 - 32)
     asm.mov_ri32("rax", 0)
     asm.mov_mr("rbp", "rax", 0 - 24)
-    _t10821 = [self.new_tmp("sp"), self.new_tmp("sp")]
-    lab_sp1_top = _t10821[0]
-    lab_sp1_sk = _t10821[1]
-    _t10824 = [self.new_tmp("sp"), self.new_tmp("sp")]
-    lab_sp1_wd = _t10824[0]
-    lab_sp1_em = _t10824[1]
+    _t10854 = [self.new_tmp("sp"), self.new_tmp("sp")]
+    lab_sp1_top = _t10854[0]
+    lab_sp1_sk = _t10854[1]
+    _t10857 = [self.new_tmp("sp"), self.new_tmp("sp")]
+    lab_sp1_wd = _t10857[0]
+    lab_sp1_em = _t10857[1]
     asm.label(lab_sp1_top)
     asm.mov_rm("rax", "rbp", 0 - 24)
     asm.mov_rm("rcx", "rbp", 0 - 16)
@@ -11099,12 +11132,12 @@ class Gen:
     asm.lea_m("r8", "rdi", 16)
     asm.lea_m("r9", "rsi", 16)
     asm.mov_ri32("r10", 0)
-    _t10993 = [self.new_tmp("fn"), self.new_tmp("fn")]
-    lab_fn_top = _t10993[0]
-    lab_fn_in = _t10993[1]
-    _t10996 = [self.new_tmp("fn"), self.new_tmp("fn")]
-    lab_fn_mt = _t10996[0]
-    lab_fn_nm = _t10996[1]
+    _t11026 = [self.new_tmp("fn"), self.new_tmp("fn")]
+    lab_fn_top = _t11026[0]
+    lab_fn_in = _t11026[1]
+    _t11029 = [self.new_tmp("fn"), self.new_tmp("fn")]
+    lab_fn_mt = _t11029[0]
+    lab_fn_nm = _t11029[1]
     lab_fn_nf = self.new_tmp("fn")
     asm.label(lab_fn_top)
     asm.mov_rr("rax", "r10")
@@ -11149,9 +11182,9 @@ class Gen:
     asm.mov_ri32("rax", 0)
     asm.mov_mr("rbp", "rax", 0 - 32)
     asm.mov_mr("rbp", "rax", 0 - 48)
-    _t11043 = [self.new_tmp("jn"), self.new_tmp("jn")]
-    lab_jn_top = _t11043[0]
-    lab_jn_dn = _t11043[1]
+    _t11076 = [self.new_tmp("jn"), self.new_tmp("jn")]
+    lab_jn_top = _t11076[0]
+    lab_jn_dn = _t11076[1]
     lab_jn_bad = self.new_tmp("jn")
     asm.label(lab_jn_top)
     asm.mov_rm("rax", "rbp", 0 - 48)
@@ -11205,9 +11238,9 @@ class Gen:
     asm.mov_mr("rbp", "rdx", 0 - 48)
     asm.mov_ri32("rax", 0)
     asm.mov_mr("rbp", "rax", 0 - 32)
-    _t11099 = [self.new_tmp("jn"), self.new_tmp("jn")]
-    lab_jn_tp2 = _t11099[0]
-    lab_jn_dn2 = _t11099[1]
+    _t11132 = [self.new_tmp("jn"), self.new_tmp("jn")]
+    lab_jn_tp2 = _t11132[0]
+    lab_jn_dn2 = _t11132[1]
     asm.label(lab_jn_tp2)
     asm.mov_rm("rax", "rbp", 0 - 32)
     asm.mov_rm("rcx", "rbp", 0 - 24)
@@ -11367,9 +11400,9 @@ class Gen:
     asm.mov_mr("rbp", "rdx", 0 - 48)
     asm.mov_ri32("rax", 0)
     asm.mov_mr("rbp", "rax", 0 - 16)
-    _t11261 = [self.new_tmp("lq"), self.new_tmp("lq")]
-    lab_ls_t3 = _t11261[0]
-    lab_ls_dn = _t11261[1]
+    _t11294 = [self.new_tmp("lq"), self.new_tmp("lq")]
+    lab_ls_t3 = _t11294[0]
+    lab_ls_dn = _t11294[1]
     asm.label(lab_ls_t3)
     asm.mov_rm("rax", "rbp", 0 - 16)
     asm.mov_rm("rcx", "rbp", 0 - 32)
@@ -11425,9 +11458,9 @@ class Gen:
     asm.lea_rip("rdi", self.rstr("["))
     asm.mov_ri32("rsi", 1)
     self.rt_out(1)
-    _t11319 = [self.new_tmp("lq"), self.new_tmp("lq")]
-    lab_pl_top = _t11319[0]
-    lab_pl_dn = _t11319[1]
+    _t11352 = [self.new_tmp("lq"), self.new_tmp("lq")]
+    lab_pl_top = _t11352[0]
+    lab_pl_dn = _t11352[1]
     asm.label(lab_pl_top)
     asm.mov_rm("rax", "rbp", 0 - 8)
     asm.mov_rm("rcx", "rax", 8)
@@ -11675,9 +11708,9 @@ class GenIR(Gen):
         for ins in b["instrs"]:
           if ins["op"] != "import":
             continue
-          _t11603 = self._resolve_import(ins["name"], self._moddir[mpref], ins["line"], active, mpref, key)
-          _top = _t11603[0]
-          chain = _t11603[1]
+          _t11636 = self._resolve_import(ins["name"], self._moddir[mpref], ins["line"], active, mpref, key)
+          _top = _t11636[0]
+          chain = _t11636[1]
           ins["_chain"] = chain
   def _resolve_path(self, dotted, from_dir, ln, last):
     try:
@@ -11863,7 +11896,7 @@ class GenIR(Gen):
     fr["deadloads"] = dead
   def _plan_func(self, key, fdef, modpfx, is_entry):
     params = pyrt.py_list(fdef["params"])
-    pmap = pyrt.py_dict([[_p11789_0[1], 24 + 8 * _p11789_0[0]] for _p11789_0 in pyrt.py_enumerate(params)])
+    pmap = pyrt.py_dict([[_p11822_0[1], 24 + 8 * _p11822_0[0]] for _p11822_0 in pyrt.py_enumerate(params)])
     stored = pyrt.py_set(null)
     rawnames = pyrt.py_set(null)
     utypes = {}
@@ -11978,7 +12011,7 @@ class GenIR(Gen):
     return false
   def _ivar_bound_safe(self, fdef):
     blocks = fdef["blocks"]
-    idx = pyrt.py_dict([[_p11901_0[1]["label"], _p11901_0[0]] for _p11901_0 in pyrt.py_enumerate(blocks)])
+    idx = pyrt.py_dict([[_p11934_0[1]["label"], _p11934_0[0]] for _p11934_0 in pyrt.py_enumerate(blocks)])
     n = len(blocks)
     succ = [[] for _ in range(n)]
     stores = {}
@@ -12502,13 +12535,13 @@ class GenIR(Gen):
       self.box_bool_al()
       asm.jmp(lab_iidone)
       asm.label(lab_ii)
-      _t12407 = [self.new_tmp("co"), self.new_tmp("co"), self.new_tmp("co")]
-      lab_cmpno = _t12407[0]
-      lab_cmperr = _t12407[1]
-      lab_cmpok = _t12407[2]
-      _t12411 = [self.new_tmp("co"), self.new_tmp("co")]
-      lab_cflt = _t12411[0]
-      lab_cnoflt = _t12411[1]
+      _t12440 = [self.new_tmp("co"), self.new_tmp("co"), self.new_tmp("co")]
+      lab_cmpno = _t12440[0]
+      lab_cmperr = _t12440[1]
+      lab_cmpok = _t12440[2]
+      _t12444 = [self.new_tmp("co"), self.new_tmp("co")]
+      lab_cflt = _t12444[0]
+      lab_cnoflt = _t12444[1]
       lab_cerr = self.new_tmp("co")
       self.emit_float_check(lab_cflt, lab_cnoflt)
       self.emit_f64_bits("rax", lab_cerr)
@@ -12566,12 +12599,12 @@ class GenIR(Gen):
     if op in ["-", "*", "/", "%"]:
       opcodes = {"-": 1, "*": 2, "/": 3, "%": 4}
       lab_aerr = self.new_tmp("ae")
-      _t12471 = [self.new_tmp("ae"), self.new_tmp("ae")]
-      lab_aflt = _t12471[0]
-      lab_noflt = _t12471[1]
-      _t12474 = [self.new_tmp("ae"), self.new_tmp("ae")]
-      lab_bok = _t12474[0]
-      lab_fdone = _t12474[1]
+      _t12504 = [self.new_tmp("ae"), self.new_tmp("ae")]
+      lab_aflt = _t12504[0]
+      lab_noflt = _t12504[1]
+      _t12507 = [self.new_tmp("ae"), self.new_tmp("ae")]
+      lab_bok = _t12507[0]
+      lab_fdone = _t12507[1]
       self.emit_float_check(lab_aflt, lab_noflt)
       self.emit_f64_bits("rax", lab_aerr)
       self.emit_f64_bits("rcx", lab_aerr)
@@ -12641,9 +12674,9 @@ class GenIR(Gen):
       return null
     raise pyrt.py_err("IR: '" + str(op) + "' not in irx64 subset yet", ln)
   def _bitop(self, op, ln):
-    _t12546 = [self.new_tmp("be"), self.new_tmp("be")]
-    lab_body = _t12546[0]
-    lab_err = _t12546[1]
+    _t12579 = [self.new_tmp("be"), self.new_tmp("be")]
+    lab_body = _t12579[0]
+    lab_err = _t12579[1]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.cmp_ri32("r11", Gen_TAG_INT)
@@ -12664,9 +12697,9 @@ class GenIR(Gen):
     asm.sar_ri8("rax", 2)
     asm.sar_ri8("rcx", 2)
     if op in ["<<", ">>"]:
-      _t12569 = [self.new_tmp("be"), self.new_tmp("be")]
-      lab_sh = _t12569[0]
-      lab_bad = _t12569[1]
+      _t12602 = [self.new_tmp("be"), self.new_tmp("be")]
+      lab_sh = _t12602[0]
+      lab_bad = _t12602[1]
       asm.cmp_ri32("rcx", 63)
       asm.jcc("le", lab_sh)
       asm.jmp(lab_bad)
@@ -12704,10 +12737,10 @@ class GenIR(Gen):
       return null
     self._load(fr, v, ln)
     if op == "neg":
-      _t12609 = [self.new_tmp("ng"), self.new_tmp("ng"), self.new_tmp("ng")]
-      lab_nfl = _t12609[0]
-      lab_nno = _t12609[1]
-      lab_ndone = _t12609[2]
+      _t12642 = [self.new_tmp("ng"), self.new_tmp("ng"), self.new_tmp("ng")]
+      lab_nfl = _t12642[0]
+      lab_nno = _t12642[1]
+      lab_ndone = _t12642[2]
       asm.mov_rr("r11", "rax")
       asm.and_ri32("r11", 3)
       asm.test_rr("r11", "r11")
@@ -12734,9 +12767,9 @@ class GenIR(Gen):
       self.box_bool_al()
       return null
     if op == "unot":
-      _t12639 = [self.new_tmp("un"), self.new_tmp("un")]
-      lab_bad = _t12639[0]
-      lab_done = _t12639[1]
+      _t12672 = [self.new_tmp("un"), self.new_tmp("un")]
+      lab_bad = _t12672[0]
+      lab_done = _t12672[1]
       self.check_int(lambda: asm.jmp(lab_bad), "rax")
       asm.sar_ri8("rax", 2)
       asm.not_rr("rax")
@@ -12808,7 +12841,7 @@ class GenIR(Gen):
       if t in seen:
         return true
       pyrt.py_add(seen, t)
-      arms = [self._is_raw_temp(fr, _p12713_0[1], seen) for _p12713_0 in ins["arms"]]
+      arms = [self._is_raw_temp(fr, _p12746_0[1], seen) for _p12746_0 in ins["arms"]]
       return len(arms) > 0 and pyrt.py_all(arms)
     return false
   def _struct_of(self, fr, t, seen):
@@ -12928,10 +12961,10 @@ class GenIR(Gen):
     f = pyrt.py_get(parselib.P["structs"][xs]["fields"], name, null)
     if f == null:
       raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(name) + "'", ln)
-    _t12827 = f
-    ft = _t12827[0]
-    off = _t12827[1]
-    count = _t12827[2]
+    _t12860 = f
+    ft = _t12860[0]
+    off = _t12860[1]
+    count = _t12860[2]
     self._load(fr, obj, ln)
     asm.push_r("rax")
     lab_nn = self.new_tmp("nn")
@@ -12998,9 +13031,9 @@ class GenIR(Gen):
     asm.mov_mr("rbp", "rax", fr["slots"][dest])
   def _sbitop(self, op, ln):
     if op in ["<<", ">>"]:
-      _t12897 = [self.new_tmp("be"), self.new_tmp("be")]
-      lab_sh = _t12897[0]
-      lab_bad = _t12897[1]
+      _t12930 = [self.new_tmp("be"), self.new_tmp("be")]
+      lab_sh = _t12930[0]
+      lab_bad = _t12930[1]
       asm.cmp_ri32("rcx", 63)
       asm.jcc("le", lab_sh)
       asm.jmp(lab_bad)
@@ -13103,10 +13136,10 @@ class GenIR(Gen):
         lab = self._glabel(name, fr["mod"])
         asm.lea_rip("rax", lab)
         asm.mov_rm("rax", "rax", 0)
-      _t13002 = [self.new_tmp("az"), self.new_tmp("az"), self.new_tmp("az")]
-      lab_heap = _t13002[0]
-      lab_bad = _t13002[1]
-      lab_done = _t13002[2]
+      _t13035 = [self.new_tmp("az"), self.new_tmp("az"), self.new_tmp("az")]
+      lab_heap = _t13035[0]
+      lab_bad = _t13035[1]
+      lab_done = _t13035[2]
       asm.mov_rr("r11", "rax")
       asm.and_ri32("r11", 3)
       asm.cmp_ri32("r11", Gen_TAG_INT)
@@ -13134,10 +13167,10 @@ class GenIR(Gen):
     f = pyrt.py_get(parselib.P["structs"][xs]["fields"], name, null)
     if f == null:
       raise pyrt.py_err("struct '" + str(xs) + "' has no field '" + str(name) + "'", ln)
-    _t13033 = f
-    ft = _t13033[0]
-    off = _t13033[1]
-    count = _t13033[2]
+    _t13066 = f
+    ft = _t13066[0]
+    off = _t13066[1]
+    count = _t13066[2]
     self._load(fr, obj, ln)
     lab_nn = self.new_tmp("nn")
     asm.test_rr("rax", "rax")
@@ -13186,9 +13219,9 @@ class GenIR(Gen):
         self._print_str("<module " + str(r[1]["name"]) + ">")
         continue
       if r != null:
-        _t13085 = [r[1], r[2]]
-        _m = _t13085[0]
-        mattr = _t13085[1]
+        _t13118 = [r[1], r[2]]
+        _m = _t13118[0]
+        mattr = _t13118[1]
         rr = self._mod_attr(_m, mattr, ln)
         if rr[0] == "lab":
           asm.lea_rip("rax", rr[1])
@@ -13261,9 +13294,9 @@ class GenIR(Gen):
     asm.mov_rr("rcx", "rax")
     asm.pop_r("rax")
     lab_notdict = self.new_tmp("ix")
-    _t13160 = [self.new_tmp("ix"), self.new_tmp("ix")]
-    lab_dkey = _t13160[0]
-    lab_dget = _t13160[1]
+    _t13193 = [self.new_tmp("ix"), self.new_tmp("ix")]
+    lab_dkey = _t13193[0]
+    lab_dget = _t13193[1]
     lab_ix_done = self.new_tmp("ix")
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
@@ -13298,12 +13331,12 @@ class GenIR(Gen):
     self.raise_static("index must be Int", ln)
     asm.label(lab_ok)
     asm.sar_ri8("rcx", 2)
-    _t13197 = [self.new_tmp("ix"), self.new_tmp("ix")]
-    lab_heap = _t13197[0]
-    lab_bad = _t13197[1]
-    _t13200 = [self.new_tmp("ix"), self.new_tmp("ix")]
-    lab_str = _t13200[0]
-    lab_list = _t13200[1]
+    _t13230 = [self.new_tmp("ix"), self.new_tmp("ix")]
+    lab_heap = _t13230[0]
+    lab_bad = _t13230[1]
+    _t13233 = [self.new_tmp("ix"), self.new_tmp("ix")]
+    lab_str = _t13233[0]
+    lab_list = _t13233[1]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13375,9 +13408,9 @@ class GenIR(Gen):
     asm.pop_r("rdx")
     asm.pop_r("rsi")
     asm.pop_r("rdi")
-    _t13274 = [self.new_tmp("sl"), self.new_tmp("sl")]
-    lab_sok = _t13274[0]
-    lab_sbad = _t13274[1]
+    _t13307 = [self.new_tmp("sl"), self.new_tmp("sl")]
+    lab_sok = _t13307[0]
+    lab_sbad = _t13307[1]
     asm.mov_rr("r11", "rdi")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13407,9 +13440,9 @@ class GenIR(Gen):
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
     lab_snotdict = self.new_tmp("sx")
-    _t13306 = [self.new_tmp("sx"), self.new_tmp("sx")]
-    lab_sdkey = _t13306[0]
-    lab_sdset = _t13306[1]
+    _t13339 = [self.new_tmp("sx"), self.new_tmp("sx")]
+    lab_sdkey = _t13339[0]
+    lab_sdset = _t13339[1]
     lab_sx_done = self.new_tmp("sx")
     asm.jcc("ne", lab_snotdict)
     asm.mov_rm("r11", "rax", 0)
@@ -13440,13 +13473,13 @@ class GenIR(Gen):
     self.raise_static("index must be Int", ln)
     asm.label(lab_ok)
     asm.sar_ri8("rcx", 2)
-    _t13339 = [self.new_tmp("sx"), self.new_tmp("sx")]
-    lab_bad = _t13339[0]
-    lab_list = _t13339[1]
-    _t13342 = [self.new_tmp("sx"), self.new_tmp("sx"), self.new_tmp("sx")]
-    lab_pos = _t13342[0]
-    lab_oob = _t13342[1]
-    lab_done = _t13342[2]
+    _t13372 = [self.new_tmp("sx"), self.new_tmp("sx")]
+    lab_bad = _t13372[0]
+    lab_list = _t13372[1]
+    _t13375 = [self.new_tmp("sx"), self.new_tmp("sx"), self.new_tmp("sx")]
+    lab_pos = _t13375[0]
+    lab_oob = _t13375[1]
+    lab_done = _t13375[2]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13475,11 +13508,11 @@ class GenIR(Gen):
     asm.label(lab_sx_done)
   def _iterseq(self, fr, dest, src, ln):
     self._load(fr, src, ln)
-    _t13374 = [self.new_tmp("iq"), self.new_tmp("iq"), self.new_tmp("iq"), self.new_tmp("iq")]
-    lab_list = _t13374[0]
-    lab_str = _t13374[1]
-    lab_dict = _t13374[2]
-    lab_done = _t13374[3]
+    _t13407 = [self.new_tmp("iq"), self.new_tmp("iq"), self.new_tmp("iq"), self.new_tmp("iq")]
+    lab_list = _t13407[0]
+    lab_str = _t13407[1]
+    lab_dict = _t13407[2]
+    lab_done = _t13407[3]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13596,9 +13629,9 @@ class GenIR(Gen):
         if len(args) != 1:
           raise pyrt.py_err(msg, ln)
         self._load(fr, args[0], ln)
-        _t13495 = [self.new_tmp("kv"), self.new_tmp("kv")]
-        lb = _t13495[0]
-        lo = _t13495[1]
+        _t13528 = [self.new_tmp("kv"), self.new_tmp("kv")]
+        lb = _t13528[0]
+        lo = _t13528[1]
         asm.mov_rr("r11", "rax")
         asm.and_ri32("r11", 3)
         asm.test_rr("r11", "r11")
@@ -13684,15 +13717,15 @@ class GenIR(Gen):
     if len(args) != 1:
       raise pyrt.py_err("float wants 1 arg", ln)
     self._load(fr, args[0], ln)
-    _t13583 = [self.new_tmp("fl"), self.new_tmp("fl")]
-    lab_fok = _t13583[0]
-    lab_fnum = _t13583[1]
-    _t13586 = [self.new_tmp("fl"), self.new_tmp("fl")]
-    lab_fflt = _t13586[0]
-    lab_fstr = _t13586[1]
-    _t13589 = [self.new_tmp("fl"), self.new_tmp("fl")]
-    lab_fbool = _t13589[0]
-    lab_fquote = _t13589[1]
+    _t13616 = [self.new_tmp("fl"), self.new_tmp("fl")]
+    lab_fok = _t13616[0]
+    lab_fnum = _t13616[1]
+    _t13619 = [self.new_tmp("fl"), self.new_tmp("fl")]
+    lab_fflt = _t13619[0]
+    lab_fstr = _t13619[1]
+    _t13622 = [self.new_tmp("fl"), self.new_tmp("fl")]
+    lab_fbool = _t13622[0]
+    lab_fquote = _t13622[1]
     lab_fint = self.new_tmp("fl")
     asm.push_r("rax")
     asm.mov_rr("r11", "rax")
@@ -13793,9 +13826,9 @@ class GenIR(Gen):
       raise pyrt.py_err(str(name) + " wants 1 arg", ln)
     self._load(fr, args[0], ln)
     if name == "len":
-      _t13692 = [self.new_tmp("ln"), self.new_tmp("ln")]
-      lab_lok = _t13692[0]
-      lab_lck = _t13692[1]
+      _t13725 = [self.new_tmp("ln"), self.new_tmp("ln")]
+      lab_lok = _t13725[0]
+      lab_lck = _t13725[1]
       asm.mov_rr("r11", "rax")
       asm.and_ri32("r11", 3)
       asm.test_rr("r11", "r11")
@@ -13827,15 +13860,15 @@ class GenIR(Gen):
     if len(args) != 1:
       raise pyrt.py_err("int wants 1 arg", ln)
     self._load(fr, args[0], ln)
-    _t13724 = [self.new_tmp("in"), self.new_tmp("in")]
-    lab_iok = _t13724[0]
-    lab_inum = _t13724[1]
-    _t13727 = [self.new_tmp("in"), self.new_tmp("in")]
-    lab_iflt = _t13727[0]
-    lab_istr = _t13727[1]
-    _t13730 = [self.new_tmp("in"), self.new_tmp("in")]
-    lab_ibool = _t13730[0]
-    lab_iquote = _t13730[1]
+    _t13757 = [self.new_tmp("in"), self.new_tmp("in")]
+    lab_iok = _t13757[0]
+    lab_inum = _t13757[1]
+    _t13760 = [self.new_tmp("in"), self.new_tmp("in")]
+    lab_iflt = _t13760[0]
+    lab_istr = _t13760[1]
+    _t13763 = [self.new_tmp("in"), self.new_tmp("in")]
+    lab_ibool = _t13763[0]
+    lab_iquote = _t13763[1]
     lab_iint = self.new_tmp("in")
     asm.push_r("rax")
     asm.mov_rr("r11", "rax")
@@ -13935,9 +13968,9 @@ class GenIR(Gen):
     if len(args) != 2:
       raise pyrt.py_err("append wants append(list, x)", ln)
     self._load(fr, args[0], ln)
-    _t13832 = [self.new_tmp("ap"), self.new_tmp("ap")]
-    lab_apok = _t13832[0]
-    lab_apbad = _t13832[1]
+    _t13865 = [self.new_tmp("ap"), self.new_tmp("ap")]
+    lab_apok = _t13865[0]
+    lab_apbad = _t13865[1]
     asm.mov_rr("r11", "rax")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13962,10 +13995,10 @@ class GenIR(Gen):
     self._load(fr, args[1], ln)
     asm.mov_rr("rsi", "rax")
     asm.pop_r("rdi")
-    _t13859 = [self.new_tmp("hs"), self.new_tmp("hs"), self.new_tmp("hs")]
-    lab_bad = _t13859[0]
-    lab_k = _t13859[1]
-    lab_ok = _t13859[2]
+    _t13892 = [self.new_tmp("hs"), self.new_tmp("hs"), self.new_tmp("hs")]
+    lab_bad = _t13892[0]
+    lab_k = _t13892[1]
+    lab_ok = _t13892[2]
     asm.mov_rr("r11", "rdi")
     asm.and_ri32("r11", 3)
     asm.test_rr("r11", "r11")
@@ -13988,9 +14021,9 @@ class GenIR(Gen):
     self.raise_static("has wants has(dict, key)", ln)
     asm.label(lab_ok)
     asm.call("x_dict_find")
-    _t13885 = [self.new_tmp("hs"), self.new_tmp("hs")]
-    lab_f = _t13885[0]
-    lab_d = _t13885[1]
+    _t13918 = [self.new_tmp("hs"), self.new_tmp("hs")]
+    lab_f = _t13918[0]
+    lab_d = _t13918[1]
     asm.test_rr("rax", "rax")
     asm.jcc("s", lab_f)
     asm.mov_ri64("rax", Gen_HS_TRUE)
@@ -14001,12 +14034,12 @@ class GenIR(Gen):
     asm.mov_mr("rbp", "rax", fr["slots"][dest])
   def _inline_file(self, fr, dest, name, args, ln):
     want = {"read_text": [1, "read_text wants read_text(path)"], "read_bytes": [1, "read_bytes wants read_bytes(path)"], "write_text": [2, "write_text wants write_text(path, str)"], "append_text": [2, "append_text wants append_text(path, str)"], "exists": [1, "exists wants exists(path)"], "ls": [1, "ls wants ls(dir)"], "mkdir": [1, "mkdir wants mkdir(path)"]}[name]
-    _t13898 = want
-    n_want = _t13898[0]
-    msg = _t13898[1]
-    _t13901 = [self.new_tmp("fs"), self.new_tmp("fs")]
-    lab_fsbad = _t13901[0]
-    lab_fsret = _t13901[1]
+    _t13931 = want
+    n_want = _t13931[0]
+    msg = _t13931[1]
+    _t13934 = [self.new_tmp("fs"), self.new_tmp("fs")]
+    lab_fsbad = _t13934[0]
+    lab_fsret = _t13934[1]
     if len(args) != n_want:
       raise pyrt.py_err(msg, ln)
     if self.freestanding:
@@ -14075,11 +14108,11 @@ class GenIR(Gen):
     msg = "write_bytes wants write_bytes(path, [Int 0..255]|bytes)"
     if len(args) != 2:
       raise pyrt.py_err(msg, ln)
-    _t13972 = [self.new_tmp("wb") for _ in range(4)]
-    bad = _t13972[0]
-    bytebad = _t13972[1]
-    loop = _t13972[2]
-    done = _t13972[3]
+    _t14005 = [self.new_tmp("wb") for _ in range(4)]
+    bad = _t14005[0]
+    bytebad = _t14005[1]
+    loop = _t14005[2]
+    done = _t14005[3]
     listpath = self.new_tmp("wb")
     bytespath = self.new_tmp("wb")
     end2 = self.new_tmp("wb")
@@ -14183,11 +14216,11 @@ class GenIR(Gen):
     msg = "append_bytes wants append_bytes(path, [Int 0..255]|bytes)"
     if len(args) != 2:
       raise pyrt.py_err(msg, ln)
-    _t14080 = [self.new_tmp("ab") for _ in range(4)]
-    bad = _t14080[0]
-    bytebad = _t14080[1]
-    loop = _t14080[2]
-    done = _t14080[3]
+    _t14113 = [self.new_tmp("ab") for _ in range(4)]
+    bad = _t14113[0]
+    bytebad = _t14113[1]
+    loop = _t14113[2]
+    done = _t14113[3]
     listpath = self.new_tmp("ab")
     bytespath = self.new_tmp("ab")
     end2 = self.new_tmp("ab")
@@ -14481,10 +14514,10 @@ class GenIR(Gen):
       append(self.ffi_libs, so)
     return so
   def _ffi(self, fr, ins, ln):
-    _t14378 = [ins["sym"], ins["ptypes"], ins["rtype"]]
-    name = _t14378[0]
-    pt = _t14378[1]
-    rt = _t14378[2]
+    _t14411 = [ins["sym"], ins["ptypes"], ins["rtype"]]
+    name = _t14411[0]
+    pt = _t14411[1]
+    rt = _t14411[2]
     nf = pyrt.py_count(pt, "F64")
     if len(pt) > 32:
       raise pyrt.py_err("ffi '" + str(name) + "': xbuild passes at most 32 args", ln)
@@ -14496,17 +14529,17 @@ class GenIR(Gen):
     self.ffi_owners[name] = owner
     gi = self._ffi_sym(name)
     fl = self._ffi_sym("fflush")
-    for i, _f14393_1 in pyrt.py_enumerate(pyrt.py_zip(ins["pnames"], pt)):
-      pn = _f14393_1[0]
-      ft = _f14393_1[1]
+    for i, _f14426_1 in pyrt.py_enumerate(pyrt.py_zip(ins["pnames"], pt)):
+      pn = _f14426_1[0]
+      ft = _f14426_1[1]
       self._load(fr, pn, ln)
       msg = "ffi '" + str(name) + "' arg " + str(i + 1) + " wants " + str(ft) + ", got "
       lab_bad = self.new_tmp("ff")
       lab_after = self.new_tmp("ff")
       if ft == "F64":
-        _t14401 = [self.new_tmp("ff"), self.new_tmp("ff")]
-        lab_fi = _t14401[0]
-        lab_fok = _t14401[1]
+        _t14434 = [self.new_tmp("ff"), self.new_tmp("ff")]
+        lab_fi = _t14434[0]
+        lab_fok = _t14434[1]
         asm.mov_rr("r11", "rax")
         asm.and_ri32("r11", 3)
         asm.cmp_ri32("r11", Gen_TAG_INT)
@@ -14568,9 +14601,9 @@ class GenIR(Gen):
       asm.jmp("hs_raise_msg")
       asm.label(lab_after)
     iregs = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"]
-    _t14465 = [0, 0]
-    fi = _t14465[0]
-    ii = _t14465[1]
+    _t14498 = [0, 0]
+    fi = _t14498[0]
+    ii = _t14498[1]
     stack_args = []
     for i, ft in pyrt.py_enumerate(pt):
       offset = 8 * (len(pt) - 1 - i)
@@ -14617,12 +14650,12 @@ class GenIR(Gen):
     elif rt == "U0":
       asm.mov_ri64("rax", Gen_HS_NULL)
     elif rt == "Str":
-      _t14514 = [self.new_tmp("ff"), self.new_tmp("ff")]
-      lab_nn = _t14514[0]
-      lab_done = _t14514[1]
-      _t14517 = [self.new_tmp("ff"), self.new_tmp("ff")]
-      lab_lt = _t14517[0]
-      lab_le = _t14517[1]
+      _t14547 = [self.new_tmp("ff"), self.new_tmp("ff")]
+      lab_nn = _t14547[0]
+      lab_done = _t14547[1]
+      _t14550 = [self.new_tmp("ff"), self.new_tmp("ff")]
+      lab_lt = _t14550[0]
+      lab_le = _t14550[1]
       asm.test_rr("rax", "rax")
       asm.jcc("ne", lab_nn)
       asm.mov_ri64("rax", Gen_HS_NULL)
@@ -14712,7 +14745,7 @@ class GenIR(Gen):
     c = {}
     k = 0
     if not (k in c):
-      order = pyrt.py_dict([[_p14608_0[1], _p14608_0[0]] for _p14608_0 in pyrt.py_enumerate(by)])
+      order = pyrt.py_dict([[_p14641_0[1], _p14641_0[0]] for _p14641_0 in pyrt.py_enumerate(by)])
       heads = pyrt.py_set(null)
       for lab, b in pyrt.py_items(by):
         tm = b["term"]
@@ -15078,7 +15111,7 @@ class GenIR(Gen):
     if not self.freestanding:
       return self._base_emit_main(mod)
     self.emit_longmode_tail(mod)
-    inits = pyrt.py_set([_p14974_0[1] for _p14974_0 in pyrt.py_items(self.mod_entries) if _p14974_0[0] != ""])
+    inits = pyrt.py_set([_p15007_0[1] for _p15007_0 in pyrt.py_items(self.mod_entries) if _p15007_0[0] != ""])
     for key in self.allorder:
       if not (key in inits):
         self._emit_ifunc(key)
@@ -15105,7 +15138,7 @@ class GenIR(Gen):
         break
     for nm in pyrt.py_sorted(self.mglob, null):
       self._glabel(nm, "")
-    inits = pyrt.py_set([_p15001_0[1] for _p15001_0 in pyrt.py_items(self.mod_entries) if _p15001_0[0] != ""])
+    inits = pyrt.py_set([_p15034_0[1] for _p15034_0 in pyrt.py_items(self.mod_entries) if _p15034_0[0] != ""])
     for key in self.allorder:
       if key in inits:
         continue

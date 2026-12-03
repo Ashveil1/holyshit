@@ -42,9 +42,11 @@ Supported here:
   only typeable on the USB-keyboard shell image. The USB-keyboard
   shell image (kshellusb, xHCI) now types Shift: uppercase letters, `! @ # $ % ^ & * ( )`,
   `_ + : ? " ~ { }` and `> < |`, plus unshifted `= [ ] \ ; ' ` and the existing set
-  (QEMU sendkey gate `tests/test_shell_shift.py`). The default PS/2 shell image still has
-  no shift keys: its `kbdmap_` table is emitted by `x64gen.py` (language lane), so shifted
-  characters cannot be typed there until that table gains a shift path;
+  (QEMU sendkey gate `tests/test_shell_shift.py`). The default PS/2 shell image types Shift too (left or right): uppercase letters and
+  `! @ # $ % ^ & * ( ) _ + : ? " ~ { } > < |` come from a shifted half of the `kbdmap_`
+  table that `x64gen.py` emits (language lane); the unshifted half is unchanged, so
+  `= [ ] \ ; ' `` stay unmapped on PS/2 (QEMU sendkey gate `tests/test_ps2_shift.py`,
+  QEMU-only, no hardware claims);
 - `edit FILE` is a line editor: typed text appends a line; `.list`,
   `.del N`, `.save` and `.quit` (discard) are the commands. It loads an
   existing file's lines, and save rewrites the whole file;

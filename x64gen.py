@@ -4976,8 +4976,9 @@ class Gen:
             self.a.label("exc_")
             self.a.code += b"EXC "
             self.a.label("kbdmap_")
-            # set-1 make-code -> ascii (0 = ignore; no shift keys: the shell
-            # is lowercase-only, paths need just / . - and backspace)
+            # set-1 make-code -> ascii (0 = ignore). Two 256-byte halves:
+            # unshifted at kbdmap_+0, shifted at kbdmap_+256 (selected by
+            # keyshift_, set while either Shift key is held)
             kb = bytearray(256)
             for code, ch in ((0x02, "1"), (0x03, "2"), (0x04, "3"), (0x05, "4"),
                              (0x06, "5"), (0x07, "6"), (0x08, "7"), (0x09, "8"),
@@ -4993,6 +4994,18 @@ class Gen:
                              (0x39, " "), (0x1C, "\n")):
                 kb[code] = ord(ch)
             self.a.code += bytes(kb)
+            sh = bytearray(kb)
+            for code in range(0x10, 0x33):
+                if 0x61 <= kb[code] <= 0x7A:
+                    sh[code] = kb[code] - 32
+            for code, ch in ((0x02, "!"), (0x03, "@"), (0x04, "#"), (0x05, "$"),
+                             (0x06, "%"), (0x07, "^"), (0x08, "&"), (0x09, "*"),
+                             (0x0A, "("), (0x0B, ")"), (0x0C, "_"), (0x0D, "+"),
+                             (0x1A, "{"), (0x1B, "}"), (0x27, ":"), (0x28, '"'),
+                             (0x29, "~"), (0x2B, "|"), (0x33, "<"), (0x34, ">"),
+                             (0x35, "?")):
+                sh[code] = ord(ch)
+            self.a.code += bytes(sh)
         self.emit_str_table()
         # print buffer + bump allocator state in data
         self.a.data_label("pbuf_")
@@ -5007,7 +5020,7 @@ class Gen:
             self.a.data_label("bump_end_")
             self.a.data_qword(Gen.KHEAP_BASE + Gen.KHEAP_SIZE)
             # kernel device state: timer ticks, bounded keyboard FIFO, pmm
-            for nm in ("ticks_", "keyhead_", "keytail_", "keydrops_", "navhead_", "navtail_", "navdrops_", "keyextended_", "eventhead_", "eventtail_", "eventdrops_", "mshead_", "mstail_", "msdrops_", "msphase_", "pmm_next_"):
+            for nm in ("ticks_", "keyhead_", "keytail_", "keydrops_", "navhead_", "navtail_", "navdrops_", "keyextended_", "keyshift_", "eventhead_", "eventtail_", "eventdrops_", "mshead_", "mstail_", "msdrops_", "msphase_", "pmm_next_"):
                 self.a.data_label(nm)
                 self.a.data_qword(0)
             self.a.data_label("eventqueue_")
@@ -5470,6 +5483,34 @@ class Gen:
         a.call("event_enqueue")
         a.ret()
         a.label(lab_char)
+        # Shift make (0x2A, 0x36) sets keyshift_, break (0xAA, 0xB6) clears
+        # it; neither enqueues anything. E0-prefixed bytes never reach here.
+        lab_shnot = self.new_tmp("kbshnot")
+        lab_shset = self.new_tmp("kbshset")
+        lab_shclr = self.new_tmp("kbshclr")
+        lab_look = self.new_tmp("kblook")
+        a.cmp_ri32("rax", 0x2A)
+        a.jcc("e", lab_shset)
+        a.cmp_ri32("rax", 0x36)
+        a.jcc("e", lab_shset)
+        a.cmp_ri32("rax", 0xAA)
+        a.jcc("e", lab_shclr)
+        a.cmp_ri32("rax", 0xB6)
+        a.jcc("ne", lab_look)
+        a.label(lab_shclr)
+        a.mov_ri32("r10", 0)
+        a.jmp(lab_shnot)
+        a.label(lab_shset)
+        a.mov_ri32("r10", 1)
+        a.label(lab_shnot)
+        a.lea_rip("rcx", "keyshift_")
+        a.mov_mr("rcx", "r10", 0)
+        a.ret()
+        a.label(lab_look)
+        a.lea_rip("rcx", "keyshift_")
+        a.mov_rm("rdx", "rcx", 0)
+        a.shl_ri8("rdx", 8)
+        a.add_rr("rax", "rdx")
         a.lea_rip("rcx", "kbdmap_")
         a.movzx_eax_mx("rcx", "rax", 1, 0)
         a.test_rr("rax", "rax")
