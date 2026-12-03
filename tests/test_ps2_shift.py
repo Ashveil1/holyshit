@@ -21,7 +21,7 @@ SHIFTED = {'>': 'dot', '<': 'comma', '|': 'backslash', '!': '1', '@': '2', '#': 
 for c, k in SHIFTED.items(): sd.KEYMAP[c] = 'shift-' + k
 for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ': sd.KEYMAP[c] = 'shift-' + c.lower()
 for c in 'RT': sd.KEYMAP[c] = 'shift_r-' + c.lower()  # right Shift
-for c, k in {'=': 'equal', '[': 'bracket_left', ']': 'bracket_right', '\\': 'backslash',
+for c, k in {',': 'comma', '=': 'equal', '[': 'bracket_left', ']': 'bracket_right', '\\': 'backslash',
              ';': 'semicolon', "'": 'apostrophe', '`': 'grave_accent'}.items():
     sd.KEYMAP[c] = k
 
