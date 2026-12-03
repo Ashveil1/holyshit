@@ -135,6 +135,52 @@ def append_line(path, text):
     print "append: cannot write " + path
     return
   print "appended " + path
+def redirect_write(path, text, app):
+  # echo > / >> target: `>` creates or truncates, `>>` appends (a newline is
+  # inserted first when the file does not end with one). Silent on success.
+  # A directory or missing parent is refused before anything is touched; a
+  # failed write puts the old bytes back or removes the file it just made.
+  if isdir(path):
+    print "echo: cannot write " + path
+    return
+  existed = isfile(path)
+  old = readfile(path)
+  body = text + "\n"
+  if app and len(old) > 0:
+    if old[len(old) - 1:] != "\n":
+      body = old + "\n" + body
+    else:
+      body = old + body
+  if not putfile(path, body):
+    if existed:
+      if len(old) > 0:
+        putfile(path, old)
+    else:
+      sc(SYS_UNLINK, saddr(path), len(path), 0, 0, 0, 0)
+    print "echo: cannot write " + path
+def echo_redirect(parts):
+  # true when the line holds a standalone > or >> word and was handled here.
+  # The operator must be its own word (a>b stays text); exactly one target
+  # word must follow it and nothing else.
+  i = 1
+  at = -1
+  ops = 0
+  while i < len(parts):
+    if parts[i] == ">" or parts[i] == ">>":
+      ops = ops + 1
+      if at < 0:
+        at = i
+    i = i + 1
+  if ops == 0:
+    return false
+  if ops > 1 or at < len(parts) - 2:
+    print "echo: one redirect target only"
+    return true
+  if at == len(parts) - 1:
+    print "echo: missing redirect target"
+    return true
+  redirect_write(parts[at + 1], join(" ", parts[1:at]), parts[at] == ">>")
+  return true
 def edit(path):
   # line editor: typed text appends a line; commands start with a dot
   lines = []
@@ -203,6 +249,8 @@ def main():
       print "commands: help echo cat ls mkdir rm write append cp edit run sync exit"
       continue
     if cmd == "echo":
+      if echo_redirect(parts):
+        continue
       print join(" ", parts[1:])
       continue
     if cmd == "cat":

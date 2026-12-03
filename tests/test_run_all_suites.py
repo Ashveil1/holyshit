@@ -141,6 +141,10 @@ assert names.count("test_shell_shift.py") == 1
 assert "test_shell_shift.py" in names and "test_shell_shift.py" in run_all.QUICK_SKIP
 assert os.path.isfile(os.path.join(HERE, "test_shell_shift.py"))
 print("1/1 run_all registers shell-shift exactly once on the full path, quick-skipped")
+assert names.count("test_shell_redirect.py") == 1
+assert "test_shell_redirect.py" in names and "test_shell_redirect.py" in run_all.QUICK_SKIP
+assert os.path.isfile(os.path.join(HERE, "test_shell_redirect.py"))
+print("1/1 run_all registers shell-redirect exactly once on the full path, quick-skipped")
 assert names.count("test_agent_negation_polarity.py") == 1
 assert "test_agent_negation_polarity.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_agent_negation_polarity.py"))

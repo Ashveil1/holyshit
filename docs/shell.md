@@ -31,7 +31,15 @@ Supported here:
   (old text plus the new line) and, if the write is short, rewrites the old
   text once; a failure in between could still lose it. `cp` only ever
   writes a new file and removes it again if the write is short; `write` still replaces the
-  whole file. There is no `>` or `>>` redirection and no pipes yet. The USB-keyboard
+  whole file. There are no pipes. `echo TEXT > FILE` creates or truncates FILE and
+  `echo TEXT >> FILE` appends (a newline is inserted first when FILE does not end
+  with one); both write TEXT plus a newline and are silent on success. The operator
+  must be its own word (`a>b` stays text) and exactly one target word must follow it:
+  `echo: missing redirect target`, `echo: one redirect target only` (extra words or
+  a second redirect) and `echo: cannot write FILE` (directory or missing parent)
+  change nothing; a failed write restores the old text or removes the file it just
+  created. Only `echo` redirects (no `write`/`cat`/other command), and redirection is
+  only typeable on the USB-keyboard shell image. The USB-keyboard
   shell image (kshellusb, xHCI) now types Shift: uppercase letters, `! @ # $ % ^ & * ( )`,
   `_ + : ? " ~ { }` and `> < |`, plus unshifted `= [ ] \ ; ' ` and the existing set
   (QEMU sendkey gate `tests/test_shell_shift.py`). The default PS/2 shell image still has
