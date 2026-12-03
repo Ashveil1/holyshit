@@ -7,7 +7,7 @@ shifted digit-row symbols and the shifted punctuation keys, including
 > < and |, through `echo`, which prints its arguments back on the serial
 log (typed keys are not echoed there). Also asserts that shift does not
 stick after the key is released and that unshifted input is unchanged.
-The PS/2 key table (kbdmap_ in x64gen.py, language lane) stays unshifted
+The PS/2 key table (kbdmap_ in x64gen.py) has its own gate, test_ps2_shift.py,
 and is not exercised here.
 """
 import os, shutil, sys, tempfile
