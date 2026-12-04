@@ -2856,6 +2856,9 @@ class Oracle:
         rr = self._re_reply(m)
         if rr != '':
             return rr
+        kl = self._kl_reply(m)
+        if kl != '':
+            return kl
         return 'i do not understand'
 
     def _re_reply(self, m):
@@ -2923,11 +2926,6 @@ class Oracle:
         if both:
             out += '; taught both ways: ' + cap(both)
         return out
-
-        kl = self._kl_reply(m)
-        if kl != '':
-            return kl
-        return 'i do not understand'
 
     def _kl_kind(self, m):
         suf = ' do you know'
