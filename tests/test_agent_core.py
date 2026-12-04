@@ -477,6 +477,39 @@ def join_values(values):
     return ', '.join(values[:-1]) + ' and ' + values[-1]
 
 
+
+
+KL_INV = ('news', 'series', 'species', 'lens', 'glass', 'bus', 'gas', 'status', 'analysis', 'axis', 'yes', 'this', 'his', 'is', 'us')
+
+
+def kl_fold(x):
+    n = len(x)
+    if x in KL_INV or n < 3:
+        return ['', '']
+    last = x[-1]
+    if last == 's':
+        if n > 4 and x[-3:] == 'ies':
+            return [x[:-3] + 'y', x[:-1]]
+        ok = n > 3 and x[-2:] not in ('ss', 'us', 'is')
+        if ok and x[-2:] == 'es':
+            st = x[:-2]
+            if st[-1] in 'sxz' or st[-2:] in ('ch', 'sh'):
+                ok = False
+        if ok:
+            c = x[:-1]
+            if c not in KL_INV:
+                return [c, '']
+        return ['', '']
+    p = ''
+    if last == 'y':
+        p = x + 's' if x[-2] in 'aeiou' else x[:-1] + 'ies'
+    elif last not in ('x', 'z', 'o') and x[-2:] not in ('ch', 'sh'):
+        p = x + 's'
+    if p != '' and p in KL_INV:
+        p = ''
+    return ['', p]
+
+
 class Oracle:
     """Fresh reference implementation of the agent.core spec."""
 
@@ -2890,6 +2923,79 @@ class Oracle:
         if both:
             out += '; taught both ways: ' + cap(both)
         return out
+
+        kl = self._kl_reply(m)
+        if kl != '':
+            return kl
+        return 'i do not understand'
+
+    def _kl_kind(self, m):
+        suf = ' do you know'
+        k = m.find(suf)
+        if k > 0 and k + len(suf) == len(m):
+            for pre in ('which ', 'what '):
+                if m[:len(pre)] == pre and len(m) > len(pre) + len(suf):
+                    return m[len(pre):k]
+        for pre in ('list all ', 'list ', 'name all ', 'which things are ', 'what things are '):
+            if m[:len(pre)] == pre and len(m) > len(pre):
+                return m[len(pre):]
+        return ''
+
+    def _kl_reply(self, m):
+        x = self._kl_kind(m)
+        if x == '' or x[0] == ' ' or x[-1] == ' ':
+            return ''
+        if x[:6] == 'about ' or x == 'about':
+            return ''
+        for pre in ('the ', 'an ', 'a '):
+            if x[:len(pre)] == pre and len(x) > len(pre):
+                x = x[len(pre):]
+                break
+        fz = kl_fold(x)
+        ys = [x]
+        pl = False
+        if fz[0] != '':
+            ys.append(fz[0])
+            pl = True
+        if fz[1] != '':
+            ys.append(fz[1])
+        kinds = []
+        alts = []
+        grounded = False
+        for e in self.rels:
+            if e[1] in ('is-a', 'not-is-a') and stripart(e[2]) in ys:
+                if e[1] == 'is-a':
+                    grounded = True
+                    if stripart(e[2]) != x and stripart(e[2]) not in alts:
+                        alts.append(stripart(e[2]))
+                if e[2] not in kinds:
+                    kinds.append(e[2])
+        if not grounded:
+            return ''
+        if len(alts) > 1:
+            return ''
+        out = []
+        seen = set()
+        for e in self.rels:
+            if e[1] == 'is-a' and e[0] not in seen and stripart(e[0]) not in ys:
+                seen.add(e[0])
+                first = None
+                bad = False
+                for kd in kinds:
+                    r = self._inherit(e[0], 'is-a', kd)
+                    if r[0] == 'true':
+                        if first is None:
+                            first = r
+                    elif r[0] != '':
+                        bad = True
+                if first is not None and not bad:
+                    out.append(e[0] if len(first[1]) == 0 else e[0] + ' (via ' + first[1][0][1] + ')')
+        if not out:
+            return ''
+        txt = ('i know these ' + x if pl else 'i know these kinds of ' + x) + ': ' + join_values(out[:20])
+        if len(out) > 20:
+            txt += ' and ' + str(len(out) - 20) + ' more'
+        return txt
 
     def _pending_reply(self, m):
         p = self.pending

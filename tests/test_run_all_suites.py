@@ -182,3 +182,8 @@ assert names.count("test_agent_pron2.py") == 1
 assert "test_agent_pron2.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_agent_pron2.py"))
 print("1/1 run_all registers PRON2 experimental suite exactly once on quick and full paths")
+
+assert names.count("test_agent_kindlist.py") == 1
+assert "test_agent_kindlist.py" in quick_selected
+assert os.path.isfile(os.path.join(HERE, "test_agent_kindlist.py"))
+print("1/1 run_all registers KL reverse is-a listing exactly once on quick and full paths")

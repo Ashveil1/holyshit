@@ -3112,6 +3112,132 @@ def _re_reply(state, m):
   if len(both) > 0:
     out = out + "; taught both ways: " + _re_cap(both)
   return out
+
+# KL: reverse is-a listing. 'which/what X do you know', 'list [all] X',
+# 'name all X', 'which/what things are X' list the subjects whose TAUGHT
+# is-a chain reaches kind X (plural 's'/'ies' folded to the singular,
+# articles ignored). Membership is decided by _inherit, so a taught
+# negative or contradiction never lists. A kind that no taught is-a edge names (or one with no listable member) stays 'i do not understand'. Only reachable by a line that
+# was 'i do not understand'; reads nothing but taught edges.
+_KL_CAP = 20
+def _kl_kind(m):
+  k = find(m, " do you know")
+  if k > 0 and k + len(" do you know") == len(m):
+    for pre in ["which ", "what "]:
+      if m[:len(pre)] == pre and len(m) > len(pre) + len(" do you know"):
+        return m[len(pre):k]
+  for pre in ["list all ", "list ", "name all ", "which things are ", "what things are "]:
+    if m[:len(pre)] == pre and len(m) > len(pre):
+      return m[len(pre):]
+  return ""
+# KL spelling candidates: ONLY the regular -s and consonant-y/-ies pairs,
+# never for invariant or irregular-looking words (those match exactly).
+# A candidate is a spelling to look up, not proof the two keys are synonyms;
+# stored keys are never merged.
+_KL_INV = ["news", "series", "species", "lens", "glass", "bus", "gas", "status", "analysis", "axis", "yes", "this", "his", "is", "us"]
+def _kl_fold(x):
+  # returns [singular candidate for a plural-looking x, plural candidate for a singular-looking x]
+  n = len(x)
+  if _in(x, _KL_INV) or n < 3:
+    return ["", ""]
+  last = x[n - 1]
+  if last == "s":
+    if n > 4 and x[n - 3:] == "ies":
+      return [x[:n - 3] + "y", x[:n - 1]]
+    ok = n > 3 and x[n - 2:] != "ss" and x[n - 2:] != "us" and x[n - 2:] != "is"
+    if ok and x[n - 2:] == "es":
+      st = x[:n - 2]
+      sl = st[len(st) - 1]
+      if sl == "s" or sl == "x" or sl == "z" or st[len(st) - 2:] == "ch" or st[len(st) - 2:] == "sh":
+        ok = false
+    if ok:
+      c = x[:n - 1]
+      if not _in(c, _KL_INV):
+        return [c, ""]
+    return ["", ""]
+  p = ""
+  if last == "y":
+    if _in(x[n - 2], ["a", "e", "i", "o", "u"]):
+      p = x + "s"
+    else:
+      p = x[:n - 1] + "ies"
+  else:
+    if last != "x" and last != "z" and last != "o" and x[n - 2:] != "ch" and x[n - 2:] != "sh":
+      p = x + "s"
+  if p != "" and _in(p, _KL_INV):
+    p = ""
+  return ["", p]
+def _kl_reply(state, m):
+  x = _kl_kind(m)
+  if x == "" or x[0] == " " or x[len(x) - 1] == " ":
+    return ""
+  if x[:6] == "about " or x == "about":
+    return ""
+  for pre in ["the ", "an ", "a "]:
+    if x[:len(pre)] == pre and len(x) > len(pre):
+      x = x[len(pre):]
+      break
+  fz = _kl_fold(x)
+  ys = [x]
+  pl = false
+  if fz[0] != "":
+    append(ys, fz[0])
+    pl = true
+  if fz[1] != "":
+    append(ys, fz[1])
+  kinds = []
+  alts = []
+  grounded = false
+  for e in state["rels"]:
+    if e[1] == "is-a" or e[1] == "not-is-a":
+      if _in(_stripart(e[2]), ys):
+        if e[1] == "is-a":
+          grounded = true
+          if _stripart(e[2]) != x:
+            if not _in(_stripart(e[2]), alts):
+              append(alts, _stripart(e[2]))
+        if not (e[2] in kinds):
+          append(kinds, e[2])
+  if not grounded:
+    return ""
+  # Ambiguous fold: two different non-typed spellings are both taught kinds
+  # (axes -> axe and ax). Morphology is not proof of synonymy: abstain.
+  if len(alts) > 1:
+    return ""
+  out = []
+  seen = {}
+  for e in state["rels"]:
+    if e[1] == "is-a":
+      if not (e[0] in seen) and not _in(_stripart(e[0]), ys):
+        seen[e[0]] = true
+        first = null
+        bad = false
+        for kd in kinds:
+          r = _inherit(state, e[0], "is-a", kd)
+          if r[0] == "true":
+            if first == null:
+              first = r
+          else:
+            if r[0] != "":
+              bad = true
+        if first != null and not bad:
+          if len(first[1]) == 0:
+            append(out, e[0])
+          else:
+            append(out, e[0] + " (via " + first[1][0][1] + ")")
+  if len(out) == 0:
+    return ""
+  shown = []
+  for s in out:
+    if len(shown) < _KL_CAP:
+      append(shown, s)
+  hd = "i know these kinds of " + x
+  if pl:
+    hd = "i know these " + x
+  txt = hd + ": " + _join(shown)
+  if len(out) > _KL_CAP:
+    txt = txt + " and " + str(len(out) - _KL_CAP) + " more"
+  return txt
 # is-a questions keep their established reply shape exactly (the chain
 # itself, no '(taught)' marker); negatives and contradictions are new.
 def _isa_reply(state, x, y):
@@ -4513,4 +4639,7 @@ def respond(state, line):
   rr = _re_reply(state, m)
   if rr != "":
     return rr
+  kl = _kl_reply(state, m)
+  if kl != "":
+    return kl
   return "i do not understand"
