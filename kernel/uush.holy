@@ -246,6 +246,28 @@ def edit(path):
         lines = rest
       continue
     append(lines, line)
+def splitq(line):
+  # echo's word splitter: spaces separate words, but text between double
+  # quotes is one word and the quotes are dropped; an unterminated quote
+  # runs to the end of the line
+  words = []
+  cur = ""
+  quoted = false
+  i = 0
+  while i < len(line):
+    ch = line[i:i + 1]
+    if ch == "\"":
+      quoted = not quoted
+    elif ch == " " and not quoted:
+      if len(cur) > 0:
+        append(words, cur)
+        cur = ""
+    else:
+      cur = cur + ch
+    i = i + 1
+  if len(cur) > 0 or quoted:
+    append(words, cur)
+  return words
 def main():
   print "holyshit sh - type help"
   while true:
@@ -265,9 +287,10 @@ def main():
       print "commands: help echo cat ls mkdir rm write append cp mv edit run sync exit"
       continue
     if cmd == "echo":
-      if echo_redirect(parts):
+      q = splitq(line)
+      if echo_redirect(q):
         continue
-      print join(" ", parts[1:])
+      print join(" ", q[1:])
       continue
     if cmd == "cat":
       if len(parts) > 1:

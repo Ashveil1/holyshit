@@ -17,6 +17,15 @@ Supported here:
 - commands: `help echo cat ls mkdir rm write append cp mv edit run sync exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
+- `echo TEXT...` prints its arguments joined by single spaces. Text between
+  double quotes is one argument and the quotes are dropped
+  (`echo "hello world"` prints `hello world`, `echo a "b c" d` prints
+  `a b c d`); an unterminated quote takes the rest of the line. Quoting is
+  an `echo`-only behavior: every other command still splits its arguments
+  on spaces. Quoting composes with `>`/`>>` redirection: a `>` inside
+  quotes stays text (`echo "a > b"` prints `a > b`), and a quoted word
+  before a standalone `>` is written whole (`echo "x y" > /qq` writes
+  `x y`) (QEMU sendkey gate `tests/test_shell_quote.py`);
 - `cp SRC DST` copies one file. It never overwrites: SRC must be a regular
   file (a missing path or a directory prints `cp: cannot read SRC`), and DST
   must not exist as a file or a directory (`cp: destination exists DST`,

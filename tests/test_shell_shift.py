@@ -5,7 +5,9 @@ Boots the USB-keyboard shell image (kshellusb, no PS/2 reads) on the
 qemu-xhci device shape of test_shell_boot and types uppercase letters,
 shifted digit-row symbols and the shifted punctuation keys, including
 > < and |, through `echo`, which prints its arguments back on the serial
-log (typed keys are not echoed there). Also asserts that shift does not
+log (typed keys are not echoed there). echo strips double quotes (B27
+step 2), so the quote key is gated as a balanced pair whose only way to
+vanish from the output is shift-apostrophe typing a real quote byte. Also asserts that shift does not
 stick after the key is released and that unshifted input is unchanged.
 The PS/2 key table (kbdmap_ in x64gen.py) has its own gate, test_ps2_shift.py,
 and is not exercised here.
@@ -30,7 +32,7 @@ SCRIPT = [
     ('echo Hello World', 'Hello World'),
     ('echo a>b|c<d', 'a>b|c<d'),
     ('echo !@#$%^&*()', '!@#$%^&*()'),
-    ('echo _+:?"~{}', '_+:?"~{}'),
+    ('echo "_+:?" "~{}"', '_+:? ~{}'),
     ("echo =[];'`\\", "=[];'`\\"),
     ('echo abc 123 -./,', 'abc 123 -./,'),
     ('echo QWERTYUIOPASDFGHJKLZXCVBNM', 'QWERTYUIOPASDFGHJKLZXCVBNM'),

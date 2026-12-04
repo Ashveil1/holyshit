@@ -29,7 +29,7 @@ SCRIPT = [
     ('echo Hello World', 'Hello World'),
     ('echo a>b|c<d', 'a>b|c<d'),
     ('echo !@#$%^&*()', '!@#$%^&*()'),
-    ('echo _+:?"~{}', '_+:?"~{}'),
+    ('echo "_+:?" "~{}"', '_+:? ~{}'),  # echo strips double quotes (B27 step 2): a balanced pair
     ('echo QWERTYUIOPASDFGHJKLZXCVBNM', 'QWERTYUIOPASDFGHJKLZXCVBNM'),
     ('echo Right Tab', 'Right Tab'),
     ('echo abc 123 -./,', 'abc 123 -./,'),
