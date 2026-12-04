@@ -4193,6 +4193,75 @@ def _thai_contra(state, m):
   return null
 # One line in, one reply out. Rules are checked in a fixed order and the
 # first match wins; anything unrecognized gets the honest fallback.
+# Reverse enumeration: 'what has X' / 'what can V'. Lists subjects whose
+# existing _inherit verdict for (has|can, X) is taught true / taught not /
+# both. Candidates are every subject key of the has/can/not-/is-a relations,
+# so nothing _inherit would accept can be missed. Taught knowledge only.
+def _rv_parse(m):
+  if m[:9] == "what has ":
+    return [m[9:], "has"]
+  if m[:9] == "what can " and len(m) > 9:
+    if m[len(m) - 3:] != " do":
+      return [m[9:], "can"]
+  return null
+def _rv_reply(state, m):
+  pr = _rv_parse(m)
+  if pr == null:
+    return ""
+  x = pr[0]
+  rel = pr[1]
+  if x == "" or x[0] == " " or x[len(x) - 1] == " ":
+    return ""
+  g = _stripart(x)
+  npred = "not-" + rel
+  found = false
+  for p in [rel, npred]:
+    if p in state["relby"]:
+      for k in state["relby"][p]:
+        for e in state["relby"][p][k]:
+          if _stripart(e[1]) == g:
+            found = true
+  if not found:
+    return ""
+  keys = []
+  shown = []
+  for p in [rel, npred, "is-a"]:
+    if p in state["relby"]:
+      for k in state["relby"][p]:
+        if len(state["relby"][p][k]) > 0:
+          if not (k in keys):
+            append(keys, k)
+            append(shown, state["relby"][p][k][0][0])
+  pos = []
+  neg = []
+  both = []
+  i = 0
+  while i < len(keys):
+    r = _inherit(state, keys[i], rel, x)
+    if r[0] == "true":
+      if len(r[1]) == 0:
+        append(pos, shown[i])
+      else:
+        append(pos, shown[i] + " (via " + r[1][0][1] + ")")
+    else:
+      if r[0] == "false":
+        append(neg, shown[i])
+      else:
+        if r[0] == "both":
+          append(both, shown[i])
+    i = i + 1
+  head = "what has " + x
+  if rel == "can":
+    head = "what can " + x
+  if len(pos) > 0:
+    out = "taught " + head + ": " + _re_cap(pos)
+  else:
+    out = "nothing taught as true for " + head
+  if len(neg) > 0:
+    out = out + "; taught not: " + _re_cap(neg)
+  if len(both) > 0:
+    out = out + "; taught both ways: " + _re_cap(both)
+  return out
 def respond(state, line):
   text = normalize(line)
   # One trailing ? or . is punctuation, not part of the words. A12:
@@ -4639,6 +4708,9 @@ def respond(state, line):
   rr = _re_reply(state, m)
   if rr != "":
     return rr
+  rv = _rv_reply(state, m)
+  if rv != "":
+    return rv
   kl = _kl_reply(state, m)
   if kl != "":
     return kl
