@@ -17,15 +17,19 @@ Supported here:
 - commands: `help echo cat ls mkdir rm write append cp mv edit run sync exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
-- `echo TEXT...` prints its arguments joined by single spaces. Text between
-  double quotes is one argument and the quotes are dropped
-  (`echo "hello world"` prints `hello world`, `echo a "b c" d` prints
-  `a b c d`); an unterminated quote takes the rest of the line. Quoting is
-  an `echo`-only behavior: every other command still splits its arguments
-  on spaces. Quoting composes with `>`/`>>` redirection: a `>` inside
-  quotes stays text (`echo "a > b"` prints `a > b`), and a quoted word
-  before a standalone `>` is written whole (`echo "x y" > /qq` writes
-  `x y`) (QEMU sendkey gate `tests/test_shell_quote.py`);
+- every command line is tokenized quote-aware: text between double quotes is
+  one argument and the quotes are dropped; an unterminated quote takes the
+  rest of the line. `write /f "a b"` stores `a b` (inner spacing is
+  preserved: `write /g "x  y"` stores `x  y`), `append` adds quoted text
+  the same way, and `cat "my file"` addresses one file whose name has a
+  space. Two limits stay: `run` re-joins its argument words before
+  SYS_EXEC, so a quoted multi-word arg does not survive as one argv word,
+  and `edit`'s dot-commands keep plain splitting. `echo TEXT...` prints its
+  arguments joined by single spaces, and quoting composes with `>`/`>>`
+  redirection: a `>` inside quotes stays text (`echo "a > b"` prints
+  `a > b`), and a quoted word before a standalone `>` is written whole
+  (`echo "x y" > /qq` writes `x y`) (QEMU sendkey gate
+  `tests/test_shell_quote.py`);
 - `cp SRC DST` copies one file. It never overwrites: SRC must be a regular
   file (a missing path or a directory prints `cp: cannot read SRC`), and DST
   must not exist as a file or a directory (`cp: destination exists DST`,

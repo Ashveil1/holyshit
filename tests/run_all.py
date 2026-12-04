@@ -180,7 +180,7 @@ SUITES = [
     ("test_shell_cat.py", "shell cat with several files: argument order, missing file named, rest still printed (QEMU)"),
     ("test_ps2_shift.py", "PS/2 keyboard shift (x64gen kbdmap_): uppercase, shifted symbols, left+right Shift, no sticky shift, unshifted unchanged (QEMU)"),
     ("test_shell_mv.py", "shell mv: moves exact bytes, no overwrite, refusals leave the source intact (QEMU)"),
-    ("test_shell_quote.py", "echo double-quote grouping: quoted text is one argument, quotes stripped, unterminated quote runs to end of line, quoted > stays text (QEMU)"),
+    ("test_shell_quote.py", "shell-wide double-quote grouping: quoted arg is one word, quotes stripped, write/append/cat take quoted text and paths, quoted > stays text (QEMU)"),
     ("test_shell_backspace.py", "shell line editing: Backspace corrects, erases and is a no-op at an empty prompt, PS/2 and USB shells (QEMU)"),
     ("test_shell_recycle.py", "user-session frame recycling: 20 run+exit cycles, no per-start frame leak"),
     ("test_pci.py", "QEMU PCI config-space enumeration pinned vs monitor topology"),

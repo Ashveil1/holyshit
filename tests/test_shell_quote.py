@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""echo double-quote grouping (B27 step 2), typed over QEMU sendkeys.
+"""Shell-wide double-quote grouping (B27 step 2 echo, B31 all commands), typed over QEMU sendkeys.
 
 Boots the USB-keyboard shell image (kshellusb, no PS/2 reads) on the
 qemu-xhci device shape of test_shell_boot and types `echo` lines with
@@ -15,6 +15,16 @@ spaces. Quoting composes with echo redirection (B25 step 2): a `>` inside
 quotes stays text (`echo "a > b"` prints `a > b`), while a quoted word
 before a standalone `>` is written whole (`echo "x y" > /qq` then
 `cat /qq` shows `x y`).
+
+B31 makes the tokenization shell-wide (main() splits the line with
+splitq once), so write/append store quoted text without the quotes and
+with inner spacing preserved, and cat/ls/mkdir/rm/cp/mv/edit take paths
+with spaces as one argument. `run` re-joins its argument words before
+SYS_EXEC, so a quoted multi-word arg does not survive as one argv word;
+edit's dot-commands keep plain splitting. The write/append/cat steps
+below were first run against master ba89291 and failed exactly as the
+oracles say (quotes stored literally, one quoted name split into two
+bogus files).
 """
 import os, shutil, sys, tempfile
 from pathlib import Path
@@ -25,43 +35,61 @@ import test_shell_disk as sd
 sd.KEYMAP['"'] = 'shift-apostrophe'
 sd.KEYMAP['>'] = 'shift-dot'
 
-SCRIPT = [
-    ('echo "hello world"', 'hello world'),
-    ('echo a "b c" d', 'a b c d'),
-    ('echo q""w', 'qw'),
-    ('echo "unterminated', 'unterminated'),
-    ('echo "a > b"', 'a > b'),
-    ('echo "x y" > /qq', 'sh> '),
-    ('cat /qq', 'x y'),
-    ('exit', 'shell exit 0'),
+# (typed line, wait substring, exact output line or None)
+ECHO_STEPS = [
+    ('echo "hello world"', 'hello world', 'hello world'),
+    ('echo a "b c" d', 'a b c d', 'a b c d'),
+    ('echo q""w', 'qw', 'qw'),
+    ('echo "unterminated', 'unterminated', 'unterminated'),
+    ('echo "a > b"', 'a > b', 'a > b'),
+    ('echo "x y" > /qq', 'sh> ', None),
+    ('cat /qq', 'x y', 'x y'),
 ]
+FILE_STEPS = [
+    ('write /f "a b"', 'sh> ', None),
+    ('cat /f', 'a b', 'a b'),
+    ('append /f "c d"', 'sh> ', None),
+    ('cat /f', 'c d', 'c d'),
+    ('write /g "x  y"', 'sh> ', None),
+    ('cat /g', 'x  y', 'x  y'),
+    ('cat "no such"', 'no such file no such', 'no such file no such'),
+]
+# --steps echo|files runs one subset (plus exit); default is everything.
+# The split keeps a single QEMU boot inside a couple of minutes on pure
+# TCG; CI runs the default.
+PARTS = {'echo': ECHO_STEPS, 'files': FILE_STEPS}
 
-LINES = ['hello world', 'a b c d', 'qw', 'unterminated', 'a > b', 'x y']
 
-
-def run(ir):
+def run(ir, part=None):
     with tempfile.TemporaryDirectory(prefix='shellquote-'+('ir-' if ir else 'ast-')) as t:
         d = Path(t); _, kernel_usb, uush, hi = sb.build(d, ir)
         iso = sb.package_iso(d, kernel_usb, uush, hi)
-        steps = [(c, e) for c, e in SCRIPT]
+        chosen = PARTS[part] if part else ECHO_STEPS + FILE_STEPS
+        steps = [(c, e) for c, e, _ in chosen] + [('exit', 'shell exit 0')]
         text = sd.boot(d, sb.USB_INPUT + ['-cdrom', str(iso), '-boot', 'd'], steps, 'quote')
         lines = [l.strip() for l in text.splitlines() if l.strip()]
-        for want in LINES:
+        wants = [x for _, _, x in chosen if x]
+        for want in wants:
             assert want in lines, (want, text[-1500:])
-        assert '"' not in ''.join(LINES), 'expectations must not contain quotes'
+        assert not any('"' in x for x in wants), 'expectations must not contain quotes'
         quoted = [l for l in lines if '"' in l]
         assert not quoted, ('quote byte leaked into output', quoted, text[-1500:])
-        assert text.count('hello world') == 1, text[-1500:]
+        if not part or part == 'echo':
+            assert text.count('hello world') == 1, text[-1500:]
         assert 'EXC ' not in text
         ev = os.environ.get('HS_SHELL_QUOTE_EVIDENCE')
         if ev:
             dest = Path(ev)/('ir' if ir else 'ast'); dest.mkdir(parents=True, exist_ok=True)
             for n in ('quote.ppm', 'serial', 'qemu.stderr'): shutil.copyfile(d/n, dest/n)
-    print('ok shell quote', 'ir' if ir else 'ast')
+    print('ok shell quote', 'ir' if ir else 'ast', part or 'all')
 
 
 if __name__ == '__main__':
     backends = (True, False)
     if '--backend' in sys.argv: backends = (sys.argv[sys.argv.index('--backend')+1] == 'ir',)
-    for ir in backends: run(ir)
+    part = None
+    if '--steps' in sys.argv:
+        part = sys.argv[sys.argv.index('--steps')+1]
+        assert part in PARTS, part
+    for ir in backends: run(ir, part)
     print(f'{len(backends)}/{len(backends)} shell quote gates')
