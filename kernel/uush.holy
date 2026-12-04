@@ -277,7 +277,7 @@ def main():
       return null
     if line == "":
       continue
-    parts = split(line)
+    parts = splitq(line)
     if len(parts) == 0:
       continue
     cmd = parts[0]
@@ -287,10 +287,9 @@ def main():
       print "commands: help echo cat ls mkdir rm write append cp mv edit run sync exit"
       continue
     if cmd == "echo":
-      q = splitq(line)
-      if echo_redirect(q):
+      if echo_redirect(parts):
         continue
-      print join(" ", q[1:])
+      print join(" ", parts[1:])
       continue
     if cmd == "cat":
       if len(parts) > 1:
