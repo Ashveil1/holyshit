@@ -2856,6 +2856,9 @@ class Oracle:
         rr = self._re_reply(m)
         if rr != '':
             return rr
+        rv = self._rv_reply(m)
+        if rv != '':
+            return rv
         kl = self._kl_reply(m)
         if kl != '':
             return kl
@@ -2994,6 +2997,47 @@ class Oracle:
         if len(out) > 20:
             txt += ' and ' + str(len(out) - 20) + ' more'
         return txt
+
+    def _rv_reply(self, m):
+        if m[:9] == 'what has ':
+            x, rel = m[9:], 'has'
+        elif m[:9] == 'what can ' and len(m) > 9 and m[-3:] != ' do':
+            x, rel = m[9:], 'can'
+        else:
+            return ''
+        if x == '' or x[0] == ' ' or x[-1] == ' ':
+            return ''
+        g = stripart(x)
+        npred = 'not-' + rel
+        if not any(stripart(e[1]) == g for p in (rel, npred) for k in self.relby.get(p, {}) for e in self.relby[p][k]):
+            return ''
+        keys, shown = [], []
+        for p in (rel, npred, 'is-a'):
+            for k, es in self.relby.get(p, {}).items():
+                if es and k not in keys:
+                    keys.append(k)
+                    shown.append(es[0][0])
+        pos, neg, both = [], [], []
+        for k, sh in zip(keys, shown):
+            r = self._inherit(k, rel, x)
+            if r[0] == 'true':
+                pos.append(sh if len(r[1]) == 0 else sh + ' (via ' + r[1][0][1] + ')')
+            elif r[0] == 'false':
+                neg.append(sh)
+            elif r[0] == 'both':
+                both.append(sh)
+
+        def cap(items):
+            if len(items) <= 20:
+                return join_values(items)
+            return ', '.join(items[:20]) + ', and ' + str(len(items) - 20) + ' more'
+        head = 'what ' + rel + ' ' + x
+        out = ('taught ' + head + ': ' + cap(pos)) if pos else ('nothing taught as true for ' + head)
+        if neg:
+            out += '; taught not: ' + cap(neg)
+        if both:
+            out += '; taught both ways: ' + cap(both)
+        return out
 
     def _pending_reply(self, m):
         p = self.pending
