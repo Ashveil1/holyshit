@@ -1,0 +1,35 @@
+# tour 09: sorting a list by hand - there is no sort builtin
+# run: python3 interp.py examples/09_sorting.holy
+xs = [5, 3, 8, 1, 9, 2, 7]
+print xs
+# insertion sort: keep xs[0:i] sorted, then insert xs[i] into its place.
+# "j >= 0 and ..." short-circuits, so xs[-1] is never read when j hits -1
+def insertion_sort(xs):
+  n = len(xs)
+  for i in range(1, n):
+    v = xs[i]
+    j = i - 1
+    while j >= 0 and xs[j] > v:
+      xs[j + 1] = xs[j]
+      j = j - 1
+    xs[j + 1] = v
+  return xs
+result = insertion_sort(xs)
+print result
+# the list was sorted in place - xs and result are the same list
+print xs
+# < works on Str too, so the same function sorts names
+names = ["carol", "alice", "bob"]
+print insertion_sort(names)
+# flip the comparison to sort descending - same algorithm
+def sort_desc(xs):
+  n = len(xs)
+  for i in range(1, n):
+    v = xs[i]
+    j = i - 1
+    while j >= 0 and xs[j] < v:
+      xs[j + 1] = xs[j]
+      j = j - 1
+    xs[j + 1] = v
+  return xs
+print sort_desc([5, 3, 8, 1])

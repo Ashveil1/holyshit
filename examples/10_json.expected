@@ -1,0 +1,11 @@
+holy
+1
+b
+true
+4
+name holy
+version 1
+tags [a, b]
+ok true
+{"name": "holy", "version": 1, "tags": ["a", "b"], "ok": true}
+true

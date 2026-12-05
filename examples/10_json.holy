@@ -1,0 +1,20 @@
+# tour 10: JSON - parse a string, walk the values, encode again
+# run: python3 interp.py examples/10_json.holy
+# a JSON document is just a Str; \" escapes a quote inside one
+text = "{\"name\": \"holy\", \"version\": 1, \"tags\": [\"a\", \"b\"], \"ok\": true}"
+v = json_parse(text)
+# the result is an ordinary Dict: Str keys, values of any type
+print v["name"]
+print v["version"]
+print v["tags"][1]
+print v["ok"]
+print len(v)
+# for over a Dict walks the keys in insertion order
+for k in v:
+  print k, v[k]
+# json_str encodes back to JSON text, ready to send or store
+encoded = json_str(v)
+print encoded
+# round-trip: parsing the encoded text again gives an equal Dict
+v2 = json_parse(encoded)
+print v2 == v
