@@ -30,6 +30,17 @@ Supported here:
   `a > b`), and a quoted word before a standalone `>` is written whole
   (`echo "x y" > /qq` writes `x y`) (QEMU sendkey gate
   `tests/test_shell_quote.py`);
+- `cd [DIR]`, `pwd` and relative paths (B32): the shell keeps a working
+  directory, starting at `/`. `cd DIR` enters it (`cd` alone returns to `/`;
+  a missing or non-directory target prints `cd: no such dir PATH` and keeps
+  the current directory); `pwd` prints it. Every path word of cat, ls, mkdir,
+  rm, write, append, cp, mv, edit, `echo >` targets and the `run` program
+  name is resolved against it: `.` and empty parts vanish, `..` goes up (and
+  stays at `/` at the root), an absolute path means itself. `ls` with no
+  argument lists the working directory. Messages show the resolved absolute
+  path. `run` arguments are passed through unchanged (they are not paths).
+  The working directory lives in the shell process only, not in the kernel
+  (QEMU sendkey gate `tests/test_shell_cd.py`);
 - `cp SRC DST` copies one file. It never overwrites: SRC must be a regular
   file (a missing path or a directory prints `cp: cannot read SRC`), and DST
   must not exist as a file or a directory (`cp: destination exists DST`,
