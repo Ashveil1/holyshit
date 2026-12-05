@@ -19,7 +19,7 @@ E1/Pause handling is not implemented. An incomplete prefix has no timeout.
 The generated translation helper is tested directly on IR and retained AST
 kernels for prefix/make/release/unknown/repeated-prefix cases, queue isolation,
 overflow and exact IF preservation for empty/nonempty dequeue. Native/reference
-complete images must match; 100000 empty polls of both APIs retain a16-byte
+complete images must match; 100000 empty polls of both APIs retain a 16-byte
 marker gap. Both compilers reject argument-count errors. The actual GRUB
 keyboard gate injects Up/Down, requires exactly one event each and unchanged
 ASCII edit/submission counts, then checks original guest text/cursor pixels.
