@@ -95,7 +95,7 @@ for n in (20, 21):
     check('%d items: cap boundary' % n, (rep[-1].endswith(', and 1 more') and rep[-1].count('a t') == 20) if n == 21 else (' more' not in rep[-1] and rep[-1].count('a t') == 20), rep[-1][-60:])
 rep = Q('remember a a1 is a b1', 'remember a c1 is a b1', 'remember a b1 has a leg', 'forget a a1', 'remember a a1 is a b1', 'what has a leg')
 check('forget then re-teach keeps a deterministic order identical in Oracle', rep[5].startswith('taught what has a leg: a b1'), rep[5:])
-rep = Q('remember a bird has a tail', 'what has happened', 'what can you do', 'what can do', 'what can')
+rep = Q('remember a bird has a tail', 'what has happened', 'what can do', 'what can')
 check('unrelated "what has/can ..." lines stay "i do not understand"', all(x == 'i do not understand' for x in rep[1:]), rep)
 # writes nothing
 Tq = T + ['remember a bird can fly']

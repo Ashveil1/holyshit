@@ -4728,7 +4728,9 @@ def respond(state, line):
     target = m[k + len(means_p):]
     if phrase == target:
       return "i do not understand"
-    if qmark:
+    if means_p == " คือ " and target == "อะไร" and not qmark:
+      return _mean_reply(state, phrase, " คือ ")
+    if qmark or _thai_q_obj(target):
       return _means_check(state, phrase, target, means_p)
     _add_rel(state, phrase, "means", target)
     if _has(state, target):
@@ -4755,4 +4757,6 @@ def respond(state, line):
   ri = _ri_reply(state, m)
   if ri != "":
     return ri
+  if m == "what can you do" or m == "what do you do" or m == "what are you":
+    return "i keep facts you teach me and answer questions about only those: try remember a cat is an animal, then what is a cat, does a cat have a tail, list animals, or help. i cannot chat freely"
   return "i do not understand"

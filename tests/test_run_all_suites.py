@@ -195,3 +195,7 @@ assert names.count("test_agent_relin.py") == 1
 assert "test_agent_relin.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_agent_relin.py"))
 print("1/1 run_all registers RI reverse is-in listing exactly once on quick and full paths")
+assert names.count("test_agent_thaiq.py") == 1
+assert "test_agent_thaiq.py" in quick_selected
+assert os.path.isfile(os.path.join(HERE, "test_agent_thaiq.py"))
+print("1/1 run_all registers TH Thai question-ack suite exactly once on quick and full paths")
