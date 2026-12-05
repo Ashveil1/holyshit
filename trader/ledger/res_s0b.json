@@ -1,0 +1,249 @@
+{
+ "prereg_sha": "30937fd7807f",
+ "addendum_to": "f2e9fe827156",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic data only, not a trial, no N consumed)",
+ "kan_spec": {
+  "arch": "10-4-1",
+  "spline_order": 3,
+  "grid_intervals": 5,
+  "basis_per_edge": 8,
+  "epochs": 5,
+  "lr": 0.01,
+  "init": "N(0,0.05), rng default_rng(3)",
+  "params": 357
+ },
+ "reproduction_check": {
+  "max_abs_diff_vs_res_s0": 0.0,
+  "pass": true
+ },
+ "cells": [
+  {
+   "delta": 0.005,
+   "cost_ratio": 0.001,
+   "mean_net_pnl_per_bar": {
+    "oracle": 0.0005378698494657334,
+    "ridge_band": 6.324435490445522e-05,
+    "qlearn": 5.430745872787039e-06,
+    "kan": 1.3139408358272311e-05
+   },
+   "tstat_across_seeds": {
+    "oracle": 35.88665098422455,
+    "ridge_band": 4.046313847730744,
+    "qlearn": 0.8475990845580391,
+    "kan": 0.658652749380244
+   },
+   "kan_vs_ridge_band": {
+    "mean_diff": -5.010494654618291e-05,
+    "tstat_paired_diff": -1.8577089475084967
+   },
+   "power_check": {
+    "750": {
+     "tstat_across_seeds": {
+      "oracle": 11.375024172840222,
+      "ridge_band": 0.07801958452296438,
+      "qlearn": 1.2419552098915798,
+      "kan": -1.6850074383674798
+     }
+    },
+    "3000": {
+     "tstat_across_seeds": {
+      "oracle": 15.927655928379993,
+      "ridge_band": 3.4228354553716325,
+      "qlearn": 0.5956990721935771,
+      "kan": -0.205621458371427
+     }
+    }
+   }
+  },
+  {
+   "delta": 0.005,
+   "cost_ratio": 0.01,
+   "mean_net_pnl_per_bar": {
+    "oracle": 0.000538100954362959,
+    "ridge_band": 3.3915759430068313e-05,
+    "qlearn": -5.9678636082520814e-06,
+    "kan": -4.1022486358705596e-05
+   },
+   "tstat_across_seeds": {
+    "oracle": 39.38136719585814,
+    "ridge_band": 1.7961142303619384,
+    "qlearn": -1.8441294086227082,
+    "kan": -2.049864772072172
+   },
+   "kan_vs_ridge_band": {
+    "mean_diff": -7.493824578877392e-05,
+    "tstat_paired_diff": -3.1690518146156337
+   },
+   "power_check": {
+    "750": {
+     "tstat_across_seeds": {
+      "oracle": 6.352684054418977,
+      "ridge_band": 0.27490850193017424,
+      "qlearn": 0.644101906559042,
+      "kan": -0.34212167937179433
+     }
+    },
+    "3000": {
+     "tstat_across_seeds": {
+      "oracle": 10.126275226091614,
+      "ridge_band": 1.7849454252702646,
+      "qlearn": -1.8087574707528962,
+      "kan": -0.13757836421303354
+     }
+    }
+   }
+  },
+  {
+   "delta": 0.02,
+   "cost_ratio": 0.001,
+   "mean_net_pnl_per_bar": {
+    "oracle": 0.0011149197307306852,
+    "ridge_band": 0.00042971728662391214,
+    "qlearn": 4.073937766609203e-05,
+    "kan": -5.365979481628804e-06
+   },
+   "tstat_across_seeds": {
+    "oracle": 64.90825112935087,
+    "ridge_band": 25.819153497179595,
+    "qlearn": 4.8331541001149345,
+    "kan": -0.19931051152039148
+   },
+   "kan_vs_ridge_band": {
+    "mean_diff": -0.00043508326610554093,
+    "tstat_paired_diff": -13.532942750000315
+   },
+   "power_check": {
+    "750": {
+     "tstat_across_seeds": {
+      "oracle": 9.670976934706129,
+      "ridge_band": 4.438143394103964,
+      "qlearn": 1.6846889805514198,
+      "kan": -0.549615408258142
+     }
+    },
+    "3000": {
+     "tstat_across_seeds": {
+      "oracle": 18.669544802563028,
+      "ridge_band": 11.94138849020111,
+      "qlearn": 1.537816271664984,
+      "kan": -0.4304007369567046
+     }
+    }
+   }
+  },
+  {
+   "delta": 0.02,
+   "cost_ratio": 0.01,
+   "mean_net_pnl_per_bar": {
+    "oracle": 0.0010955570450058292,
+    "ridge_band": 0.00039698294387768433,
+    "qlearn": 7.742748623219117e-06,
+    "kan": 1.0950353511380998e-05
+   },
+   "tstat_across_seeds": {
+    "oracle": 66.7086297623783,
+    "ridge_band": 19.156872801915238,
+    "qlearn": 0.5679985895800217,
+    "kan": 0.36564747099597095
+   },
+   "kan_vs_ridge_band": {
+    "mean_diff": -0.00038603259036630334,
+    "tstat_paired_diff": -10.028631882216864
+   },
+   "power_check": {
+    "750": {
+     "tstat_across_seeds": {
+      "oracle": 8.40028494654325,
+      "ridge_band": 6.122331606219649,
+      "qlearn": 1.2834256371935988,
+      "kan": -1.1693043626933906
+     }
+    },
+    "3000": {
+     "tstat_across_seeds": {
+      "oracle": 17.66717930130433,
+      "ridge_band": 6.74839144073442,
+      "qlearn": 0.768018837752898,
+      "kan": -1.2545435304338086
+     }
+    }
+   }
+  },
+  {
+   "delta": 0.08,
+   "cost_ratio": 0.001,
+   "mean_net_pnl_per_bar": {
+    "oracle": 0.0022397036479128037,
+    "ridge_band": 0.0014178096263648872,
+    "qlearn": 0.0003143026851542497,
+    "kan": -1.1629935671668282e-05
+   },
+   "tstat_across_seeds": {
+    "oracle": 86.6130512937745,
+    "ridge_band": 46.04252628506561,
+    "qlearn": 6.169923292675223,
+    "kan": -0.2427588949560196
+   },
+   "kan_vs_ridge_band": {
+    "mean_diff": -0.0014294395620365555,
+    "tstat_paired_diff": -26.147089478537442
+   },
+   "power_check": {
+    "750": {
+     "tstat_across_seeds": {
+      "oracle": 18.142922882560818,
+      "ridge_band": 9.732986850368249,
+      "qlearn": 4.486365205350754,
+      "kan": 2.3433086544994013
+     }
+    },
+    "3000": {
+     "tstat_across_seeds": {
+      "oracle": 39.63462402405107,
+      "ridge_band": 26.398349867608292,
+      "qlearn": 5.61463684488196,
+      "kan": 0.3697580775170648
+     }
+    }
+   }
+  },
+  {
+   "delta": 0.08,
+   "cost_ratio": 0.01,
+   "mean_net_pnl_per_bar": {
+    "oracle": 0.0021589218859665023,
+    "ridge_band": 0.0013317532389431994,
+    "qlearn": 0.00021654215490439326,
+    "kan": -2.2051965699363076e-05
+   },
+   "tstat_across_seeds": {
+    "oracle": 102.47728921099807,
+    "ridge_band": 60.27278400906988,
+    "qlearn": 7.30261714711686,
+    "kan": -0.4008767961856051
+   },
+   "kan_vs_ridge_band": {
+    "mean_diff": -0.0013538052046425625,
+    "tstat_paired_diff": -20.385853918295023
+   },
+   "power_check": {
+    "750": {
+     "tstat_across_seeds": {
+      "oracle": 12.52439393431489,
+      "ridge_band": 9.485427440990517,
+      "qlearn": 5.133170904445141,
+      "kan": -1.3444415812164636
+     }
+    },
+    "3000": {
+     "tstat_across_seeds": {
+      "oracle": 35.57831795615981,
+      "ridge_band": 21.442349853899717,
+      "qlearn": 5.579486802087642,
+      "kan": -0.03458452872612446
+     }
+    }
+   }
+  }
+ ]
+}
