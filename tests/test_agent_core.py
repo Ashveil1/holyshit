@@ -2619,6 +2619,19 @@ class Oracle:
                             ' | ' + r[2])
                 return "no such reading - 'readings' lists them"
             return 'forget reading <thing> is a <kind>'
+        if m[:15] == 'accept reading ' and len(m) > 15:
+            fr = self._read_extract(m[15:])
+            if fr is not None:
+                ri4 = self._read_find(fr[0], fr[1], fr[2])
+                if ri4 >= 0:
+                    r = self.readings[ri4]
+                    if r[1] == 'is-a':
+                        return 'accepted reading: ' + self.respond('remember ' + r[0] + ' is ' + r[2])
+                    if r[1] == 'has':
+                        return 'accepted reading: ' + self.respond('remember ' + r[0] + ' has ' + r[2])
+                    return 'accept reading supports is-a and has readings only'
+                return "no such reading - 'readings' lists them"
+            return 'accept reading <thing> is a <kind>'
         if m[:12] == 'read corpus ' and len(text) > 12:
             return self._read_corpus(text[12:])
         if m[:9] == 'read url ' and len(text) > 9:

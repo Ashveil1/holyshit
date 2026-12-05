@@ -4480,6 +4480,21 @@ def respond(state, line):
         return "forgotten: reading " + r[0] + " | " + r[1] + " | " + r[2]
       return "no such reading - 'readings' lists them"
     return "forget reading <thing> is a <kind>"
+  # TH2: explicit owner acceptance of one reading: re-enters the
+  # ordinary remember path (is-a / has only). Never automatic.
+  if m[:15] == "accept reading " and len(m) > 15:
+    fr = _read_extract(m[15:])
+    if fr != null:
+      ri4 = _read_find(state, fr[0], fr[1], fr[2])
+      if ri4 >= 0:
+        r = state["readings"][ri4]
+        if r[1] == "is-a":
+          return "accepted reading: " + respond(state, "remember " + r[0] + " is " + r[2])
+        if r[1] == "has":
+          return "accepted reading: " + respond(state, "remember " + r[0] + " has " + r[2])
+        return "accept reading supports is-a and has readings only"
+      return "no such reading - 'readings' lists them"
+    return "accept reading <thing> is a <kind>"
   if m[:12] == "read corpus " and len(text) > 12:
     return _read_corpus(state, text[12:])
   if m[:9] == "read url " and len(text) > 9:
