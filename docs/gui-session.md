@@ -182,17 +182,17 @@ qemu-system-x86_64 -cdrom /tmp/hs-desktop-disk.iso -boot d -m 256M -nic none -se
 
 Creating an image this way refuses to overwrite an existing file. On later
 boots, reuse that same image without recreating it. The application loads
-`/note1` and `/note2` automatically. Click the launcher and press5 to save
+`/note1` and `/note2` automatically. Click the launcher and press 5 to save
 both notes explicitly. A note footer distinguishes unsaved text, saved
 text, failed save and unavailable storage. Navigation alone does not make
 saved text dirty. Returning to the last saved text restores its saved
 status. Close/reopen retains the current RAM edit and caret; reboot loads
 only the last explicit save and puts the caret at its end. Escape exits
-without saving. Clearing a note is not a disk deletion until5 saves it.
+without saving. Clearing a note is not a disk deletion until 5 saves it.
 
 A missing disk, corrupt recognized volume or invalid saved note leaves the
 GUI usable in RAM and refuses saves. A saved note containing control bytes,
-high bytes, more than98 source bytes or more than three visual rows is
+high bytes, more than 98 source bytes or more than three visual rows is
 rejected as a whole, not interpreted as editor keys or silently truncated.
 Invalid saved data is not overwritten. An unrecognized non-KVOL disk is
 still treated as an empty volume by the existing storage prototype, so
@@ -201,9 +201,9 @@ installer or a hardware storage probe.
 
 The disk kernel reloads the trusted app from the boot ramdisk after mounting
 the volume, copies its ELF to user pages, then removes that app file from
-the VFS before saves. This keeps executable bytes out of the128KiB volume
+the VFS before saves. This keeps executable bytes out of the 128KiB volume
 budget. The application receives storage readiness through a kernel-written
-`/desktop-mode` file. It uses existing file syscalls and explicit sync74;
+`/desktop-mode` file. It uses existing file syscalls and explicit sync 74;
 no new syscall, background autosave or hardware controller support is added.
 `kguisession` shares boot/display/cleanup logic between the RAM and disk
 kernels. ATA IDENTIFY now requires an actual data phase and rejects absent
