@@ -86,30 +86,46 @@ FIX = [
  ('I think a spider is an insect.', []),
  ('A table is a piece of furniture.', [('a table', 'is-a', 'a piece of furniture')]),
 ]
-tp = fp = fn = 0
-rows = []
-for sent, gold in FIX:
-    out, _ = session(['read ' + sent, 'readings'])
-    # readings output is multi-line; session splits on newline, so collect via raw run
-    d = tempfile.mkdtemp(dir=tmp)
-    p = subprocess.run([exe], input='read ' + sent + '\nreadings\nquit\n', cwd=d, capture_output=True, text=True, timeout=60)
-    got = []
-    for l in p.stdout.split('\n'):
-        if l.startswith('(') and ' | ' in l:
-            parts = [x.strip() for x in l[l.index(') ') + 2:].split(' - ')[0].split(' | ')]
-            if 'negative support' in l:
-                parts[1] = 'not-' + parts[1]
-            got.append(tuple(parts))
-    g = set(gold); s_ = set(got)
-    tp += len(g & s_); fp += len(s_ - g); fn += len(g - s_)
-    rows.append((sent, sorted(s_ - g), sorted(g - s_)))
-prec = tp / (tp + fp) if tp + fp else 1.0
-rec = tp / (tp + fn) if tp + fn else 1.0
-print('extraction fixture n=%d sentences: tp=%d fp=%d fn=%d precision=%.2f recall=%.2f (AI-authored gold, smoke only)' % (len(FIX), tp, fp, fn, prec, rec))
-for r in rows:
-    if r[1] or r[2]:
+sys.path.insert(0, str(ROOT / 'tests'))
+from gold_read_heldout import HELD
+
+
+def measure(fix, binary=None):
+    tp = fp = fn = 0
+    rows = []
+    for sent, gold in fix:
+        d = tempfile.mkdtemp(dir=tmp)
+        p = subprocess.run([binary or exe], input='read ' + sent + '\nreadings\nquit\n', cwd=d, capture_output=True,
+                           text=True, timeout=60)
+        got = set()
+        for l in p.stdout.split('\n'):
+            if l.startswith('(') and ' | ' in l:
+                parts = [x.strip() for x in l[l.index(') ') + 2:].split(' - ')[0].split(' | ')]
+                if 'negative support' in l:
+                    parts[1] = 'not-' + parts[1]
+                got.add(tuple(parts))
+        g = set(gold)
+        tp += len(g & got); fp += len(got - g); fn += len(g - got)
+        if got != g:
+            rows.append((sent, sorted(got - g), sorted(g - got)))
+    return tp, fp, fn, rows
+
+
+for label, fix, pin in (('dev', FIX, None), ('held-out', HELD, (17, 1, 0))):
+    tp, fp, fn, rows = measure(fix)
+    prec = tp / (tp + fp) if tp + fp else 1.0
+    rec = tp / (tp + fn) if tp + fn else 1.0
+    line = '%s set n=%d: tp=%d fp=%d fn=%d precision=%.2f recall=%.2f (AI-authored gold, smoke only)' % (
+        label, len(fix), tp, fp, fn, prec, rec)
+    if BASE:
+        btp, bfp, bfn, _ = measure(fix, BASE)
+        line += ' | base: tp=%d fp=%d fn=%d' % (btp, bfp, bfn)
+    print(line)
+    for r in rows:
         print('  miss/extra:', r)
-# characterization only (pins today's measured numbers so a change shows up); NOT a quality bar. Known real misses: hedge 'I think' folded into the subject, adjectives read as kinds.
-check('characterization pinned: tp=10 fp=6 fn=0', (tp, fp, fn) == (10, 6, 0), (tp, fp, fn))
+    if pin:
+        check('characterization pinned ' + label, (tp, fp, fn) == pin, (tp, fp, fn))
+    else:
+        check('characterization pinned dev', (tp, fp, fn) == (10, 3, 0), (tp, fp, fn))
 print('FAIL' if fails else 'PASS')
 sys.exit(1 if fails else 0)

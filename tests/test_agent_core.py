@@ -510,6 +510,10 @@ def kl_fold(x):
     return ['', p]
 
 
+READ_ADJ = ('wet dry blue red green yellow black white big small hot cold fast slow tall short old new good bad happy sad '
+            'nice warm cool hard soft heavy light dark bright loud quiet').split()
+
+
 class Oracle:
     """Fresh reference implementation of the agent.core spec."""
 
@@ -1328,7 +1332,9 @@ class Oracle:
         if self._read_directive(sent):
             return 'directive'
         for w in (' might ', ' may ', ' could ', ' should ', ' would ',
-                  ' must ', ' probably ', ' maybe ', ' perhaps '):
+                  ' must ', ' probably ', ' maybe ', ' perhaps ', ' i think ', ' i believe ',
+                  ' i guess ', ' i suppose ', ' allegedly ', ' reportedly ', ' apparently ',
+                  ' supposedly '):
             if w in ls:
                 return 'modal-hedged'
         if ',' in sent or ';' in sent:
@@ -1377,6 +1383,8 @@ class Oracle:
                 (' have ', 'has', 'pos', 'have', 6, 6)):
             k = ls.find(marker)
             if k > 0 and k + guard < len(ls):
+                if pid == 'is-a-bare' and ls[k + off:] in READ_ADJ:
+                    return None
                 return [ls[:k], pred, ls[k + off:], pol, pid]
         for marker, pred, neg in VERBT:
             k = ls.find(marker)
