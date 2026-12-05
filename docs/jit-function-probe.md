@@ -9,7 +9,7 @@ bootstrap/hs-hosted-x86_64 selfhost/be/jit_function_probe.holy /tmp/hs-function
 
 This diagnostic initializes one isolated target module once, then invokes one
 exact local IR function key repeatedly while keeping its runtime/heap alive.
-Each argument set has exact declared arity;1..32 sets are accepted. Arguments
+Each argument set has exact declared arity; 1..32 sets are accepted. Arguments
 must be signed30-bit integers. The generated per-set no-argument C ABI shim
 pushes tagged immediate integers and an empty closure environment, calls the
 existing native function label, saves a tagged integer result and returns a
@@ -39,7 +39,7 @@ not claim normal teardown. No automatic retry or in-place reload is added.
 The independent test compares recursive, zero/six-argument, stateful, finally/
 error-then-success and allocation-heavy repeated calls with ordinary reference
 calls, including a rooted global list surviving target GC. Existing isolated
-sequence/status/return/ownership gates remain. The30-bit argument restriction
+sequence/status/return/ownership gates remain. The 30-bit argument restriction
 keeps transport bounded; it is not the language's whole integer range.
 
 There are still no shared language objects/closures/GC roots or exceptions

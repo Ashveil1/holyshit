@@ -1,7 +1,7 @@
 # Experimental kernel framebuffer
 
 The hs kernel can draw a static panel into a Multiboot2 RGB framebuffer.
-The boot header makes an optional640x480x32 request; GRUB provides the mode.
+The boot header makes an optional 640x480x32 request; GRUB provides the mode.
 The kernel validates the returned geometry, channel positions and pitch, then
 maps the physical buffer as supervisor-writable with cache-disable/write-through
 flags. Unsupported/missing modes fail rather than guessing an address.
@@ -20,9 +20,9 @@ The demo stays in a busy loop after drawing; it has no power-management path.
 
 `kernel/kframebuffer.holy` offers `descriptor()`, `map(frame)`, `pixel(...)` and
 `rect(...)`. Descriptors come only from validated boot data; do not mutate
-or fabricate them. Current supported modes have24/32bpp, distinct byte-aligned
-8-bit RGB channels, dimensions at most4096, buffer size at most64MiB, and a
-physical address range within1GiB..4GiB. This range deliberately avoids the
+or fabricate them. Current supported modes have 24/32bpp, distinct byte-aligned
+8-bit RGB channels, dimensions at most 4096, buffer size at most 64MiB, and a
+physical address range within 1GiB..4GiB. This range deliberately avoids the
 initial low-memory identity mapping. No palette/16bpp/high-address support.
 
 The pictured panel is drawn directly by the kernel, but it is not a desktop:

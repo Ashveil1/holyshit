@@ -2,7 +2,7 @@
 
 `readkey_code()` is a direct-call xkernel-only builtin. It atomically consumes
 one existing keyboard FIFO byte and returns its Int code, or null when empty.
-It uses the same63-byte/drop-newest/single-CPU queue and IF-preserving dequeue
+It uses the same 63-byte/drop-newest/single-CPU queue and IF-preserving dequeue
 helper as `readkey`; calls to either API consume from that same queue. It does
 not return scancodes or change PS/2 translation, key-up/modifier/ASCII limits.
 Zero remains the internal empty sentinel and is not delivered. This API does
@@ -11,18 +11,18 @@ It is not a first-class builtin value or a hosted stdin API.
 
 `kernel/kconsole_fixed.holy` now feeds the integer directly into fixed console
 storage, removing its unsafe Str-payload helper. Thus this route no longer
-allocates the prior32-byte keyboard Str per consumed byte. The static header
+allocates the prior 32-byte keyboard Str per consumed byte. The static header
 and serial diagnostics still use normal string APIs; do not infer a measured
 total-session zero-allocation/indefinite-terminal guarantee. The kernel still
-has its16MiB non-reclaiming bump heap, counter overflow/resource failures are
+has its 16MiB non-reclaiming bump heap, counter overflow/resource failures are
 not solved, FIFO bursts can still drop keys and no real-hardware claim is made.
 
 The deterministic queue QEMU gate preserves the original readkey behavior and
 burst/wrap/overflow/exact IF checks on IR and retained AST kernels. It also
-consumes codes1..63 then null and proves exact16byte marker distance around
+consumes codes 1..63 then null and proves exact 16-byte marker distance around
 the complete polling loop, only the one-byte marker's alignment allocation.
 A seed-native kernel driver must produce the complete Python-matching image;
-that kernel performs100000 empty polls with the same finite allocation proof.
+that kernel performs 100000 empty polls with the same finite allocation proof.
 Both Python and native compilers reject arity errors. The existing actual
 GRUB six-submission console gate verifies real PS/2 delivery and unchanged
 C/D/E/F/currentG pixels locally (GRUB gate remains optional in stock CI).

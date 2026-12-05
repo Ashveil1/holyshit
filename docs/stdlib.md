@@ -203,7 +203,7 @@ the module. Colors are packed `0xRRGGBB`; rectangles are half-open and clipped.
 Writes outside the surface are ignored; reads outside it raise. Self-blits
 snapshot their source. Dimensions/pixel-list storage must remain intact.
 
-Surface storage is `[width,height,pixels]`, limited to1,048,576 pixels and
+Surface storage is `[width,height,pixels]`, limited to 1,048,576 pixels and
 4096 per dimension. Coordinates/extents are Ints within ±1,048,576. This module
 has no framebuffer mapping, fonts, input events or windows. The software
 preview in `examples/gfx_surface.holy` prints dimensions and a deterministic pixel checksum; it is not a

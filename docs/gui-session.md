@@ -38,8 +38,8 @@ whole bounded tag chain, module endpoints, command-string termination,
 end marker and initial identity-map range before exposing any module.
 Modules overlapping the kernel image, runtime bump arena or boot-info
 block, or outside the initial 1GiB mapping are rejected. A module below
-the kernel is accepted only within the conservative range4096..655360;
-spans through the gap below the1MiB image base are rejected. EFI GRUB
+the kernel is accepted only within the conservative range 4096..655360;
+spans through the gap below the 1MiB image base are rejected. EFI GRUB
 uses this low-module placement. The first page remains forbidden. Invalid
 module indexes return zero endpoints. Existing QEMU/spec module layouts
 remain supported. The GUI requires exactly one module and verifies the
@@ -89,12 +89,12 @@ to type at its caret. Left/Right move one source byte, Up/Down move to the
 closest column on the adjacent visual row, and Home/End move within the
 current visual row. Backspace removes the preceding byte; Delete removes
 the following byte. Enter inserts a newline. Each note holds three visual
-rows of up to32 printable bytes each, with automatic wrapping. An insertion
+rows of up to 32 printable bytes each, with automatic wrapping. An insertion
 that would need a fourth row is ignored without changing the text or caret.
 Escape closes the focused note and keeps its text and caret in RAM. Click
 the launcher and press 1 or 2 to reopen a closed note; pressing an already-open
-note's number does not create a duplicate. Launcher keys3 and4 clear note1
-and note2 respectively, including a closed note. Escape in the launcher
+note's number does not create a duplicate. Launcher keys 3 and 4 clear note 1
+and note 2 respectively, including a closed note. Escape in the launcher
 exits the session and clears every window. No note is saved to disk.
 
 All three windows belong to one process. This does not add a scheduler,
@@ -115,16 +115,16 @@ explicit required step and collects screenshots on failure.
 
 ## Readable desktop text
 
-The desktop option draws labels and editable note text at scale2: each
-5x7 glyph becomes10x14 pixels, with12-pixel character advance. The two
-440x150 notes keep three-line fields that fit entirely in the640x480 desktop.
+The desktop option draws labels and editable note text at scale 2: each
+5x7 glyph becomes 10x14 pixels, with 12-pixel character advance. The two
+440x150 notes keep three-line fields that fit entirely in the 640x480 desktop.
 The launcher uses the same larger text. The default scratchpad retains
-its original scale1 layout and60-byte field; the scale change is only
+its original scale 1 layout and 60-byte field; the scale change is only
 for the explicit desktop option. The title drag strip remains six pixels.
 
-Scaled drawing uses the new syscall100; legacy syscall98 remains fixed
-at scale1. `tests/test_winscale.py` verifies all4096 RGB pixels of a real
-ring3 drawing on both kernel backends, with all four scales, legacy98 in
+Scaled drawing uses the new syscall 100; legacy syscall 98 remains fixed
+at scale 1. `tests/test_winscale.py` verifies all 4096 RGB pixels of a real
+ring3 drawing on both kernel backends, with all four scales, legacy 98 in
 the same image, lowercase/fallback/newline, left/right/bottom clipping,
 invalid styles and user span rejection. Desktop tests independently
 check each expanded glyph pixel in real GRUB screenshots, retaining the
@@ -134,8 +134,8 @@ of the existing font, not a new font engine or Unicode text shaping.
 
 ## Bounded cursor editing
 
-Each note has128 bytes of source storage and128 bytes of reusable rendered
-storage. It stores at most98 source bytes: up to96 printable bytes plus two
+Each note has 128 bytes of source storage and 128 bytes of reusable rendered
+storage. It stores at most 98 source bytes: up to 96 printable bytes plus two
 explicit newline bytes. Automatic wraps are computed rather than stored,
 so insertion and deletion in the middle reflow later text. Backspace or
 Delete at an explicit newline joins its two rows. Enter on an empty row is
@@ -145,22 +145,22 @@ is checked against the complete resulting buffer before any bytes move.
 The caret is a source-byte offset, retained across close/reopen and reset
 by clear. At a soft-wrap boundary it belongs to the next visual row when
 there is another character there. At the end of a full row it may sit after
-column32. Vertical movement chooses the nearest available column in the
+column 32. Vertical movement chooses the nearest available column in the
 adjacent row, with the first matching stop winning a tie. It does not retain
 a separate preferred column through a shorter row. The blue block marks
 the caret. No selection, undo, scrolling, Shift input, Unicode shaping or
 disk storage is added. The original default single-line scratchpad is unchanged.
 
 `kernel/unotebuf.holy` owns these bounds independently of the GUI. Its
-hosted x86 tests check both compiler backends with45 direct pins, source
-storage canaries, spare bytes, independent notes, close/reopen, and30
+hosted x86 tests check both compiler backends with 45 direct pins, source
+storage canaries, spare bytes, independent notes, close/reopen, and 30
 repeated full edit/reflow cycles. An independent Python model compares
 source bytes, caret offset, visual position and rendered bytes after each
-of420 deterministic mixed edits on both backends. The required desktop
+of 420 deterministic mixed edits on both backends. The required desktop
 GRUB test checks every RGB field byte for middle insertion/deletion,
 Home/End, cross-line arrows, manual newlines, reflow, full capacity,
-retained text/caret on reopen and complete exit cleanup. Event codes128
-through135 pass through the existing focused window queues; ASCII input
+retained text/caret on reopen and complete exit cleanup. Event codes 128
+through 135 pass through the existing focused window queues; ASCII input
 and legacy Up/Down codes retain their backend meanings.
 
 
@@ -182,17 +182,17 @@ qemu-system-x86_64 -cdrom /tmp/hs-desktop-disk.iso -boot d -m 256M -nic none -se
 
 Creating an image this way refuses to overwrite an existing file. On later
 boots, reuse that same image without recreating it. The application loads
-`/note1` and `/note2` automatically. Click the launcher and press5 to save
+`/note1` and `/note2` automatically. Click the launcher and press 5 to save
 both notes explicitly. A note footer distinguishes unsaved text, saved
 text, failed save and unavailable storage. Navigation alone does not make
 saved text dirty. Returning to the last saved text restores its saved
 status. Close/reopen retains the current RAM edit and caret; reboot loads
 only the last explicit save and puts the caret at its end. Escape exits
-without saving. Clearing a note is not a disk deletion until5 saves it.
+without saving. Clearing a note is not a disk deletion until 5 saves it.
 
 A missing disk, corrupt recognized volume or invalid saved note leaves the
 GUI usable in RAM and refuses saves. A saved note containing control bytes,
-high bytes, more than98 source bytes or more than three visual rows is
+high bytes, more than 98 source bytes or more than three visual rows is
 rejected as a whole, not interpreted as editor keys or silently truncated.
 Invalid saved data is not overwritten. An unrecognized non-KVOL disk is
 still treated as an empty volume by the existing storage prototype, so
@@ -201,9 +201,9 @@ installer or a hardware storage probe.
 
 The disk kernel reloads the trusted app from the boot ramdisk after mounting
 the volume, copies its ELF to user pages, then removes that app file from
-the VFS before saves. This keeps executable bytes out of the128KiB volume
+the VFS before saves. This keeps executable bytes out of the 128KiB volume
 budget. The application receives storage readiness through a kernel-written
-`/desktop-mode` file. It uses existing file syscalls and explicit sync74;
+`/desktop-mode` file. It uses existing file syscalls and explicit sync 74;
 no new syscall, background autosave or hardware controller support is added.
 `kguisession` shares boot/display/cleanup logic between the RAM and disk
 kernels. ATA IDENTIFY now requires an actual data phase and rejects absent

@@ -1,7 +1,7 @@
 # Bounded cold ASCII text
 
 The self-hosted cold IR executor now accepts printable ASCII Str constants
-and newline/tab/carriage-return bytes, each at most1024 bytes. Non-ASCII and
+and newline/tab/carriage-return bytes, each at most 1024 bytes. Non-ASCII and
 other control bytes reject during whole-module preflight, including unreachable
 constants, before target effects. This is a declared subset, not Unicode or
 full string compatibility.
@@ -26,7 +26,7 @@ ownership/budgets remain unchanged.
 
 Each execution of a string constant charges its length, every concatenation
 charges its complete result length, and indexing charges one byte. Maximum
-string length1024 and cumulative charged bytes65536 per cold state, never
+string length 1024 and cumulative charged bytes 65536 per cold state, never
 refunded. Aliases/pass/return/printing/len/comparison do not charge extra source
 bytes. Charges validate before allocation/publication; failed charges leave
 accounting unchanged. This is a conservative logical source-byte budget, not
