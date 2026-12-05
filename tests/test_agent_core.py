@@ -2862,6 +2862,9 @@ class Oracle:
         kl = self._kl_reply(m)
         if kl != '':
             return kl
+        ri = self._ri_reply(m)
+        if ri != '':
+            return ri
         return 'i do not understand'
 
     def _re_reply(self, m):
@@ -3038,6 +3041,30 @@ class Oracle:
         if both:
             out += '; taught both ways: ' + cap(both)
         return out
+
+    def _ri_reply(self, m):
+        x = None
+        for pre in ('list things in ', 'which things are in ', 'what things are in '):
+            if m[:len(pre)] == pre and len(m) > len(pre):
+                x = m[len(pre):]
+                break
+        if x is None or x[0] == ' ' or x[-1] == ' ':
+            return ''
+        g = stripart(x)
+        edges = self.relby.get('is-in', {})
+        if not any(stripart(e[1]) == g for k in edges for e in edges[k]):
+            return ''
+        out = []
+        for k, es in edges.items():
+            if es:
+                path = self._chain(k, 'is-in', x)
+                if path is not None:
+                    out.append(es[0][0] if len(path) == 1 else es[0][0] + ' (via ' + path[0][1] + ')')
+        if not out:
+            return ''
+        if len(out) <= 20:
+            return 'taught things in ' + x + ': ' + join_values(out)
+        return 'taught things in ' + x + ': ' + ', '.join(out[:20]) + ', and ' + str(len(out) - 20) + ' more'
 
     def _pending_reply(self, m):
         p = self.pending
