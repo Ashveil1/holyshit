@@ -25,6 +25,11 @@ edit's dot-commands keep plain splitting. The write/append/cat steps
 below were first run against master ba89291 and failed exactly as the
 oracles say (quotes stored literally, one quoted name split into two
 bogus files).
+
+B32 oracle update (deliberate, not a loosening): relative paths now resolve
+against the working directory, so the missing-file message for the bare
+quoted name `no such` shows the resolved path `/no such` instead of
+`no such`. Still exactly one file name with a space, still one line.
 """
 import os, shutil, sys, tempfile
 from pathlib import Path
@@ -52,7 +57,7 @@ FILE_STEPS = [
     ('cat /f', 'c d', 'c d'),
     ('write /g "x  y"', 'sh> ', None),
     ('cat /g', 'x  y', 'x  y'),
-    ('cat "no such"', 'no such file no such', 'no such file no such'),
+    ('cat "no such"', 'no such file /no such', 'no such file /no such'),
 ]
 # --steps echo|files runs one subset (plus exit); default is everything.
 # The split keeps a single QEMU boot inside a couple of minutes on pure

@@ -184,6 +184,7 @@ SUITES = [
     ("test_ps2_shift.py", "PS/2 keyboard shift (x64gen kbdmap_): uppercase, shifted symbols, left+right Shift, no sticky shift, unshifted unchanged (QEMU)"),
     ("test_shell_mv.py", "shell mv: moves exact bytes, no overwrite, refusals leave the source intact (QEMU)"),
     ("test_shell_quote.py", "shell-wide double-quote grouping: quoted arg is one word, quotes stripped, write/append/cat take quoted text and paths, quoted > stays text (QEMU)"),
+    ("test_shell_cd.py", "shell working directory: cd/pwd, relative paths for cat/ls/mkdir/rm/write/cp/mv, .. and ., cd to a missing dir refused (QEMU)"),
     ("test_shell_backspace.py", "shell line editing: Backspace corrects, erases and is a no-op at an empty prompt, PS/2 and USB shells (QEMU)"),
     ("test_shell_recycle.py", "user-session frame recycling: 20 run+exit cycles, no per-start frame leak"),
     ("test_pci.py", "QEMU PCI config-space enumeration pinned vs monitor topology"),
@@ -281,7 +282,7 @@ SUITES = [
 ]
 
 
-QUICK_SKIP = ("test_netguard.py", "test_agent_fetch_timeouts.py", "test_ahci.py", "test_nvme.py", "test_xhci.py", "test_usb_desktop.py", "test_usb_boot.py", "test_shell_boot.py", "test_shell_disk.py", "test_shell_edit.py", "test_shell_run.py", "test_shell_run_args.py", "test_shell_recycle.py", "test_shell_files.py", "test_shell_shift.py", "test_ps2_shift.py", "test_shell_mv.py", "test_shell_quote.py", "test_shell_backspace.py", "test_shell_redirect.py", "test_shell_cat.py", "test_uefi_desktop.py", "test_desktop_disk.py", "test_winscale.py", "test_winkey_any.py", "test_desktop_session.py", "test_mbmodules.py", "test_gui_session.py", "test_xkernel.py", "test_kernel_ir.py", "test_timer_irq.py", "test_keyboard_queue.py", "test_kfont.py", "test_kfont_ext.py", "test_mouse_packet.py", "test_mouse_syscalls.py", "test_winevents.py", "test_winlifecycle.py", "test_winkeys.py", "test_winpaint.py", "test_winpresent.py", "test_wintext.py", "test_ksurface.py", "test_pci.py", "test_kcomp.py")
+QUICK_SKIP = ("test_netguard.py", "test_agent_fetch_timeouts.py", "test_ahci.py", "test_nvme.py", "test_xhci.py", "test_usb_desktop.py", "test_usb_boot.py", "test_shell_boot.py", "test_shell_disk.py", "test_shell_edit.py", "test_shell_run.py", "test_shell_run_args.py", "test_shell_recycle.py", "test_shell_files.py", "test_shell_shift.py", "test_ps2_shift.py", "test_shell_mv.py", "test_shell_quote.py", "test_shell_cd.py", "test_shell_backspace.py", "test_shell_redirect.py", "test_shell_cat.py", "test_uefi_desktop.py", "test_desktop_disk.py", "test_winscale.py", "test_winkey_any.py", "test_desktop_session.py", "test_mbmodules.py", "test_gui_session.py", "test_xkernel.py", "test_kernel_ir.py", "test_timer_irq.py", "test_keyboard_queue.py", "test_kfont.py", "test_kfont_ext.py", "test_mouse_packet.py", "test_mouse_syscalls.py", "test_winevents.py", "test_winlifecycle.py", "test_winkeys.py", "test_winpaint.py", "test_winpresent.py", "test_wintext.py", "test_ksurface.py", "test_pci.py", "test_kcomp.py")
 
 
 def main(argv):
