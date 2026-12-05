@@ -74,7 +74,7 @@ FIX = [
  ('Paris is the capital of France.', []),
  ('The weather was nice yesterday.', []),
  ('A cat might be an animal.', []),
- ('A car is not a bird.', []),
+ ('A car is not a bird.', [('a car', 'not-is-a', 'a bird')]),
  ('Click here to subscribe.', []),
  ('A fish has a fin.', [('a fish', 'has', 'a fin')]),
  ('A tree is a plant.', [('a tree', 'is-a', 'a plant')]),
@@ -96,8 +96,10 @@ for sent, gold in FIX:
     got = []
     for l in p.stdout.split('\n'):
         if l.startswith('(') and ' | ' in l:
-            parts = l[l.index(') ') + 2:].split(' - ')[0].split(' | ')
-            got.append(tuple(x.strip() for x in parts))
+            parts = [x.strip() for x in l[l.index(') ') + 2:].split(' - ')[0].split(' | ')]
+            if 'negative support' in l:
+                parts[1] = 'not-' + parts[1]
+            got.append(tuple(parts))
     g = set(gold); s_ = set(got)
     tp += len(g & s_); fp += len(s_ - g); fn += len(g - s_)
     rows.append((sent, sorted(s_ - g), sorted(g - s_)))
@@ -107,8 +109,7 @@ print('extraction fixture n=%d sentences: tp=%d fp=%d fn=%d precision=%.2f recal
 for r in rows:
     if r[1] or r[2]:
         print('  miss/extra:', r)
-# characterization only (pins today's measured numbers so a change shows up); NOT a quality bar. Known real misses: negation
-# dropped ('a car is not a bird' read as positive is-a), hedge 'I think' folded into the subject, adjectives read as kinds.
-check('characterization pinned: tp=9 fp=7 fn=0', (tp, fp, fn) == (9, 7, 0), (tp, fp, fn))
+# characterization only (pins today's measured numbers so a change shows up); NOT a quality bar. Known real misses: hedge 'I think' folded into the subject, adjectives read as kinds.
+check('characterization pinned: tp=10 fp=6 fn=0', (tp, fp, fn) == (10, 6, 0), (tp, fp, fn))
 print('FAIL' if fails else 'PASS')
 sys.exit(1 if fails else 0)
