@@ -203,3 +203,7 @@ assert names.count("test_agent_thaiq.py") == 1
 assert "test_agent_thaiq.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_agent_thaiq.py"))
 print("1/1 run_all registers TH Thai question-ack suite exactly once on quick and full paths")
+assert names.count("test_agent_readacc.py") == 1
+assert "test_agent_readacc.py" in quick_selected
+assert os.path.isfile(os.path.join(HERE, "test_agent_readacc.py"))
+print("1/1 run_all registers ACC reading-acceptance suite exactly once on quick and full paths")
