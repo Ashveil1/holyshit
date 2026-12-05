@@ -1,7 +1,7 @@
 # Separate PS/2 navigation input experiment
 
-`readkey_nav()` is a direct-call xkernel-only builtin returning1 for extended
-Up,2 for extended Down, or null when empty. It consumes an independent63-event
+`readkey_nav()` is a direct-call xkernel-only builtin returning 1 for extended
+Up, 2 for extended Down, or null when empty. It consumes an independent 63-event
 FIFO, with drop-newest overflow and caller-IF-preserving dequeue. It does not
 allocate a string. Existing `readkey`/`readkey_code` continue sharing their
 ASCII byte FIFO and do not receive these navigation events.
@@ -19,7 +19,7 @@ E1/Pause handling is not implemented. An incomplete prefix has no timeout.
 The generated translation helper is tested directly on IR and retained AST
 kernels for prefix/make/release/unknown/repeated-prefix cases, queue isolation,
 overflow and exact IF preservation for empty/nonempty dequeue. Native/reference
-complete images must match;100000 empty polls of both APIs retain a16-byte
+complete images must match; 100000 empty polls of both APIs retain a16-byte
 marker gap. Both compilers reject argument-count errors. The actual GRUB
 keyboard gate injects Up/Down, requires exactly one event each and unchanged
 ASCII edit/submission counts, then checks original guest text/cursor pixels.

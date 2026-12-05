@@ -1,8 +1,8 @@
 # Ordered PS/2 keyboard events
 
 `readkey_event()` is a direct-call xkernel-only builtin returning ASCII byte
-codes,128 for extended Up,129 for extended Down, or null when empty. IRQ1
-publishes these events into one independent63-event FIFO in translation order.
+codes, 128 for extended Up, 129 for extended Down, or null when empty. IRQ1
+publishes these events into one independent 63-event FIFO in translation order.
 The queue drops newest input when full and dequeue preserves the caller's IF.
 Empty and nonempty polls do not allocate strings.
 
@@ -14,8 +14,8 @@ calls to legacy enqueue helpers do not publish unified events.
 
 The production GUI remains display-only and does not yet bind arrow history.
 Deterministic IR/AST tests cover mixed order, wrap, overflow, legacy isolation
-and exact IF preservation. Native/reference complete images match;100000 empty
-polls of all three integer APIs retain a16-byte allocation marker gap. A real
+and exact IF preservation. Native/reference complete images match; 100000 empty
+polls of all three integer APIs retain a 16-byte allocation marker gap. A real
 GRUB session injects mixed ASCII/Up/Down/backspace/Enter input and checks the
 exact ordered event sequence while retaining console pixel and allocation gates.
 
