@@ -33,7 +33,7 @@ object or pointer is returned as a reusable shared language value.
 `JIT OUTCOME [0, null]` means normal completion; status 1 includes the copied
 message and its original source line. `JIT STATUS RESUMED` is a diagnostic
 marker, not target output. The probe process exits successfully for either
-captured outcome; a target status1 is deliberately not a CLI exit-status
+captured outcome; a target status 1 is deliberately not a CLI exit-status
 contract. Parse/compile errors and extern rejection remain driver errors.
 
 `--heap-checkpoints` reuses the explicit stdin teardown checkpoints from the

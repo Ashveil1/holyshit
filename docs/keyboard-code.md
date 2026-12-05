@@ -2,7 +2,7 @@
 
 `readkey_code()` is a direct-call xkernel-only builtin. It atomically consumes
 one existing keyboard FIFO byte and returns its Int code, or null when empty.
-It uses the same63-byte/drop-newest/single-CPU queue and IF-preserving dequeue
+It uses the same 63-byte/drop-newest/single-CPU queue and IF-preserving dequeue
 helper as `readkey`; calls to either API consume from that same queue. It does
 not return scancodes or change PS/2 translation, key-up/modifier/ASCII limits.
 Zero remains the internal empty sentinel and is not delivered. This API does
