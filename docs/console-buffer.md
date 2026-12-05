@@ -29,11 +29,11 @@ has no general reclamation. No GC, allocator replacement, daily terminal or
 performance claim is made. Raw data lives for the lifetime of its owner.
 
 `tests/test_console_buffer.py` compares 400 independently modeled transitions
-and errors on interpreter/GCC/x64/native-seed, plus1/256 capacity and1/16
-retention extremes. A separate generated kernel runs100000 submissions and
+and errors on interpreter/GCC/x64/native-seed, plus 1/256 capacity and 1/16
+retention extremes. A separate generated kernel runs 100000 submissions and
 500000 feed calls with backspace, history addressing and reset in the loop.
 Two raw one-byte allocation markers surround the loop: the second address
-must be exactly16 bytes after the first, the freestanding allocation alignment,
+must be exactly 16 bytes after the first, the freestanding allocation alignment,
 with no intervening bump allocation. Snapshots/serial output happen afterward.
 Native/Python complete image equality is checked; full CI builds the kernel
 driver with the audited seed. `--python-bootstrap` changes only that kernel
