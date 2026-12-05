@@ -14,7 +14,7 @@ commands produce `UNKNOWN COMMAND`; empty input clears the result. `echo`
 truncates to the configured capacity and reports a distinct status.
 
 The result record owns its raw byte storage: `[address, capacity, length,
-status]`. Capacity is16..256. Status is0 empty,1 help,2 echo,3 unknown,4
+status]`. Capacity is 16..256. Status is 0 empty, 1 help, 2 echo, 3 unknown, 4
 truncated echo. Input validation completes before replacing the previous
 result. This is a trusted kernel-internal API, not a hostile pointer boundary;
 callers must supply valid memory and must not overlap input/output storage.

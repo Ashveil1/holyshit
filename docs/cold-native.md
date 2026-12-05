@@ -19,7 +19,7 @@ host handler, and validates the result as Int30. Per-binding4096 call attempts
 bound the added callback work; attempts count before invoking the handler,
 including native errors. Source instruction/depth budgets remain, but do not
 bound the time spent in an arbitrary native helper. Invalid transport does
-not call native code. Binding identifiers are1..128 ASCII identifier chars.
+not call native code. Binding identifiers are 1..128 ASCII identifier chars.
 Trusted library callers must supply well-formed state/name/handler/context.
 
 `coldnative.bind` adapts the existing live dynamic native state to this hook.

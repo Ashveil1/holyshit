@@ -189,7 +189,7 @@ numeric edges match the reference.
 It validates path/List shape and every Int byte (0..255, excluding Bool) before
 opening the output. Seventeen value/error/file-content programs check empty
 output, embedded zero/high bytes, alias calls, argument counts, invalid paths
-and preservation of an existing file on validation failure, for361 parity
+and preservation of an existing file on validation failure, for 361 parity
 classifications. Network builtins remain refused; this is
 binary file output, not FFI support.
 

@@ -11,7 +11,7 @@ The diagnostic generates one independent target runtime with a root native
 exception handler around `hs_main`. A normal module returns status0. A
 language error that reaches this root returns status1 instead of terminating
 the driver. Inner target try/except/finally and rethrow still run normally.
-The root consumes one of the existing 256 handler slots, leaving at most255
+The root consumes one of the existing 256 handler slots, leaving at most 255
 for target code while active. Fatal runtime exits, handler-stack overflow,
 unsafe memory faults, OOM and process signals are not recovered.
 
