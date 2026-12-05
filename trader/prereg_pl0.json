@@ -1,0 +1,52 @@
+{
+ "experiment": "plasticity-synthetic-check-pl0",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic data only, not a trial, consumes no ledger N)",
+ "purpose": "Ash asked for a model whose weights adapt like a living organism (parent relay 2026-12-05 14:10 UTC; go given 14:15). Design follows a Claude consult (non-authoritative; ChatGPT agreed on the architecture, not on this exact experiment). Question: does a bounded online-plastic residual add anything over frozen weights AND over classical adaptive baselines on nonstationary synthetic streams? Synthetic only, no real data, no network. Not a trial; no claim about markets or about hs ai.",
+ "script": "trader/run_pl0.py",
+ "script_sha256": "54a122c7f85266ecd47cc5c55fb4a367fdff59847b6b694fbf4d741a05b68d74",
+ "ordering_disclosure": "Before this prereg was hashed, the script was smoke-run once with HS_SMOKE=1 (2 seeds 1000-1001, 8000 steps, warmup 2000) to check it runs. Smoke numbers were seen (all arms; plastic P beat frozen F but lost to the classical baselines B1/B2/B3 in that run; oracle R2 came out near 0.36 for the 0.5 target arms because the oracle is feature-limited; lowsnr F was badly overfit with only 2000 warmup samples). No parameter, gate or code was changed after that smoke run. The pinned run uses 50000 steps, warmup 5000, 20 seeds 1000-1019. The 5-dev-seed tuning step in the advisor design is NOT used: all hyperparameters below were fixed a priori and not tuned on any data, so there are no dev trials.",
+ "deviations_from_advisor_design": "Dropped: adversarial-label arm, median adaptation-speed metric, and a separate dev-seed tuning stage. Added: drift arm uses a single drifting teacher. Plastic residual is a bounded NLMS readout (not low-rank). Oracle is feature-limited (see below), so gap closure G is relative to a ceiling the feature class can reach.",
+ "task": {
+  "inputs": "x ~ N(0, I_20), iid",
+  "teachers": "tanh MLP 20-16-1, W1 ~ N(0,1/20), w2 ~ N(0,1/16), fresh per seed; K=4 teachers for regime arms",
+  "arms": {
+   "abrupt200": "Markov regime switching, per-step switch prob 1/200 to a uniformly random different regime among 4; regimes recur",
+   "abrupt2000": "same with switch prob 1/2000",
+   "drift": "single teacher whose weights random-walk: each step W1 += 0.005*N(0,1)/sqrt(20), w2 += 0.005*N(0,1)/sqrt(16)",
+   "lowsnr": "abrupt switching with dwell 500, noise set so true signal share R2=0.02 (trading-like)",
+   "stationary": "single fixed teacher (control for the stationary penalty)"
+  },
+  "noise": "Gaussian, sd = sqrt(var(clean y) * (1-R2)/R2) with R2=0.5 (all arms except lowsnr)",
+  "stream": "50000 steps, first 5000 are warmup (base training only, not scored)"
+ },
+ "models": {
+  "common": "base = tanh MLP 20-32-1 trained offline on the 5000 warmup samples only (Adam full batch, 300 epochs, lr 0.01, MSE). All contenders use its 32 hidden features plus a constant (33 dims) with a linear readout.",
+  "F": "frozen readout, ridge(lambda=1) on warmup features",
+  "P": "plastic residual: starts at F's readout w0; online NLMS step mu=0.02 (w += mu*e*h/(1e-6+|h|^2)); residual projected onto a ball ||w-w0|| <= 0.5*||w0|| (cap anchored to the frozen snapshot)",
+  "B1": "sliding-window refit: every 500 steps ridge(lambda=1) on the last 2000 resolved samples",
+  "B2": "forgetting-factor RLS, lambda=0.995, P0=10*I, starts at w0",
+  "B3": "fixed-share over a library of readouts frozen at each refit (every 500 steps, ridge on the last 1000 resolved samples, library capped at 8 plus w0), exponential weights eta=0.5 on squared error normalised by warmup var(y), share alpha=0.01",
+  "O": "oracle ceiling, feature-limited: per-regime ridge readout fit on 20000 fresh noisy samples from the true teacher; for drift, refit every 250 steps on 3000 fresh samples from the current teacher"
+ },
+ "protocol": "Prequential test-then-train. At step t every model predicts and is scored on y_t; then it updates only with sample t-5 (label delay 5, asserted in code). Refits use only samples with index <= t-6. Score = mean squared error over steps 5000..49999 against the noisy target.",
+ "metrics": {
+  "G": "gap closure per seed = (L_F - L_P)/(L_F - L_O)",
+  "ratio": "per-seed L_P / min(L_B1, L_B2, L_B3); reported as geometric mean with 95% bootstrap CI over the 20 seeds (2000 resamples, rng seed 424242)",
+  "retention": "mean loss over the 50 steps after each switch into a regime already seen earlier in that stream (abrupt arms)",
+  "stationary_penalty": "mean over seeds of L_P / L_F on the stationary arm",
+  "time": "perf_counter time spent in each model's predict+update code, P versus B2"
+ },
+ "gate": {
+  "rule": "Plasticity 'adds something' only if, on each of abrupt200, abrupt2000 and drift: (a) mean G >= 0.5 and bootstrap 95% CI lower bound of G > 0.3; (b) P_over_best_baseline 95% CI upper bound < 1.0 (the clause that matters); (d) abrupt arms only: mean retention loss of P <= that of B3; (e) time P <= 2x time B2. And globally (c): stationary penalty <= 1.02. RAM is trivially far below 4 GB (vectors under 40 floats) and is not gated.",
+  "kill_criterion": "If (b) fails on any gated arm, the conclusion is 'a bounded learned plastic residual adds nothing over classical adaptation in this setup'; recommend symbolic count/confidence decay with log replay instead of weight plasticity.",
+  "reported_not_gated": "lowsnr arm. Prediction written in advance: P_over_F ratio in [0.98, 1.02] and B2 has the lowest mean loss among the adaptive models P,B1,B2,B3. The script reports whether this prediction held.",
+  "expectation_written_before_run": "P beats F (built in) but probably loses to B1/B2/B3, so the gate is expected to fail on (b)."
+ },
+ "exposure": "Touches no exposure register rows: all data synthetic, generated inside the run from pinned seeds. Nothing downloaded. No network code.",
+ "trials": {
+  "this_experiment": 0,
+  "cumulative_N_before": 129,
+  "cumulative_N_after": 129,
+  "note": "Synthetic engineering check; never increments N. N=130..136 treated as spent by lost work (trader/EXPOSURE.md, 2026-12-05); any future real-data trial starts at N=137. Any later change of a plasticity hyperparameter on real data would count as a trial."
+ }
+}
