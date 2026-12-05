@@ -2835,7 +2835,9 @@ class Oracle:
             target = m[k + len(means_p):]
             if phrase == target:
                 return 'i do not understand'
-            if qmark:
+            if means_p == ' คือ ' and target == 'อะไร' and not qmark:
+                return self._mean_reply(phrase, ' คือ ')
+            if qmark or any(qm in target for qm in THAI_QMARK):
                 return self._means_check(phrase, target, means_p)
             self._add_rel(phrase, 'means', target)
             if target in self.facts:
@@ -2865,6 +2867,8 @@ class Oracle:
         ri = self._ri_reply(m)
         if ri != '':
             return ri
+        if m in ('what can you do', 'what do you do', 'what are you'):
+            return 'i keep facts you teach me and answer questions about only those: try remember a cat is an animal, then what is a cat, does a cat have a tail, list animals, or help. i cannot chat freely'
         return 'i do not understand'
 
     def _re_reply(self, m):
