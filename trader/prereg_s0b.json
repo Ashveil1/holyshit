@@ -1,0 +1,27 @@
+{
+ "experiment": "stage0b-kan-contender-engineering-check",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic data only, not a trial, consumes no ledger N)",
+ "purpose": "Addendum to prereg_s0 (sha f2e9fe827156). Ash asked for the trader model to be built as a KAN (parent relay 2026-12-05 13:55 UTC); this adds a small B-spline KAN as a fourth contender on the same synthetic Stage 0 simulations and compares it honestly against ridge+band. Synthetic data only. Not a trial; produces no claim about markets.",
+ "ordering_disclosure": "prereg_s0 results (res_s0.json) were seen before this addendum was written; the KAN contender was added afterwards at the user's request, not selected from the results. This addendum was written and hashed before any KAN number was produced. The planted-signal parameters are unchanged from prereg_s0 and were not re-tuned for the KAN.",
+ "script": "trader/run_s0b.py",
+ "script_sha256": "441c275aa9c456bfb98578de575a52a50bb2fc9d1d5132e94f4e787b2af425d1",
+ "simulator_and_contenders": "Identical to prereg_s0 (same seeds, same grid, same oracle / ridge_band / qlearn code, re-run; the script asserts reproduction of res_s0 means, max abs diff < 1e-12). Only the KAN contender is new.",
+ "kan": {
+  "description": "2-layer Kolmogorov-Arnold network, pure numpy, holyshit-portable (no autograd). Each edge is a univariate cubic B-spline on a fixed knot vector; no base/silu term; layer output = sum of edge outputs + bias; hidden outputs clipped to [-3,3] before the next layer.",
+  "inputs": "same features as ridge_band: last 10 returns each divided by rv_t (rolling 100-bar std), clipped to [-3,3]",
+  "arch": "10-4-1",
+  "knots": "extended uniform: [-3,-3,-3,-3,-1.8,-0.6,0.6,1.8,3,3,3,3], order k=3, 8 basis functions per edge",
+  "parameters": "c1 (10x4x8) + b1 (4) + c2 (4x8) + b2 (1) = 357, init N(0, 0.05) with rng default_rng(3), biases zero",
+  "training": "full-batch Adam (beta1=0.9, beta2=0.999, eps=1e-8), lr=0.01, 5 epochs, MSE on next-bar return, train bars 150..19999 (same rows as ridge)",
+  "position_rule": "same hysteresis no-trade band as ridge_band: +1 if prediction > c, -1 if < -c, else keep previous position, c = cost_ratio * median(|r_train|)"
+ },
+ "comparisons": "Per grid cell: KAN mean net pnl per bar and across-seed t-stat on the 20k test bars; paired across-seed difference KAN - ridge_band with t-stat. Descriptive only, no gate: the engineering question is whether the KAN keeps up with the linear baseline on a signal that is linear by construction, and what it costs in runtime. Advisor context (non-authoritative): GPT and Claude both said KANs show no consistent advantage over MLPs/linear models on tabular financial data and train slower; this check puts real numbers on that for this pipeline.",
+ "power_check": "same truncated test segments as prereg_s0 (750, 3000 bars), t-stats reported for the KAN too.",
+ "exposure": "Touches no exposure register rows: all data is synthetic, generated inside the run from pinned seeds. Nothing is downloaded. No network code.",
+ "trials": {
+  "this_experiment": 0,
+  "cumulative_N_before": 129,
+  "cumulative_N_after": 129,
+  "note": "Synthetic engineering check; never increments N. N=130..136 treated as spent by lost work (trader/EXPOSURE.md, 2026-12-05); any future real-data trial starts at N=137."
+ }
+}

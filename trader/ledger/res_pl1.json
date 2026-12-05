@@ -1,0 +1,107 @@
+{
+ "prereg_sha": "f6310162ebbb",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic, not a trial, no N)",
+ "seeds": [
+  2000,
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019
+ ],
+ "summary": {
+  "stationary": {
+   "mean_logloss": {
+    "frozen": 0.5043790498577896,
+    "cum": 0.5011583021567416,
+    "dec4": 0.5150254553998675,
+    "dec6": 0.504457405373003,
+    "dec8": 0.5017035620650667,
+    "window": 0.5084491806102219,
+    "oracle": 0.5005082196867997
+   },
+   "dec_minus_cum_ci95": [
+    0.003166643038881416,
+    0.003420495887634157
+   ],
+   "dec_minus_frozen_ci95": [
+    -0.0010213463100201116,
+    0.0010099419730496566
+   ],
+   "dec_over_cum_ratio": 1.0065823435548031,
+   "dec_over_window_ratio": 0.9921494142449578
+  },
+  "abrupt500": {
+   "mean_logloss": {
+    "frozen": 0.7801566078653331,
+    "cum": 0.6938975864828243,
+    "dec4": 0.5895845937318182,
+    "dec6": 0.6402008334626964,
+    "dec8": 0.6760703685019192,
+    "window": 0.6536018120801728,
+    "oracle": 0.5013545888756938
+   },
+   "dec_minus_cum_ci95": [
+    -0.05581750783138107,
+    -0.0516858142840482
+   ],
+   "dec_minus_frozen_ci95": [
+    -0.15375752860938288,
+    -0.12739632706253554
+   ],
+   "dec_over_cum_ratio": 0.9226177146726636,
+   "dec_over_window_ratio": 0.9795354379916958
+  },
+  "abrupt50": {
+   "mean_logloss": {
+    "frozen": 0.7067384948510129,
+    "cum": 0.6940308861292205,
+    "dec4": 0.6891036059725256,
+    "dec6": 0.691750997652232,
+    "dec8": 0.6929277157654381,
+    "window": 0.7037606361069941,
+    "oracle": 0.5001434053812417
+   },
+   "dec_minus_cum_ci95": [
+    -0.002666696056136946,
+    -0.0019048636304306384
+   ],
+   "dec_minus_frozen_ci95": [
+    -0.017801372041121418,
+    -0.012387800689315777
+   ],
+   "dec_over_cum_ratio": 0.9967149744036851,
+   "dec_over_window_ratio": 0.9829389875006462
+  }
+ },
+ "gate": {
+  "abrupt500": {
+   "a_dec_beats_cum_ciHigh<0": true,
+   "b_dec_beats_frozen_ciHigh<0": true,
+   "c_dec_within_1.02_of_window": true
+  },
+  "abrupt50": {
+   "a_dec_beats_cum_ciHigh<0": true,
+   "b_dec_beats_frozen_ciHigh<0": true,
+   "c_dec_within_1.02_of_window": true
+  },
+  "d_stationary_dec_over_cum<=1.02": true,
+  "e_replay_byte_exact_all_runs": true,
+  "f_rollback_to_snapshot_byte_exact_all_runs": true,
+  "SYMBOLIC_DECAY_ADDS_SOMETHING": true
+ }
+}
