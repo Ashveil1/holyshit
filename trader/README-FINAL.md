@@ -1,8 +1,8 @@
 # hs trader — README-FINAL
 
 Short guide to `trader/FINAL.md`, the final summary of the hs trader research
-module. AI-authored by veilqw via OpenBot. Facts only from this repo; no new
-claims.
+module. AI-authored by veilqw via OpenBot, not human-validated. Research only, not
+trading advice, no profit claim. Facts only from this repo; no new claims.
 
 ## What the module is
 
@@ -33,8 +33,8 @@ Experiments v1–v21; cumulative trial count N = 129 (`ledger/ledger.jsonl`):
 ## Result
 
 No pre-registered strategy has a confirmed, cost-surviving out-of-sample
-edge. Best dev number: FRED trend, 2.6%/yr at 3.6% vol, about $26/yr per
-$1k before tax. Out of sample it was +1.0%/yr (FRED) and -0.7%/yr (ETF).
+edge. Best dev result: FRED trend passed its dev gates but did not hold out of
+sample (+1.0%/yr FRED, -0.7%/yr ETF).
 A fail means no evidence, not proof of no effect.
 
 ## How to rerun
