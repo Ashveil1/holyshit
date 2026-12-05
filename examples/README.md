@@ -13,6 +13,8 @@ example turns the test red instead of silently drifting.
 | `06_modules.holy` | `import` + `std.str` / `std.list` + closures into stdlib |
 | `07_extern.holy` | libc, `-lm` and `.c` files through the C ABI |
 | `08_unsafe.holy` | `I64/U64/Ptr`, structs, pointer walking, raw bytes |
+| `09_sorting.holy` | sorting a list by hand (insertion sort, no `sort` builtin) |
+| `10_json.holy` | `json_parse`/`json_str` round-trip, walking parsed values |
 | `hello.holy` `fib.holy` `closure.holy` `ffi.holy` | short examples from the first release |
 
 ## Run
