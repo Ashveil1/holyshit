@@ -1,0 +1,35 @@
+{
+ "experiment": "elliott-rules-synthetic-check-ew0",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic data only, not a trial, consumes no ledger N)",
+ "purpose": "Ash approved (parent relay 2026-12-05 14:06 UTC) writing fixed, code-checkable Elliott Wave rules and testing them on synthetic data first. This pins the rules and the test before any run. Synthetic data only, including null models that measure how often the rules 'find' valid impulse waves in pure noise. Not a trial; produces no claim about markets.",
+ "script": "trader/run_ew0.py",
+ "script_sha256": "d4a37390b7c1afb5bde82ce0844232f33d9b9d682db59bc419f8af6e5478452f",
+ "ordering_disclosure": "During pre-prereg code debugging (2 smoke seeds, not the pinned run) an initial zigzag bug was found and fixed (the undecided initial state clobbered the running extreme, so a constant-vol random walk produced zero pivots). Smoke output also indicated qualitatively that nulls produce valid-looking impulses; the quantitative 20-seed results are produced only after this prereg is hashed. Rules and parameters below were not changed after any smoke output.",
+ "pivot_detection": {
+  "algorithm": "zigzag on log-price (cumsum of returns). A pivot is confirmed when price reverses Z=0.05 log points from the last extreme. While the direction is undecided at the start, a running high and low are tracked separately and the first Z reversal from either fixes the initial direction. Zigzag uses future data to confirm pivots; acceptable for a pattern-rules engineering check, disclosed here.",
+  "Z": 0.05
+ },
+ "elliott_rules": {
+  "window": "every sliding window of 6 consecutive zigzag pivots P0..P5 (step 1; overlapping windows are dependent, disclosed)",
+  "R0_impulse_shape": "pivots strictly alternate (LHLHLH = up impulse or HLHLHL = down); waves 1,3,5 move in the trend direction with each ending beyond the previous (P3 beyond P1, P5 beyond P3)",
+  "R1_no_full_retrace": "wave 2 does not retrace 100% of wave 1 (P2 does not cross P0)",
+  "R2_wave3_not_shortest": "wave 3 is not strictly the shortest of waves 1,3,5",
+  "R3_no_overlap": "wave 4 does not overlap wave 1 price territory (P4 does not cross P1 against the trend)",
+  "valid": "all of R0,R1,R2,R3 pass; no guidelines (channels, alternation, Fibonacci ratios) are used; nothing is tuned"
+ },
+ "models": {
+  "null_gbm": "iid normal returns, sigma=0.01, zero drift. No pattern exists; any valid impulse found is a false discovery.",
+  "null_garch": "GARCH(1,1) omega=2e-6 alpha=0.08 beta=0.90 (sigma_bar=0.01), zero mean. Realistic vol clustering, still no pattern.",
+  "planted_garch": "null_garch plus 10 deterministic impulse templates per series: amplitude 0.15 log points (=3Z), 500 bars, wave bar-lengths [100,60,140,60,140], wave-2 retrace 0.618, wave 3 = 1.618 x wave 1, wave-4 retrace 0.382 of wave 3, wave 5 = wave 1; random up/down orientation; stratified positions (one per block, start uniform in [block_lo, block_hi-700]). Satisfies all rules by construction."
+ },
+ "runs": {"bars_per_series": 20000, "seeds": "0..19 (20 seeds), rng default_rng(200000+seed)"},
+ "metrics": "per model: mean pivots, pivot windows, valid impulses per series (mean, sd), fraction of windows valid. For planted: template recall (a template counts as found if any valid window has P0..P5 within its bar range +/-50 bars), valid impulses inside vs outside templates.",
+ "interpretation_rule": "Preregistered: if the null models yield valid impulses at >= 20% of the planted model's rate per series, the rule set has no useful discriminating power as-is and must not be carried into any trader idea without a fundamentally different pattern definition.",
+ "exposure": "Touches no exposure register rows: all data is synthetic, generated inside the run from pinned seeds. Nothing is downloaded. No network code.",
+ "trials": {
+  "this_experiment": 0,
+  "cumulative_N_before": 129,
+  "cumulative_N_after": 129,
+  "note": "Synthetic engineering check; never increments N. N=130..136 treated as spent by lost work (trader/EXPOSURE.md, 2026-12-05); any future real-data trial starts at N=137."
+ }
+}
