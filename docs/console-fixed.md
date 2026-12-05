@@ -109,14 +109,14 @@ all event sequences, an indefinite-lifetime guarantee or a new heap/GC policy.
 The demo now creates the edit/submission diagnostic label strings once before
 its loop and reuses them, rather than reconstructing the same string for every
 event. With identical input/serial output and pixels, the measured first 16-event
-gap drops from576 to64bytes: READY's48bytes plus16bytes of marker alignment.
+gap drops from 576 to 64 bytes: READY's 48 bytes plus 16 bytes of marker alignment.
 The two retained labels initialize before the measurement. The gate still
 includes actual serial printing and does not establish all-session zero
 allocation, source-independent heap lifetime or GC.
 
-After the first16-event checkpoint, the graphical gate measures256 further
+After the first 16-event checkpoint, the graphical gate measures 256 further
 paced real PS/2 events, including edits, backspace, empty submissions and
-history wrap. The retained-label path's bump-pointer gap is16bytes, solely
+history wrap. The retained-label path's bump-pointer gap is 16 bytes, solely
 the marker alignment in this finite sequence. Serial printing and actual
 shared redraw remain inside the measured interval. The original transcript
 and capacity/empty-history checks run afterward; final pixels were visually
@@ -134,7 +134,7 @@ has no new shortcut and PS/2 translation is unchanged.
 The independent hosted model checks wrapped-history recall, empty lines and
 invalid indexes without mutation on interpreter/GCC/x64/native-seed routes.
 The native/reference-identical kernel stress includes recall/backspace/reset
-in100000 cycles and retains its16-byte marker gap. A visible recall binding
+in 100000 cycles and retains its 16-byte marker gap. A visible recall binding
 and draft-preserving navigation need their own interaction design/test.
 
 `kconsole_recall` adds separate trusted navigation state with one fixed draft
@@ -148,8 +148,8 @@ binding or change to the existing display-only demo.
 
 Hosted checks exercise wrapped history, empty entries, both ends, draft
 restoration and detach/edit on interpreter/GCC/x64/native-seed paths. The
-native/reference kernel stress includes previous/next/detach in100000 cycles
-with the same16-byte marker gap. This is navigation state, not a public widget
+native/reference kernel stress includes previous/next/detach in 100000 cycles
+with the same 16-byte marker gap. This is navigation state, not a public widget
 API, a concurrent aliasing contract or an indefinite-session guarantee.
 
 The fixed demo now consumes only `readkey_event()` for input. Extended Up and
