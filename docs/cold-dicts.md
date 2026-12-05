@@ -16,7 +16,7 @@ Dict equality is covered in
 
 Each literal charges one creation plus one slot per written pair, and each
 new key inserted by assignment charges one slot; replacement charges
-nothing. Limits mirror the List model: at most4096 pairs per Dict, 1024
+nothing. Limits mirror the List model: at most 4096 pairs per Dict, 1024
 creations and65536 cumulative slots per cold state, validated before
 publication and never refunded. These are separate counters from the List
 budgets. Existing instruction, call-depth and text limits still apply.

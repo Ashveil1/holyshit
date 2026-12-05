@@ -41,7 +41,7 @@ Local-before-assignment is rejected rather than falling back to a global.
 
 The CLI allows one million IR instruction/terminator steps, counting each
 executed instruction (including phi) and each terminator; it permits64 live
-call frames and at most256 functions. The library accepts a step limit1..10M.
+call frames and at most 256 functions. The library accepts a step limit 1..10M.
 Exhaustion raises an executor diagnostic, no retry/rollback. A state starts
 only once, even after failure. Depth restores on every exit. Per-function
 entry counts include module entry and are bounded by execution; --stats emits

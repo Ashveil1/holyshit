@@ -30,7 +30,7 @@ C/D/E/F/currentG pixels locally (GRUB gate remains optional in stock CI).
 Backend port regeneration was rebuilt against the exact mechanical layer,
 with prior maintained adaptations preserved and only the new builtin changed
 in the maintained emitter. Zero-fuzz forward regeneration must match. The
-updated pinned compiler is9,319,480 bytes, SHA256
+updated pinned compiler is 9,319,480 bytes, SHA256
 `1813d93f993fc24a91252f8ae47cb958f43d45c6074bb91b0a55d00a9beb391b`.
 It was source-audited before execution and passed seed==stage2==stage3 with no
 Python in those later stages. Full CI repeats the audit/bootstrap/image gates.

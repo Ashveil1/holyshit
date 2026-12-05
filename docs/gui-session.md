@@ -273,7 +273,7 @@ malformed-chain refusals. The GUI checks both module endpoint pages are
 reserved before allocating or running user code.
 
 The UEFI gate verifies an actual EFI El Torito boot catalog, the module
-range in serial output, the640x480 framebuffer and every existing desktop
+range in serial output, the 640x480 framebuffer and every existing desktop
 pixel/input case: PS/2 typing, middle edits, caret movement, focus, raise,
 drag, close/reopen and full cleanup. A sentinel disk stays byte-identical
 and no volume probe occurs. Local OVMF runs exercise the low placement;

@@ -25,7 +25,7 @@ aliases survive function boundaries. No custom tracing/root registration is
 added and no claim is made about sharing with the separate native target
 runtime. Native/cold object interoperability is still unresolved.
 
-Per-state limits are4096 elements per List,1024 cumulative List creations
+Per-state limits are 4096 elements per List, 1024 cumulative List creations
 (including empty), and65536 cumulative inserted slots across literals/append.
 These budgets do not replenish when a List becomes unreachable, providing a
 finite allocation-work boundary rather than relying on GC timing. Indexed

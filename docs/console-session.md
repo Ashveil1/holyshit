@@ -5,7 +5,7 @@ accepting input after Enter. The original single-line console is unchanged.
 Input is displayed, never evaluated as a command, agent request or code.
 
 `std.console.create(capacity, retained)` wraps the existing ASCII line editor:
-capacity1..256, retained1..16, state `[line_state, recent_lines, retained,
+capacity 1..256, retained 1..16, state `[line_state, recent_lines, retained,
 submission_count]`. `feed(state,key)` returns true on submission, appends the
 line (including empty lines), keeps only the newest retained lines, increments
 the count, then resets the active line. Other keys return false with the
