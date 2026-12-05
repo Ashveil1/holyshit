@@ -1,0 +1,89 @@
+{
+ "prereg_sha": "7ae627ce898b",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic data only, not a trial, no N consumed)",
+ "params": {
+  "zigzag_Z": 0.05,
+  "bars": 20000,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "garch": {
+   "omega": 2.000000000000002e-06,
+   "alpha": 0.08,
+   "beta": 0.9
+  },
+  "template": {
+   "len": 500,
+   "amp": 0.15,
+   "per_series": 10,
+   "seg_bars": [
+    100,
+    60,
+    140,
+    60,
+    140
+   ],
+   "proportions": [
+    0.618,
+    1.618,
+    0.382,
+    1.0
+   ]
+  }
+ },
+ "models": [
+  {
+   "model": "null_gbm",
+   "mean_pivots": 524.5,
+   "mean_windows": 519.5,
+   "mean_valid_impulses": 24.3,
+   "sd_valid_impulses": 4.496782475457196,
+   "fraction_windows_valid": 0.04677574590952839
+  },
+  {
+   "model": "null_garch",
+   "mean_pivots": 501.5,
+   "mean_windows": 496.5,
+   "mean_valid_impulses": 22.3,
+   "sd_valid_impulses": 3.700640058436549,
+   "fraction_windows_valid": 0.04491440080563948
+  },
+  {
+   "model": "planted_garch",
+   "mean_pivots": 495.3,
+   "mean_windows": 490.3,
+   "mean_valid_impulses": 19.9,
+   "sd_valid_impulses": 5.280550210566679,
+   "fraction_windows_valid": 0.0405873954721599,
+   "template_recall": 0.24500000000000002,
+   "mean_valid_inside_templates": 3.0,
+   "mean_valid_outside_templates": 16.9
+  }
+ ],
+ "interpretation_rule": "preregistered: if null models yield valid impulses at >= 20% of the planted model rate per series, the rule set has no useful discriminating power as-is",
+ "null_vs_planted": {
+  "null_gbm_valid_per_series": 24.3,
+  "planted_valid_per_series": 19.9,
+  "ratio": 1.221105527638191,
+  "planted_template_recall": 0.24500000000000002
+ }
+}

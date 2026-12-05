@@ -1,0 +1,41 @@
+{
+ "experiment": "stage0-synthetic-engineering-check",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic data only, not a trial, consumes no ledger N)",
+ "purpose": "Engineering check of the Stage 0 pipeline and contenders before any real-data Stage 1 exists. Synthetic data only. No real market data is touched. This is not a trial and produces no claim about markets; it checks that the simulator, contenders, cost model, gates and power calculations run and behave sensibly on data with a known ground truth.",
+ "script": "trader/run_s0.py",
+ "script_sha256": "0b3cd29f9a47fb8f302ab399808a88dcbf713a1cc9e01cefd7e71c3bc23d435b",
+ "deviation_from_advisor_informed_plan": "The frozen-Kronos contender is dropped for Stage 0: it needs network access and model weights, and no network access may be built for this work without a decision (parent 2026-12-05). Stage 0 runs oracle, ridge+band and a tabular Q-learner only. GPT/Claude advice that informed the two-stage plan is non-authoritative.",
+ "simulator": {
+  "description": "r_t = a_t + sigma_t z_t. a_t is an AR(1) latent predictable component, a_t = phi a_{t-1} + eta_t, eta ~ N(0, sa^2), with Var(a) = delta * sigma_bar^2 so sa^2 = delta sigma_bar^2 (1-phi^2). sigma_t^2 follows GARCH(1,1): sigma_t^2 = omega + alpha (r_{t-1}-a_{t-1})^2 + beta sigma_{t-1}^2, omega = sigma_bar^2 (1-alpha-beta).",
+  "sigma_bar": 0.01,
+  "alpha": 0.08,
+  "beta": 0.9,
+  "omega": 0.000002,
+  "phi": 0.98,
+  "burn_in_bars": 500
+ },
+ "grid": {
+  "delta": [0.005, 0.02, 0.08],
+  "cost_ratio": [0.001, 0.01],
+  "seeds": "0..19 (20 seeds); rng = numpy default_rng(100000*cell_index + seed), cell_index = delta_index*2 + cost_ratio_index",
+  "train_bars": 20000,
+  "test_bars": 20000
+ },
+ "cost_model": "cost per unit exposure change c = cost_ratio * median(|r|) over the train bars of that simulation. pnl_t = e_t r_{t+1} - c |e_t - e_{t-1}|. Positions decided at bar t earn r_{t+1}.",
+ "contenders": {
+  "oracle": "e_t = sign(phi * a_t); knows the true latent state. Ceiling, not a candidate strategy.",
+  "ridge_band": "features = last 10 returns each divided by rv_t (rolling 100-bar std, min_periods 20); ridge alpha=1.0 via normal equations fit on train bars 150..19999; position +1 if prediction > c, -1 if < -c, else keep previous position (hysteresis no-trade band).",
+  "qlearn": "tabular Q-learning. signal x_t = (sum of last 5 returns)/(sqrt(5) rv_t); 7 buckets with edges = train quantiles [0.10,0.25,0.45,0.55,0.75,0.90]; state = bucket*3 + (position+1); actions {-1,0,+1}; reward = action*r_{t+1} - c*|action - position|; alpha=0.1, gamma=0.9, epsilon=0.1, single pass over train bars, greedy on test."
+ },
+ "primary_check": "Per grid cell: across-seed t-statistic (20 seed means) of ridge_band mean net pnl per bar on the 20k test bars. Engineering pass if t > 2 in a cell; reported per cell, not aggregated into any market claim.",
+ "rl_check": "In cells where ridge_band across-seed mean net pnl > 0: RL is considered viable only if qlearn across-seed mean net pnl >= 0.5 * oracle across-seed mean net pnl. Otherwise RL is dropped from any later stage.",
+ "power_check": "Same simulations, test segment truncated to the first 750 and first 3000 test bars; report across-seed t-stats for all three contenders. Purpose: show what a small real-data sample (a Stage 1 frozen-data window) could and could not detect.",
+ "no_evidence_definition": "ridge_band t <= 2 in every cell, or net pnl <= 0 wherever the signal share is small (delta=0.005): either means the pipeline cannot recover a known-planted signal and any later stage would be meaningless.",
+ "exposure": "Touches no exposure register rows: all data is synthetic, generated inside the run from pinned seeds. Nothing is downloaded.",
+ "trials": {
+  "this_experiment": 0,
+  "cumulative_N_before": 129,
+  "cumulative_N_after": 129,
+  "note": "Synthetic engineering check; never increments N. Conservative accounting: N=130..136 are treated as spent by lost, unrecoverable v22+ work (see trader/EXPOSURE.md note dated 2026-12-05); the next real-data trial, if one is ever authorised, starts at N=137."
+ }
+}

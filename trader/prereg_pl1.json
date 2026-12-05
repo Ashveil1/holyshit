@@ -1,0 +1,39 @@
+{
+ "experiment": "symbolic-count-decay-synthetic-check-pl1",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic data only, not a trial, consumes no ledger N)",
+ "purpose": "Parent relay 2026-12-05 14:24 UTC (Ash chose both hs ai and hs trader): include the symbolic count-decay version of 'adaptive' for hs ai. Tests whether integer-only, event-sourced confidence counts with decay track a changing world better than frozen or non-decaying counts, and whether replay and rollback are byte-exact. Synthetic only; not a claim about hs ai behavior.",
+ "script": "trader/run_pl1.py",
+ "script_sha256": "0dd0ffef6a95b2c14d5969b230f20561d211036e6b8c85f8caef6b3bfb5b63f8",
+ "ordering_disclosure": "Before hashing, the script was smoke-run on one seed (2000) of each arm. That showed a bug in the rollback check (snapshot index off by one) which was fixed in the script (compare state after k+1 applied updates); after the fix rollback and replay returned True on the smoke seed. Smoke numbers were seen: decayed counts beat non-decaying counts on the abrupt arms in that seed. No parameter or gate changed after the smoke run. Pl0 (plastic weights) results were already seen when this was written; this is an addendum to the same question, not selected from those numbers.",
+ "task": {
+  "events": "20000 events, first 1000 are warmup (state built, not scored). Each event: context c uniform in 0..7, outcome bit x ~ Bernoulli(p_c(t)), standing for 'a rule or claim in context c was confirmed/refuted by a verified event'.",
+  "arms": {
+   "stationary": "p_c fixed in {0.2, 0.8} per context",
+   "abrupt500": "each context flips p -> 1-p with per-event probability 1/500 (checked every step for all contexts)",
+   "abrupt50": "same with 1/50"
+  },
+  "label_delay": 5,
+  "seeds": "2000..2019 (20)"
+ },
+ "models": {
+  "frozen": "per-context Beta(0.5,0.5) mean from warmup events only, never updated",
+  "cum": "integer counts with no decay (shift 30; a>>30 == 0 over this stream), fixed-point unit 1024",
+  "dec4/dec6/dec8": "integer counts a += -(a>>S) + 1024*x, b += -(b>>S) + 1024*(1-x); p = ((a+512)<<16)//(a+b+1024)/65536. Pure integer state, no floats in the update. Half-life about 0.69*2^S per-context events. ALL three shifts are reported; the pre-chosen gate shift is S=6 (chosen a priori, not tuned)",
+  "window": "float sliding window of the last 64 outcomes per context, (sum+0.5)/(n+1)",
+  "oracle": "true p_c(t), the ceiling"
+ },
+ "protocol": "Prequential: each event is scored first (clipped log loss, p clipped to [1e-4, 1-1e-4]); the event then updates the counts only after a delay of 5 events (asserted). Score = mean log loss over events 1000..19999.",
+ "replay_rollback_checks": "(e) Rebuilding the S=6 state from the warmup events plus the logged applied updates reproduces the live final state digest exactly, in every run. (f) Truncating the log at 5001 applied updates and replaying reproduces the digest saved at that moment, in every run. Digest = sha256 of repr((shift, a_list, b_list)).",
+ "gate": {
+  "rule": "Symbolic decay 'adds something' only if: on abrupt500 and abrupt50: (a) dec6 minus cum mean log loss, 95% bootstrap CI (2000 resamples, rng seed 777, over 20 seeds) upper bound < 0; (b) dec6 minus frozen CI upper bound < 0; (c) dec6 / window mean-loss ratio <= 1.02 (matches a simple classical window); and (d) stationary: dec6 / cum ratio <= 1.02; (e) replay byte-exact in all runs; (f) rollback byte-exact in all runs.",
+  "kill_criterion": "If (a) or (b) fails on an abrupt arm, decayed counts add nothing in this setup. If (e) or (f) fails the implementation is not replayable and is rejected as a design.",
+  "expectation_written_before_run": "dec6 beats frozen and cum on abrupt500; on abrupt50 the gain over cum is small or absent (dwell too short for S=6); stationary penalty near 1.0 to 1.03 (could fail (d)); window is competitive, so (c) may fail on abrupt500."
+ },
+ "exposure": "Touches no exposure register rows. All data synthetic. No network code.",
+ "trials": {
+  "this_experiment": 0,
+  "cumulative_N_before": 129,
+  "cumulative_N_after": 129,
+  "note": "Synthetic engineering check; never increments N. N=130..136 treated as spent (trader/EXPOSURE.md); any future real-data trial starts at N=137."
+ }
+}
