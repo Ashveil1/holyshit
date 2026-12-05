@@ -8,8 +8,8 @@ bootstrap/hs-hosted-x86_64 selfhost/be/jit_status_probe.holy /tmp/hs-status
 ```
 
 The diagnostic generates one independent target runtime with a root native
-exception handler around `hs_main`. A normal module returns status0. A
-language error that reaches this root returns status1 instead of terminating
+exception handler around `hs_main`. A normal module returns status 0. A
+language error that reaches this root returns status 1 instead of terminating
 the driver. Inner target try/except/finally and rethrow still run normally.
 The root consumes one of the existing 256 handler slots, leaving at most 255
 for target code while active. Fatal runtime exits, handler-stack overflow,
@@ -30,10 +30,10 @@ It then destroys target GC arenas/bitmaps/table and code/data mappings, and
 only afterward prints the copied outcome as JSON. No target Str, closure,
 object or pointer is returned as a reusable shared language value.
 
-`JIT OUTCOME [0, null]` means normal completion; status1 includes the copied
+`JIT OUTCOME [0, null]` means normal completion; status 1 includes the copied
 message and its original source line. `JIT STATUS RESUMED` is a diagnostic
 marker, not target output. The probe process exits successfully for either
-captured outcome; a target status1 is deliberately not a CLI exit-status
+captured outcome; a target status 1 is deliberately not a CLI exit-status
 contract. Parse/compile errors and extern rejection remain driver errors.
 
 `--heap-checkpoints` reuses the explicit stdin teardown checkpoints from the

@@ -14,7 +14,7 @@ Int/Bool/null scalar rejects. Existing List ownership, creation/slot budgets
 and aliases stay unchanged.
 
 Every non-empty slice charges its complete result length to the same
-cumulative byte budget as constants and concatenation (maximum1024 per value,
+cumulative byte budget as constants and concatenation (maximum 1024 per value,
 65536 per cold state, never refunded); empty slices charge nothing. Charges
 validate before publication, so a failed charge leaves accounting unchanged.
 Existing instruction/call-depth limits still apply.

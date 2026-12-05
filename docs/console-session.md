@@ -12,7 +12,7 @@ the count, then resets the active line. Other keys return false with the
 existing line editor validation and behavior. Treat state fields as opaque;
 mutation or alias preservation of replaced history lists is not supported.
 
-The demo keeps four submitted lines of42 ASCII characters and a fresh input
+The demo keeps four submitted lines of 42 ASCII characters and a fresh input
 line. Lowercase displays uppercase through the existing bitmap font. It
 redraws text rows rather than the entire panel per key. It has no cursor,
 scrollback navigation, up-arrow recall, command dispatch, filesystem action,
@@ -27,7 +27,7 @@ old-line eviction and a seventh editable line, not an indefinitely usable
 terminal. Raising heap limits would hide that missing lifetime work, not fix
 it, so this change does not change the allocator.
 
-`tests/test_console_state.py` compares200 independently modeled transitions
+`tests/test_console_state.py` compares 200 independently modeled transitions
 and invalid limits on interpreter, GCC, x64 and native-seed compiled paths.
 `tests/test_console_session.py` checks complete native/Python kernel image
 identity, boots GRUB/QEMU, enters six lines (including backspace), verifies

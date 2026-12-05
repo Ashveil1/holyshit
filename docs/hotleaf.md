@@ -66,22 +66,22 @@ the existing intermediate guard still applies. Bool arithmetic/bitwise inputs
 remain refused, and non-Int or wider arguments fall back before native entry.
 Eight further programs cover signed boundaries, complement, Bool refusal,
 type fallback, guarded replay after multiplication and Bool predicate results,
-for61 focused cases. Loops and shared objects remain outside admission.
+for 61 focused cases. Loops and shared objects remain outside admission.
 
 Int shifts now enter the same pure-leaf subset. Native execution accepts only
-counts0..29; negative or larger counts replay the original interpreted function,
-including its count-range error. Left-shift intermediates fit signed64 bits
+counts 0..29; negative or larger counts replay the original interpreted function,
+including its count-range error. Left-shift intermediates fit signed 64 bits
 before the Int30 guard, and right shift is arithmetic for negative operands.
 No x64 masked count is exposed. Eight programs check count and value boundaries,
 Bool refusal/type fallback, negative arithmetic shift and intermediate overflow
-replay, for69 focused cases. This is guarded scalar replay, not general deopt.
+replay, for 69 focused cases. This is guarded scalar replay, not general deopt.
 
 Int modulo now uses signed division plus a remainder-sign correction to match
 the guest divisor-sign rule. A zero divisor replays the interpreted function
 before native division. Int30 operands exclude machine signed-division overflow.
 Eight programs cover all sign combinations, zero remainder, Int30 boundaries,
 zero-divisor replay, Float/wide fallback, Bool refusal, multiple modulo sites
-and earlier-intermediate overflow, for77 focused cases. Invalid Bool-modulo error
+and earlier-intermediate overflow, for 77 focused cases. Invalid Bool-modulo error
 wording is checked by the separate interpreter type-error parity gate.
 
 Equality/inequality between two statically Bool temporaries now stays native,
@@ -89,7 +89,7 @@ including comparison results and Bool literals. It uses the existing machine
 0/1 representation and reconstructs guest Bool at return. Mixed Bool/Int
 comparisons, Bool ordering and Bool arithmetic remain interpreted. Eight
 programs cover equality truth tables, literals, branch conditions, mixed-kind
-refusal, ordering refusal and Float-argument fallback, for85 focused cases.
+refusal, ordering refusal and Float-argument fallback, for 85 focused cases.
 Bool parameters are still outside native entry.
 
 Acyclic scalar phi joins now support short-circuit `and`/`or` expressions.
@@ -98,7 +98,7 @@ static Int/Bool kind. Native edges record their predecessor in a private
 register; joins select the corresponding scalar slot. The existing purity and
 range guards still apply, so replay cannot repeat guest effects. Nine programs
 cover Int/Bool joins, nested joins, downstream use, skipped overflow paths,
-actual overflow replay, mixed-kind refusal and type fallback, for94 focused
+actual overflow replay, mixed-kind refusal and type fallback, for 94 focused
 cases. Cycles, shared objects and general deopt remain excluded.
 
 Local scalar bindings now extend across the acyclic CFG, through joins and
@@ -113,7 +113,7 @@ parameters and untouched arguments join through the same phis. Mixed-kind
 join arms, a local bound on only some incoming paths, reads before binding
 and effectful functions remain interpreted. Thirty-four programs cover
 chained, cross-block, diamond, reassigned and parameter Int/Bool locals,
-overflow replay, type fallback and refusals, for128 focused cases. Cyclic
+overflow replay, type fallback and refusals, for 128 focused cases. Cyclic
 control flow (loop compilation) and shared objects remain outside admission.
 
 A single natural loop now stays native when the CFG has exactly one back edge:
@@ -128,7 +128,7 @@ and a preheader inside its own loop all refuse. Every intermediate inside the lo
 range guard, so overflow still replays the whole call in the interpreter. Nine
 programs cover countdown, accumulation, zero iterations, loop-carried Bool,
 break exit, in-loop overflow replay, argument type fallback and nested/two-loop
-refusal, for136 focused cases. General cycles and shared objects remain
+refusal, for 136 focused cases. General cycles and shared objects remain
 outside admission.
 
 Disjoint natural loops and multi-latch loops now stay native. Back edges group
@@ -139,7 +139,7 @@ independent accumulators, loops after branches and continues all compile.
 Loops that partially overlap refuse. Seven programs cover
 continue, continue with a loop-carried Bool, two and three sequential loops,
 independent accumulators, a loop after a branch and mixed-kind latch refusal,
-for142 focused cases.
+for 142 focused cases.
 
 Nested natural loops now stay native. A loop inside another loop shares its
 blocks with the containing loop's body; the admission walk permits that when
@@ -150,7 +150,7 @@ loop, so both headers version it, while a name stored only in the outer body
 flows through the inner header unchanged. Eight programs cover a nested
 countdown, a multiplication-table sum, a zero-trip inner loop, inner
 break/continue, triple nesting, inner-overflow replay and inner mixed-kind
-latch refusal, for149 focused cases.
+latch refusal, for 149 focused cases.
 
 Finite Float parameters, constants and arithmetic now stay native. A call
 site records the argument-kind signature seen at compile time, and a later
@@ -166,7 +166,7 @@ Twenty-two programs cover arithmetic,
 constants, negation, division, comparisons, NaN mapping through overflow
 intermediates, truthiness, branches, joins, a loop-carried Float accumulator,
 division-by-zero replay, inf/NaN argument and result replay, the -0.0 round
-trip, signature-mismatch replay and mixed-kind refusal, for171 focused cases.
+trip, signature-mismatch replay and mixed-kind refusal, for 171 focused cases.
 
 Mixed Int/Float arithmetic and comparisons now stay native. The Int operand
 converts with a signed integer-to-double instruction; every admitted Int is
@@ -179,7 +179,7 @@ arms change kind remain refused. Thirteen programs cover both
 operand orders for + - * /, all six comparisons in both orders, Int and
 Float zero-divisor replay, -0.0 multiplication and equality, inf-result
 replay, Bool refusal, mixed modulo refusal, a mixed accumulator loop and
-kind-change refusal, for184 focused cases.
+kind-change refusal, for 184 focused cases.
 
 Float modulo now stays native through the exact x87 fprem remainder, with
 the incomplete-reduction retry covering huge quotients. The guest's
@@ -191,5 +191,5 @@ divisor of either kind replays the guest error, an inf intermediate from
 earlier arithmetic replays through the finiteness guard, and mixed Int
 operands convert exactly. Seven programs cover the sign table, signed-zero
 exact multiples, zero-divisor replay both signs, huge quotients,
-subnormals, inf-intermediate replay and mixed Int operands, for191
+subnormals, inf-intermediate replay and mixed Int operands, for 191
 focused cases.

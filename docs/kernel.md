@@ -253,7 +253,7 @@ Tests: `python3 tests/test_xkernel.py` - real boots on QEMU (291 cases)
 empty. IRQ1 queues up to 63 nonzero ASCII bytes in a 64-slot ring; beyond
 that it drops newest bytes without replacing older input. Internal
 `keydrops_` counts those software overflow drops modulo 2^64; it is not a
-public builtin. Scancode translation remains set1 without shift/Unicode.
+public builtin. Scancode translation remains set 1 without shift/Unicode.
 The consumer preserves the caller's IF flag, masks interrupts only for the
 head update and restores flags before allocating the returned Str. This is
 a single-CPU queue, not SMP synchronization or a general event subsystem.
