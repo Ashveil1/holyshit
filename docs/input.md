@@ -1,7 +1,7 @@
 # Early keyboard line editing
 
 `std.lineedit` keeps a bounded ASCII line independent of keyboard hardware.
-`create(capacity)` returns an empty state; capacity is an integer1..256.
+`create(capacity)` returns an empty state; capacity is an integer 1..256.
 `feed(state,key)` accepts null (no event) or a single character. Printable
 ASCII appends until capacity, backspace deletes, and newline submits the line.
 Other single-character input is ignored. `reset(state)` clears it.

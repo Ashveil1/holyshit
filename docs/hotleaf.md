@@ -150,7 +150,7 @@ loop, so both headers version it, while a name stored only in the outer body
 flows through the inner header unchanged. Eight programs cover a nested
 countdown, a multiplication-table sum, a zero-trip inner loop, inner
 break/continue, triple nesting, inner-overflow replay and inner mixed-kind
-latch refusal, for149 focused cases.
+latch refusal, for 149 focused cases.
 
 Finite Float parameters, constants and arithmetic now stay native. A call
 site records the argument-kind signature seen at compile time, and a later
@@ -166,7 +166,7 @@ Twenty-two programs cover arithmetic,
 constants, negation, division, comparisons, NaN mapping through overflow
 intermediates, truthiness, branches, joins, a loop-carried Float accumulator,
 division-by-zero replay, inf/NaN argument and result replay, the -0.0 round
-trip, signature-mismatch replay and mixed-kind refusal, for171 focused cases.
+trip, signature-mismatch replay and mixed-kind refusal, for 171 focused cases.
 
 Mixed Int/Float arithmetic and comparisons now stay native. The Int operand
 converts with a signed integer-to-double instruction; every admitted Int is
@@ -179,7 +179,7 @@ arms change kind remain refused. Thirteen programs cover both
 operand orders for + - * /, all six comparisons in both orders, Int and
 Float zero-divisor replay, -0.0 multiplication and equality, inf-result
 replay, Bool refusal, mixed modulo refusal, a mixed accumulator loop and
-kind-change refusal, for184 focused cases.
+kind-change refusal, for 184 focused cases.
 
 Float modulo now stays native through the exact x87 fprem remainder, with
 the incomplete-reduction retry covering huge quotients. The guest's
@@ -191,5 +191,5 @@ divisor of either kind replays the guest error, an inf intermediate from
 earlier arithmetic replays through the finiteness guard, and mixed Int
 operands convert exactly. Seven programs cover the sign table, signed-zero
 exact multiples, zero-divisor replay both signs, huge quotients,
-subnormals, inf-intermediate replay and mixed Int operands, for191
+subnormals, inf-intermediate replay and mixed Int operands, for 191
 focused cases.

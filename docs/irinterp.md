@@ -106,8 +106,8 @@ to the former `u0004IRUNBOUNDu0004` marker is an ordinary string in assignments,
 parameters, globals and containers. Unbinding an exception name clears its
 binding flag instead of storing a guest-visible sentinel. All interpreter-owned
 frame writes use the same binding helper. The parity gate adds five focused
-cases, including exception-name cleanup, for235 total classifications. Existing
-hot-leaf53/53, profiling11/11 and native interpreter command5/5 gates remain.
+cases, including exception-name cleanup, for 235 total classifications. Existing
+hot-leaf 53/53, profiling 11/11 and native interpreter command 5/5 gates remain.
 Callable/module collision fixes are described below; binding metadata alone
 does not establish a sandbox.
 
@@ -115,7 +115,7 @@ Module attribute reads also consult binding metadata. An exception name cleared
 at module scope is absent through `module.name`, rather than exposing its stale
 stored value; explicit later attribute assignment binds it again. Two further
 caught/uncaught parity cases cover the missing-attribute error and rebinding,
-for237 total classifications. This closes the module-attribute path of the
+for 237 total classifications. This closes the module-attribute path of the
 binding-state fix, independent of the handle representation described below.
 
 ## Opaque callable handles
@@ -127,7 +127,7 @@ handle reports the guest Func/Builtin error rather than exposing metadata.
 Closures, aliases, container-held callables and hot dispatch retain their existing
 behavior. Eighteen focused cases compare key-shaped guest Dict calls, display,
 conversion, equality and length, plus valid captured calls and attempted handle
-index/mutation, for255 parity classifications. Native arm64 is a required CI
+index/mutation, for 255 parity classifications. Native arm64 is a required CI
 gate. Broader callable/module display and operations remain separate work.
 
 ## Opaque module handles
@@ -139,7 +139,7 @@ mutation attempts cannot expose their internal frame. Module aliases, display,
 explicit attributes, dotted packages and independent-state imports retain parity.
 Fourteen focused cases cover shaped Dict operations and actual module handles,
 including invalid calls/index/mutation, conversion and alias attribute writes,
-for269 total classifications. This is not a sandbox or full operation parity.
+for 269 total classifications. This is not a sandbox or full operation parity.
 
 ## Callable and module display
 
@@ -148,19 +148,19 @@ show `<func name>`, builtins `<builtin name>` and modules `<module name>`.
 Nested List/Dict display walks their guest contents in order rather than
 printing host closure objects or internal metadata. Function handles retain
 the source display name when created. Eight focused cases cover direct and
-nested handles, closures, aliases and ordinary tag-shaped Dicts, for277 parity
+nested handles, closures, aliases and ordinary tag-shaped Dicts, for 277 parity
 classifications. Cyclic containers, deep recursion and other handle operations
 are not new guarantees of this change.
 
 `len()` and `int()` errors now use the guest handle's kind rather than the host
 closure's Func kind. Builtin and Module errors retain their names and source
-lines, with twelve caught/uncaught cases across Func/Builtin/Module, for289
+lines, with twelve caught/uncaught cases across Func/Builtin/Module, for 289
 parity classifications. Valid conversions and other operation limits are
 unchanged; this does not claim all handle error edges are covered.
 
 Slicing Func/Builtin/Module handles now rejects them before evaluating implicit
 length bounds, preserving `cannot slice <guest kind>` for all four bound forms.
-Twelve focused caught-error cases bring parity to301 classifications. This
+Twelve focused caught-error cases bring parity to 301 classifications. This
 closes a reproduced host-Func/len error leak, not all slicing edge cases.
 
 Failed arithmetic, bitwise, comparison and unary operations now translate opaque
