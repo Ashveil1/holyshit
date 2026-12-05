@@ -1133,12 +1133,11 @@ Val b_int(Val *args, int nargs, int line) {
         while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r')
             s++;
         char *end = NULL;
-        long long v = strtoll(s, &end, 10);
-        if (end == s) {
-            v = strtoll(s, &end, 0);
-            if (end == s)
-                hs_err(line, "cannot convert '%s' to Int", AS_STR(a)->data);
-        }
+        errno = 0;
+        int hexp = (s[0] == '0' && (s[1] == 'x' || s[1] == 'X'));
+        long long v = strtoll(s, &end, hexp ? 16 : 10);
+        if (end == s)
+            hs_err(line, "cannot convert '%s' to Int", AS_STR(a)->data);
         while (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r')
             end++;
         if (*end != '\0')
