@@ -1,0 +1,18 @@
+# int() from strings: whitespace trim, 0x hex, catchable errors
+# (AI-authored by 27B via OpenBot)
+print int(" 42 ")
+print int("0x1F")
+print int(" 0xff ")
+print int("0")
+try:
+  int("zz")
+except as e:
+  print e
+try:
+  int("1.5")
+except as e:
+  print e
+try:
+  int("")
+except as e:
+  print e
