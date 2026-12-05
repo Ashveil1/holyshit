@@ -166,13 +166,13 @@ closes a reproduced host-Func/len error leak, not all slicing edge cases.
 Failed arithmetic, bitwise, comparison and unary operations now translate opaque
 handle errors to guest Func/Builtin/Module kinds. Checks run only after a host
 operation raises, leaving normal scalar and equality/truth paths unchanged.
-Three programs compare102 operator expressions, including both operand orders,
-negation, complement, truth and equality controls, for304 parity classifications.
+Three programs compare 102 operator expressions, including both operand orders,
+negation, complement, truth and equality controls, for 304 parity classifications.
 This is bounded handle-error coverage, not all operand combinations.
 
 `contains()` rejects handle containers and handle needles in Str containers
 with their guest Func/Builtin/Module kind. Twelve caught/uncaught errors plus
-one List-handle identity and valid Str/Dict control program bring parity to317
+one List-handle identity and valid Str/Dict control program bring parity to 317
 classifications. This fixes membership error names, not JSON serialization or
 all remaining builtin type edges.
 
@@ -181,7 +181,7 @@ handles. Direct and nested Func/Builtin/Module failures retain their guest
 kind; Dict key validation precedes values, and the existing depth limit stops
 cyclic input. `json_save` checks valid-path values before writing, leaving an
 existing file unchanged on handle failure. Twenty-seven error/order/depth/save
-and valid-value control programs bring parity to344 classifications. Encoding
+and valid-value control programs bring parity to 344 classifications. Encoding
 still uses the host JSON builtin; this does not claim all JSON formatting or
 numeric edges match the reference.
 
@@ -197,41 +197,41 @@ Modulo checks numeric guest kinds before calling the host helper. Invalid
 Bool/Null/Str/List/Dict/Func/Builtin/Module operands now report `%` and the
 correct guest type names, instead of leaking a malformed division error.
 Thirty-three caught/uncaught, operand-order and numeric/zero-divisor control
-programs bring parity to394 classifications. Valid Int/Float modulo still
+programs bring parity to 394 classifications. Valid Int/Float modulo still
 uses the existing host helper; this is a type-error fix, not new arithmetic.
 
 Slice instructions distinguish omitted bounds from explicit Null values and
 validate each supplied bound as Int before rejecting the object's kind.
 Non-List/Str objects report `cannot slice <kind>` rather than an implicit len
-error. Ten programs compare56 caught expressions plus three uncaught bound
-errors, including callable/module, scalar and valid List/Str controls, for404
+error. Ten programs compare 56 caught expressions plus three uncaught bound
+errors, including callable/module, scalar and valid List/Str controls, for 404
 parity classifications. This covers bound typing/error precedence, not every
 slice value or width edge.
 
 Subtraction, multiplication and division now share modulo's guest numeric-kind
 check. Invalid operands keep the source operator and guest kinds instead of
 host helper errors naming a different operator with a corrupted left kind.
-Seven programs compare48 caught type errors, three uncaught errors and valid
-numeric/zero-divisor controls, for411 parity classifications. Numeric execution
+Seven programs compare 48 caught type errors, three uncaught errors and valid
+numeric/zero-divisor controls, for 411 parity classifications. Numeric execution
 and the ordinary addition path are unchanged.
 
 `range()` now accepts Int/Float endpoints like the reference interpreter,
 truncating Float endpoints toward zero before building the range. Both endpoint
 kinds are checked before conversion; Bool and other non-numeric values retain
 the existing error. Twelve direct/alias, positive/negative/fractional, mixed-kind
-and rejection programs bring parity to423 classifications. This does not claim
+and rejection programs bring parity to 423 classifications. This does not claim
 unbounded ranges or Float conversions beyond the hosted Int width.
 
 Index reads reject non-container values before checking the index kind, matching
 the reference's `cannot index <kind>` error for Null/Bool/Int/Float and opaque
-Func/Builtin/Module values. Nine programs cover56 caught combinations, an
-uncaught error and valid Str/List/Dict controls, for432 parity classifications.
+Func/Builtin/Module values. Nine programs cover 56 caught combinations, an
+uncaught error and valid Str/List/Dict controls, for 432 parity classifications.
 Container indexing and index assignment behavior are unchanged.
 
 Index assignment now rejects values other than List/Dict before checking index
 kind, preserving `cannot assign into <kind>` for Str and scalar/opaque values.
-Eleven programs cover64 caught combinations, an uncaught error, valid mutations
-and RHS evaluation before the error, for443 parity classifications. List/Dict
+Eleven programs cover 64 caught combinations, an uncaught error, valid mutations
+and RHS evaluation before the error, for 443 parity classifications. List/Dict
 mutation rules and expression evaluation order are unchanged.
 
 ## Opt-in hosted foreign calls

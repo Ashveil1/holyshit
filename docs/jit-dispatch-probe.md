@@ -19,7 +19,7 @@ global with its parameters. Its native call uses the existing compiler's
 callability/arity checks, Func code pointer and closure environment, not a
 second hand-written dynamic call implementation. Per-set C ABI shims call
 that wrapper and preserve the earlier scalar/error/lifetime boundary.
-The wrapper's synthetic call site is line2; errors inside target source retain
+The wrapper's synthetic call site is line 2; errors inside target source retain
 their original lines. Existing builtin errors can use line0, unchanged.
 
 The selected name must be one ASCII identifier,1..128 characters, not a
