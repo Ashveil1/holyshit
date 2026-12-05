@@ -38,8 +38,8 @@ whole bounded tag chain, module endpoints, command-string termination,
 end marker and initial identity-map range before exposing any module.
 Modules overlapping the kernel image, runtime bump arena or boot-info
 block, or outside the initial 1GiB mapping are rejected. A module below
-the kernel is accepted only within the conservative range4096..655360;
-spans through the gap below the1MiB image base are rejected. EFI GRUB
+the kernel is accepted only within the conservative range 4096..655360;
+spans through the gap below the 1MiB image base are rejected. EFI GRUB
 uses this low-module placement. The first page remains forbidden. Invalid
 module indexes return zero endpoints. Existing QEMU/spec module layouts
 remain supported. The GUI requires exactly one module and verifies the
@@ -89,12 +89,12 @@ to type at its caret. Left/Right move one source byte, Up/Down move to the
 closest column on the adjacent visual row, and Home/End move within the
 current visual row. Backspace removes the preceding byte; Delete removes
 the following byte. Enter inserts a newline. Each note holds three visual
-rows of up to32 printable bytes each, with automatic wrapping. An insertion
+rows of up to 32 printable bytes each, with automatic wrapping. An insertion
 that would need a fourth row is ignored without changing the text or caret.
 Escape closes the focused note and keeps its text and caret in RAM. Click
 the launcher and press 1 or 2 to reopen a closed note; pressing an already-open
-note's number does not create a duplicate. Launcher keys3 and4 clear note1
-and note2 respectively, including a closed note. Escape in the launcher
+note's number does not create a duplicate. Launcher keys 3 and 4 clear note 1
+and note 2 respectively, including a closed note. Escape in the launcher
 exits the session and clears every window. No note is saved to disk.
 
 All three windows belong to one process. This does not add a scheduler,
@@ -115,11 +115,11 @@ explicit required step and collects screenshots on failure.
 
 ## Readable desktop text
 
-The desktop option draws labels and editable note text at scale2: each
-5x7 glyph becomes10x14 pixels, with12-pixel character advance. The two
-440x150 notes keep three-line fields that fit entirely in the640x480 desktop.
+The desktop option draws labels and editable note text at scale 2: each
+5x7 glyph becomes 10x14 pixels, with 12-pixel character advance. The two
+440x150 notes keep three-line fields that fit entirely in the 640x480 desktop.
 The launcher uses the same larger text. The default scratchpad retains
-its original scale1 layout and60-byte field; the scale change is only
+its original scale 1 layout and 60-byte field; the scale change is only
 for the explicit desktop option. The title drag strip remains six pixels.
 
 Scaled drawing uses the new syscall100; legacy syscall98 remains fixed

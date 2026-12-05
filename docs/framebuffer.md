@@ -22,7 +22,7 @@ The demo stays in a busy loop after drawing; it has no power-management path.
 `rect(...)`. Descriptors come only from validated boot data; do not mutate
 or fabricate them. Current supported modes have 24/32bpp, distinct byte-aligned
 8-bit RGB channels, dimensions at most 4096, buffer size at most 64MiB, and a
-physical address range within1GiB..4GiB. This range deliberately avoids the
+physical address range within 1GiB..4GiB. This range deliberately avoids the
 initial low-memory identity mapping. No palette/16bpp/high-address support.
 
 The pictured panel is drawn directly by the kernel, but it is not a desktop:
