@@ -7,12 +7,12 @@ bootstrap/hs-hosted-x86_64 selfhost/be/jit_sequence_probe.holy /tmp/hs-sequence
 /tmp/hs-sequence tests/fib.holy tests/t_exceptreturn.holy tests/fib.holy
 ```
 
-The diagnostic accepts1..32 source paths. It compiles each source into a
+The diagnostic accepts 1..32 source paths. It compiles each source into a
 fresh independent image/runtime, invokes it once, copies any captured language
 error into driver memory, destroys its target heap/image and proceeds to the
-next source in the same live driver process. A captured status1 does not stop
+next source in the same live driver process. A captured status 1 does not stop
 the sequence; parse/compile/driver errors and fatal target exits still do.
-The process exits0 after captured outcomes, so this is not a normal run CLI.
+The process exits 0 after captured outcomes, so this is not a normal run CLI.
 No automatic retry or parallel execution is added.
 
 Every source starts fresh, including globals, imported module initialization,

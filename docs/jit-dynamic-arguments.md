@@ -1,7 +1,7 @@
 # Runtime scalar arguments to one native shim
 
 `jitboundary.prepare_dynamic(source,global_name,arity)` prepares one private
-native global-call shim with0..6 arguments and an isolated target module.
+native global-call shim with 0..6 arguments and an isolated target module.
 Unlike the prior argument-set probes, it does not emit different shim code
 for every value set. `dynamic_outcome(state,arguments)` validates a List of
 exact-arity signed30-bit integers before writing tagged immediate words to
@@ -37,9 +37,9 @@ The existing exact-key/fixed-set APIs keep their behavior.
 
 Tests compare native global rebinding, closures/rooted captures surviving GC,
 finally/error-then-success, six/zero args and call errors with the independent
-reference. A separate library test uses results8 then20 as subsequent arguments
-to the same native entry, verifies unchanged tagged slots33/41 and call count
-through eight rejected transports, then result24 and dead-image rejection.
+reference. A separate library test uses results 8 then 20 as subsequent arguments
+to the same native entry, verifies unchanged tagged slots 33/41 and call count
+through eight rejected transports, then result 24 and dead-image rejection.
 Default CI compiles both driver and library harness with the audited native
 seed; --python-bootstrap is a local diagnostic. Prior function/dispatch tests
 remain. This is preparation for a scalar cold/native boundary, not that
