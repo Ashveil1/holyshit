@@ -1,0 +1,12 @@
+# native int() accepts 0x/0X hex text like the interpreter
+print int("0x1F")
+print int(" 0Xff ")
+print int("010")
+try:
+  int("0x")
+except as e:
+  print e
+try:
+  int("0xzz")
+except as e:
+  print e
