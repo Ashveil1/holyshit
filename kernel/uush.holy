@@ -174,7 +174,7 @@ def redirect_write(path, text, app):
     else:
       sc(SYS_UNLINK, saddr(path), len(path), 0, 0, 0, 0)
     print "echo: cannot write " + path
-def echo_redirect(parts):
+def echo_redirect(parts, cwd):
   # true when the line holds a standalone > or >> word and was handled here.
   # The operator must be its own word (a>b stays text); exactly one target
   # word must follow it and nothing else.
@@ -195,7 +195,7 @@ def echo_redirect(parts):
   if at == len(parts) - 1:
     print "echo: missing redirect target"
     return true
-  redirect_write(parts[at + 1], join(" ", parts[1:at]), parts[at] == ">>")
+  redirect_write(rp(cwd, parts[at + 1]), join(" ", parts[1:at]), parts[at] == ">>")
   return true
 def edit(path):
   # line editor: typed text appends a line; commands start with a dot
@@ -268,8 +268,26 @@ def splitq(line):
   if len(cur) > 0 or quoted:
     append(words, cur)
   return words
+def rp(cwd, p):
+  # resolve a path word against the working directory: absolute paths keep
+  # their root, relative ones start at cwd; empty and "." parts vanish and
+  # ".." drops the last part (it stays at "/" at the root)
+  full = p
+  if len(p) == 0 or p[0:1] != "/":
+    full = cwd + "/" + p
+  out = []
+  for seg in split(full, "/"):
+    if seg == "" or seg == ".":
+      continue
+    if seg == "..":
+      if len(out) > 0:
+        out = out[:len(out) - 1]
+      continue
+    append(out, seg)
+  return "/" + join("/", out)
 def main():
   print "holyshit sh - type help"
+  cwd = "/"
   while true:
     puts("sh> ")
     line = readline()
@@ -284,67 +302,84 @@ def main():
     if cmd == "exit":
       return null
     if cmd == "help":
-      print "commands: help echo cat ls mkdir rm write append cp mv edit run sync exit"
+      print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync exit"
       continue
     if cmd == "echo":
-      if echo_redirect(parts):
+      if echo_redirect(parts, cwd):
         continue
       print join(" ", parts[1:])
       continue
     if cmd == "cat":
       if len(parts) > 1:
         for f in parts[1:]:
-          cat(f)
+          cat(rp(cwd, f))
       else:
         print "usage: cat <file>..."
       continue
+    if cmd == "pwd":
+      print cwd
+      continue
+    if cmd == "cd":
+      if len(parts) > 2:
+        print "usage: cd [dir]"
+        continue
+      target = "/"
+      if len(parts) == 2:
+        target = rp(cwd, parts[1])
+      if isdir(target):
+        cwd = target
+      else:
+        print "cd: no such dir " + target
+      continue
     if cmd == "ls":
       if len(parts) > 1:
-        ls(parts[1])
+        ls(rp(cwd, parts[1]))
       else:
-        ls("/")
+        ls(cwd)
       continue
     if cmd == "mkdir":
       if len(parts) > 1:
-        if sc(SYS_MKDIR, saddr(parts[1]), len(parts[1]), 0, 0, 0, 0) < 0:
+        d = rp(cwd, parts[1])
+        if sc(SYS_MKDIR, saddr(d), len(d), 0, 0, 0, 0) < 0:
           print "mkdir failed"
       else:
         print "usage: mkdir <dir>"
       continue
     if cmd == "rm":
       if len(parts) > 1:
-        if sc(SYS_UNLINK, saddr(parts[1]), len(parts[1]), 0, 0, 0, 0) < 0:
+        d = rp(cwd, parts[1])
+        if sc(SYS_UNLINK, saddr(d), len(d), 0, 0, 0, 0) < 0:
           print "rm failed"
       else:
         print "usage: rm <file>"
       continue
     if cmd == "write":
       if len(parts) > 2:
-        writefile(parts[1], join(" ", parts[2:]))
+        writefile(rp(cwd, parts[1]), join(" ", parts[2:]))
       else:
         print "usage: write <file> <text...>"
       continue
     if cmd == "append":
       if len(parts) > 2:
-        append_line(parts[1], join(" ", parts[2:]))
+        append_line(rp(cwd, parts[1]), join(" ", parts[2:]))
       else:
         print "usage: append <file> <text...>"
       continue
     if cmd == "cp":
       if len(parts) == 3:
-        cp(parts[1], parts[2])
+        cp(rp(cwd, parts[1]), rp(cwd, parts[2]))
       else:
         print "usage: cp <src> <dst>"
       continue
     if cmd == "mv":
       if len(parts) == 3:
-        mv(parts[1], parts[2])
+        mv(rp(cwd, parts[1]), rp(cwd, parts[2]))
       else:
         print "usage: mv <src> <dst>"
       continue
     if cmd == "edit":
       if len(parts) > 1:
-        edit(parts[1])
+        edit(rp(cwd, parts[1]))
       else:
         print "usage: edit <file>"
       continue
@@ -357,7 +392,8 @@ def main():
     if cmd == "run":
       if len(parts) > 1:
         args = join(" ", parts[2:])
-        if sc(SYS_EXEC, saddr(parts[1]), len(parts[1]), saddr(args), len(args), 0, 0) < 0:
+        prog = rp(cwd, parts[1])
+        if sc(SYS_EXEC, saddr(prog), len(prog), saddr(args), len(args), 0, 0) < 0:
           print "exec failed"
       else:
         print "usage: run <prog> [args...]"
