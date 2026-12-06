@@ -52,7 +52,7 @@ names = sys.argv[1:] or [os.path.splitext(os.path.basename(p))[0]
 ok = refused = bad = 0
 FAILED = []
 PIN_FAIL = set()   # unified 62-bit Int: no known corpus divergences
-EXPECT_FAIL, EXPECT_REFUSED = 0, 14
+EXPECT_FAIL, EXPECT_REFUSED = 0, 15
 with tempfile.TemporaryDirectory(prefix="hs-a64.") as d:
     for name in names:
         if name.startswith("mod_") or os.path.exists(os.path.join(HERE, name + ".nativeonly")):

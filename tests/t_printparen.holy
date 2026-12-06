@@ -1,0 +1,4 @@
+# AGENTS.md gotcha 11: `print (expr) trailing` parses (expr) as the
+# print-argument, so the trailing * is a parse error
+# (AI-authored by 27B via OpenBot)
+print (1+2)*3

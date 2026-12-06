@@ -1,0 +1,7 @@
+# float() from "inf"/"-inf" strings
+# (AI-authored by 27B via OpenBot)
+print float("inf")
+print float("-inf")
+print float("inf") > 1e308
+print float("-inf") < -1e308
+print str(float("inf"))

@@ -1,0 +1,10 @@
+HSGOLD1
+rc=0
+stdout=23
+stderr=0
+
+inf
+-inf
+true
+true
+inf
