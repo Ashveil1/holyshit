@@ -1229,7 +1229,7 @@ def _read_skip(sent):
     return "quoted"
   if _read_directive(sent):
     return "directive"
-  for w in [" might ", " may ", " could ", " should ", " would ", " must ", " probably ", " maybe ", " perhaps "]:
+  for w in [" might ", " may ", " could ", " should ", " would ", " must ", " probably ", " maybe ", " perhaps ", " i think ", " i believe ", " i guess ", " i suppose ", " allegedly ", " reportedly ", " apparently ", " supposedly "]:
     if find(ls, w) >= 0:
       return "modal-hedged"
   if find(sent, ",") >= 0 or find(sent, ";") >= 0:
@@ -1319,6 +1319,12 @@ def _thai_unspaced(sent):
       else:
         k = k + 1 + nk
   return null
+_READ_ADJ = ["wet", "dry", "blue", "red", "green", "yellow", "black", "white", "big", "small", "hot", "cold", "fast", "slow", "tall", "short", "old", "new", "good", "bad", "happy", "sad", "nice", "warm", "cool", "hard", "soft", "heavy", "light", "dark", "bright", "loud", "quiet"]
+def _read_adj(o):
+  for w in _READ_ADJ:
+    if o == w:
+      return true
+  return false
 def _read_extract0(sent):
   ls = lower_ascii(sent)
   k = find(sent, " ไม่เป็น ")
@@ -1354,6 +1360,9 @@ def _read_extract0(sent):
     return [ls[:k], "is-a", ls[k + 4:], "pos", "is-a"]
   k = find(ls, " is ")
   if k > 0 and k + 4 < len(ls):
+    # TH3: a bare property adjective is not a kind ('water is wet')
+    if _read_adj(ls[k + 4:]):
+      return null
     return [ls[:k], "is-a", ls[k + 4:], "pos", "is-a-bare"]
   k = find(ls, " has ")
   if k > 0 and k + 6 < len(ls):
@@ -4480,6 +4489,21 @@ def respond(state, line):
         return "forgotten: reading " + r[0] + " | " + r[1] + " | " + r[2]
       return "no such reading - 'readings' lists them"
     return "forget reading <thing> is a <kind>"
+  # TH2: explicit owner acceptance of one reading: re-enters the
+  # ordinary remember path (is-a / has only). Never automatic.
+  if m[:15] == "accept reading " and len(m) > 15:
+    fr = _read_extract(m[15:])
+    if fr != null:
+      ri4 = _read_find(state, fr[0], fr[1], fr[2])
+      if ri4 >= 0:
+        r = state["readings"][ri4]
+        if r[1] == "is-a":
+          return "accepted reading: " + respond(state, "remember " + r[0] + " is " + r[2])
+        if r[1] == "has":
+          return "accepted reading: " + respond(state, "remember " + r[0] + " has " + r[2])
+        return "accept reading supports is-a and has readings only"
+      return "no such reading - 'readings' lists them"
+    return "accept reading <thing> is a <kind>"
   if m[:12] == "read corpus " and len(text) > 12:
     return _read_corpus(state, text[12:])
   if m[:9] == "read url " and len(text) > 9:

@@ -64,6 +64,7 @@ SUITES = [
     ("test_agent_thai_pron.py", "A25.3 Thai pronoun clarification through the real native repl"),
     ("test_agent_relenum.py", "RE forward relation enumeration: what does X have / what can X do (native repl + Oracle + base differential)"),
     ("test_agent_thaiq.py", "TH Thai question-ack + capability answer (native repl + Oracle + base differential)"),
+    ("test_agent_readacc.py", "TH2 accept reading (explicit owner acceptance) + extraction precision/recall smoke measurement (native + Oracle + base differential)"),
     ("test_agent_relrev.py", "RV reverse relation enumeration: what has X / what can V (native repl + Oracle + base differential)"),
     ("test_agent_relin.py", "RI reverse is-in listing: list things in X (native repl + Oracle + base differential)"),
     ("test_agent_pron2.py", "PRON2 EXPERIMENTAL opt-in stateful Thai pronoun clarification (native repl + Oracle, default off)"),

@@ -510,6 +510,10 @@ def kl_fold(x):
     return ['', p]
 
 
+READ_ADJ = ('wet dry blue red green yellow black white big small hot cold fast slow tall short old new good bad happy sad '
+            'nice warm cool hard soft heavy light dark bright loud quiet').split()
+
+
 class Oracle:
     """Fresh reference implementation of the agent.core spec."""
 
@@ -1328,7 +1332,9 @@ class Oracle:
         if self._read_directive(sent):
             return 'directive'
         for w in (' might ', ' may ', ' could ', ' should ', ' would ',
-                  ' must ', ' probably ', ' maybe ', ' perhaps '):
+                  ' must ', ' probably ', ' maybe ', ' perhaps ', ' i think ', ' i believe ',
+                  ' i guess ', ' i suppose ', ' allegedly ', ' reportedly ', ' apparently ',
+                  ' supposedly '):
             if w in ls:
                 return 'modal-hedged'
         if ',' in sent or ';' in sent:
@@ -1377,6 +1383,8 @@ class Oracle:
                 (' have ', 'has', 'pos', 'have', 6, 6)):
             k = ls.find(marker)
             if k > 0 and k + guard < len(ls):
+                if pid == 'is-a-bare' and ls[k + off:] in READ_ADJ:
+                    return None
                 return [ls[:k], pred, ls[k + off:], pol, pid]
         for marker, pred, neg in VERBT:
             k = ls.find(marker)
@@ -2619,6 +2627,19 @@ class Oracle:
                             ' | ' + r[2])
                 return "no such reading - 'readings' lists them"
             return 'forget reading <thing> is a <kind>'
+        if m[:15] == 'accept reading ' and len(m) > 15:
+            fr = self._read_extract(m[15:])
+            if fr is not None:
+                ri4 = self._read_find(fr[0], fr[1], fr[2])
+                if ri4 >= 0:
+                    r = self.readings[ri4]
+                    if r[1] == 'is-a':
+                        return 'accepted reading: ' + self.respond('remember ' + r[0] + ' is ' + r[2])
+                    if r[1] == 'has':
+                        return 'accepted reading: ' + self.respond('remember ' + r[0] + ' has ' + r[2])
+                    return 'accept reading supports is-a and has readings only'
+                return "no such reading - 'readings' lists them"
+            return 'accept reading <thing> is a <kind>'
         if m[:12] == 'read corpus ' and len(text) > 12:
             return self._read_corpus(text[12:])
         if m[:9] == 'read url ' and len(text) > 9:
