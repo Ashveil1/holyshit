@@ -16,6 +16,7 @@ example turns the test red instead of silently drifting.
 | `09_sorting.holy` | sorting a list by hand (insertion sort, no `sort` builtin) |
 | `10_json.holy` | `json_parse`/`json_str` round-trip, walking parsed values |
 | `hello.holy` `fib.holy` `closure.holy` `ffi.holy` | short examples from the first release |
+| `times_table.holy` `primes.holy` `reverse.holy` | small standalone examples: nested loops, functions + while, string walk |
 
 ## Run
 

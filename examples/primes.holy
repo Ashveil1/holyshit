@@ -1,0 +1,33 @@
+# small example: primes below 30 - def + while + trial division
+# run: python3 interp.py examples/primes.holy
+
+def is_prime(n):
+  if n < 2:
+    return false
+  d = 2
+  while d * d <= n:
+    if n % d == 0:
+      return false
+    d = d + 1
+  return true
+
+count = 0
+for i in range(30):
+  if is_prime(i):
+    print i
+    count = count + 1
+
+print "count:", count
+
+# expected output:
+# 2
+# 3
+# 5
+# 7
+# 11
+# 13
+# 17
+# 19
+# 23
+# 29
+# count: 10
