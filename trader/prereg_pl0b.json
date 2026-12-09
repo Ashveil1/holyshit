@@ -1,0 +1,33 @@
+{
+ "experiment": "plasticity-synthetic-check-pl0b",
+ "label": "AI-authored / not human-validated ENGINEERING CHECK (synthetic data only, not a trial, consumes no ledger N)",
+ "amendment_of": "prereg_pl0.json (prereg_sha 6246927316f8, results res_pl0.json)",
+ "approved_by": "parent agent message 2026-12-09 10:12 +07: 'On pl0b: proceed. ... Run it, cite arXiv 2612.10530 in the ledger, and report real run output.'",
+ "motivation": "pl0's B2 baseline (forgetting-factor RLS, lambda=0.995, P0=10*I) diverged by covariance windup: mean loss up to 1.7e9 versus ~0.65 for the other adaptive models, disclosed in res_pl0.json and the pl0 report. This labelled amendment asks only whether that failure was implementation instability. It replaces B2 with B2r, a regularised strict-stability RLS, and re-runs the otherwise identical check. Nothing else changes.",
+ "grounding_citation": "arXiv:2612.10530 'Strict Stability Limits Reliable Counting with Test-Time Gradient Updates' (2026-12-07): a gradient update is strictly stable only when its effective step size stays a fixed margin below 2; at or above the boundary the error reflects and grows instead of contracting. Non-authoritative external theory; used ONLY to justify the B2r stabiliser design, not as evidence about markets or about P.",
+ "script": "trader/run_pl0b.py",
+ "script_sha256": "f1d8acc47a07d3f8c6e6eb48b0b838b1c16af4034ff3755dd4517497c35565ef",
+ "ordering_disclosure": "NO smoke run of trader/run_pl0b.py was made before this prereg was hashed, and no experiment numbers of any kind were seen. Before writing the script, its new B2r update block (about 12 lines) was unit-checked standalone in /tmp/pl0bcheck/check_b2r.py on toy random features: the unstabilised pl0-style update blew up (mean loss 6.5e6) while the B2r block stayed bounded (0.63) with clamp and reset paths reachable. That check used no experiment code paths, seeds, arms or data. If a runtime bug is found after this hash, the fix lands as a separate disclosed patch commit and the results disclose it; no parameter, gate or model may change after the hash. Execution may be split into per-arm part files (HS_PART) merged deterministically (HS_MERGE) because the sandbox caps a call at 120 s; part files are transient and not committed, only the merged res_pl0b.json is.",
+ "changes_from_pl0": {
+  "only_change": "The B2 arm. pl0 B2: forgetting-factor RLS, lambda=0.995, P0=10*I, raw updates. pl0b B2r: same lambda and P0, plus four a priori stabilisers: (1) symmetrise P after every update, P <- (P+P')/2; (2) covariance injection P <- P + 1e-4*I after every update; (3) strict-stability gain clamp with margin delta=0.5: for gain g and feature h, if a=h'g > 1.5 then g is scaled by 1.5/a before it is applied to the weights AND to the covariance downdate; (4) if a <= 0 (positive-definiteness lost) the weight update is skipped and P resets to P0, and independently if tr(P) > 3.3e5 (mean eigenvalue 1e4, i.e. windup) P resets to P0. Resets are counted per run and reported.",
+  "unchanged": "seeds 1000-1019, arms abrupt200/abrupt2000/drift/lowsnr/stationary with identical generators, 50000 steps, warmup 5000, label delay 5, base MLP training, models F/P/B1/B3/O with identical parameters, prequential test-then-train protocol, metrics, gate rule, bootstrap (2000 resamples, rng 424242). Because the rng consumption of the shared code paths is identical, F/P/B1/B3/O per-seed losses must reproduce pl0's; the script cross-checks this against res_pl0.json (tolerance 1e-9) as an integrity check."
+ },
+ "gate": {
+  "rule": "Identical to pl0 with B2r in the B2 slot: on each of abrupt200, abrupt2000 and drift: (a) mean G >= 0.5 and bootstrap 95% CI lower bound of G > 0.3; (b) P_over_best_baseline 95% CI upper bound < 1.0, where best baseline = min(B1, B2r, B3); (d) abrupt arms only: mean retention loss of P <= that of B3; (e) time P <= 2x time B2r. Globally (c): stationary penalty <= 1.02.",
+  "no_loosening_note": "This amendment can only make the baseline min smaller or equal, so clause (b) can only get HARDER for P. The amendment cannot flip the gate in P's favour; it only repairs a broken baseline.",
+  "kill_criterion": "Unchanged from pl0: if (b) fails on any gated arm, the conclusion stays 'a bounded learned plastic residual adds nothing over classical adaptation in this setup'."
+ },
+ "predictions_written_before_run": {
+  "1_B2r_bounded": "B2r does not diverge: on every arm, every seed's B2r mean loss <= 10x that seed's oracle mean loss (pl0's B2 violated this by ~9 orders of magnitude).",
+  "2_gate_outcome_unchanged": "PLASTICITY_ADDS_SOMETHING remains False, since the min over baselines can only shrink or stay.",
+  "3_lowsnr": "On lowsnr, B2r has the lowest mean loss among the adaptive models P,B1,B2r,B3 (restating pl0's prediction for the repaired RLS), and P_over_F stays in [0.98, 1.02].",
+  "4_ratios_may_shift": "G and P_over_best_baseline numbers may shift slightly from pl0 only because the baseline min changes; shared-model losses must match pl0 to 1e-9."
+ },
+ "exposure": "Touches no exposure register rows: all data synthetic, generated inside the run from pinned seeds. Nothing downloaded. No network code.",
+ "trials": {
+  "this_experiment": 0,
+  "cumulative_N_before": 129,
+  "cumulative_N_after": 129,
+  "note": "Synthetic engineering check; never increments N. N=130..136 treated as spent by lost work (trader/EXPOSURE.md, 2026-12-05); any future real-data trial starts at N=137."
+ }
+}
