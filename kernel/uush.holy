@@ -48,7 +48,14 @@ def cat(path):
   if last != "\n":
     puts("\n")
   sc(SYS_CLOSE, fd, 0, 0, 0, 0, 0)
+def dirjoin(path, name):
+  # path + "/" + name, without doubling the slash at the root
+  if len(path) > 0 and path[len(path) - 1:] == "/":
+    return path + name
+  return path + "/" + name
 def ls(path):
+  # one entry per line; a directory is marked with a trailing slash, a file
+  # is bare (the VFS has no mode bits, so nothing else is marked)
   b = ubuf(1024)
   n = sc(SYS_LS, saddr(path), len(path), b, 1024, 0, 0)
   if n < 0:
@@ -57,9 +64,11 @@ def ls(path):
   if n == 0:
     print "(empty)"
     return
-  sc(SYS_WRITE, 1, b, n, 0, 0, 0)
-  if read_mem(b + n - 1, 1) != "\n":
-    puts("\n")
+  for name in split(read_mem(b, n), "\n"):
+    if isdir(dirjoin(path, name)):
+      print name + "/"
+    else:
+      print name
 def writefile(path, text):
   fd = sc(SYS_OPEN, saddr(path), len(path), 1, 0, 0, 0)
   if fd < 0:
@@ -268,6 +277,13 @@ def splitq(line):
   if len(cur) > 0 or quoted:
     append(words, cur)
   return words
+def hasslash(s):
+  i = 0
+  while i < len(s):
+    if s[i:i + 1] == "/":
+      return true
+    i = i + 1
+  return false
 def rp(cwd, p):
   # resolve a path word against the working directory: absolute paths keep
   # their root, relative ones start at cwd; empty and "." parts vanish and
@@ -393,6 +409,10 @@ def main():
       if len(parts) > 1:
         args = join(" ", parts[2:])
         prog = rp(cwd, parts[1])
+        # a bare name (no slash) that is not a file in the working directory
+        # is looked up in /bin; a word with a slash is only ever a path
+        if not isfile(prog) and not hasslash(parts[1]):
+          prog = "/bin/" + parts[1]
         if sc(SYS_EXEC, saddr(prog), len(prog), saddr(args), len(args), 0, 0) < 0:
           print "exec failed"
       else:
