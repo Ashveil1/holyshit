@@ -41,6 +41,15 @@ Supported here:
   path. `run` arguments are passed through unchanged (they are not paths).
   The working directory lives in the shell process only, not in the kernel
   (QEMU sendkey gate `tests/test_shell_cd.py`);
+- `rm PATH` removes one file and prints `removed PATH`. A directory is
+  refused without `-r` (`rm: is a directory PATH`), a path that is not there
+  prints `rm: no such file PATH`, and an unlink the kernel refuses prints
+  `rm: cannot remove PATH`. `rm -r PATH` (B35) removes a tree bottom-up,
+  children first and the directory last, so a non-empty directory is never
+  handed to unlink; a tree deeper than the shell's 6-level walk limit is
+  refused whole (`rm: too deep PATH`) and nothing is removed, which is the
+  same limit and the same pre-check `cp -r` uses. Gate:
+  `tests/test_shell_rm.py` (QEMU, two parts);
 - `cp SRC DST` copies one file. It never overwrites: SRC must be a regular
   file (a missing path prints `cp: cannot read SRC`; a directory prints
   `cp: is a directory SRC` unless `-r` is given), and the final DST must not
