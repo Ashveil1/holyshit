@@ -462,12 +462,36 @@ def main():
         print "usage: mkdir <dir>"
       continue
     if cmd == "rm":
-      if len(parts) > 1:
-        d = rp(cwd, parts[1])
-        if sc(SYS_UNLINK, saddr(d), len(d), 0, 0, 0, 0) < 0:
-          print "rm failed"
-      else:
-        print "usage: rm <file>"
+      words = parts[1:]
+      rec = false
+      if len(words) > 0 and words[0] == "-r":
+        rec = true
+        words = words[1:]
+      if len(words) != 1:
+        print "usage: rm [-r] <path>"
+        continue
+      d = rp(cwd, words[0])
+      if isdir(d):
+        # a directory goes only with -r, and only when the whole tree is
+        # inside the walk limit, so a refusal never leaves half a tree
+        if not rec:
+          print "rm: is a directory " + d
+          continue
+        if not depth_ok(d, 1):
+          print "rm: too deep " + d
+          continue
+        if not rmtree(d, 1):
+          print "rm: cannot remove " + d
+          continue
+        print "removed " + d
+        continue
+      if not isfile(d):
+        print "rm: no such file " + d
+        continue
+      if sc(SYS_UNLINK, saddr(d), len(d), 0, 0, 0, 0) < 0:
+        print "rm: cannot remove " + d
+        continue
+      print "removed " + d
       continue
     if cmd == "write":
       if len(parts) > 2:
