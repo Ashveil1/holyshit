@@ -24,9 +24,11 @@ SCRIPT = [
     ('cat /m4', 'four'),
     ('cat /m2', 'moved text'),
     ('mkdir /md', None),
-    ('mv /m2 /md', 'mv: destination exists /md'),
-    ('cat /m2', 'moved text'),
-    ('mv /md /me', 'mv: cannot read /md'),
+    ('mv /m2 /md', 'moved /m2 to /md/m2'),
+    ('cat /md/m2', 'moved text'),
+    ('mv /md/m2 /m2', 'moved /md/m2 to /m2'),
+    ('mv /md /me', 'moved /md to /me'),
+    ('mv /me /md', 'moved /me to /md'),
     ('mv /m2 /nodir/x', 'mv: cannot write /nodir/x'),
     ('cat /m2', 'moved text'),
     ('mv /m2 /m2', 'mv: destination exists /m2'),
@@ -45,9 +47,9 @@ def run(ir):
         iso = sb.package_iso(d, kernel, uush, hi)
         steps = [(c, e if e is not None else 'sh> ') for c, e in SCRIPT]
         text = sd.boot(d, ['-cdrom', str(iso), '-boot', 'd'], steps, 'mv')
-        assert text.count('moved /') == 2, text[-1500:]
-        assert text.count('mv: destination exists') == 3, text[-1500:]
-        assert text.count('mv: cannot read') == 2, text[-1500:]
+        assert text.count('moved /') == 6, text[-1500:]
+        assert text.count('mv: destination exists') == 2, text[-1500:]
+        assert text.count('mv: cannot read') == 1, text[-1500:]
         assert text.count('mv: cannot write') == 1, text[-1500:]
         assert text.count('no such file') == 1, text[-1500:]
         assert text.count('program exit /hi2 0') == 1, text[-1500:]

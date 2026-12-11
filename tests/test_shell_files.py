@@ -24,12 +24,12 @@ SCRIPT = [
     ('cp /motd /keep', 'cp: destination exists /keep'),
     ('cat /keep', 'hello from a ramdisk file'),
     ('mkdir /d1', None),
-    ('cp /motd /d1', 'cp: destination exists /d1'),
-    ('cp /d1 /e1', 'cp: cannot read /d1'),
+    ('cp /motd /d1', 'copied /motd to /d1/motd'),
+    ('cp /d1 /e1', 'cp: is a directory /d1'),
     ('cp /motd /motd', 'cp: destination exists /motd'),
     ('cp /motd /nodir/x', 'cp: cannot write /nodir/x'),
     ('ls /nodir', 'no such dir'),
-    ('cp /motd', 'usage: cp <src> <dst>'),
+    ('cp /motd', 'usage: cp [-r] <src> <dst>'),
     ('append /log one', 'appended /log'),
     ('append /log two', 'appended /log'),
     ('cat /log', 'one\ntwo'),
@@ -53,9 +53,10 @@ def run(ir):
         iso = sb.package_iso(d, kernel, uush, hi)
         steps = [(c, e if e is not None else 'sh> ') for c, e in SCRIPT]
         text = sd.boot(d, ['-cdrom', str(iso), '-boot', 'd'], steps, 'files')
-        assert text.count('copied ') == 4, text[-1500:]
-        assert text.count('destination exists') == 3, text[-1500:]
-        assert text.count('cp: cannot read') == 2, text[-1500:]
+        assert text.count('copied ') == 5, text[-1500:]
+        assert text.count('destination exists') == 2, text[-1500:]
+        assert text.count('cp: cannot read') == 1, text[-1500:]
+        assert text.count('cp: is a directory') == 1, text[-1500:]
         assert text.count('cp: cannot write') == 1, text[-1500:]
         assert text.count('append: cannot write') == 2, text[-1500:]
         assert text.count('program exit /hi2 0') == 1, text[-1500:]
