@@ -80,10 +80,20 @@ Supported here:
   existing file's lines, and save rewrites the whole file;
 - `run PROG [args...]` replaces the shell until PROG exits; the kernel then
   prints `[PROG exited CODE]` and respawns the shell (same line on serial as
-  `program exit PROG CODE`). The words after PROG reach the program through
-  `argv()` (argv[0] is PROG itself and is skipped, hosted semantics). The
-  vector is bounded to 16 words of at most 255 bytes, 2048 bytes total; a
-  line past the bound fails with `exec failed` before anything is replaced;
+  `program exit PROG CODE`, naming the path that was actually exec'd). The
+  words after PROG reach the program through `argv()` (argv[0] is PROG itself
+  and is skipped, hosted semantics). The vector is bounded to 16 words of at
+  most 255 bytes, 2048 bytes total; a line past the bound fails with
+  `exec failed` before anything is replaced;
+- `run` resolves a bare program name through `/bin` (B33): a PROG word with
+  no `/` that is not a file in the working directory is looked up as
+  `/bin/PROG`, so `run hi` starts `/bin/hi` and the exit line says
+  `program exit /bin/hi 0`. A file of that name in the working directory
+  still wins (the cwd-relative path is tried first, and a file there that is
+  not a program fails there), a name with a `/` is only ever a path, and a
+  name that exists nowhere prints `exec failed`. `/bin` is the only lookup
+  directory: there is no PATH variable and no search list. Gate:
+  `tests/test_shell_runpath.py` (QEMU);
 - `exit` respawns the shell getty-style, so a fresh prompt follows normal exit;
 - PS/2 keyboard input with echo and backspace on the framebuffer console
   (48 columns x 16 retained lines, scrolling), 640x480 and up; backspace
@@ -104,10 +114,17 @@ Supported here:
   0 of the primary IDE disk, is not an atomic commit, and there is no
   real-hardware disk support. The default image never touches a disk;
 - `cat` and `ls` end their output with a newline so the next prompt starts
-  on its own line.
+  on its own line. `ls` marks a directory with a trailing slash and leaves a
+  file bare (`bin/` and `motd` in `/`), one entry per line, since the VFS has
+  no mode bits to show anything else (B33). The listing still comes through
+  one 1024-byte buffer, so a directory with more names than fit is cut short,
+  as before.
 - `cat <file>...` (B27) prints each named file in argument order. A missing
   file prints `no such file <path>` and the files after it are still printed.
   A directory counts as a missing file. Gate: tests/test_shell_cat.py (QEMU).
+- `run` bare-name lookup through `/bin` and the `ls` directory marker are
+  gated by `tests/test_shell_runpath.py` (B33, QEMU sendkeys, both kernel
+  backends).
 - `mv <src> <dst>` (B28) copies the file, checks the copy is byte-identical,
   then removes the source. It never overwrites an existing file or directory,
   refuses a missing or directory source and a missing destination parent, and

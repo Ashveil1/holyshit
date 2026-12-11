@@ -611,7 +611,8 @@ with tempfile.TemporaryDirectory() as d:
                      "holyshit test ramdisk", "second line here",
                      "no such file", "unknown command: bogus", "xyzzy 123"):
             check(f"kush output {line!r}", line in out, out[-800:])
-        check("kush tmp listed", "\ntmp\n" in out, out[-800:])
+        check("kush tmp listed with directory marker", "\ntmp/\n" in out,
+              out[-800:])
         m = re.search(r"fails (\d+)", out)
         check("kush all assertions pass", m and m.group(1) == "0", out[-800:])
         check("kush ran its checks", out.count("\nok ") >= 12, out[-800:])
