@@ -19,7 +19,9 @@ from x64gen import build_x64, build_xkernel
 KEYMAP = dict(sb.KEYMAP, **{'.': 'dot', '-': 'minus'})
 
 
-def boot(d, args, script, shot):
+def boot(d, args, script, shot, expect_timeout=40, prompt_timeout=120):
+    # expect_timeout/prompt_timeout are per-step waits; the defaults suit
+    # a normal session, a gate that prints hundreds of lines passes more
     serial = d/'serial'; qmp = d/'qmp'; serial.unlink(missing_ok=True); qmp.unlink(missing_ok=True)
     err = (d/'qemu.stderr').open('wb')
     p = subprocess.Popen([qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
@@ -52,11 +54,11 @@ def boot(d, args, script, shot):
             n = out().count(prompt)
             for ch in line: h('sendkey '+KEYMAP.get(ch, ch)); time.sleep(0.6)
             h('sendkey ret')
-            wait_for(lambda: expect in out(), 'output of '+line, 40)
+            wait_for(lambda: expect in out(), 'output of '+line, expect_timeout)
             # prompt wait is 120s: respawn steps reload uush and re-enter
             # user mode, which under TCG (no KVM) on a loaded box can take
             # tens of seconds; a longer wait never fails a healthy run
-            wait_for(lambda: out().count(prompt) > n, 'prompt after '+line, 120)
+            wait_for(lambda: out().count(prompt) > n, 'prompt after '+line, prompt_timeout)
             time.sleep(0.5)
         text = out(); assert 'EXC ' not in text, text[-2000:]
         h('screendump '+str(d/(shot+'.ppm')))

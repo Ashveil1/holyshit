@@ -55,7 +55,10 @@ def run(ir):
         d = Path(t); _, kernel_usb, uush, hi = sb.build(d, ir)
         iso = package_iso_big(d, kernel_usb, uush, hi)
         steps = [('ls /big', 'f000'), ('exit', 'shell exit 0')]
-        text = sd.boot(d, sb.USB_INPUT + ['-cdrom', str(iso), '-boot', 'd'], steps, 'big')
+        # 400 names at about 0.4s a line under TCG needs far more than the
+        # default per-step waits; the gate is full-suite only, so it can take it
+        text = sd.boot(d, sb.USB_INPUT + ['-cdrom', str(iso), '-boot', 'd'], steps, 'big',
+                       expect_timeout=900, prompt_timeout=900)
         lines = [l.strip() for l in text.splitlines() if l.strip()]
         names = [l for l in lines if len(l) == 4 and l[0] == 'f' and l[1:].isdigit()]
         assert len(names) == BIG, (len(names), names[:3], names[-3:], text[-2000:])
