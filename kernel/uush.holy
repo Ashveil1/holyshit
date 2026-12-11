@@ -9,6 +9,7 @@ SYS_OPEN = 2
 SYS_CLOSE = 3
 SYS_EXEC = 59
 SYS_LS = 78
+SYS_LSNAME = 79
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
@@ -58,16 +59,21 @@ def dirjoin(path, name):
     return path + name
   return path + "/" + name
 def listdir(path):
-  # names inside path as a fresh list, null when path is not a directory; the
-  # kernel's buffer is copied out first so a caller can allocate again
-  b = ubuf(1024)
-  n = sc(SYS_LS, saddr(path), len(path), b, 1024, 0, 0)
-  if n < 0:
-    return null
+  # every name inside path, null when path is not a directory. One entry per
+  # syscall (SYS_LSNAME) instead of one whole listing, so a directory whose
+  # names do not fit in a buffer is never truncated: the kernel answers 0 at
+  # the end and the loop stops. Names are copied out as they arrive.
+  b = ubuf(256)
   names = []
-  if n > 0:
-    for name in split(read_mem(b, n), "\n"):
-      append(names, name)
+  i = 0
+  while true:
+    n = sc(SYS_LSNAME, saddr(path), len(path), i, b, 256, 0)
+    if n < 0:
+      return null
+    if n == 0:
+      break
+    append(names, read_mem(b, n))
+    i = i + 1
   return names
 def ls(path):
   # one entry per line; a directory is marked with a trailing slash, a file
