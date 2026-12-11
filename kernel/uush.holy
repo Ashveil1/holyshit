@@ -12,6 +12,10 @@ SYS_LS = 78
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
+# a copy or removal walks at most this many directory levels below its
+# start, so the recursion stays shallow (the runtime stack is 16 KiB, no
+# guard page)
+MAXDEPTH = 6
 def sc(nr, a1, a2, a3, a4, a5, a6):
   return scall(nr, a1, a2, a3, a4, a5, a6)
 def saddr(s):
@@ -53,18 +57,29 @@ def dirjoin(path, name):
   if len(path) > 0 and path[len(path) - 1:] == "/":
     return path + name
   return path + "/" + name
-def ls(path):
-  # one entry per line; a directory is marked with a trailing slash, a file
-  # is bare (the VFS has no mode bits, so nothing else is marked)
+def listdir(path):
+  # names inside path as a fresh list, null when path is not a directory; the
+  # kernel's buffer is copied out first so a caller can allocate again
   b = ubuf(1024)
   n = sc(SYS_LS, saddr(path), len(path), b, 1024, 0, 0)
   if n < 0:
+    return null
+  names = []
+  if n > 0:
+    for name in split(read_mem(b, n), "\n"):
+      append(names, name)
+  return names
+def ls(path):
+  # one entry per line; a directory is marked with a trailing slash, a file
+  # is bare (the VFS has no mode bits, so nothing else is marked)
+  names = listdir(path)
+  if names == null:
     print "no such dir"
     return
-  if n == 0:
+  if len(names) == 0:
     print "(empty)"
     return
-  for name in split(read_mem(b, n), "\n"):
+  for name in names:
     if isdir(dirjoin(path, name)):
       print name + "/"
     else:
@@ -142,6 +157,91 @@ def mv(src, dst):
     return
   sc(SYS_UNLINK, saddr(src), len(src), 0, 0, 0, 0)
   print "moved " + src + " to " + dst
+def base(p):
+  # last name in a resolved path ("/d/f" -> "f", "/" -> "")
+  segs = split(p, "/")
+  i = len(segs) - 1
+  while i >= 0:
+    if segs[i] != "":
+      return segs[i]
+    i = i - 1
+  return ""
+def depth_ok(path, d):
+  # true when no directory under path sits more than MAXDEPTH levels down;
+  # checked before a copy starts so a too-deep tree is refused whole
+  if d > MAXDEPTH:
+    return false
+  names = listdir(path)
+  if names == null:
+    return false
+  for name in names:
+    child = dirjoin(path, name)
+    if isdir(child):
+      if not depth_ok(child, d + 1):
+        return false
+  return true
+def copyfile(src, dst):
+  # true when src's bytes landed in a new dst; an existing dst is refused
+  # before anything is written, and a short write leaves a partial file the
+  # caller removes
+  if isfile(dst) or isdir(dst):
+    return false
+  return putfile(dst, readfile(src))
+def copytree(src, dst, d):
+  # make dst and copy everything under src into it; false on the first
+  # failure, and the caller removes whatever was made
+  if sc(SYS_MKDIR, saddr(dst), len(dst), 0, 0, 0, 0) < 0:
+    return false
+  names = listdir(src)
+  if names == null:
+    return false
+  for name in names:
+    s = dirjoin(src, name)
+    t = dirjoin(dst, name)
+    if isdir(s):
+      if d >= MAXDEPTH or not copytree(s, t, d + 1):
+        return false
+    else:
+      if not copyfile(s, t):
+        return false
+  return true
+def tree_same(src, dst, d):
+  # true when dst holds exactly src's names, directories and file bytes: the
+  # check mv makes before it removes anything from src
+  a = listdir(src)
+  b = listdir(dst)
+  if a == null or b == null or len(a) != len(b):
+    return false
+  for name in a:
+    s = dirjoin(src, name)
+    t = dirjoin(dst, name)
+    if isdir(s):
+      if not isdir(t):
+        return false
+      if d >= MAXDEPTH or not tree_same(s, t, d + 1):
+        return false
+    else:
+      if isdir(t) or readfile(s) != readfile(t):
+        return false
+  return true
+def rmtree(path, d):
+  # remove a tree bottom-up: children first, the directory last, so a
+  # non-empty directory is never handed to unlink
+  names = listdir(path)
+  if names == null:
+    return false
+  ok = true
+  for name in names:
+    c = dirjoin(path, name)
+    if isdir(c):
+      if d >= MAXDEPTH or not rmtree(c, d + 1):
+        ok = false
+    else:
+      if sc(SYS_UNLINK, saddr(c), len(c), 0, 0, 0, 0) < 0:
+        ok = false
+  if not ok:
+    return false
+  return sc(SYS_UNLINK, saddr(path), len(path), 0, 0, 0, 0) >= 0
 def append_line(path, text):
   # add text and a newline at the end of path, creating it when missing; a
   # newline is inserted first when the file does not already end with one
@@ -382,16 +482,73 @@ def main():
         print "usage: append <file> <text...>"
       continue
     if cmd == "cp":
-      if len(parts) == 3:
-        cp(rp(cwd, parts[1]), rp(cwd, parts[2]))
-      else:
-        print "usage: cp <src> <dst>"
+      words = parts[1:]
+      rec = false
+      if len(words) > 0 and words[0] == "-r":
+        rec = true
+        words = words[1:]
+      if len(words) != 2:
+        print "usage: cp [-r] <src> <dst>"
+        continue
+      src = rp(cwd, words[0])
+      dst = rp(cwd, words[1])
+      # a directory destination takes the source's last name
+      if isdir(dst):
+        dst = dirjoin(dst, base(src))
+      if isdir(src):
+        if not rec:
+          print "cp: is a directory " + src
+          continue
+        if isfile(dst) or isdir(dst):
+          print "cp: destination exists " + dst
+          continue
+        if not depth_ok(src, 1):
+          print "cp: too deep " + src
+          continue
+        if not copytree(src, dst, 1):
+          rmtree(dst, 1)
+          print "cp: cannot write " + dst
+          continue
+        print "copied " + src + " to " + dst
+        continue
+      if not isfile(src):
+        print "cp: cannot read " + src
+        continue
+      if isfile(dst) or isdir(dst):
+        print "cp: destination exists " + dst
+        continue
+      if not copyfile(src, dst):
+        sc(SYS_UNLINK, saddr(dst), len(dst), 0, 0, 0, 0)
+        print "cp: cannot write " + dst
+        continue
+      print "copied " + src + " to " + dst
       continue
     if cmd == "mv":
-      if len(parts) == 3:
-        mv(rp(cwd, parts[1]), rp(cwd, parts[2]))
-      else:
+      if len(parts) != 3:
         print "usage: mv <src> <dst>"
+        continue
+      msrc = rp(cwd, parts[1])
+      mdst = rp(cwd, parts[2])
+      if isdir(mdst):
+        mdst = dirjoin(mdst, base(msrc))
+      if isdir(msrc):
+        # a directory moves as copy, check, then remove the source tree
+        if isfile(mdst) or isdir(mdst):
+          print "mv: destination exists " + mdst
+          continue
+        if not depth_ok(msrc, 1):
+          print "mv: too deep " + msrc
+          continue
+        if not copytree(msrc, mdst, 1) or not tree_same(msrc, mdst, 1):
+          rmtree(mdst, 1)
+          print "mv: cannot write " + mdst
+          continue
+        if not rmtree(msrc, 1):
+          print "mv: cannot remove " + msrc
+          continue
+        print "moved " + msrc + " to " + mdst
+        continue
+      mv(msrc, mdst)
       continue
     if cmd == "edit":
       if len(parts) > 1:

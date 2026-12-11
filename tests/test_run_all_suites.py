@@ -168,6 +168,10 @@ assert names.count("test_shell_runpath.py") == 1
 assert "test_shell_runpath.py" in names and "test_shell_runpath.py" in run_all.QUICK_SKIP
 assert os.path.isfile(os.path.join(HERE, "test_shell_runpath.py"))
 print("1/1 run_all registers shell-runpath exactly once on the full path, quick-skipped")
+assert names.count("test_shell_dirs.py") == 1
+assert "test_shell_dirs.py" in names and "test_shell_dirs.py" in run_all.QUICK_SKIP
+assert os.path.isfile(os.path.join(HERE, "test_shell_dirs.py"))
+print("1/1 run_all registers shell-dirs exactly once on the full path, quick-skipped")
 assert names.count("test_shell_backspace.py") == 1
 assert "test_shell_backspace.py" in names and "test_shell_backspace.py" in run_all.QUICK_SKIP
 assert os.path.isfile(os.path.join(HERE, "test_shell_backspace.py"))

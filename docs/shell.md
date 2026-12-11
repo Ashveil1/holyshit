@@ -42,11 +42,25 @@ Supported here:
   The working directory lives in the shell process only, not in the kernel
   (QEMU sendkey gate `tests/test_shell_cd.py`);
 - `cp SRC DST` copies one file. It never overwrites: SRC must be a regular
-  file (a missing path or a directory prints `cp: cannot read SRC`), and DST
-  must not exist as a file or a directory (`cp: destination exists DST`,
-  nothing changed, including `cp f f`). A DST whose parent directory is
-  missing prints `cp: cannot write DST` and leaves no partial file. Bytes are
-  copied exactly, so `cp /bin/hi /hi2` yields a program that runs;
+  file (a missing path prints `cp: cannot read SRC`; a directory prints
+  `cp: is a directory SRC` unless `-r` is given), and the final DST must not
+  exist as a file or a directory (`cp: destination exists DST`, nothing
+  changed, including `cp f f`). A DST whose parent directory is missing
+  prints `cp: cannot write DST` and leaves no partial file. Bytes are copied
+  exactly, so `cp /bin/hi /hi2` yields a program that runs;
+- directory operands (B34): when DST is an existing directory, `cp` and `mv`
+  put SRC inside it as `DST/<last name of SRC>` (`cp /a/f /c` copies to
+  `/c/f`), and an existing final path is still refused. `cp -r SRC DST`
+  copies a whole tree: DST is created and everything under SRC is copied into
+  it, files byte for byte and nested directories made as they are found. A
+  tree is walked at most 6 directory levels below its start (`cp: too deep
+  SRC`, nothing created), because the runtime stack is 16 KiB with no guard
+  page. A failed tree copy removes what it made and prints
+  `cp: cannot write DST`. `mv SRC DST` with a directory SRC copies the tree,
+  checks the copy against the source (names, directories, file bytes), and
+  only then removes the source bottom-up (`mv: cannot write DST` or
+  `mv: cannot remove SRC` on failure, the source left intact when the copy
+  check fails). Gate: `tests/test_shell_dirs.py` (QEMU, three parts);
 - `append FILE TEXT...` adds TEXT and a newline to the end of FILE, creating
   it when missing; when FILE is non-empty and does not end in a newline, one
   is inserted first. A directory or a missing parent prints
@@ -125,10 +139,16 @@ Supported here:
 - `run` bare-name lookup through `/bin` and the `ls` directory marker are
   gated by `tests/test_shell_runpath.py` (B33, QEMU sendkeys, both kernel
   backends).
+- Command-history recall (up/down arrows) is not available and is parked on
+  the language lane: the shell's readline is kernel-side and simple
+  (single-character keys plus backspace), and the PS/2 scancode-to-character
+  table that would deliver arrow keys is emitted by `x64gen.py`'s `kbdmap_`.
+  Until that map carries arrow keys, the shell has no history navigation.
 - `mv <src> <dst>` (B28) copies the file, checks the copy is byte-identical,
   then removes the source. It never overwrites an existing file or directory,
-  refuses a missing or directory source and a missing destination parent, and
-  leaves the source intact after every refusal. Gate: tests/test_shell_mv.py (QEMU).
+  refuses a missing source and a missing destination parent, and leaves the
+  source intact after every refusal. A directory source takes the B34
+  copy-check-remove path above instead. Gate: tests/test_shell_mv.py (QEMU).
 
 This does not provide a USB keyboard at the shell (the desktop's xHCI path
 is a separate target), a scripting language, pipes or redirection, disk
