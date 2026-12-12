@@ -153,6 +153,15 @@ Supported here:
 - `cat <file>...` (B27) prints each named file in argument order. A missing
   file prints `no such file <path>` and the files after it are still printed.
   A directory counts as a missing file. Gate: tests/test_shell_cat.py (QEMU).
+- a file longer than one screen is paged (B37): `cat` prints 14 lines, then
+  `--- more (Enter to continue, q to quit) ---` and waits for one keyboard
+  line. Enter prints the next page, a line starting with `q` stops with
+  `cat: stopped`. A file of 14 lines or fewer prints exactly as before with
+  no marker and no key read, so scripts and the existing gates are unaffected.
+  An empty line arrives as zero bytes from SYS_READ, which the pager treats as
+  a plain Enter rather than as a lost key. The page size is fixed at 14
+  because the console keeps 16 lines. Gate: tests/test_shell_pager.py (QEMU,
+  a 40-line file staged into the ramdisk).
 - `run` bare-name lookup through `/bin` and the `ls` directory marker are
   gated by `tests/test_shell_runpath.py` (B33, QEMU sendkeys, both kernel
   backends).

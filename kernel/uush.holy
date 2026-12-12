@@ -17,6 +17,8 @@ SYS_SYNC = 74
 # start, so the recursion stays shallow (the runtime stack is 16 KiB, no
 # guard page)
 MAXDEPTH = 6
+# lines per cat page: the console keeps 16, so a page plus the prompt fits
+PAGE = 14
 def sc(nr, a1, a2, a3, a4, a5, a6):
   return scall(nr, a1, a2, a3, a4, a5, a6)
 def saddr(s):
@@ -37,22 +39,40 @@ def readline():
   if n <= 0:
     return null
   return read_mem(b, n)
+def more():
+  # pager prompt: one keyboard line. True to print the next page, false only
+  # when the reader typed a line starting with q. An empty line comes back as
+  # null from SYS_READ (zero bytes), which is a plain Enter here, so null must
+  # continue rather than stop.
+  print "--- more (Enter to continue, q to quit) ---"
+  line = readline()
+  if line != null and line[0:1] == "q":
+    return false
+  return true
+def catfile(path):
+  # a file of PAGE lines or fewer prints whole, exactly as before; a longer
+  # one pages so the reader does not lose the top of it off the screen (the
+  # console keeps 16 lines). Each page goes out as ONE write: `print` adds
+  # blank lines around every line, which would rewrite the file's own layout,
+  # so the page is joined back into the bytes the file actually holds.
+  text = readfile(path)
+  rows = split(text, "\n")
+  if len(rows) > 0 and rows[len(rows) - 1] == "":
+    rows = rows[:len(rows) - 1]
+  i = 0
+  while i < len(rows):
+    page = rows[i:i + PAGE]
+    i = i + len(page)
+    puts(join("\n", page) + "\n")
+    if i < len(rows):
+      if not more():
+        print "cat: stopped"
+        return
 def cat(path):
-  fd = sc(SYS_OPEN, saddr(path), len(path), 0, 0, 0, 0)
-  if fd < 0:
+  if not isfile(path):
     print "no such file " + path
     return
-  b = ubuf(256)
-  last = "\n"
-  while true:
-    n = sc(SYS_READ, fd, b, 256, 0, 0, 0)
-    if n <= 0:
-      break
-    sc(SYS_WRITE, 1, b, n, 0, 0, 0)
-    last = read_mem(b + n - 1, 1)
-  if last != "\n":
-    puts("\n")
-  sc(SYS_CLOSE, fd, 0, 0, 0, 0, 0)
+  catfile(path)
 def dirjoin(path, name):
   # path + "/" + name, without doubling the slash at the root
   if len(path) > 0 and path[len(path) - 1:] == "/":
