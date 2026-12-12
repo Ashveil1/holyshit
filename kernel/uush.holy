@@ -10,6 +10,7 @@ SYS_CLOSE = 3
 SYS_EXEC = 59
 SYS_LS = 78
 SYS_LSNAME = 79
+SYS_STAT = 80
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
@@ -110,6 +111,25 @@ def ls(path):
       print name + "/"
     else:
       print name
+def fsize(path):
+  # file size in bytes, negative when the path is missing or is a directory
+  return sc(SYS_STAT, saddr(path), len(path), 0, 0, 0, 0)
+def ls_long(path):
+  # one entry per line with the file's size: "SIZE NAME" for a file and
+  # "- NAME/" for a directory (the VFS has no mode bits to show anything else)
+  names = listdir(path)
+  if names == null:
+    print "no such dir"
+    return
+  if len(names) == 0:
+    print "(empty)"
+    return
+  for name in names:
+    child = dirjoin(path, name)
+    if isdir(child):
+      print "- " + name + "/"
+    else:
+      print str(fsize(child)) + " " + name
 def writefile(path, text):
   fd = sc(SYS_OPEN, saddr(path), len(path), 1, 0, 0, 0)
   if fd < 0:
@@ -474,10 +494,21 @@ def main():
         print "cd: no such dir " + target
       continue
     if cmd == "ls":
-      if len(parts) > 1:
-        ls(rp(cwd, parts[1]))
+      words = parts[1:]
+      long = false
+      if len(words) > 0 and words[0] == "-l":
+        long = true
+        words = words[1:]
+      if len(words) > 1:
+        print "usage: ls [-l] [dir]"
+        continue
+      target = cwd
+      if len(words) == 1:
+        target = rp(cwd, words[0])
+      if long:
+        ls_long(target)
       else:
-        ls(cwd)
+        ls(target)
       continue
     if cmd == "mkdir":
       if len(parts) > 1:

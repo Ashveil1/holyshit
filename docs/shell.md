@@ -140,6 +140,12 @@ Supported here:
   on its own line. `ls` marks a directory with a trailing slash and leaves a
   file bare (`bin/` and `motd` in `/`), one entry per line, since the VFS has
   no mode bits to show anything else (B33).
+- `ls -l [DIR]` (B38) lists with the size: `SIZE NAME` for a file (bytes,
+  from the VFS through the additive `SYS_STAT`, which answers the size, -3 for
+  a directory and -2 for a missing path) and `- NAME/` for a directory, one
+  entry per line. Plain `ls` is unchanged, and a path that is not a directory
+  still prints `no such dir`. Gate: `tests/test_shell_lssize.py` (QEMU) and
+  the `stat` assertions in `kernel/kiotest.holy`;
 - a listing is never truncated (B36): the shell reads one entry at a time
   through the kernel's `SYS_LSNAME` (the name at a position, 0 past the end,
   -2 when the path is not a directory) and pages until the kernel says there

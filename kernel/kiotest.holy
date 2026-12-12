@@ -83,6 +83,14 @@ expect("lsname past end", ksyscall.sys_lsname(UBASE + 2048, 5, 40, UBUF, 64), 0)
 expect("lsname not dir", ksyscall.sys_lsname(UPATH, 5, 0, UBUF, 64), -2)
 expect("lsname kern buf", ksyscall.sys_lsname(UBASE + 2048, 5, 0, 4096, 64), -14)
 expect("lsname kern path", ksyscall.sys_lsname(4096, 5, 0, UBUF, 64), -14)
+
+# file size for the shell's long listing: bytes for a file, -3 for a
+# directory (no meaningful size in this VFS), -2 missing
+expect("stat file", ksyscall.sys_stat(UPATH2, 6), 5)
+expect("stat dir", ksyscall.sys_stat(UROOT, 1), -3)
+expect("poke zz", upoke(UBASE + 2048, "/zz"), 3)
+expect("stat missing", ksyscall.sys_stat(UBASE + 2048, 3), -2)
+expect("stat kern path", ksyscall.sys_stat(4096, 5), -14)
 # zero-length never blocks (fd 0 would spin on readline otherwise)
 expect("read0 zero", ksyscall.sys_read(0, UBUF, 0), 0)
 expect("write zero", ksyscall.sys_write(1, UBUF, 0), 0)
