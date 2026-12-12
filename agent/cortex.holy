@@ -1,0 +1,120 @@
+# agent/cortex.holy - the deterministic planning half of the agent.
+#
+# The split (Ash, 12-12): the language module interprets a line into a frame and
+# renders the chosen move; the cortex decides the move. The cortex never writes
+# prose, the language module never decides. This file is the cortex.
+#
+# Everything here is deterministic and inspectable: every operator that applies
+# is scored, every score component is written into the trace, the highest score
+# wins, ties go to operator order. No sampling, no randomness, no model.
+#
+# plan(facts, frame) -> {"move": Str, "score": F64, "why": Str, "trace": List}
+#   facts: map key -> List of taught value strings
+#   frame: map from the language module, at least "intent" and "subject"
+
+# operator order is the tie-break order; keep it stable
+OPS = ["acknowledge_teach", "correct_fact", "answer_from_fact", "ask_clarify", "refuse_unknown", "render_only"]
+
+def _subj(frame):
+  s = frame["subject"]
+  if s == null:
+    return ""
+  return s["text"]
+
+def _conf(frame):
+  c = frame["confidence"]
+  if c == null:
+    return 1.0
+  return c
+
+def _unres(frame):
+  u = frame["unresolved"]
+  if u == null:
+    return 0
+  return len(u)
+
+# A near key shares its first two characters with the asked subject. It is a
+# spelling hint for ask_clarify, never proof of the same thing.
+def _near(facts, text):
+  if len(text) < 2:
+    return []
+  head = text[:2]
+  out = []
+  for k in facts:
+    if k != text and len(k) >= 2 and k[:2] == head:
+      append(out, k)
+  return out
+
+def _has_relation(facts, key, rel):
+  if not (key in facts):
+    return false
+  if rel == "none":
+    return len(facts[key]) > 0
+  for v in facts[key]:
+    # values keep the predicate they were taught with, in either language
+    if rel == "is-a" and (find(v, "is ") == 0 or find(v, "are ") == 0 or find(v, "เป็น ") == 0):
+      return true
+    if rel == "has" and (find(v, "has ") == 0 or find(v, "have ") == 0 or find(v, "มี ") == 0):
+      return true
+    if rel == "is-in" and (find(v, "in ") == 0 or find(v, "อยู่ ") == 0):
+      return true
+  return false
+
+def _cand(move, score, why):
+  m = {}
+  m["move"] = move
+  m["score"] = score
+  m["why"] = why
+  return m
+
+# One pass over every operator. Returns the full candidate list, in operator
+# order, so the caller can print the trace as well as the winner.
+def candidates(facts, frame):
+  intent = frame["intent"]
+  text = _subj(frame)
+  conf = _conf(frame)
+  unres = _unres(frame)
+  rel = frame["relation"]
+  if rel == null:
+    rel = "none"
+  known = text in facts
+  near = _near(facts, text)
+  out = []
+  if intent == "teach":
+    append(out, _cand("acknowledge_teach", 0.95, "intent is teach"))
+  if intent == "correct":
+    append(out, _cand("correct_fact", 0.92, "intent is correct"))
+  # Answering is reasoning from the parsed state, so it is gated on the
+  # interpretation being confident AND fully bound. That gate is the property
+  # that matters: wrong interpretation, then a confident wrong answer, is the
+  # failure this whole split exists to prevent.
+  if known and conf >= 0.6 and unres == 0 and _has_relation(facts, text, rel):
+    append(out, _cand("answer_from_fact", 0.88, "subject is taught with the asked relation"))
+  # ask_clarify is first-class: low confidence, an unresolved slot, or an
+  # unknown subject that looks like something taught all reach it, and it
+  # outranks a plain refusal because a question can recover the line.
+  if conf < 0.6:
+    append(out, _cand("ask_clarify", 0.80, "interpretation confidence " + str(conf) + " is below 0.6"))
+  if unres > 0:
+    append(out, _cand("ask_clarify", 0.80, str(unres) + " unresolved slot(s) in the frame"))
+  if (not known) and len(near) > 0:
+    append(out, _cand("ask_clarify", 0.78, "unknown subject, " + str(len(near)) + " near key(s): " + join(", ", near)))
+  if (not known) and len(near) == 0 and intent != "teach" and intent != "correct":
+    append(out, _cand("refuse_unknown", 0.70, "subject is not in the fact store"))
+  append(out, _cand("render_only", 0.50, "fallback: say the move with no new claim"))
+  return out
+
+def plan(facts, frame):
+  cands = candidates(facts, frame)
+  best = cands[0]
+  trace = []
+  for c in cands:
+    append(trace, c["move"] + " " + str(c["score"]) + " " + c["why"])
+    if c["score"] > best["score"]:
+      best = c
+  r = {}
+  r["move"] = best["move"]
+  r["score"] = best["score"]
+  r["why"] = best["why"]
+  r["trace"] = trace
+  return r
