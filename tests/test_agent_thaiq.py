@@ -3,7 +3,7 @@
 repl and the Python Oracle. AI-authored fixtures, NOT human validation. Oracle parity is consistency evidence only.
 TH_BASE_BIN names a repl built from the base commit.
 Run: python3 tests/test_agent_thaiq.py"""
-import os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,6 +57,19 @@ C = ['remember you can sing', 'what can you do']
 out, _ = session(C)
 check('taught can-sing unchanged', out[1] == 'i do not understand' or 'sing' in out[1] or out[1] != CAP, out)
 check('oracle parity C', conv(C) == out)
+# TH-SPACE: the Thai teach frame must not leave the space that follows it
+# inside the stored subject. Before the fix, 'จำไว้ว่า ลิง คือ สัตว์' stored the
+# key ' ลิง' (leading space), so 'ลิง คือ อะไร' missed the exact-key lookup and
+# fell into the fuzzy 'did you mean' path instead of answering.
+S = ['จำไว้ว่า ลิง คือ สัตว์', 'ลิง คือ อะไร', 'จำไว้ว่า นกฮูกอยู่ป่า', 'นกฮูกอยู่ที่ไหน']
+out, mem = session(S)
+check('thai frame: means question answered', out[1] == 'ลิง คือ สัตว์', out)
+check('thai frame: where question answered', 'ป่า' in out[3], out)
+_saved = json.loads(mem.decode('utf-8')) if mem else {}
+check('thai frame: stored keys carry no leading space',
+      set(_saved.get('facts', {})) == {'ลิง', 'นกฮูก'}, _saved.get('facts'))
+check('oracle parity S', conv(S) == out, (conv(S), out))
+
 if BASE:
     ob, _ = session(B, BASE)
     check('base differential: base did not understand', all(x == 'i do not understand' for x in ob), ob)
