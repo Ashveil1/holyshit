@@ -52,19 +52,19 @@ def more():
 def catfile(path):
   # a file of PAGE lines or fewer prints whole, exactly as before; a longer
   # one pages so the reader does not lose the top of it off the screen (the
-  # console keeps 16 lines)
+  # console keeps 16 lines). Each page goes out as ONE write: `print` adds
+  # blank lines around every line, which would rewrite the file's own layout,
+  # so the page is joined back into the bytes the file actually holds.
   text = readfile(path)
   rows = split(text, "\n")
   if len(rows) > 0 and rows[len(rows) - 1] == "":
     rows = rows[:len(rows) - 1]
   i = 0
-  shown = 0
   while i < len(rows):
-    print rows[i]
-    i = i + 1
-    shown = shown + 1
-    if shown == PAGE and i < len(rows):
-      shown = 0
+    page = rows[i:i + PAGE]
+    i = i + len(page)
+    puts(join("\n", page) + "\n")
+    if i < len(rows):
       if not more():
         print "cat: stopped"
         return
