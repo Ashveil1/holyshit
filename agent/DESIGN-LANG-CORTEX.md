@@ -125,11 +125,30 @@ that is **~3.7 s per token** in native .holy and ~1000 s per token in the interp
 Even allowing 2-3x for his faster CPU, native .holy scalar loops are 100-1000x too slow
 for a transformer. The gap is SIMD and threading, not the language.
 
-**Therefore:** the language module runs through a C matmul path, either
-(a) holyshit's C FFI calling ggml/llama.cpp kernels directly, keeping the model inside
-the OS, or (b) a separate C process over a pipe. (a) is the one that matches "agent
-inside the OS"; it is also the piece that could fail to link on the target and must be
-proven early, before any training spend.
+**The C FFI path was measured the same day and it works.** Same dense matmul written in
+C (`gemm.c`, a plain i-k-j double loop, gcc -O2 through `hs.py build`) called from .holy
+with `extern from "gemm.c"`:
+
+| route | work | wall time | MACs/s |
+|---|---|---|---|
+| interp .holy loop | 8M | 29.1 s | 0.27 M/s |
+| native .holy loop | 8M | 0.111 s | 72 M/s |
+| native + C FFI | 134M | 0.035 s | ~3,800 M/s |
+| native + C FFI | 453M | 0.112 s | ~4,050 M/s |
+
+So the FFI is ~56x the .holy scalar loop and puts a 135M model at roughly **15 tokens/s**
+single-threaded (270M MACs/token at 4 GMAC/s) and a 360M at ~5.6 tokens/s, before
+threading. The same `extern` call also ran under the interpreter (identical checksum),
+so the split can be developed in interp and shipped native.
+
+Caveat: that is a dense fp64 GEMM, not a quantised int4 kernel with a KV cache. It
+proves the mechanism and gives the ceiling; ggml is what turns it into a real LM runtime
+(int4 weights, fused attention, threads).
+
+**Therefore:** the language module runs through a C matmul path: holyshit's C FFI calling
+compiled C directly, and in production ggml/llama.cpp kernels, keeping the model inside
+the OS. (b) a separate C process over a pipe is the fallback if the FFI cannot carry the
+buffers we need. (a) matches "agent inside the OS" and is now proven at the call level.
 
 ## 7. The cortex
 
@@ -197,5 +216,6 @@ the chosen operator and its score.
 1. Free RAM on his laptop at idle, and after loading the model (one measurement on the
    HP, not an estimate from my box).
 2. MTP draft acceptance on our own data, before shipping the draft path.
-3. Whether ggml links through holyshit's C FFI on the target (Arch x86-64 first). This is
-   the riskiest assumption in the plan and should be tested before any training spend.
+3. Whether ggml itself links through holyshit's C FFI on the target (Arch x86-64 first).
+   The plain-C call is proven (section 6); ggml adds its own build, threading and buffer
+   ownership, so it still needs one test before training spend.
