@@ -20,6 +20,7 @@ SYS_MMAP = 9
 SYS_EXEC = 59
 SYS_EXIT = 60
 SYS_LS = 78
+SYS_LSNAME = 79
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
@@ -286,6 +287,19 @@ def sys_ls(path_ptr, path_len, buf, n):
   if len(names) == 0:
     return 0
   return copy_out(buf, join("\n", names), n)
+def sys_lsname(path_ptr, path_len, index, buf, n):
+  # one directory entry by position: the name's byte length, 0 when index is
+  # past the end, -2 when the path is not a directory. sys_ls copies the whole
+  # listing into one buffer and truncates; a caller that needs every name
+  # (a big directory) pages with this instead.
+  if not user_range_ok(path_ptr, path_len):
+    return -EFAULT
+  name = kvfs.name_at(read_mem(path_ptr, path_len), index)
+  if name == null:
+    if kvfs.is_dir(read_mem(path_ptr, path_len)):
+      return 0
+    return -2
+  return copy_out(buf, name, n)
 def sys_exec(path_ptr, path_len, args_ptr, args_len):
   # exec lives in kuser (importing it here would cycle ksyscall<->kuser),
   # so dispatch calls through the exec_fn hook kuser installs. One-shot by
@@ -423,6 +437,8 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return sys_mkdir(a1, a2)
   if nr == SYS_LS:
     return sys_ls(a1, a2, a3, a4)
+  if nr == SYS_LSNAME:
+    return sys_lsname(a1, a2, a3, a4, a5)
   if nr == SYS_SYNC:
     return sys_sync()
   if nr == SYS_MOUSE_READ:

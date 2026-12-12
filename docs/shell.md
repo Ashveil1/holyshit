@@ -139,9 +139,17 @@ Supported here:
 - `cat` and `ls` end their output with a newline so the next prompt starts
   on its own line. `ls` marks a directory with a trailing slash and leaves a
   file bare (`bin/` and `motd` in `/`), one entry per line, since the VFS has
-  no mode bits to show anything else (B33). The listing still comes through
-  one 1024-byte buffer, so a directory with more names than fit is cut short,
-  as before.
+  no mode bits to show anything else (B33).
+- a listing is never truncated (B36): the shell reads one entry at a time
+  through the kernel's `SYS_LSNAME` (the name at a position, 0 past the end,
+  -2 when the path is not a directory) and pages until the kernel says there
+  are no more, instead of reading the whole listing into one 1024-byte buffer
+  and losing whatever did not fit. `cp -r`, `rm -r` and the depth check walk
+  directories through the same helper, so a big directory is copied and
+  removed whole. `SYS_LS` is unchanged for its other callers. A single name
+  longer than 256 bytes is still cut at the buffer, which no path in the
+  image comes near. Gates: `tests/test_shell_lsbig.py` (400 names, QEMU) and
+  the `lsname` assertions in `kernel/kiotest.holy`.
 - `cat <file>...` (B27) prints each named file in argument order. A missing
   file prints `no such file <path>` and the files after it are still printed.
   A directory counts as a missing file. Gate: tests/test_shell_cat.py (QEMU).
