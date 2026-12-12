@@ -225,7 +225,7 @@ def thai_prop_split(t):
             brel = r
     if best < 0:
         return None
-    key = t[:best].rstrip(' ')
+    key = t[:best].strip(' ')  # TH-SPACE: mirrors agent/core.holy
     obj = t[best + len(brel):].lstrip(' ')
     rel = brel.strip(' ')
     if rel in ('อยู่ที่', 'อยู่ใน'):

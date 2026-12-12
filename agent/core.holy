@@ -179,6 +179,13 @@ def _thai_prop_split(t):
     rel = rel[:len(rel) - 1]
   if rel == "อยู่ที่" or rel == "อยู่ใน":
     rel = "อยู่"
+  # TH-SPACE: the teach frame "จำไว้ว่า X ..." arrives with the space after
+  # the frame still attached, so the subject must lose leading spaces too.
+  # Otherwise the fact is stored under " X" and every later question about
+  # X misses the exact-key lookup and falls into the fuzzy "did you mean"
+  # path.
+  while len(key) > 0 and key[:1] == " ":
+    key = key[1:]
   while len(key) > 0 and key[len(key) - 1:] == " ":
     key = key[:len(key) - 1]
   while len(obj) > 0 and obj[:1] == " ":
