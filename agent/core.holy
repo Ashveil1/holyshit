@@ -805,7 +805,12 @@ def _candidates(state, phrase):
 # the generic 'is' ('i know a fish cannot fly', never 'is cannot').
 # Plain values keep the established 'is'-joined shape exactly.
 def _relvalue(v):
-  for p in ["needs ", "can ", "uses ", "produces ", "causes ", "does not ", "cannot "]:
+  # A26 (copula glue): a value that already carries its own predicate - a
+  # verb phrase or a copula, English or Thai - is glued after the subject
+  # as-is. Only values with no predicate of their own get the plain " is " /
+  # " คือ " lead. Without the plural and Thai forms the reply doubled the
+  # copula ("i know a crow is has a wing", "รู้ครับ นกฮูก คือ มี ปีก").
+  for p in ["needs ", "can ", "uses ", "produces ", "causes ", "does not ", "cannot ", "has ", "have ", "are ", "are not ", "do not have ", "does not have ", "เป็น ", "ไม่เป็น ", "อยู่ ", "มี "]:
     if v[:len(p)] == p:
       return true
   return false
@@ -3606,6 +3611,38 @@ def _can_q(state, rest):
   if blocked != null:
     return _derive_render(state, bx, "can", by, blocked)
   return "not that i know"
+# A26 (plural): 'are X a Y' / 'are X Y' - the question shape that matches the
+# plural teach forms ('remember robots are machines'). The taught fact keeps
+# the copula inside the value, so the check compares the value with and
+# without it; a known key with no matching value falls through to the taught
+# is-a chain, then stays open-world honest.
+def _are_fact(state, x, y):
+  key = _resolve(state, x)
+  if key == null or not _has(state, key):
+    return null
+  for v in state["facts"][key]:
+    if v == "are " + y or v == "is " + y or v == y:
+      return "yes: " + key + " " + v + " (taught)"
+  for v in state["facts"][key]:
+    if v == "are not " + y or v == "is not " + y:
+      return "no: " + key + " " + v + " (taught)"
+  return null
+def _are_q(state, rest):
+  ws = _words(rest)
+  if len(ws) < 2:
+    return "i do not understand"
+  x = ws[0]
+  i = 1
+  while i < len(ws):
+    y = rest[len(x) + 1:]
+    r = _are_fact(state, x, y)
+    if r != null:
+      return r
+    if _inherit(state, x, "is-a", y)[0] != "":
+      return _isa_reply(state, x, y)
+    x = x + " " + ws[i]
+    i = i + 1
+  return "not that i know"
 # A13: passive verb questions - 'is energy needed by a dog'.
 def _passive_reply(state, rest3):
   for vp in _VERBP:
@@ -4664,6 +4701,11 @@ def respond(state, line):
       return _isa_reply(state, rest3[:k], rest3[k + 3:])
     # A12: no article at all - 'is apple food' tries every split.
     return _is_bare_reply(state, rest3)
+  # A26 (plural): 'are X a Y' / 'are X Y', the question shape the plural
+  # teach forms need. Placed after the singular 'is ' block so nothing that
+  # already answered moves.
+  if m[:4] == "are " and len(m) > 4:
+    return _are_q(state, m[4:])
   k = find(m, " หมายความว่าอะไร")
   if k > 0 and k + len(" หมายความว่าอะไร") == len(m):
     return _mean_reply(state, m[:k], " คือ ")

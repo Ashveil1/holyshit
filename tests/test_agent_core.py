@@ -152,9 +152,13 @@ def posphrase(pred):
 
 
 def relvalue(v):
+    # Mirrors _relvalue in agent/core.holy (A26 copula glue): a value that
+    # carries its own predicate is glued after the subject as-is.
     return any(v.startswith(p) for p in
                ('needs ', 'can ', 'uses ', 'produces ', 'causes ',
-                'does not ', 'cannot '))
+                'does not ', 'cannot ', 'has ', 'have ', 'are ',
+                'are not ', 'do not have ', 'does not have ',
+                'เป็น ', 'ไม่เป็น ', 'อยู่ ', 'มี '))
 
 
 def kind_value(v):
@@ -2371,6 +2375,36 @@ class Oracle:
             return self._derive_render(bx, 'can', by, blocked)
         return 'not that i know'
 
+    # A26 (plural): mirrors _are_fact/_are_q in agent/core.holy.
+    def _are_fact(self, x, y):
+        key = self._resolve(x)
+        if key is None or key not in self.facts:
+            return None
+        for v in self.facts[key]:
+            if v == 'are ' + y or v == 'is ' + y or v == y:
+                return 'yes: ' + key + ' ' + v + ' (taught)'
+        for v in self.facts[key]:
+            if v == 'are not ' + y or v == 'is not ' + y:
+                return 'no: ' + key + ' ' + v + ' (taught)'
+        return None
+
+    def _are_q(self, rest):
+        ws = words(rest)
+        if len(ws) < 2:
+            return 'i do not understand'
+        x = ws[0]
+        i = 1
+        while i < len(ws):
+            y = rest[len(x) + 1:]
+            r = self._are_fact(x, y)
+            if r is not None:
+                return r
+            if self._inherit(x, 'is-a', y)[0] != '':
+                return self._isa_reply(x, y)
+            x = x + ' ' + ws[i]
+            i += 1
+        return 'not that i know'
+
     def _passive_reply(self, rest3):
         for marker, pred in VERBP:
             k = rest3.find(marker)
@@ -2780,6 +2814,8 @@ class Oracle:
             if k > 0:
                 return self._isa_reply(rest3[:k], rest3[k + 3:])
             return self._is_bare_reply(rest3)
+        if m[:4] == 'are ' and len(m) > 4:
+            return self._are_q(m[4:])
         k = m.find(' หมายความว่าอะไร')
         if k > 0 and k + len(' หมายความว่าอะไร') == len(m):
             return self._mean_reply(m[:k], ' คือ ')
