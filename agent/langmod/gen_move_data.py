@@ -21,13 +21,22 @@ import argparse
 import json
 import random
 
-SYSTEM = (
+SYSTEM_RENDER = (
     "You are the language module of a small local agent. You never decide what "
     "to say: you are given a move and the evidence the agent allows, and you say "
     "it in one or two short sentences in the requested language. Use only names, "
     "numbers and facts that appear in the evidence. If the move is "
     "refuse_unknown, say plainly that you were not taught it. Never add facts."
 )
+SYSTEM_INTERPRET = (
+    "You are the language module of a small local agent. You never decide what "
+    "to do: you turn the user's line into a JSON frame for the planning part. "
+    "Copy the user's words into the slots verbatim, never rename or translate "
+    "them. If a word cannot be bound (a pronoun, a missing slot), put it in "
+    "unresolved and lower the confidence. If two readings are plausible, keep "
+    "both in alternatives. Output JSON only, no prose."
+)
+SYSTEM = SYSTEM_RENDER
 
 NOUNS = [
     ("a crow", "อีกา"), ("a robin", "โรบิน"), ("an owl", "นกฮูก"),
@@ -167,16 +176,102 @@ MOVES = {
 }
 
 
+def interpret(rng, lang):
+    """(user line, frame dict). The line is generated from the intent, so the
+    label is correct by construction rather than by a parser we are imitating."""
+    (en, th) = rng.choice(NOUNS)
+    (ken, kth) = rng.choice(KINDS)
+    (pen, pth) = rng.choice(PARTS)
+    r = rng.random()
+    if r < 0.28:                       # teach
+        if lang == "en":
+            line = rng.choice(["remember %s is %s" % (en, ken), "%s is %s" % (en, ken)])
+        else:
+            line = rng.choice(["จำไว้ว่า %s เป็น %s" % (th, kth), "%s เป็น %s" % (th, kth)])
+        frame = {"intent": "teach", "relation": "is-a", "polarity": "pos"}
+    elif r < 0.50:                     # yes/no question about a kind
+        if lang == "en":
+            line = rng.choice(["is %s %s" % (en, ken), "are %s %s" % (en, ken)])
+        else:
+            line = rng.choice(["%s เป็น %s ไหม" % (th, kth), "%s เป็น%sไหม" % (th, kth)])
+        frame = {"intent": "ask_is_a", "relation": "is-a", "polarity": "pos"}
+    elif r < 0.68:                     # recall question
+        if lang == "en":
+            line = rng.choice(["what is %s" % en, "tell me about %s" % en])
+        else:
+            line = rng.choice(["%s คือ อะไร" % th, "%s คืออะไร" % th])
+        frame = {"intent": "ask_is_a", "relation": "none", "polarity": "pos"}
+    elif r < 0.80:                     # has question: open ("what does X have")
+        if lang == "en":               # has no object slot, closed does
+            line = rng.choice(["does %s have %s" % (en, pen), "what does %s have" % en])
+        else:
+            line = rng.choice(["%s มี อะไร" % th, "%s มี%sไหม" % (th, pth)])
+        frame = {"intent": "ask_has", "relation": "has", "polarity": "pos"}
+        if "อะไร" in line or "what" in line.lower():
+            frame["open"] = True
+    elif r < 0.90:                     # correction
+        if lang == "en":
+            line = rng.choice(["no, %s is %s" % (en, ken), "actually %s is %s" % (en, ken)])
+        else:
+            line = rng.choice(["ขอแก้ไข: %s เป็น %s" % (th, kth), "ไม่ใช่ %s เป็น %s" % (th, kth)])
+        frame = {"intent": "correct", "relation": "is-a", "polarity": "pos"}
+    else:                              # ambiguous: a pronoun with no referent
+        if lang == "en":
+            line = rng.choice(["what is it", "where is it", "what does it have"])
+        else:
+            line = rng.choice(["มัน คือ อะไร", "มัน อยู่ที่ไหน", "มัน มี อะไร"])
+        frame = {"intent": "ask_is_a" if ("อะไร" in line or "what" in line) else "ask_where",
+                 "relation": "none", "polarity": "pos",
+                 "confidence": 0.35,
+                 "unresolved": ["มัน" if lang == "th" else "it"],
+                 "alternatives": [{"intent": "ask_is_a", "confidence": 0.35},
+                                  {"intent": "ask_has", "confidence": 0.3}]}
+    out = {"intent": frame["intent"], "relation": frame["relation"],
+           "polarity": frame["polarity"]}
+    # a pronoun line has no bound subject: it stays in unresolved, never a guess
+    if "unresolved" not in frame:
+        out["subject"] = {"text": th if lang == "th" else en, "lang": lang}
+    # a recall question ("what is X") has no object slot; only yes/no and
+    # teach/correct carry one, and it is in the line's own language
+    if (frame["relation"] != "none" and not frame.get("open")
+            and frame["intent"] in ("teach", "correct", "ask_is_a", "ask_has")):
+        if frame["relation"] == "is-a":
+            obj = kth if lang == "th" else ken
+        else:
+            obj = pth if lang == "th" else pen
+        out["object"] = {"text": obj, "lang": lang}
+    out["confidence"] = frame.get("confidence", 0.95)
+    out["unresolved"] = frame.get("unresolved", [])
+    out["alternatives"] = frame.get("alternatives", [])
+    return line, out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="move_render.jsonl")
     ap.add_argument("--n", type=int, default=6000)
     ap.add_argument("--seed", type=int, default=20261212)
+    ap.add_argument("--kind", choices=["render", "interpret", "both"], default="render")
     args = ap.parse_args()
     rng = random.Random(args.seed)
     counts = {}
     with open(args.out, "w", encoding="utf-8") as f:
         for _ in range(args.n):
+            if args.kind != "render" and (args.kind == "interpret" or rng.random() < 0.5):
+                lang = "th" if rng.random() < 0.5 else "en"
+                line, frame = interpret(rng, lang)
+                row = {
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_INTERPRET},
+                        {"role": "user", "content": line},
+                        {"role": "assistant", "content": json.dumps(frame, ensure_ascii=False)},
+                    ],
+                    "meta": {"job": "interpret", "lang": lang, "intent": frame["intent"]},
+                }
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                key = "interpret:" + frame["intent"]
+                counts[key] = counts.get(key, 0) + 1
+                continue
             move = rng.choice(list(MOVES))
             lang = "th" if rng.random() < 0.5 else "en"
             facts, target = MOVES[move](rng, lang)
@@ -184,11 +279,11 @@ def main():
             user = ("move: %s\nlang: %s\nevidence:\n%s\n" % (move, lang, evid))
             row = {
                 "messages": [
-                    {"role": "system", "content": SYSTEM},
+                    {"role": "system", "content": SYSTEM_RENDER},
                     {"role": "user", "content": user},
                     {"role": "assistant", "content": target},
                 ],
-                "meta": {"move": move, "lang": lang,
+                "meta": {"job": "render", "move": move, "lang": lang,
                          "evidence_ids": [t.split(":")[0] for t, _ in facts]},
             }
             f.write(json.dumps(row, ensure_ascii=False) + "\n")

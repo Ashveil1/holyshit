@@ -170,7 +170,54 @@ carries its score components so a bad move can be explained rather than guessed 
 **What it buys:** the same property Stockfish gives chess. The plan is searchable and
 auditable; when the agent answers badly you can see which operator won and why.
 
-## 8. How the two parts talk
+## 8. Interpretation: the other half of the language module
+
+Ash's constraint (12-12): the two parts always work as a pair. Language
+interprets input into the cortex's state, the cortex thinks, language emits. The
+LM therefore has two jobs, and both are checked.
+
+On input the LM emits a structured frame, not prose:
+
+```json
+{"intent": "teach|ask_is_a|ask_has|ask_where|correct|forget|smalltalk|unparsed",
+ "subject": {"text": "อีกา", "lang": "th"},
+ "object":  {"text": "นก",  "lang": "th"},
+ "relation": "is-a|has|is-in|means|none",
+ "polarity": "pos|neg",
+ "confidence": 0.0,
+ "alternatives": [{"intent": "ask_is_a", "confidence": 0.0}],
+ "unresolved": ["มัน"]}
+```
+
+Rules that make the frame usable:
+- Slots carry the **surface text verbatim**. The LM never normalises a name into a
+  different name; the cortex resolves against the fact store and can always see what
+  the user actually typed.
+- `confidence` is calibrated, not a softmax dump. It is measured against a held-out
+  labelled set (expected calibration error, reported per language), and the threshold
+  that routes to `ask_clarify` is chosen from that measurement.
+- Anything the LM cannot bind goes in `unresolved` (pronouns, ellipsis, missing slots).
+  Low confidence with an empty `unresolved` is still a clarify case.
+- `alternatives` keeps the top-k parses instead of collapsing to one, so the cortex
+  holds a distribution over parses and can (a) prefer the parse whose slots resolve
+  against the store, (b) ask, or (c) answer the union when every alternative agrees.
+
+**`ask_clarify` is first-class.** It is reachable from every state where confidence is
+below the measured threshold, or any slot is unresolved and does not resolve against the
+store. It is not a fallback for "unknown thing"; it is an operator with its own score
+term (the information gain of the answer) and it can win the search.
+
+**Post-check on interpretation.** The cortex re-derives the frame deterministically from
+the raw text with its own parser and compares the two on the slots that matter for the
+chosen move. On disagreement it does not proceed: it asks. This is where the existing
+rule-based agent earns its place - it becomes the verifier, not the whole brain - and it
+is what stops the LM from silently rewriting what the user said.
+
+The failure this protects against is the one that matters: wrong interpretation, then a
+confident wrong answer reasoned from wrong state. The check converts that failure into a
+question.
+
+## 9. How the two parts talk
 
 1. Cortex picks a move and emits a structured object:
    `{"move": "answer_from_fact", "subject": "a crow", "facts": [...], "evidence_ids": [...], "tone": "plain"}`.
@@ -179,26 +226,37 @@ auditable; when the agent answers badly you can see which operator won and why.
 3. A post-check rejects any reply whose numbers or names do not appear in the evidence
    list, and falls back to the cortex's own template. The LM can be fluent and wrong;
    the check is what makes it safe.
-4. Reverse direction: the LM parses free text into (intent, slots); the cortex validates
-   the slots against the store before anything is stored or answered.
+4. Inbound, the same two-step runs in reverse: the LM turns the user's line into the
+   frame in section 8, the cortex validates the slots against the store and the
+   rule-based parser before any move is chosen or anything is stored.
+5. Both directions keep a trace line: the frame the LM produced, the frame the
+   deterministic parser produced, and where they disagreed. A disagreement is a
+   question to the user, never a quiet choice.
 
 Latency budget: 1-2 sentences at 20-30 tok/s on this laptop is 1-3 s, which is
 acceptable for chat and not acceptable for a shell prompt, so the cortex keeps template
 answers for the commands it owns.
 
-## 9. Where the taught-fact memory fits
+## 10. Where the taught-fact memory fits
 
 Unchanged, and now more important: the fact store is the only source of truth. The LM
 is a renderer and a parser in front of it. Claims/readings keep their provenance and the
 approve gate; nothing the LM generates can become a fact without the same gate.
 
-## 10. The first runnable slice, in order
+## 11. The first runnable slice, in order
 
 **Step 1 - language module.** Start from a pretrained small model (SmolLM2-360M-Instruct
 is the best fit at 0.22 GB Q4; Qwen2.5-0.5B if we want its arithmetic) and fine-tune it
 on Kaggle T4x2 on a move->text dataset generated from the agent's own dialogues (a few
 thousand examples), LoRA. Measure: (a) does it render the move it was given, (b) does it
-stay inside the evidence, (c) tokens/s at Q4 on CPU.
+stay inside the evidence, (c) tokens/s at Q4 on CPU, (d) on the interpretation side, how
+often the frame's intent and slots match a labelled set, per language.
+
+**The baseline is the agent we already have.** Every eval is scored against the current
+rule-based parser plus templates on the same items. The LM is adopted only where it beats
+that baseline on fidelity or containment, or covers lines the baseline cannot parse at
+all. "It feels better" is not a result; if the rule-based path wins, that is the answer
+and we keep it for those moves.
 
 Why not train from scratch: SmolLM2-135M was trained on 2T tokens. A free Kaggle session
 is ~9-12 h of T4, which at this scale is on the order of 1-2B tokens at best, i.e. about
@@ -211,11 +269,14 @@ matmuls), wire the LM as the renderer, and prove the split on the 60-line dialog
 battery: every reply must be a legal move and evidence-backed, with the trace showing
 the chosen operator and its score.
 
-## 11. Open items that need a measurement, not an opinion
+## 12. Open items that need a measurement, not an opinion
 
 1. Free RAM on his laptop at idle, and after loading the model (one measurement on the
    HP, not an estimate from my box).
-2. MTP draft acceptance on our own data, before shipping the draft path.
-3. Whether ggml itself links through holyshit's C FFI on the target (Arch x86-64 first).
+2. Calibration of the interpretation confidence (expected calibration error per
+   language) and the threshold that routes to ask_clarify. Until that is measured the
+   threshold is a guess and so is every "I understood you".
+3. MTP draft acceptance on our own data, before shipping the draft path.
+4. Whether ggml itself links through holyshit's C FFI on the target (Arch x86-64 first).
    The plain-C call is proven (section 6); ggml adds its own build, threading and buffer
    ownership, so it still needs one test before training spend.
