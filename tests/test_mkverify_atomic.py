@@ -128,13 +128,13 @@ class AtomicTests(unittest.TestCase):
         self.assertEqual(len(set(self.stages)), 2)
 
     def test_registration(self):
-        module = ast.parse((ROOT / 'tests/run_all.py').read_text())
-        values = {n.targets[0].id: ast.literal_eval(n.value) for n in module.body
-                  if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
-                  and n.targets[0].id in ('SUITES', 'QUICK_SKIP')}
-        names = [name for name, _ in values['SUITES']]
+        # read the runner's registration through the module, not by parsing
+        # its source: SUITES is discovered now, so it is not a literal
+        sys.path.insert(0, str(ROOT / 'tests'))
+        import run_all
+        names = [name for name, _ in run_all.SUITES]
         self.assertEqual(names.count(pathlib.Path(__file__).name), 1)
-        self.assertNotIn(pathlib.Path(__file__).name, values['QUICK_SKIP'])
+        self.assertNotIn(pathlib.Path(__file__).name, run_all.QUICK_SKIP)
 
 
 if __name__ == '__main__':
