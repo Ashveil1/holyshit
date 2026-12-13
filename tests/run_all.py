@@ -15,10 +15,18 @@ Order: quick-eligible suites first, pinned ones last, each alphabetical.
 import ast
 import glob
 import os
+import signal
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Hard budget per suite. A suite that leaves a child holding its stdout pipe makes
+# communicate() wait for an EOF that never arrives, so the gate hangs instead of
+# failing: CI run 49054137179 lost forty minutes that way on 2026-12-13, and GitHub
+# had to terminate four orphaned python3 processes at cancel. Each suite now runs in
+# its own session, and on timeout the whole process group is killed and named.
+SUITE_TIMEOUT = int(os.environ.get("SUITE_TIMEOUT", "300"))
 
 
 
@@ -88,20 +96,35 @@ def main(argv):
         if quick and script in QUICK_SKIP:
             print(f"skip {script:18s} ({label}) -- quick mode")
             continue
-        p = subprocess.run([sys.executable, os.path.join(HERE, script)],
-                           capture_output=True, text=True)
-        last = [ln for ln in p.stdout.strip().split("\n") if ln][-1:]
-        summary = last[0] if last else f"exit {p.returncode}"
-        mark = "ok  " if p.returncode == 0 else "FAIL"
-        print(f"{mark} {script:18s} ({label}): {summary}")
-        if p.returncode != 0:
+        proc = subprocess.Popen([sys.executable, os.path.join(HERE, script)],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, start_new_session=True)
+        timed_out = False
+        try:
+            out, err = proc.communicate(timeout=SUITE_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except Exception:
+                proc.kill()
+            out, err = proc.communicate()
+        rc = 124 if timed_out else proc.returncode
+        last = [ln for ln in out.strip().split("\n") if ln][-1:]
+        summary = last[0] if last else f"exit {rc}"
+        if timed_out:
+            print(f"TIMEOUT {script:15s} ({label}): killed its process group after {SUITE_TIMEOUT}s")
+        else:
+            mark = "ok  " if rc == 0 else "FAIL"
+            print(f"{mark} {script:18s} ({label}): {summary}")
+        if rc != 0:
             failed.append(script)
             # failure lines first: the tail of a long suite can hide them
-            fl = [ln for ln in p.stdout.split("\n") if ln.startswith("FAIL")]
+            fl = [ln for ln in out.split("\n") if ln.startswith("FAIL")]
             if fl:
                 print("\n".join(x[:1500] for x in fl[:30]))
-            print(p.stdout[-4000:])
-            print(p.stderr[-2000:])
+            print(out[-4000:])
+            print(err[-2000:])
     if failed:
         print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}")
         return 1
