@@ -8,6 +8,25 @@ sys.path.insert(0, HERE)
 import run_all
 
 names = [script for script, _ in run_all.SUITES]
+# discovery gate: a suite on disk is either registered or deliberately
+# excluded, so a new test_*.py cannot sit in the tree without running, and an
+# exclusion cannot outlive the file it names
+import glob
+_discovered = {os.path.basename(p) for p in glob.glob(os.path.join(HERE, "test_*.py"))}
+_excluded = set(run_all.SUITE_EXCLUDE)
+assert not (_discovered & _excluded & set(names)), "a suite cannot be both excluded and registered"
+_unregistered = sorted(_discovered - set(names) - _excluded)
+assert not _unregistered, f"test_*.py not registered and not excluded: {_unregistered}"
+_stale_exclude = sorted(n for n in _excluded if not os.path.isfile(os.path.join(HERE, n)))
+assert not _stale_exclude, f"SUITE_EXCLUDE names missing on disk: {_stale_exclude}"
+_missing_extra = sorted(n for n in run_all.SUITE_EXTRA if n not in set(names))
+assert not _missing_extra, f"SUITE_EXTRA names not registered: {_missing_extra}"
+_unknown_skip = sorted(n for n in run_all.QUICK_SKIP if n not in set(names))
+assert not _unknown_skip, f"QUICK_SKIP names not registered: {_unknown_skip}"
+assert len(names) == len(set(names)), "SUITES has a duplicate"
+assert all(label.strip() for _, label in run_all.SUITES), "every suite needs a label"
+print(f"1/1 run_all discovery covers all {len(_discovered)} test_*.py files ({len(_excluded)} excluded), "
+      f"{len(names)} suites registered, {len(run_all.QUICK_SKIP)} pinned to the full path")
 assert names.count("test_append_bytes_x64.py") == 1, "append_bytes suite must be registered exactly once in SUITES"
 quick_selected = [script for script in names if script not in run_all.QUICK_SKIP]
 assert "test_append_bytes_x64.py" in quick_selected, "append_bytes suite must run on the --quick path"

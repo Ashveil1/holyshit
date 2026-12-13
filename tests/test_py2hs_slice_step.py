@@ -52,12 +52,12 @@ def main():
         else:
             raise AssertionError('strict consumer accepted unsupported input')
         count += 1
-    runner = ast.parse((ROOT / 'tests/run_all.py').read_text())
-    values = {n.targets[0].id: ast.literal_eval(n.value) for n in runner.body
-              if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
-              and n.targets[0].id in ('SUITES', 'QUICK_SKIP')}
-    names = [name for name, _ in values['SUITES']]
-    assert names.count(Path(__file__).name) == 1 and Path(__file__).name not in values['QUICK_SKIP']
+    # read the runner's registration through the module, not by parsing its
+    # source: SUITES is discovered now, so it is not a literal
+    sys.path.insert(0, str(ROOT / 'tests'))
+    import run_all
+    names = [name for name, _ in run_all.SUITES]
+    assert names.count(Path(__file__).name) == 1 and Path(__file__).name not in run_all.QUICK_SKIP
     print(f'{count}/{count} explicit-step rejection and existing output/error contracts; registration once quick/full')
 
 
