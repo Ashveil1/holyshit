@@ -18,6 +18,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -97,8 +98,9 @@ def main(argv):
     failed = []
     for script, label in SUITES:
         if quick and script in QUICK_SKIP:
-            print(f"skip {script:18s} ({label}) -- quick mode")
+            print(f"skip {script:18s} ({label}) -- quick mode", flush=True)
             continue
+        started = time.monotonic()
         proc = subprocess.Popen([sys.executable, os.path.join(HERE, script)],
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 text=True, start_new_session=True)
@@ -112,26 +114,27 @@ def main(argv):
             except Exception:
                 proc.kill()
             out, err = proc.communicate()
+        elapsed = time.monotonic() - started
         rc = 124 if timed_out else proc.returncode
         last = [ln for ln in out.strip().split("\n") if ln][-1:]
         summary = last[0] if last else f"exit {rc}"
         if timed_out:
-            print(f"TIMEOUT {script:15s} ({label}): killed its process group after {SUITE_TIMEOUT}s")
+            print(f"TIMEOUT {script:15s} ({label}): killed its process group after {SUITE_TIMEOUT}s [{elapsed:.1f}s]", flush=True)
         else:
             mark = "ok  " if rc == 0 else "FAIL"
-            print(f"{mark} {script:18s} ({label}): {summary}")
+            print(f"{mark} {script:18s} ({label}): {summary} [{elapsed:.1f}s]", flush=True)
         if rc != 0:
             failed.append(script)
             # failure lines first: the tail of a long suite can hide them
             fl = [ln for ln in out.split("\n") if ln.startswith("FAIL")]
             if fl:
-                print("\n".join(x[:1500] for x in fl[:30]))
-            print(out[-4000:])
-            print(err[-2000:])
+                print("\n".join(x[:1500] for x in fl[:30]), flush=True)
+            print(out[-4000:], flush=True)
+            print(err[-2000:], flush=True)
     if failed:
-        print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}")
+        print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}", flush=True)
         return 1
-    print("\nall suites passed")
+    print("\nall suites passed", flush=True)
     return 0
 
 
