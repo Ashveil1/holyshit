@@ -12,6 +12,8 @@ SYS_LS = 78
 SYS_LSNAME = 79
 SYS_STAT = 80
 SYS_VOL = 81
+SYS_GETCWD = 82
+SYS_SETCWD = 84
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
@@ -467,9 +469,17 @@ def rp(cwd, p):
       continue
     append(out, seg)
   return "/" + join("/", out)
+def readcwd():
+  # the directory the kernel remembered for this session; the kernel falls
+  # back to "/" when it no longer exists
+  b = ubuf(256)
+  n = sc(SYS_GETCWD, b, 256, 0, 0, 0, 0)
+  if n <= 0:
+    return "/"
+  return read_mem(b, n)
 def main():
   print "holyshit sh - type help"
-  cwd = "/"
+  cwd = readcwd()
   while true:
     puts("sh> ")
     line = readline()
@@ -510,6 +520,9 @@ def main():
         target = rp(cwd, parts[1])
       if isdir(target):
         cwd = target
+        # remember it in the kernel: `run` replaces this process and the
+        # fresh shell must come back to the same directory
+        sc(SYS_SETCWD, saddr(target), len(target), 0, 0, 0, 0)
       else:
         print "cd: no such dir " + target
       continue

@@ -23,6 +23,8 @@ SYS_LS = 78
 SYS_LSNAME = 79
 SYS_STAT = 80
 SYS_VOL = 81
+SYS_GETCWD = 82
+SYS_SETCWD = 84
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
@@ -280,6 +282,27 @@ def sys_mkdir(path_ptr, path_len):
   if kvfs.mkdirs(read_mem(path_ptr, path_len)):
     return 0
   return -2
+cwd_ = "/"
+def sys_getcwd(buf, n):
+  # the shell's working directory as the kernel remembers it. The shell is
+  # respawned after every run/exit, so the directory lives here instead of in
+  # the shell process. A directory that no longer exists falls back to "/"
+  # rather than handing the new shell a dead path.
+  global cwd_
+  if not kvfs.is_dir(cwd_):
+    cwd_ = "/"
+  return copy_out(buf, cwd_, n)
+def sys_setcwd(path_ptr, path_len):
+  # remember a working directory the shell just entered: 0 ok, -2 when the
+  # path is not a directory (the old one stays), -EFAULT for a kernel pointer
+  global cwd_
+  if not user_range_ok(path_ptr, path_len):
+    return -EFAULT
+  path = read_mem(path_ptr, path_len)
+  if not kvfs.is_dir(path):
+    return -2
+  cwd_ = path
+  return 0
 def sys_ls(path_ptr, path_len, buf, n):
   if not user_range_ok(path_ptr, path_len):
     return -EFAULT
@@ -470,6 +493,10 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return sys_stat(a1, a2)
   if nr == SYS_VOL:
     return sys_vol(a1)
+  if nr == SYS_GETCWD:
+    return sys_getcwd(a1, a2)
+  if nr == SYS_SETCWD:
+    return sys_setcwd(a1, a2)
   if nr == SYS_SYNC:
     return sys_sync()
   if nr == SYS_MOUSE_READ:

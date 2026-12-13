@@ -83,7 +83,6 @@ expect("lsname past end", ksyscall.sys_lsname(UBASE + 2048, 5, 40, UBUF, 64), 0)
 expect("lsname not dir", ksyscall.sys_lsname(UPATH, 5, 0, UBUF, 64), -2)
 expect("lsname kern buf", ksyscall.sys_lsname(UBASE + 2048, 5, 0, 4096, 64), -14)
 expect("lsname kern path", ksyscall.sys_lsname(4096, 5, 0, UBUF, 64), -14)
-
 # file size for the shell's long listing: bytes for a file, -3 for a
 # directory (no meaningful size in this VFS), -2 missing
 expect("stat file", ksyscall.sys_stat(UPATH2, 6), 5)
@@ -97,6 +96,12 @@ expect("vol cap", ksyscall.sys_vol(1), 131072)
 expect("vol generation", ksyscall.sys_vol(2) >= 0, true)
 expect("vol not read-only", ksyscall.sys_vol(3), 0)
 expect("vol bad selector", ksyscall.sys_vol(9), -22)
+# kernel-side working directory for the shell respawn
+expect("cwd default", ksyscall.sys_getcwd(UBUF, 64) > 0, true)
+expect("poke many2", upoke(UBASE + 2048, "/many"), 5)
+expect("setcwd dir", ksyscall.sys_setcwd(UBASE + 2048, 5), 0)
+expect("setcwd file", ksyscall.sys_setcwd(UPATH, 5), -2)
+expect("setcwd kern path", ksyscall.sys_setcwd(4096, 5), -14)
 # zero-length never blocks (fd 0 would spin on readline otherwise)
 expect("read0 zero", ksyscall.sys_read(0, UBUF, 0), 0)
 expect("write zero", ksyscall.sys_write(1, UBUF, 0), 0)

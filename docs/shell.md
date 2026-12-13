@@ -39,8 +39,17 @@ Supported here:
   stays at `/` at the root), an absolute path means itself. `ls` with no
   argument lists the working directory. Messages show the resolved absolute
   path. `run` arguments are passed through unchanged (they are not paths).
-  The working directory lives in the shell process only, not in the kernel
-  (QEMU sendkey gate `tests/test_shell_cd.py`);
+  The working directory is remembered by the kernel, not only by the shell
+  process (B40): `cd` writes it through `SYS_SETCWD` and a fresh shell reads
+  it back through `SYS_GETCWD` at startup, so `run` (which replaces the shell
+  until the program exits) and `exit` come back to the same directory instead
+  of resetting to `/`. The kernel only remembers a path that is a directory
+  when it is set, and on read it falls back to `/` if the remembered
+  directory no longer exists, so a shell never respawns into a dead path; a
+  fresh boot starts at `/` because nothing has been set yet. This VFS has no
+  permission bits, so "unreadable" cannot happen: a removed directory is the
+  only way the saved path stops being usable (QEMU sendkey gates
+  `tests/test_shell_cd.py` and `tests/test_shell_cwd.py`);
 - `rm PATH` removes one file and prints `removed PATH`. A directory is
   refused without `-r` (`rm: is a directory PATH`), a path that is not there
   prints `rm: no such file PATH`, and an unlink the kernel refuses prints
