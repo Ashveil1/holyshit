@@ -139,7 +139,15 @@ Supported here:
 
 - the `shell-disk` variant (`scripts/build-gui-iso.sh out.iso shell-disk`,
   ISO only) mounts a KVOL volume from the primary IDE disk at boot and
-  restores its files before the packaged `/bin` is loaded; `sync` saves
+  restores its files before the packaged `/bin` is loaded; `sync` reports
+  what it committed (B42): `synced N bytes, generation G`, where N is the
+  image that was written and G the generation after the commit, a counter
+  that only moves on success, so two syncs in a row report 1 then 2. A
+  refusal names the cause and says nothing was written:
+  `sync failed: no disk; nothing written`,
+  `sync failed: image is N bytes, over the 131072 cap; nothing written`, or
+  `sync failed: volume is read-only (corrupt mount); nothing written`. Gate:
+  `tests/test_shell_sync.py` (QEMU, `disk` and `nodisk` parts). `sync` saves
   them back (`/bin` is never written to the volume in any mode, so the
   128 KiB cap counts user files only). It reports `volume: restored files`, `blank` or
   `no disk` on the console. QEMU disposable disks only: `sync` writes sector

@@ -644,7 +644,10 @@ with tempfile.TemporaryDirectory() as d:
             check("kushpersist populate finished",
                   "kushpersist-populate-done" in out, out[-800:])
             check("kushpersist populate clean", "EXC " not in out, out[-800:])
-            check("kushpersist sync acked", "\nsynced\n" in out, out[-800:])
+            # the sync line reports the committed image and generation now,
+            # so the oracle pins that shape instead of the bare word
+            check("kushpersist sync acked", "\nsynced " in out and ", generation 1\n" in out,
+                  out[-800:])
             out = shboot(["cat /note", "write /second two456", "sync",
                           "exit"], 25, kern=kp2, disk=pimg)
             check("kushpersist verify finished",
