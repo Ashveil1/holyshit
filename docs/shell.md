@@ -140,17 +140,18 @@ Supported here:
 - the `shell-disk` variant (`scripts/build-gui-iso.sh out.iso shell-disk`,
   ISO only) mounts a KVOL volume from the primary IDE disk at boot and
   restores its files before the packaged `/bin` is loaded; `sync` saves
-  them back (`/bin` is never written to the volume, so the 128 KiB cap
-  counts user files only). It reports `volume: restored files`, `blank` or
+  them back (`/bin` is never written to the volume in any mode, so the
+  128 KiB cap counts user files only). It reports `volume: restored files`, `blank` or
   `no disk` on the console. QEMU disposable disks only: `sync` writes sector
   0 of the primary IDE disk, is not an atomic commit, and there is no
   real-hardware disk support. The default image never touches a disk;
 - `df` (B39) reports the persistent volume without touching the disk:
-  `volume: USED of 131072 bytes, generation N`, where USED is the KRFS image
-  size the current tree would sync to, 131072 is the KVOL cap and N the
-  generation counter. When USED is over the cap it adds
-  ` (over cap: sync would refuse)`, which is the default image, because its
-  tree carries `/bin` and only the shell-disk volume mode excludes `/bin`.
+  `volume: used N B of 128 KiB, generation G`, where N is the KRFS image size
+  the current tree would sync to, 128 KiB is the KVOL cap and G the
+  generation counter. Since B41 the packaged `/bin` is never serialized in
+  any mode (it is reloaded from the ramdisk every boot), so N measures user
+  files everywhere and a fresh image sits far under the cap; when the image
+  does exceed the cap it adds ` (over cap: sync would refuse)`.
   A corrupt mount that latched the volume read-only adds
   ` (read-only: corrupt volume)`. The facts come from the additive `SYS_VOL`
   syscall, one selector per value (0 bytes, 1 cap, 2 generation, 3 latch).

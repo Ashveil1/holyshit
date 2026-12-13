@@ -137,8 +137,10 @@ reboots. A run with `-drive file=vol.img,if=ide,format=raw` gets a volume:
 - `kernel/kvol.holy` - volume layer: sector 0 is the commit header
   (`"KVOL"` | `u32` image bytes | `u32` generation), sectors 1.. hold the
   KRFS image, zero-padded to a sector multiple, capped at 128 KiB (256
-  sectors, one command). `sync()` writes the image sectors first and the
-  header last. Interrupted-sync durability is explicitly UNSUPPORTED:
+  sectors, one command). The image never carries the packaged `/bin`: it is
+  reloaded from the ramdisk on every boot, so `serialize()` drops it in every
+  mode and the cap measures user files. `sync()` writes the image sectors
+  first and the header last. Interrupted-sync durability is explicitly UNSUPPORTED:
   payload sectors are overwritten in place, so a torn sync can destroy the
   previous image. There is no journal, dual payload slot, checksum, or ATA
   cache-flush barrier. Atomic storage is a later milestone. `mount()` returns the entries loaded,
