@@ -11,6 +11,7 @@ SYS_EXEC = 59
 SYS_LS = 78
 SYS_LSNAME = 79
 SYS_STAT = 80
+SYS_VOL = 81
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
@@ -130,6 +131,25 @@ def ls_long(path):
       print "- " + name + "/"
     else:
       print str(fsize(child)) + " " + name
+def df():
+  # the persistent volume as the KVOL layer sees it, without touching the
+  # disk: the image size the tree would sync to, the cap, the generation, and
+  # whether a corrupt mount latched the volume read-only
+  used = sc(SYS_VOL, 0, 0, 0, 0, 0, 0)
+  cap = sc(SYS_VOL, 1, 0, 0, 0, 0, 0)
+  gen = sc(SYS_VOL, 2, 0, 0, 0, 0, 0)
+  ro = sc(SYS_VOL, 3, 0, 0, 0, 0, 0)
+  if used < 0 or cap < 0 or gen < 0:
+    print "df: no volume layer"
+    return
+  line = "volume: " + str(used) + " of " + str(cap) + " bytes, generation " + str(gen)
+  if used > cap:
+    # the image the tree would sync to is bigger than the volume accepts, so
+    # sync refuses: say it here rather than only at sync time
+    line = line + " (over cap: sync would refuse)"
+  if ro > 0:
+    line = line + " (read-only: corrupt volume)"
+  print line
 def writefile(path, text):
   fd = sc(SYS_OPEN, saddr(path), len(path), 1, 0, 0, 0)
   if fd < 0:
@@ -464,7 +484,7 @@ def main():
     if cmd == "exit":
       return null
     if cmd == "help":
-      print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync exit"
+      print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df exit"
       continue
     if cmd == "echo":
       if echo_redirect(parts, cwd):
@@ -636,6 +656,9 @@ def main():
         edit(rp(cwd, parts[1]))
       else:
         print "usage: edit <file>"
+      continue
+    if cmd == "df":
+      df()
       continue
     if cmd == "sync":
       if sc(SYS_SYNC, 0, 0, 0, 0, 0, 0) < 0:

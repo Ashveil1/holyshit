@@ -106,3 +106,12 @@ def sync():
   return true
 def generation():
   return gen_
+def cap():
+  # the largest image the volume accepts (the 128 KiB KVOL cap)
+  return MAX_BYTES
+def image_bytes():
+  # size of the KRFS image the current tree would sync to
+  return kkrfs.serialize()[1]
+def blocked():
+  # true once a corrupt mount latched write refusal until reboot
+  return volume_blocked_

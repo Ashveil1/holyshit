@@ -14,7 +14,7 @@ Supported here:
 - the `shell` app mode of both packaging scripts, and it is the default when
   no app argument is given; the desktop modes (`scratchpad|desktop|
   desktop-disk|desktop-usb`) are unchanged and remain explicitly selectable;
-- commands: `help echo cat ls mkdir rm write append cp mv edit run sync exit`, served by the
+- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
 - every command line is tokenized quote-aware: text between double quotes is
@@ -136,6 +136,17 @@ Supported here:
   `no disk` on the console. QEMU disposable disks only: `sync` writes sector
   0 of the primary IDE disk, is not an atomic commit, and there is no
   real-hardware disk support. The default image never touches a disk;
+- `df` (B39) reports the persistent volume without touching the disk:
+  `volume: USED of 131072 bytes, generation N`, where USED is the KRFS image
+  size the current tree would sync to, 131072 is the KVOL cap and N the
+  generation counter. When USED is over the cap it adds
+  ` (over cap: sync would refuse)`, which is the default image, because its
+  tree carries `/bin` and only the shell-disk volume mode excludes `/bin`.
+  A corrupt mount that latched the volume read-only adds
+  ` (read-only: corrupt volume)`. The facts come from the additive `SYS_VOL`
+  syscall, one selector per value (0 bytes, 1 cap, 2 generation, 3 latch).
+  Gate: `tests/test_shell_df.py` (QEMU, both backends) and the `sys_vol`
+  assertions in `kernel/kiotest.holy`;
 - `cat` and `ls` end their output with a newline so the next prompt starts
   on its own line. `ls` marks a directory with a trailing slash and leaves a
   file bare (`bin/` and `motd` in `/`), one entry per line, since the VFS has
