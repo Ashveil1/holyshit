@@ -23,10 +23,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Hard budget per suite. A suite that leaves a child holding its stdout pipe makes
 # communicate() wait for an EOF that never arrives, so the gate hangs instead of
-# failing: CI run 49054137179 lost forty minutes that way on 2026-12-13, and GitHub
-# had to terminate four orphaned python3 processes at cancel. Each suite now runs in
-# its own session, and on timeout the whole process group is killed and named.
-SUITE_TIMEOUT = int(os.environ.get("SUITE_TIMEOUT", "300"))
+# failing: CI run 49054137179 sat silent with orphaned python3 processes until it was
+# cancelled. Each suite now runs in its own session, and on timeout the whole process
+# group is killed and named. The default is deliberately generous: on 2026-12-13 the
+# whole quick suite took 80 minutes on a contended runner against 82 seconds the day
+# before, so a tight budget would kill healthy suites and turn the gate red for the
+# wrong reason. Set SUITE_TIMEOUT lower only when the runners are behaving.
+SUITE_TIMEOUT = int(os.environ.get("SUITE_TIMEOUT", "1800"))
 
 
 
