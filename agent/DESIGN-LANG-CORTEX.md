@@ -322,3 +322,7 @@ What this establishes:
 What it does not establish: nothing here transfers to 135M or 360M. It tests whether the
 task is learnable at all and whether a small LM out-contains a rule, not how a pretrained
 360M behaves on the same data.
+
+How to run it: `agent/langmod/kaggle/README.md`, one command (`bash agent/langmod/kaggle/push.sh`).
+The CPU-side data pipeline for that run was measured at 3.4 s for both epochs, so the
+GPU step is the only bottleneck and nothing needs caching.
