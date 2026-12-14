@@ -73,6 +73,9 @@ def catfile(path):
         print "cat: stopped"
         return
 def cat(path):
+  if isdir(path):
+    print "cat: is a directory " + path
+    return
   if not isfile(path):
     print "no such file " + path
     return
@@ -104,7 +107,7 @@ def ls(path):
   # is bare (the VFS has no mode bits, so nothing else is marked)
   names = listdir(path)
   if names == null:
-    print "no such dir"
+    print "ls: no such dir " + path
     return
   if len(names) == 0:
     print "(empty)"
@@ -122,7 +125,7 @@ def ls_long(path):
   # "- NAME/" for a directory (the VFS has no mode bits to show anything else)
   names = listdir(path)
   if names == null:
-    print "no such dir"
+    print "ls: no such dir " + path
     return
   if len(names) == 0:
     print "(empty)"
@@ -486,6 +489,43 @@ def readcwd():
   if n <= 0:
     return "/"
   return read_mem(b, n)
+def usage_of(name):
+  # one line per command, "" when the name is not a command
+  if name == "help":
+    return "help [command] - this list, or one command's usage line"
+  if name == "echo":
+    return "echo TEXT... | echo TEXT > FILE | echo TEXT >> FILE"
+  if name == "cat":
+    return "cat FILE... - print files, paging a long one 14 lines at a time"
+  if name == "ls":
+    return "ls [-l] [DIR] - names, or with -l each file's size"
+  if name == "cd":
+    return "cd [DIR] - enter DIR (no argument returns to /)"
+  if name == "pwd":
+    return "pwd - print the working directory"
+  if name == "mkdir":
+    return "mkdir DIR... - make directories, parents included"
+  if name == "rm":
+    return "rm [-r] PATH - remove one file, or a whole tree with -r"
+  if name == "write":
+    return "write FILE TEXT... - replace FILE with TEXT"
+  if name == "append":
+    return "append FILE TEXT... - add TEXT and a newline at the end of FILE"
+  if name == "cp":
+    return "cp [-r] SRC DST - copy a file, or a tree with -r; never overwrites"
+  if name == "mv":
+    return "mv SRC DST - move a file or a tree; never overwrites"
+  if name == "edit":
+    return "edit FILE - line editor: .list .del N .save .quit"
+  if name == "run":
+    return "run PROG [ARGS...] - start a program from the filesystem"
+  if name == "sync":
+    return "sync - commit the tree to the volume and report what it wrote"
+  if name == "df":
+    return "df - the volume: user bytes, cap, generation, read-only latch"
+  if name == "exit":
+    return "exit - end this shell; a fresh one starts at the saved directory"
+  return ""
 def main():
   print "holyshit sh - type help"
   cwd = readcwd()
@@ -503,7 +543,17 @@ def main():
     if cmd == "exit":
       return null
     if cmd == "help":
-      print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df exit"
+      if len(parts) == 1:
+        print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df exit"
+        continue
+      if len(parts) > 2:
+        print "usage: help [command]"
+        continue
+      u = usage_of(parts[1])
+      if u == "":
+        print "help: no such command " + parts[1]
+      else:
+        print u
       continue
     if cmd == "echo":
       if echo_redirect(parts, cwd):
@@ -538,9 +588,17 @@ def main():
     if cmd == "ls":
       words = parts[1:]
       long = false
-      if len(words) > 0 and words[0] == "-l":
+      # a word that starts with - is an option, never a path: an unknown one
+      # is refused by name instead of being looked up as a directory
+      if len(words) > 0 and words[0][0:1] == "-":
+        if words[0] != "-l":
+          print "ls: unknown option " + words[0]
+          continue
         long = true
         words = words[1:]
+      if len(words) > 0 and words[0][0:1] == "-":
+        print "ls: unknown option " + words[0]
+        continue
       if len(words) > 1:
         print "usage: ls [-l] [dir]"
         continue
@@ -553,12 +611,19 @@ def main():
         ls(target)
       continue
     if cmd == "mkdir":
-      if len(parts) > 1:
-        d = rp(cwd, parts[1])
+      if len(parts) < 2:
+        print "usage: mkdir <dir>..."
+        continue
+      for w in parts[1:]:
+        # every argument is made, so `mkdir /a /b` cannot silently drop /b
+        if w[0:1] == "-":
+          print "mkdir: unknown option " + w
+          continue
+        d = rp(cwd, w)
         if sc(SYS_MKDIR, saddr(d), len(d), 0, 0, 0, 0) < 0:
-          print "mkdir failed"
-      else:
-        print "usage: mkdir <dir>"
+          print "mkdir: cannot make " + d
+        else:
+          print "made " + d
       continue
     if cmd == "rm":
       words = parts[1:]
@@ -594,7 +659,11 @@ def main():
       continue
     if cmd == "write":
       if len(parts) > 2:
-        writefile(rp(cwd, parts[1]), join(" ", parts[2:]))
+        p = rp(cwd, parts[1])
+        if putfile(p, join(" ", parts[2:])):
+          print "wrote " + p
+        else:
+          print "write: cannot write " + p
       else:
         print "usage: write <file> <text...>"
       continue

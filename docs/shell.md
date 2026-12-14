@@ -14,6 +14,14 @@ Supported here:
 - the `shell` app mode of both packaging scripts, and it is the default when
   no app argument is given; the desktop modes (`scratchpad|desktop|
   desktop-disk|desktop-usb`) are unchanged and remain explicitly selectable;
+- `help CMD` prints that command's one-line usage (`help: no such command NAME`
+  otherwise), and `help` alone still lists every command; an unknown option is
+  refused by name (`ls: unknown option -a`) rather than being looked up as a
+  path; a failure names the path it failed on (`ls: no such dir PATH`,
+  `cat: is a directory PATH`); `mkdir DIR...` makes every argument and reports
+  each one (`made PATH`), so a second directory is never dropped silently;
+  `write FILE TEXT...` reports `wrote PATH` like every other mutating command
+  (B43). Gate: `tests/test_shell_messages.py` (QEMU);
 - commands: `help echo cat ls mkdir rm write append cp mv edit run sync df exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
