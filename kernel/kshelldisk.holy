@@ -23,7 +23,6 @@ kfbcon.init(frame)
 kfbcon.put_str("holyshit os - shell (disk)\n")
 if not kvfs.vfs_init():
   raise "vfs init failed"
-kkrfs.set_skip_bin(true)
 storage = kvol.mount()
 print "SHELL VOLUME", storage
 if storage > 0:

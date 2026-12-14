@@ -13,12 +13,8 @@ import kkrfs
 
 fails = 0
 
-# /bin comes from the initrd on every boot; persisting it in the volume
-# image wastes the 128 KiB single-command budget and breaks sync once the
-# toolchain grows past it (the B23b shell did). Match kshelldisk: user
-# files persist, the toolchain does not.
-kkrfs.set_skip_bin(true)
-
+# /bin comes from the initrd on every boot and is never serialized, so what
+# this kernel persists is user files only, which is what the cap measures.
 def expect(label, got, want):
   global fails
   if got == want:

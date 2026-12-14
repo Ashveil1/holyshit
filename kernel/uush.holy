@@ -133,10 +133,19 @@ def ls_long(path):
       print "- " + name + "/"
     else:
       print str(fsize(child)) + " " + name
+def kib(n):
+  # whole KiB by counting, because safe `/` is Float in this language and the
+  # cap is the only size printed this way (and is an exact multiple)
+  k = 0
+  while n >= 1024:
+    n = n - 1024
+    k = k + 1
+  return k
 def df():
   # the persistent volume as the KVOL layer sees it, without touching the
-  # disk: the image size the tree would sync to, the cap, the generation, and
-  # whether a corrupt mount latched the volume read-only
+  # disk: the image size the tree would sync to (user files only - the
+  # packaged /bin is never serialized), the cap, the generation, and whether
+  # a corrupt mount latched the volume read-only
   used = sc(SYS_VOL, 0, 0, 0, 0, 0, 0)
   cap = sc(SYS_VOL, 1, 0, 0, 0, 0, 0)
   gen = sc(SYS_VOL, 2, 0, 0, 0, 0, 0)
@@ -144,7 +153,7 @@ def df():
   if used < 0 or cap < 0 or gen < 0:
     print "df: no volume layer"
     return
-  line = "volume: " + str(used) + " of " + str(cap) + " bytes, generation " + str(gen)
+  line = "volume: used " + str(used) + " B of " + str(kib(cap)) + " KiB, generation " + str(gen)
   if used > cap:
     # the image the tree would sync to is bigger than the volume accepts, so
     # sync refuses: say it here rather than only at sync time
