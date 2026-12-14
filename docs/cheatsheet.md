@@ -141,7 +141,7 @@ bitwise binds tighter than `+ -` but looser than `* / %`; shift count must be 0.
 ```hs
 print(x, y)   len(x)   range(n) | range(a, b)   str(x)   int(x)
 append(xs, v)        split(s) | split(s, sep)    find(s, sub)
-# method form works too: xs.append(v)  s.split(",")  s.find(sub)  ",".join(xs)
+# method form works too: xs.append(v)  s.split(",")  s.find(sub)  ",".join(xs)  d.keys()  d.values()
 join(sep, xs)        input()   open/read/write/close (hosted)
 argv()  env(k)  system(cmd)          json_*  read_text/write_text (hosted)
 read_mem(p, n)  # n raw bytes at address p as a Str (every backend)
