@@ -293,6 +293,7 @@ run_all.SEED = _real_seed
 assert run_all.target_cannot_run(
     "OSError: [Errno 8] Exec format error: '/w/holyshit/bootstrap/hs-hosted-x86_64'")
 assert run_all.target_cannot_run("OSError: [Errno 8] Exec format error: '/tmp/tmpabc/hsxbin'")
+assert run_all.target_cannot_run("FAIL bundle build Native install requires Linux x86-64; use the development tools on other hosts.")
 assert not run_all.target_cannot_run("AssertionError: 3 != 4")
 assert not run_all.target_cannot_run("bootstrap/hs-hosted-x86_64 exited 1")
 print("1/1 run_all seed guard: an unexecutable hosted seed is named, counted, and never a silent pass")

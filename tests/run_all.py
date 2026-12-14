@@ -130,18 +130,28 @@ def seed_blocker():
     return ""
 
 
-def target_cannot_run(text):
-    """True when the failure is a binary this host cannot execute at all.
+HOST_REFUSALS = (
+    # the suite tried to execute something built for another target
+    "Exec format error",
+    # the suite refuses by design on a host that is not x86-64
+    "requires Linux x86-64",
+)
 
-    Two shapes, both `Exec format error`: the pinned seed (an x86-64 ELF) and
-    the artifact an x86-64-target suite just built. Neither is a portability
-    defect in the code under test, and reporting them as failures is what kept
-    the arm64 lane permanently red. The caller only asks on a host whose
-    architecture is not x86-64, so a real failure cannot be reclassified.
+
+def target_cannot_run(text):
+    """True when the failure is this host's target, not the code under test.
+
+    Two shapes: a binary the host cannot execute (`Exec format error` - the
+    pinned seed, or an artifact an x86-64-target suite just built), and a suite
+    that refuses by design off x86-64 (`requires Linux x86-64`). Neither is a
+    portability defect, and reporting them as failures is what kept the arm64
+    lane permanently red. The caller only asks on a host whose architecture is
+    not x86-64, so a real failure cannot be reclassified.
     """
     for line in text.splitlines():
-        if "Exec format error" in line:
-            return True
+        for marker in HOST_REFUSALS:
+            if marker in line:
+                return True
     return False
 
 
