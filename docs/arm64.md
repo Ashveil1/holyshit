@@ -37,4 +37,7 @@ manual runs. It runs the compiler image oracle, interpreter parity, bounded
 profiler checks, assembler execution and pinned runtime corpus on native arm64.
 Failures are not marked continue-on-error. Repository branch-protection settings
 are separate and are not changed here. The broad `arm64` discovery sweep stays
-informational because it still contains x86-specific suites.
+informational because it still contains x86-specific suites. It is a smoke
+test, not coverage: the pinned seed is an x86-64 ELF, so every suite that drives
+it is skipped on that host, and the run's skip tally prints how many of the
+suites actually ran next to the count that were skipped.
