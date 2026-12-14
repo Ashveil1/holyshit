@@ -280,3 +280,7 @@ the chosen operator and its score.
 4. Whether ggml itself links through holyshit's C FFI on the target (Arch x86-64 first).
    The plain-C call is proven (section 6); ggml adds its own build, threading and buffer
    ownership, so it still needs one test before training spend.
+
+How to run it: `agent/langmod/kaggle/README.md`, one command (`bash agent/langmod/kaggle/push.sh`).
+The CPU-side data pipeline for that run was measured at 3.4 s for both epochs, so the
+GPU step is the only bottleneck and nothing needs caching.

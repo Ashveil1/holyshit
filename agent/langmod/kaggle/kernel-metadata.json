@@ -1,0 +1,13 @@
+{
+  "id": "ashnex/hs-ai-langmod-lora",
+  "title": "hs ai langmod lora",
+  "code_file": "hs_ai_langmod.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["ashnex/hs-ai-langmod-data"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
