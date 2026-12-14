@@ -10,9 +10,9 @@ writes a five-byte file and asks for a long listing:
   ls [DIR]      unchanged: bare names, directories marked with a trailing
                 slash and no size
 
-A path that is not a directory still prints `no such dir`. Typed keys are not
-echoed to the serial log, so every expectation is an exact non-blank output
-line. Before B38 `ls -l /` treated `-l` as a path and printed `no such dir`,
+A path that is not a directory is refused by name, `ls: no such dir PATH`, the
+form B43 gave every listing failure. Typed keys are not echoed to the serial
+log, so every expectation is an exact non-blank output line. Before B38 `ls -l /` treated `-l` as a path and printed `no such dir`,
 and the shell had no way to show a file's size at all.
 """
 import os, shutil, sys, tempfile
@@ -25,7 +25,7 @@ import test_shell_disk as sd
 SIZE_STEPS = [
     ('write /f abcde', 'sh> ', None),
     ('ls -l /', '5 f', '5 f'),
-    ('ls -l /nope', 'no such dir', 'no such dir'),
+    ('ls -l /nope', 'no such dir', 'ls: no such dir /nope'),
     ('ls /', 'bin/', 'bin/'),
 ]
 PARTS = {'size': SIZE_STEPS}
