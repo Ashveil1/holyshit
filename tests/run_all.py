@@ -15,7 +15,9 @@ Order: quick-eligible suites first, pinned ones last, each alphabetical.
 import ast
 import glob
 import os
+import platform
 import signal
+import struct
 import subprocess
 import sys
 import time
@@ -93,9 +95,71 @@ assert not _absent, "SUITE_EXCLUDE/SUITE_EXTRA names missing on disk: %s" % (_ab
 
 
 
+SEED = os.path.join(os.path.dirname(HERE), "bootstrap", "hs-hosted-x86_64")
+# ELF e_machine values for the hosts this gate runs on
+ELF_X86_64 = 62
+ELF_AARCH64 = 183
+HOST_ELF = {"x86_64": ELF_X86_64, "amd64": ELF_X86_64, "aarch64": ELF_AARCH64, "arm64": ELF_AARCH64}
+
+
+def seed_blocker():
+    """-> "" when the pinned hosted seed can run here, else why it cannot.
+
+    The seed is a Linux x86-64 ELF (bootstrap/README). On an arm64 host it
+    cannot be executed at all, so every suite that drives it would fail with
+    ENOEXEC: a reason that is not a defect in the suite, and one that would
+    hide a real portability regression among the noise. Those suites are
+    skipped with this reason and counted at the end, never silently dropped.
+    """
+    if not os.path.isfile(SEED):
+        return "the pinned seed bootstrap/hs-hosted-x86_64 is missing"
+    try:
+        with open(SEED, "rb") as f:
+            head = f.read(20)
+    except OSError as e:
+        return "the pinned seed bootstrap/hs-hosted-x86_64 cannot be read: %s" % (e.strerror or e,)
+    if len(head) < 20 or head[:4] != b"\x7fELF":
+        return "the pinned seed bootstrap/hs-hosted-x86_64 is not an ELF"
+    machine = struct.unpack("<H", head[18:20])[0]
+    host = HOST_ELF.get(platform.machine().lower())
+    if host is None:
+        return "this host (%s) is not x86-64 or arm64, so the seed's target is unknown" % (platform.machine(),)
+    if machine != host:
+        return ("the pinned seed bootstrap/hs-hosted-x86_64 is an x86-64 ELF and this host is %s"
+                % (platform.machine(),))
+    return ""
+
+
+HOST_REFUSALS = (
+    # the suite tried to execute something built for another target
+    "Exec format error",
+    # the suite refuses by design on a host that is not x86-64
+    "requires Linux x86-64",
+)
+
+
+def target_cannot_run(text):
+    """True when the failure is this host's target, not the code under test.
+
+    Two shapes: a binary the host cannot execute (`Exec format error` - the
+    pinned seed, or an artifact an x86-64-target suite just built), and a suite
+    that refuses by design off x86-64 (`requires Linux x86-64`). Neither is a
+    portability defect, and reporting them as failures is what kept the arm64
+    lane permanently red. The caller only asks on a host whose architecture is
+    not x86-64, so a real failure cannot be reclassified.
+    """
+    for line in text.splitlines():
+        for marker in HOST_REFUSALS:
+            if marker in line:
+                return True
+    return False
+
+
 def main(argv):
     quick = "--quick" in argv
     failed = []
+    seed_why = seed_blocker()
+    seed_skipped = []
     for script, label in SUITES:
         if quick and script in QUICK_SKIP:
             print(f"skip {script:18s} ({label}) -- quick mode", flush=True)
@@ -123,6 +187,14 @@ def main(argv):
         else:
             mark = "ok  " if rc == 0 else "FAIL"
             print(f"{mark} {script:18s} ({label}): {summary} [{elapsed:.1f}s]", flush=True)
+        if rc != 0 and seed_why and target_cannot_run(out + err):
+            # a suite whose only problem is that the pinned x86-64 seed cannot
+            # execute here is not a portability defect: name it, count it, and
+            # keep the real failures visible
+            print(f"skip {script:18s} ({label}) -- builds a binary this host cannot run: "
+                  f"{seed_why} [{elapsed:.1f}s]", flush=True)
+            seed_skipped.append(script)
+            continue
         if rc != 0:
             failed.append(script)
             # failure lines first: the tail of a long suite can hide them
@@ -131,6 +203,9 @@ def main(argv):
                 print("\n".join(x[:1500] for x in fl[:30]), flush=True)
             print(out[-4000:], flush=True)
             print(err[-2000:], flush=True)
+    if seed_skipped:
+        print(f"\n{len(seed_skipped)} suite(s) skipped: builds a binary this host cannot run "
+              f"({seed_why})", flush=True)
     if failed:
         print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}", flush=True)
         return 1

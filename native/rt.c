@@ -32,7 +32,22 @@ static int hs_init_done = 0;
 // interp/x64 do instead of dying with a bare SIGSEGV.
 static void hs_segv(int sig, siginfo_t *si, void *ctx) {
     ucontext_t *uc = (ucontext_t *)ctx;
+    // The stack pointer lives in a different place in each glibc ucontext_t:
+    // gregs[REG_RSP] on x86-64, regs[REG_SP] on aarch64. Reading the wrong one
+    // does not fail at run time, it fails to compile, which took the whole
+    // arm64 lane down with it.
+#if defined(__x86_64__)
     uintptr_t sp = (uintptr_t)uc->uc_mcontext.gregs[REG_RSP];
+#elif defined(__aarch64__)
+    // aarch64 glibc keeps the stack pointer in its own field after regs[31]
+    // (sysdeps/unix/sysv/linux/aarch64/sys/ucontext.h); there is no REG_SP
+    // index into a register array here
+    uintptr_t sp = (uintptr_t)uc->uc_mcontext.sp;
+#else
+    // no stack-pointer oracle on this target: every fault takes the default
+    // action below instead of being classified as runaway recursion
+    uintptr_t sp = 0;
+#endif
     uintptr_t a = (uintptr_t)si->si_addr;
     if (a + 65536 >= sp && a <= sp + 65536) {
         static const char m[] = "error: stack overflow (recursion too deep)\n";
