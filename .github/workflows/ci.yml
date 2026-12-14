@@ -7,7 +7,32 @@ on:
     - cron: "17 3 * * *"   # nightly: full suites incl. kernel on QEMU + benchmarks
   workflow_dispatch:
 
+# Pull requests run what their changed paths can actually break, decided by
+# scripts/ci-areas.py. That filter is fail-closed: an unrecognised path, the CI
+# itself, the runner, or an empty change list runs everything, and anything that
+# can reach the kernel runs the full job. Pushes to master, the nightly and a
+# manual dispatch never filter at all.
 jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      run_quick: ${{ steps.areas.outputs.run_quick }}
+      run_qemu: ${{ steps.areas.outputs.run_qemu }}
+      reason: ${{ steps.areas.outputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: which areas changed
+        id: areas
+        run: |
+          git fetch --no-tags origin "${{ github.event.pull_request.base.sha }}"
+          base=$(git merge-base "${{ github.event.pull_request.base.sha }}" HEAD)
+          git diff --name-only "$base" HEAD > changed-paths.txt
+          echo "changed paths:"; cat changed-paths.txt
+          python3 scripts/ci-areas.py < changed-paths.txt >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
   hsml-learning:
     runs-on: ubuntu-latest
     steps:
@@ -26,6 +51,8 @@ jobs:
           python3 ai/wnn/test_failed_resume.py
           python3 ai/wnn/profile_latency.py
   quick:
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +63,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc libgc-dev zlib1g-dev qemu-user
       - name: tests write scratch files under /tmp/opencode
         run: mkdir -p /tmp/opencode
+      # a documentation-only change cannot break a suite, so it runs the docs
+      # gate and nothing else; every other pull request, and every push, runs
+      # the whole non-QEMU suite
+      - name: documentation only, so the documentation gate is the whole run
+        if: needs.changes.outputs.run_quick == 'false'
+        run: python3 tests/test_docs.py
       - name: all suites except the QEMU kernel suite
+        if: needs.changes.outputs.run_quick != 'false'
         env:
           IRBUILD_DIAG_DIR: ${{ runner.temp }}/irbuild-diag
         run: python3 tests/run_all.py --quick
@@ -91,7 +125,11 @@ jobs:
     env:
       # Test BIOS GRUB only, independent of preinstalled EFI modules/tools.
       HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: changes
+    # the nightly, a manual dispatch, or a pull request whose changed paths can
+    # reach the kernel. Same steps in all three cases, so a green run here is
+    # the same evidence a dispatched run would give.
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

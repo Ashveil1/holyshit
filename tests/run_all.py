@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Run every holyshit suite: python3 tests/run_all.py [--quick]
+"""Run every holyshit suite: python3 tests/run_all.py [--quick] [--only-skipped]
 
 --quick skips test_xkernel.py (needs qemu-system-x86_64 and boots 24 kernels).
+--only-skipped runs just the QUICK_SKIP suites, which is what --quick leaves
+out: the two together are the whole gate, and CI uses the pair to run the QEMU
+suites in their own job when a change can actually reach the kernel.
 
 Suites are discovered: every tests/test_*.py runs, except the names in
 SUITE_EXCLUDE, plus the few entries in SUITE_EXTRA that the glob cannot
@@ -95,10 +98,16 @@ assert not _absent, "SUITE_EXCLUDE/SUITE_EXTRA names missing on disk: %s" % (_ab
 
 def main(argv):
     quick = "--quick" in argv
+    only_skipped = "--only-skipped" in argv
+    if quick and only_skipped:
+        print("--quick and --only-skipped select nothing between them", file=sys.stderr)
+        return 2
     failed = []
     for script, label in SUITES:
         if quick and script in QUICK_SKIP:
             print(f"skip {script:18s} ({label}) -- quick mode", flush=True)
+            continue
+        if only_skipped and script not in QUICK_SKIP:
             continue
         started = time.monotonic()
         proc = subprocess.Popen([sys.executable, os.path.join(HERE, script)],
