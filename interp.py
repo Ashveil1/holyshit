@@ -1093,7 +1093,7 @@ def parse_class(p):
                 raise HSErr("default args are not supported on methods", d["line"])
             if d["name"] in METHODS:
                 raise HSErr(f"method name '{d['name']}' is taken by a builtin "
-                            "(split/find/join/append)", d["line"])
+                            "(split/find/join/append/keys/values)", d["line"])
             if any(m["name"] == d["name"] for m in methods):
                 raise HSErr(f"duplicate method '{d['name']}'", d["line"])
             methods.append(d)
@@ -1555,7 +1555,8 @@ def parse_post(p):
 
 # method sugar: receiver.name(args) -> builtin(receiver, args). Receivers that
 # are (a dotted path rooted at) an imported module keep their module meaning.
-METHODS = {"split": "split", "find": "find", "join": "join", "append": "append"}
+METHODS = {"split": "split", "find": "find", "join": "join", "append": "append",
+           "keys": "keys", "values": "values"}
 
 
 def _pure_recv(e):

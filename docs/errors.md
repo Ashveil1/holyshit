@@ -196,7 +196,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `ls failed: {e.strerror or e}`
 - `meminfo takes no args`
 - `method '{d['name']}' must take 'self' first`
-- `method name '{d['name']}' is taken by a builtin (split/find/join/append)`
+- `method name '{d['name']}' is taken by a builtin (split/find/join/append/keys/values)`
 - `method receiver must be a name or a field (assign it to a variable first)`
 - `mkdir failed: {e.strerror or e}`
 - `module '{obj.name}' has no attribute '{e['name']}'`
