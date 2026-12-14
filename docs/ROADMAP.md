@@ -75,7 +75,7 @@ and green full CI before normal merge.
 
 | Work | Status |
 |---|---|
-| CI (`.github/workflows/ci.yml`): quick on every push/PR; nightly = full suite + QEMU + bench | done |
+| CI (`.github/workflows/ci.yml`): quick on every push/PR; nightly = full suite + QEMU + bench; pull requests are path-filtered (`scripts/ci-areas.py`, fail-closed) so a documentation-only change runs the docs gate alone and a change that can reach the kernel runs the full job | done |
 | `bench/` .holy/.py pairs + `bench/run.py` + `docs/bench.md` baseline | done |
 | Sync version/test counts in README/AGENTS/run_all | done |
 | tag `v0.6.30` | done at the baseline commit |
