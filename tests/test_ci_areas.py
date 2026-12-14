@@ -34,7 +34,8 @@ CASES = [
     # (paths, run_quick, run_qemu, run_docs, why)
     (["docs/shell.md", "docs/kernel.md"], False, False, True, "documentation only"),
     (["README.md"], False, False, True, "a root markdown file is documentation"),
-    (["docs/shell.md", "ai/wnn/README.md"], True, False, True, "one non-doc path brings the quick suite back"),
+    (["docs/shell.md", "ai/wnn/README.md"], False, False, True, "a markdown file is documentation wherever it sits"),
+    (["docs/shell.md", "ai/wnn/test_learning.py"], True, False, True, "one non-doc path brings the quick suite back"),
     (["kernel/uush.holy"], True, True, True, "the kernel always runs everything"),
     (["kernel/uush.holy", "docs/shell.md"], True, True, True, "a kernel path wins over docs"),
     (["x64gen.py"], True, True, True, "the kernel is built by the compiler backends"),
