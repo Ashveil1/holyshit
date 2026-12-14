@@ -1,0 +1,397 @@
+From bef2af00e57aad475a2908d19bbfa19b38d1743c Mon Sep 17 00:00:00 2001
+From: Instinct Agent <agent@instinct.local>
+Date: Mon, 14 Dec 2026 18:08:49 +0700
+Subject: [PATCH] kernel: the shell slices a file and finds a line (B44,
+ QEMU-only)
+
+head [-N] FILE and tail [-N] FILE print the first or last N lines, 10 when
+-N is left out, and a short file prints whole. grep [-n] PATTERN FILE...
+prints the lines holding PATTERN as a literal substring, not a regular
+expression, prefixes the 1-based line number with -n and the path when more
+than one file is searched, reports a missing file and still searches the
+rest, and ends with grep: no match for "PAT" when nothing matched at all.
+head, tail, grep and the pager now take a line from one readlines helper, so
+they agree on what a line is.
+
+Gate: tests/test_shell_slices.py, QEMU sendkeys over a staged ramdisk, both
+backends, in two parts (head/tail and grep/errors). Also re-ran the pager and
+cat suites, since catfile now uses readlines.
+---
+ docs/shell.md                |  20 ++++-
+ kernel/uush.holy             | 142 +++++++++++++++++++++++++++++++++--
+ tests/run_all.py             |   2 +-
+ tests/test_run_all_suites.py |   4 +
+ tests/test_shell_slices.py   | 100 ++++++++++++++++++++++++
+ tests/test_xkernel.py        |   2 +-
+ 6 files changed, 262 insertions(+), 8 deletions(-)
+ create mode 100644 tests/test_shell_slices.py
+
+diff --git a/docs/shell.md b/docs/shell.md
+index f979486..7bae0af 100644
+--- a/docs/shell.md
++++ b/docs/shell.md
+@@ -22,7 +22,7 @@ Supported here:
+   each one (`made PATH`), so a second directory is never dropped silently;
+   `write FILE TEXT...` reports `wrote PATH` like every other mutating command
+   (B43). Gate: `tests/test_shell_messages.py` (QEMU);
+-- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df exit`, served by the
++- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df head tail grep exit`, served by the
+   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
+   and is one-shot: the new program replaces the shell until it exits);
+ - every command line is tokenized quote-aware: text between double quotes is
+@@ -193,6 +193,24 @@ Supported here:
+   longer than 256 bytes is still cut at the buffer, which no path in the
+   image comes near. Gates: `tests/test_shell_lsbig.py` (400 names, QEMU) and
+   the `lsname` assertions in `kernel/kiotest.holy`.
++- `head [-N] FILE` and `tail [-N] FILE` (B44) print the first or last N lines
++  of a file, 10 when `-N` is left out, and a file shorter than N prints whole.
++  A count that is not a positive integer is refused by name
++  (`head: bad line count -x`), a directory is `head: is a directory PATH` and
++  a missing file `head: no such file PATH`. Gate:
++  `tests/test_shell_slices.py` (QEMU, both backends);
++- `grep [-n] PATTERN FILE...` (B44) prints the lines of each named file that
++  contain PATTERN as a literal substring, not a regular expression; `-n`
++  prefixes each line with its 1-based line number, and with more than one file
++  every line is prefixed with the path it came from, resolved against the
++  current directory (`/pat.txt:needle one`), so two files of the same name in
++  different directories stay apart. A file that does not match prints
++  nothing and the search carries on, a missing file prints
++  `grep: no such file PATH` while the remaining files are still searched, and
++  when nothing matched at all it ends with `grep: no match for "PATTERN"` so a
++  silent success is never ambiguous. `head`, `tail`, `grep` and the pager all
++  take a line from the same helper, so they agree on what a line is. Gate:
++  `tests/test_shell_slices.py` (QEMU, both backends);
+ - `cat <file>...` (B27) prints each named file in argument order. A missing
+   file prints `no such file <path>` and the files after it are still printed.
+   A directory counts as a missing file. Gate: tests/test_shell_cat.py (QEMU).
+diff --git a/kernel/uush.holy b/kernel/uush.holy
+index 1476447..382ac70 100644
+--- a/kernel/uush.holy
++++ b/kernel/uush.holy
+@@ -43,6 +43,101 @@ def readline():
+   if n <= 0:
+     return null
+   return read_mem(b, n)
++DIGITS = "0123456789"
++def isnum(s):
++  # true when s is a non-empty run of decimal digits
++  if len(s) == 0:
++    return false
++  i = 0
++  while i < len(s):
++    c = s[i:i + 1]
++    ok = false
++    d = 0
++    while d < 10:
++      if c == DIGITS[d:d + 1]:
++        ok = true
++      d = d + 1
++    if not ok:
++      return false
++    i = i + 1
++  return true
++def has(hay, needle):
++  # true when needle appears in hay: literal substring, no regular expressions
++  n = len(needle)
++  if n == 0:
++    return true
++  i = 0
++  while i + n <= len(hay):
++    if hay[i:i + n] == needle:
++      return true
++    i = i + 1
++  return false
++def readlines(path):
++  # a file's lines, or null when the path is not a readable file. One place
++  # decides what a line is, so head, tail, grep and the pager agree.
++  if isdir(path):
++    return null
++  if not isfile(path):
++    return null
++  rows = split(readfile(path), "\n")
++  if len(rows) > 0 and rows[len(rows) - 1] == "":
++    rows = rows[:len(rows) - 1]
++  return rows
++def head(path, n):
++  # the first n lines; a shorter file prints whole, with no note
++  rows = readlines(path)
++  if rows == null:
++    if isdir(path):
++      print "head: is a directory " + path
++    else:
++      print "head: no such file " + path
++    return
++  i = 0
++  while i < len(rows) and i < n:
++    print rows[i]
++    i = i + 1
++def tail(path, n):
++  # the last n lines; a shorter file prints whole, with no note
++  rows = readlines(path)
++  if rows == null:
++    if isdir(path):
++      print "tail: is a directory " + path
++    else:
++      print "tail: no such file " + path
++    return
++  i = len(rows) - n
++  if i < 0:
++    i = 0
++  while i < len(rows):
++    print rows[i]
++    i = i + 1
++def grep(pat, files, cwd, numbered):
++  # literal substring search, one line per match; a missing file is reported
++  # and the remaining files are still searched, and a run with no match at all
++  # says so instead of printing nothing
++  hits = 0
++  for f in files:
++    path = rp(cwd, f)
++    rows = readlines(path)
++    if rows == null:
++      if isdir(path):
++        print "grep: is a directory " + path
++      else:
++        print "grep: no such file " + path
++      continue
++    i = 0
++    while i < len(rows):
++      if has(rows[i], pat):
++        out = rows[i]
++        if numbered:
++          out = str(i + 1) + ":" + out
++        if len(files) > 1:
++          out = path + ":" + out
++        print out
++        hits = hits + 1
++      i = i + 1
++  if hits == 0:
++    print "grep: no match for \"" + pat + "\""
+ def more():
+   # pager prompt: one keyboard line. True to print the next page, false only
+   # when the reader typed a line starting with q. An empty line comes back as
+@@ -59,10 +154,10 @@ def catfile(path):
+   # console keeps 16 lines). Each page goes out as ONE write: `print` adds
+   # blank lines around every line, which would rewrite the file's own layout,
+   # so the page is joined back into the bytes the file actually holds.
+-  text = readfile(path)
+-  rows = split(text, "\n")
+-  if len(rows) > 0 and rows[len(rows) - 1] == "":
+-    rows = rows[:len(rows) - 1]
++  rows = readlines(path)
++  if rows == null:
++    print "no such file " + path
++    return
+   i = 0
+   while i < len(rows):
+     page = rows[i:i + PAGE]
+@@ -523,6 +618,12 @@ def usage_of(name):
+     return "sync - commit the tree to the volume and report what it wrote"
+   if name == "df":
+     return "df - the volume: user bytes, cap, generation, read-only latch"
++  if name == "head":
++    return "head [-N] FILE - the first N lines (default 10)"
++  if name == "tail":
++    return "tail [-N] FILE - the last N lines (default 10)"
++  if name == "grep":
++    return "grep [-n] PATTERN FILE... - lines containing PATTERN (literal text, not a regular expression)"
+   if name == "exit":
+     return "exit - end this shell; a fresh one starts at the saved directory"
+   return ""
+@@ -544,7 +645,7 @@ def main():
+       return null
+     if cmd == "help":
+       if len(parts) == 1:
+-        print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df exit"
++        print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep exit"
+         continue
+       if len(parts) > 2:
+         print "usage: help [command]"
+@@ -751,6 +852,37 @@ def main():
+     if cmd == "df":
+       df()
+       continue
++    if cmd == "head" or cmd == "tail":
++      words = parts[1:]
++      n = 10
++      if len(words) > 0 and words[0][0:1] == "-":
++        if not isnum(words[0][1:]):
++          print cmd + ": bad line count " + words[0]
++          continue
++        n = int(words[0][1:])
++        if n < 1:
++          print cmd + ": bad line count " + words[0]
++          continue
++        words = words[1:]
++      if len(words) != 1:
++        print "usage: " + cmd + " [-N] FILE"
++        continue
++      if cmd == "head":
++        head(rp(cwd, words[0]), n)
++      else:
++        tail(rp(cwd, words[0]), n)
++      continue
++    if cmd == "grep":
++      words = parts[1:]
++      numbered = false
++      if len(words) > 0 and words[0] == "-n":
++        numbered = true
++        words = words[1:]
++      if len(words) < 2:
++        print "usage: grep [-n] PATTERN FILE..."
++        continue
++      grep(words[0], words[1:], cwd, numbered)
++      continue
+     if cmd == "sync":
+       # report what the commit did, not just that it was attempted: the byte
+       # count is the image that was written and the generation is the value
+diff --git a/tests/run_all.py b/tests/run_all.py
+index 6dd5d03..ede86ab 100644
+--- a/tests/run_all.py
++++ b/tests/run_all.py
+@@ -34,7 +34,7 @@ SUITE_TIMEOUT = int(os.environ.get("SUITE_TIMEOUT", "1800"))
+ 
+ 
+ 
+-QUICK_SKIP = ("test_netguard.py", "test_agent_fetch_timeouts.py", "test_ahci.py", "test_nvme.py", "test_xhci.py", "test_usb_desktop.py", "test_usb_boot.py", "test_shell_boot.py", "test_shell_disk.py", "test_shell_edit.py", "test_shell_run.py", "test_shell_run_args.py", "test_shell_recycle.py", "test_shell_files.py", "test_shell_shift.py", "test_ps2_shift.py", "test_shell_mv.py", "test_shell_quote.py", "test_shell_cd.py", "test_shell_runpath.py", "test_shell_dirs.py", "test_shell_rm.py", "test_shell_lsbig.py", "test_shell_pager.py", "test_shell_lssize.py", "test_shell_df.py", "test_shell_cwd.py", "test_shell_sync.py", "test_shell_messages.py", "test_shell_backspace.py", "test_shell_redirect.py", "test_shell_cat.py", "test_uefi_desktop.py", "test_desktop_disk.py", "test_winscale.py", "test_winkey_any.py", "test_desktop_session.py", "test_mbmodules.py", "test_gui_session.py", "test_xkernel.py", "test_kernel_ir.py", "test_timer_irq.py", "test_keyboard_queue.py", "test_kfont.py", "test_kfont_ext.py", "test_mouse_packet.py", "test_mouse_syscalls.py", "test_winevents.py", "test_winlifecycle.py", "test_winkeys.py", "test_winpaint.py", "test_winpresent.py", "test_wintext.py", "test_ksurface.py", "test_pci.py", "test_kcomp.py")
++QUICK_SKIP = ("test_netguard.py", "test_agent_fetch_timeouts.py", "test_ahci.py", "test_nvme.py", "test_xhci.py", "test_usb_desktop.py", "test_usb_boot.py", "test_shell_boot.py", "test_shell_disk.py", "test_shell_edit.py", "test_shell_run.py", "test_shell_run_args.py", "test_shell_recycle.py", "test_shell_files.py", "test_shell_shift.py", "test_ps2_shift.py", "test_shell_mv.py", "test_shell_quote.py", "test_shell_cd.py", "test_shell_runpath.py", "test_shell_dirs.py", "test_shell_rm.py", "test_shell_lsbig.py", "test_shell_pager.py", "test_shell_lssize.py", "test_shell_df.py", "test_shell_cwd.py", "test_shell_sync.py", "test_shell_messages.py", "test_shell_backspace.py", "test_shell_redirect.py", "test_shell_cat.py", "test_shell_slices.py", "test_uefi_desktop.py", "test_desktop_disk.py", "test_winscale.py", "test_winkey_any.py", "test_desktop_session.py", "test_mbmodules.py", "test_gui_session.py", "test_xkernel.py", "test_kernel_ir.py", "test_timer_irq.py", "test_keyboard_queue.py", "test_kfont.py", "test_kfont_ext.py", "test_mouse_packet.py", "test_mouse_syscalls.py", "test_winevents.py", "test_winlifecycle.py", "test_winkeys.py", "test_winpaint.py", "test_winpresent.py", "test_wintext.py", "test_ksurface.py", "test_pci.py", "test_kcomp.py")
+ 
+ # Suites are discovered from this directory instead of being listed by hand:
+ # a new tests/test_*.py joins the gate with no edit to a shared file, so two
+diff --git a/tests/test_run_all_suites.py b/tests/test_run_all_suites.py
+index 2815d12..e1c56a3 100755
+--- a/tests/test_run_all_suites.py
++++ b/tests/test_run_all_suites.py
+@@ -159,6 +159,10 @@ assert names.count("test_shell_cat.py") == 1
+ assert "test_shell_cat.py" in names, "shell-cat suite must run on the full path"
+ assert "test_shell_cat.py" in run_all.QUICK_SKIP, "shell-cat boots QEMU; pinned to the full path like test_shell_files"
+ assert os.path.isfile(os.path.join(HERE, "test_shell_cat.py"))
++assert names.count("test_shell_slices.py") == 1
++assert "test_shell_slices.py" in names, "shell-slices suite must run on the full path"
++assert "test_shell_slices.py" in run_all.QUICK_SKIP, "shell-slices boots QEMU; pinned to the full path like test_shell_cat"
++assert os.path.isfile(os.path.join(HERE, "test_shell_slices.py"))
+ assert names.count("test_shell_mv.py") == 1
+ assert "test_shell_mv.py" in names, "shell-mv suite must run on the full path"
+ assert "test_shell_mv.py" in run_all.QUICK_SKIP, "shell-mv boots QEMU; pinned to the full path like test_shell_files"
+diff --git a/tests/test_shell_slices.py b/tests/test_shell_slices.py
+new file mode 100644
+index 0000000..4728a1a
+--- /dev/null
++++ b/tests/test_shell_slices.py
+@@ -0,0 +1,100 @@
++#!/usr/bin/env python3
++"""head, tail and grep over QEMU sendkeys (B44).
++
++The shell could show a whole file and page it, but not a slice of it, and not
++find a line in it. Three shell-side commands, all built on one readlines
++helper so they agree on what a line is:
++
++  head [-N] FILE   the first N lines, default 10; a shorter file prints whole
++  tail [-N] FILE   the last N lines, default 10; same
++  grep [-n] PAT   lines containing PAT, a literal substring, not a regular
++                   expression; -n adds the 1-based line number, and with more
++                   than one FILE each line is prefixed with its path
++
++Distinguishable outcomes in one line each: matches, `grep: no match for "PAT"`
++when nothing matched, `grep: no such file PATH` for a missing file while the
++remaining files are still searched, and `head: bad line count -x` for a count
++that is not a positive integer.
++
++The fixture is staged into the ramdisk, not typed: /long.txt with 20 numbered
++lines and /pat.txt with four lines, two of which contain the word needle.
++"""
++import os, shutil, subprocess, sys, tempfile
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import test_shell_boot as sb
++import test_shell_disk as sd
++
++HEAD_STEPS = [
++    ('head /long.txt', 'line10', None),
++    ('head -3 /long.txt', 'line03', 'line03'),
++    ('tail /long.txt', 'line20', None),
++    ('tail -2 /long.txt', 'line19', 'line19'),
++]
++GREP_STEPS = [
++    ('grep needle /pat.txt', 'needle one', 'needle one'),
++    ('grep -n needle /pat.txt', '2:needle one', '2:needle one'),
++    ('grep zzz /pat.txt', 'no match', 'grep: no match for "zzz"'),
++    ('grep needle /nope /pat.txt', 'no such file', 'grep: no such file /nope'),
++    ('head -x /long.txt', 'bad line count', 'head: bad line count -x'),
++]
++PARTS = {'head': HEAD_STEPS, 'grep': GREP_STEPS}
++
++
++def package_iso_fixture(d, kernel, uush, hi):
++    tree = d/'isotree'; stage = d/'isostage'
++    (tree/'boot/grub').mkdir(parents=True); (stage/'bin').mkdir(parents=True)
++    for f in (sb.ROOT/'kernel/ramdisk').rglob('*'):
++        if f.is_file():
++            dest = stage/f.relative_to(sb.ROOT/'kernel/ramdisk')
++            dest.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copyfile(f, dest)
++    (stage/'long.txt').write_text(''.join('line%02d\n' % i for i in range(1, 21)))
++    (stage/'pat.txt').write_text('alpha\nneedle one\nbeta\nneedle two\n')
++    shutil.copyfile(uush, stage/'bin/uush'); shutil.copyfile(hi, stage/'bin/hi')
++    subprocess.run([sys.executable, str(sb.ROOT/'scripts/mkramdisk.py'), str(stage),
++                    str(tree/'boot/ramdisk.krfs')], check=True, capture_output=True)
++    shutil.copyfile(kernel, tree/'boot/kernel.elf')
++    (tree/'boot/grub/grub.cfg').write_text(sb.GRUB_CFG)
++    cmd = ['grub-mkrescue', '-o', str(d/'shell.iso'), str(tree)]
++    if os.environ.get('HS_TEST_GRUB_DIR'):
++        cmd[1:1] = ['-d', os.environ['HS_TEST_GRUB_DIR']]
++    subprocess.run(cmd, check=True, capture_output=True, timeout=120)
++    return d/'shell.iso'
++
++
++def run(ir, part):
++    with tempfile.TemporaryDirectory(prefix='shellslice-'+('ir-' if ir else 'ast-')) as t:
++        d = Path(t); _, kernel_usb, uush, hi = sb.build(d, ir)
++        iso = package_iso_fixture(d, kernel_usb, uush, hi)
++        chosen = PARTS[part]
++        steps = [(c, e if e else 'sh> ') for c, e, _ in chosen] + [('exit', 'shell exit 0')]
++        text = sd.boot(d, sb.USB_INPUT + ['-cdrom', str(iso), '-boot', 'd'], steps, 'slices')
++        lines = [l.strip() for l in text.splitlines() if l.strip()]
++        it = iter(lines)
++        for want in [x for _, _, x in chosen if x]:
++            assert any(l == want for l in it), (want, text[-2000:])
++        if part == 'head':
++            # head's default is exactly the first ten lines, in order
++            i = lines.index('line01')
++            assert lines[i:i + 10] == ['line%02d' % n for n in range(1, 11)], (lines[i:i + 12], text[-2000:])
++            # tail's default is exactly the last ten
++            j = lines.index('line11', i + 10)
++            assert lines[j:j + 10] == ['line%02d' % n for n in range(11, 21)], (lines[j:j + 12], text[-2000:])
++        assert not any(l.startswith('unknown command') for l in lines), text[-2000:]
++        assert 'EXC ' not in text
++        ev = os.environ.get('HS_SHELL_SLICES_EVIDENCE')
++        if ev:
++            dest = Path(ev)/('ir' if ir else 'ast')/part; dest.mkdir(parents=True, exist_ok=True)
++            for n in ('slices.ppm', 'serial', 'qemu.stderr'): shutil.copyfile(d/n, dest/n)
++    print('ok shell slices', 'ir' if ir else 'ast', part)
++
++
++if __name__ == '__main__':
++    backends = (True, False)
++    if '--backend' in sys.argv: backends = (sys.argv[sys.argv.index('--backend')+1] == 'ir',)
++    parts = list(PARTS)
++    if '--steps' in sys.argv: parts = [sys.argv[sys.argv.index('--steps')+1]]
++    for ir in backends:
++        for part in parts: run(ir, part)
++    print(f'{len(backends)*len(parts)}/{len(backends)*len(parts)} shell slices gates')
+diff --git a/tests/test_xkernel.py b/tests/test_xkernel.py
+index 20c8a20..589ebbe 100644
+--- a/tests/test_xkernel.py
++++ b/tests/test_xkernel.py
+@@ -607,7 +607,7 @@ with tempfile.TemporaryDirectory() as d:
+                       "rm /n", "exit"], 25)
+         check("kush finished", "kushell-done" in out, out[-800:])
+         check("kush did not fault", "EXC " not in out, out[-800:])
+-        for line in ("commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df exit",
++        for line in ("commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep exit",
+                      "holyshit test ramdisk", "second line here",
+                      "no such file", "unknown command: bogus", "xyzzy 123"):
+             check(f"kush output {line!r}", line in out, out[-800:])
+-- 
+2.34.1
+
