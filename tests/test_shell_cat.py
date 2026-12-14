@@ -4,7 +4,7 @@
 Typed over QEMU sendkeys, default shell image, IR and AST. cat prints every
 named file in argument order, each ending in a newline, reports a missing file
 by name and still prints the files after it, and a lone missing file keeps the
-old "no such file" text. A directory argument is a missing file. The same file
+old "no such file" text. A directory argument is named as a directory. The same file
 twice prints twice. Only lowercase letters, digits, space, - . / are typed.
 """
 import os, shutil, sys, tempfile
@@ -36,9 +36,13 @@ def run(ir):
         text = sd.boot(d, ['-cdrom', str(iso), '-boot', 'd'], steps, 'cat')
         # the serial log carries blank lines between outputs; compare the non-blank line sequence
         lines = [l.strip() for l in text.replace('sh> ', '').splitlines() if l.strip()]
-        want = ['alpha', 'bravo', 'charlie', 'charlie', 'no such file /nope', 'alpha',
-                'no such file /nope', 'no such file /cd', 'bravo', 'alpha', 'alpha']
-        i = lines.index('alpha')
+        # write and mkdir report what they did (B43), so the sequence starts
+        # with those lines and carries the `made /cd` before the cat of it
+        want = ['wrote /ca', 'wrote /cb', 'wrote /cc',
+                'alpha', 'bravo', 'charlie', 'charlie', 'no such file /nope', 'alpha',
+                'no such file /nope', 'made /cd', 'cat: is a directory /cd',
+                'bravo', 'alpha', 'alpha']
+        i = lines.index('wrote /ca')
         assert lines[i:i+len(want)] == want, lines
         assert 'usage: cat <file>...' in text, text[-1500:]
         assert 'EXC ' not in text
