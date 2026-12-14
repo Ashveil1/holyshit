@@ -10,6 +10,10 @@ SYS_CLOSE = 3
 SYS_EXEC = 59
 SYS_LS = 78
 SYS_LSNAME = 79
+SYS_STAT = 80
+SYS_VOL = 81
+SYS_GETCWD = 82
+SYS_SETCWD = 84
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
@@ -110,6 +114,53 @@ def ls(path):
       print name + "/"
     else:
       print name
+def fsize(path):
+  # file size in bytes, negative when the path is missing or is a directory
+  return sc(SYS_STAT, saddr(path), len(path), 0, 0, 0, 0)
+def ls_long(path):
+  # one entry per line with the file's size: "SIZE NAME" for a file and
+  # "- NAME/" for a directory (the VFS has no mode bits to show anything else)
+  names = listdir(path)
+  if names == null:
+    print "no such dir"
+    return
+  if len(names) == 0:
+    print "(empty)"
+    return
+  for name in names:
+    child = dirjoin(path, name)
+    if isdir(child):
+      print "- " + name + "/"
+    else:
+      print str(fsize(child)) + " " + name
+def kib(n):
+  # whole KiB by counting, because safe `/` is Float in this language and the
+  # cap is the only size printed this way (and is an exact multiple)
+  k = 0
+  while n >= 1024:
+    n = n - 1024
+    k = k + 1
+  return k
+def df():
+  # the persistent volume as the KVOL layer sees it, without touching the
+  # disk: the image size the tree would sync to (user files only - the
+  # packaged /bin is never serialized), the cap, the generation, and whether
+  # a corrupt mount latched the volume read-only
+  used = sc(SYS_VOL, 0, 0, 0, 0, 0, 0)
+  cap = sc(SYS_VOL, 1, 0, 0, 0, 0, 0)
+  gen = sc(SYS_VOL, 2, 0, 0, 0, 0, 0)
+  ro = sc(SYS_VOL, 3, 0, 0, 0, 0, 0)
+  if used < 0 or cap < 0 or gen < 0:
+    print "df: no volume layer"
+    return
+  line = "volume: used " + str(used) + " B of " + str(kib(cap)) + " KiB, generation " + str(gen)
+  if used > cap:
+    # the image the tree would sync to is bigger than the volume accepts, so
+    # sync refuses: say it here rather than only at sync time
+    line = line + " (over cap: sync would refuse)"
+  if ro > 0:
+    line = line + " (read-only: corrupt volume)"
+  print line
 def writefile(path, text):
   fd = sc(SYS_OPEN, saddr(path), len(path), 1, 0, 0, 0)
   if fd < 0:
@@ -427,9 +478,17 @@ def rp(cwd, p):
       continue
     append(out, seg)
   return "/" + join("/", out)
+def readcwd():
+  # the directory the kernel remembered for this session; the kernel falls
+  # back to "/" when it no longer exists
+  b = ubuf(256)
+  n = sc(SYS_GETCWD, b, 256, 0, 0, 0, 0)
+  if n <= 0:
+    return "/"
+  return read_mem(b, n)
 def main():
   print "holyshit sh - type help"
-  cwd = "/"
+  cwd = readcwd()
   while true:
     puts("sh> ")
     line = readline()
@@ -444,7 +503,7 @@ def main():
     if cmd == "exit":
       return null
     if cmd == "help":
-      print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync exit"
+      print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df exit"
       continue
     if cmd == "echo":
       if echo_redirect(parts, cwd):
@@ -470,14 +529,28 @@ def main():
         target = rp(cwd, parts[1])
       if isdir(target):
         cwd = target
+        # remember it in the kernel: `run` replaces this process and the
+        # fresh shell must come back to the same directory
+        sc(SYS_SETCWD, saddr(target), len(target), 0, 0, 0, 0)
       else:
         print "cd: no such dir " + target
       continue
     if cmd == "ls":
-      if len(parts) > 1:
-        ls(rp(cwd, parts[1]))
+      words = parts[1:]
+      long = false
+      if len(words) > 0 and words[0] == "-l":
+        long = true
+        words = words[1:]
+      if len(words) > 1:
+        print "usage: ls [-l] [dir]"
+        continue
+      target = cwd
+      if len(words) == 1:
+        target = rp(cwd, words[0])
+      if long:
+        ls_long(target)
       else:
-        ls(cwd)
+        ls(target)
       continue
     if cmd == "mkdir":
       if len(parts) > 1:
@@ -605,6 +678,9 @@ def main():
         edit(rp(cwd, parts[1]))
       else:
         print "usage: edit <file>"
+      continue
+    if cmd == "df":
+      df()
       continue
     if cmd == "sync":
       if sc(SYS_SYNC, 0, 0, 0, 0, 0, 0) < 0:

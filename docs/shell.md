@@ -14,7 +14,7 @@ Supported here:
 - the `shell` app mode of both packaging scripts, and it is the default when
   no app argument is given; the desktop modes (`scratchpad|desktop|
   desktop-disk|desktop-usb`) are unchanged and remain explicitly selectable;
-- commands: `help echo cat ls mkdir rm write append cp mv edit run sync exit`, served by the
+- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
 - every command line is tokenized quote-aware: text between double quotes is
@@ -39,8 +39,17 @@ Supported here:
   stays at `/` at the root), an absolute path means itself. `ls` with no
   argument lists the working directory. Messages show the resolved absolute
   path. `run` arguments are passed through unchanged (they are not paths).
-  The working directory lives in the shell process only, not in the kernel
-  (QEMU sendkey gate `tests/test_shell_cd.py`);
+  The working directory is remembered by the kernel, not only by the shell
+  process (B40): `cd` writes it through `SYS_SETCWD` and a fresh shell reads
+  it back through `SYS_GETCWD` at startup, so `run` (which replaces the shell
+  until the program exits) and `exit` come back to the same directory instead
+  of resetting to `/`. The kernel only remembers a path that is a directory
+  when it is set, and on read it falls back to `/` if the remembered
+  directory no longer exists, so a shell never respawns into a dead path; a
+  fresh boot starts at `/` because nothing has been set yet. This VFS has no
+  permission bits, so "unreadable" cannot happen: a removed directory is the
+  only way the saved path stops being usable (QEMU sendkey gates
+  `tests/test_shell_cd.py` and `tests/test_shell_cwd.py`);
 - `rm PATH` removes one file and prints `removed PATH`. A directory is
   refused without `-r` (`rm: is a directory PATH`), a path that is not there
   prints `rm: no such file PATH`, and an unlink the kernel refuses prints
@@ -131,15 +140,33 @@ Supported here:
 - the `shell-disk` variant (`scripts/build-gui-iso.sh out.iso shell-disk`,
   ISO only) mounts a KVOL volume from the primary IDE disk at boot and
   restores its files before the packaged `/bin` is loaded; `sync` saves
-  them back (`/bin` is never written to the volume, so the 128 KiB cap
-  counts user files only). It reports `volume: restored files`, `blank` or
+  them back (`/bin` is never written to the volume in any mode, so the
+  128 KiB cap counts user files only). It reports `volume: restored files`, `blank` or
   `no disk` on the console. QEMU disposable disks only: `sync` writes sector
   0 of the primary IDE disk, is not an atomic commit, and there is no
   real-hardware disk support. The default image never touches a disk;
+- `df` (B39) reports the persistent volume without touching the disk:
+  `volume: used N B of 128 KiB, generation G`, where N is the KRFS image size
+  the current tree would sync to, 128 KiB is the KVOL cap and G the
+  generation counter. Since B41 the packaged `/bin` is never serialized in
+  any mode (it is reloaded from the ramdisk every boot), so N measures user
+  files everywhere and a fresh image sits far under the cap; when the image
+  does exceed the cap it adds ` (over cap: sync would refuse)`.
+  A corrupt mount that latched the volume read-only adds
+  ` (read-only: corrupt volume)`. The facts come from the additive `SYS_VOL`
+  syscall, one selector per value (0 bytes, 1 cap, 2 generation, 3 latch).
+  Gate: `tests/test_shell_df.py` (QEMU, both backends) and the `sys_vol`
+  assertions in `kernel/kiotest.holy`;
 - `cat` and `ls` end their output with a newline so the next prompt starts
   on its own line. `ls` marks a directory with a trailing slash and leaves a
   file bare (`bin/` and `motd` in `/`), one entry per line, since the VFS has
   no mode bits to show anything else (B33).
+- `ls -l [DIR]` (B38) lists with the size: `SIZE NAME` for a file (bytes,
+  from the VFS through the additive `SYS_STAT`, which answers the size, -3 for
+  a directory and -2 for a missing path) and `- NAME/` for a directory, one
+  entry per line. Plain `ls` is unchanged, and a path that is not a directory
+  still prints `no such dir`. Gate: `tests/test_shell_lssize.py` (QEMU) and
+  the `stat` assertions in `kernel/kiotest.holy`;
 - a listing is never truncated (B36): the shell reads one entry at a time
   through the kernel's `SYS_LSNAME` (the name at a position, 0 past the end,
   -2 when the path is not a directory) and pages until the kernel says there

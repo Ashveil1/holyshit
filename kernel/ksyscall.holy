@@ -21,6 +21,10 @@ SYS_EXEC = 59
 SYS_EXIT = 60
 SYS_LS = 78
 SYS_LSNAME = 79
+SYS_STAT = 80
+SYS_VOL = 81
+SYS_GETCWD = 82
+SYS_SETCWD = 84
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
@@ -278,6 +282,27 @@ def sys_mkdir(path_ptr, path_len):
   if kvfs.mkdirs(read_mem(path_ptr, path_len)):
     return 0
   return -2
+cwd_ = "/"
+def sys_getcwd(buf, n):
+  # the shell's working directory as the kernel remembers it. The shell is
+  # respawned after every run/exit, so the directory lives here instead of in
+  # the shell process. A directory that no longer exists falls back to "/"
+  # rather than handing the new shell a dead path.
+  global cwd_
+  if not kvfs.is_dir(cwd_):
+    cwd_ = "/"
+  return copy_out(buf, cwd_, n)
+def sys_setcwd(path_ptr, path_len):
+  # remember a working directory the shell just entered: 0 ok, -2 when the
+  # path is not a directory (the old one stays), -EFAULT for a kernel pointer
+  global cwd_
+  if not user_range_ok(path_ptr, path_len):
+    return -EFAULT
+  path = read_mem(path_ptr, path_len)
+  if not kvfs.is_dir(path):
+    return -2
+  cwd_ = path
+  return 0
 def sys_ls(path_ptr, path_len, buf, n):
   if not user_range_ok(path_ptr, path_len):
     return -EFAULT
@@ -300,6 +325,31 @@ def sys_lsname(path_ptr, path_len, index, buf, n):
       return 0
     return -2
   return copy_out(buf, name, n)
+def sys_stat(path_ptr, path_len):
+  # size of a file in bytes; -2 when the path is not there, -3 when it is a
+  # directory (this VFS has no meaningful size for one)
+  if not user_range_ok(path_ptr, path_len):
+    return -EFAULT
+  st = kvfs.stat(read_mem(path_ptr, path_len))
+  if st == null:
+    return -2
+  if st[0] == kvfs.K_DIR:
+    return -3
+  return st[1]
+def sys_vol(which):
+  # one volume fact per selector, so the shell can report the volume without
+  # touching the disk: 0 image bytes, 1 cap, 2 generation, 3 read-only latch
+  if which == 0:
+    return kvol.image_bytes()
+  if which == 1:
+    return kvol.cap()
+  if which == 2:
+    return kvol.generation()
+  if which == 3:
+    if kvol.blocked():
+      return 1
+    return 0
+  return -22
 def sys_exec(path_ptr, path_len, args_ptr, args_len):
   # exec lives in kuser (importing it here would cycle ksyscall<->kuser),
   # so dispatch calls through the exec_fn hook kuser installs. One-shot by
@@ -439,6 +489,14 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return sys_ls(a1, a2, a3, a4)
   if nr == SYS_LSNAME:
     return sys_lsname(a1, a2, a3, a4, a5)
+  if nr == SYS_STAT:
+    return sys_stat(a1, a2)
+  if nr == SYS_VOL:
+    return sys_vol(a1)
+  if nr == SYS_GETCWD:
+    return sys_getcwd(a1, a2)
+  if nr == SYS_SETCWD:
+    return sys_setcwd(a1, a2)
   if nr == SYS_SYNC:
     return sys_sync()
   if nr == SYS_MOUSE_READ:

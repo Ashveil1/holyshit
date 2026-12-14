@@ -281,6 +281,48 @@ the chosen operator and its score.
    The plain-C call is proven (section 6); ggml adds its own build, threading and buffer
    ownership, so it still needs one test before training spend.
 
+## 13. CPU probe: is the move-to-sentence mapping learnable from this data?
+
+Measured 2026-12-12 on one CPU core, because no GPU was available (the Kaggle kernel
+sat queued, and the free Lightning tier has no GPU). Script: `agent/langmod/train_tiny.py`.
+Data: the 6,000 pairs from `agent/langmod/gen_move_data.py`, split 5,400 train / 600 held out.
+
+Model: 547,584-parameter char-level transformer trained from scratch (D=128, 3 layers,
+FFN 384, context 192, batch 16, AdamW with OneCycle), 3,400 steps = 10 epochs.
+
+Train loss (25-step mean): 1.77 at step 200, 0.67 at 400, 0.29 at 600, 0.20 at 800,
+0.11 at 1000, 0.051 at 1400, 0.024 at 1800, 0.011 at 2200, 0.0079 at 2400, 0.0060 at 3400.
+
+Held out, 150 pairs, with the rule/template baseline scored on the same pairs:
+
+| | follow the move | stay inside the evidence |
+| --- | --- | --- |
+| tiny LM (0.55M, 10 epochs) | 0.380 (57/150) | 0.244 (37/150) |
+| rule baseline | 0.340 (51/150) | 0.264 (40/150) |
+
+Per-checkpoint on 40 pairs (baseline 0.250 / 0.212 on that sample): 0.125 / 0.092 at 680
+steps, 0.200 / 0.177 at 1360, 0.225 / 0.199 at 2040, 0.300 / 0.220 at 2720, 0.300 / 0.199
+at 3400.
+
+What this establishes:
+
+1. The mapping is learnable at this size. Intent-following climbs from 0.125 at two epochs
+   to 0.38 at ten, and rendering becomes exact on held-out examples: the model produces
+   "Fixed: a violin is an animal, not a bird." verbatim.
+2. It does not beat the deterministic template. Three examples of 150 on following the move
+   (standard error on that difference is about 0.05), three fewer on containment. Level,
+   not better.
+3. Containment never improved with training. It sat at or just below the baseline at every
+   checkpoint (0.092 to 0.244 against 0.212 to 0.264). The language model cannot be the
+   guarantee that a reply stays inside the evidence; the post-check has to be the
+   deterministic side, which is what section 9 already requires.
+4. Train loss 0.006 against 0.38 held out is memorization. More epochs on 5,400 pairs will
+   not move the held-out number; the limits are data and capacity, not steps.
+
+What it does not establish: nothing here transfers to 135M or 360M. It tests whether the
+task is learnable at all and whether a small LM out-contains a rule, not how a pretrained
+360M behaves on the same data.
+
 How to run it: `agent/langmod/kaggle/README.md`, one command (`bash agent/langmod/kaggle/push.sh`).
 The CPU-side data pipeline for that run was measured at 3.4 s for both epochs, so the
 GPU step is the only bottleneck and nothing needs caching.

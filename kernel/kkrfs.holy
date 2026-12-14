@@ -10,9 +10,12 @@
 # names statically.
 
 import kvfs
-# Volume saves can leave the trusted packaged /bin tree out: it is reloaded
-# from the ramdisk every boot and must not count against the volume cap.
-skip_bin_ = false
+# The trusted packaged /bin tree is never serialized, in any mode: it is
+# reloaded from the ramdisk on every boot, so saving it only spends the
+# volume's single-command budget and makes the cap measure the toolchain
+# instead of the user's files. set_skip_bin(false) opts a kernel back in and
+# nothing does.
+skip_bin_ = true
 def set_skip_bin(on):
   global skip_bin_
   skip_bin_ = on

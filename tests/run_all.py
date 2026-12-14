@@ -18,6 +18,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -33,7 +34,7 @@ SUITE_TIMEOUT = int(os.environ.get("SUITE_TIMEOUT", "1800"))
 
 
 
-QUICK_SKIP = ("test_netguard.py", "test_agent_fetch_timeouts.py", "test_ahci.py", "test_nvme.py", "test_xhci.py", "test_usb_desktop.py", "test_usb_boot.py", "test_shell_boot.py", "test_shell_disk.py", "test_shell_edit.py", "test_shell_run.py", "test_shell_run_args.py", "test_shell_recycle.py", "test_shell_files.py", "test_shell_shift.py", "test_ps2_shift.py", "test_shell_mv.py", "test_shell_quote.py", "test_shell_cd.py", "test_shell_runpath.py", "test_shell_dirs.py", "test_shell_rm.py", "test_shell_lsbig.py", "test_shell_pager.py", "test_shell_backspace.py", "test_shell_redirect.py", "test_shell_cat.py", "test_uefi_desktop.py", "test_desktop_disk.py", "test_winscale.py", "test_winkey_any.py", "test_desktop_session.py", "test_mbmodules.py", "test_gui_session.py", "test_xkernel.py", "test_kernel_ir.py", "test_timer_irq.py", "test_keyboard_queue.py", "test_kfont.py", "test_kfont_ext.py", "test_mouse_packet.py", "test_mouse_syscalls.py", "test_winevents.py", "test_winlifecycle.py", "test_winkeys.py", "test_winpaint.py", "test_winpresent.py", "test_wintext.py", "test_ksurface.py", "test_pci.py", "test_kcomp.py")
+QUICK_SKIP = ("test_netguard.py", "test_agent_fetch_timeouts.py", "test_ahci.py", "test_nvme.py", "test_xhci.py", "test_usb_desktop.py", "test_usb_boot.py", "test_shell_boot.py", "test_shell_disk.py", "test_shell_edit.py", "test_shell_run.py", "test_shell_run_args.py", "test_shell_recycle.py", "test_shell_files.py", "test_shell_shift.py", "test_ps2_shift.py", "test_shell_mv.py", "test_shell_quote.py", "test_shell_cd.py", "test_shell_runpath.py", "test_shell_dirs.py", "test_shell_rm.py", "test_shell_lsbig.py", "test_shell_pager.py", "test_shell_lssize.py", "test_shell_df.py", "test_shell_cwd.py", "test_shell_backspace.py", "test_shell_redirect.py", "test_shell_cat.py", "test_uefi_desktop.py", "test_desktop_disk.py", "test_winscale.py", "test_winkey_any.py", "test_desktop_session.py", "test_mbmodules.py", "test_gui_session.py", "test_xkernel.py", "test_kernel_ir.py", "test_timer_irq.py", "test_keyboard_queue.py", "test_kfont.py", "test_kfont_ext.py", "test_mouse_packet.py", "test_mouse_syscalls.py", "test_winevents.py", "test_winlifecycle.py", "test_winkeys.py", "test_winpaint.py", "test_winpresent.py", "test_wintext.py", "test_ksurface.py", "test_pci.py", "test_kcomp.py")
 
 # Suites are discovered from this directory instead of being listed by hand:
 # a new tests/test_*.py joins the gate with no edit to a shared file, so two
@@ -97,8 +98,9 @@ def main(argv):
     failed = []
     for script, label in SUITES:
         if quick and script in QUICK_SKIP:
-            print(f"skip {script:18s} ({label}) -- quick mode")
+            print(f"skip {script:18s} ({label}) -- quick mode", flush=True)
             continue
+        started = time.monotonic()
         proc = subprocess.Popen([sys.executable, os.path.join(HERE, script)],
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 text=True, start_new_session=True)
@@ -112,26 +114,27 @@ def main(argv):
             except Exception:
                 proc.kill()
             out, err = proc.communicate()
+        elapsed = time.monotonic() - started
         rc = 124 if timed_out else proc.returncode
         last = [ln for ln in out.strip().split("\n") if ln][-1:]
         summary = last[0] if last else f"exit {rc}"
         if timed_out:
-            print(f"TIMEOUT {script:15s} ({label}): killed its process group after {SUITE_TIMEOUT}s")
+            print(f"TIMEOUT {script:15s} ({label}): killed its process group after {SUITE_TIMEOUT}s [{elapsed:.1f}s]", flush=True)
         else:
             mark = "ok  " if rc == 0 else "FAIL"
-            print(f"{mark} {script:18s} ({label}): {summary}")
+            print(f"{mark} {script:18s} ({label}): {summary} [{elapsed:.1f}s]", flush=True)
         if rc != 0:
             failed.append(script)
             # failure lines first: the tail of a long suite can hide them
             fl = [ln for ln in out.split("\n") if ln.startswith("FAIL")]
             if fl:
-                print("\n".join(x[:1500] for x in fl[:30]))
-            print(out[-4000:])
-            print(err[-2000:])
+                print("\n".join(x[:1500] for x in fl[:30]), flush=True)
+            print(out[-4000:], flush=True)
+            print(err[-2000:], flush=True)
     if failed:
-        print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}")
+        print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}", flush=True)
         return 1
-    print("\nall suites passed")
+    print("\nall suites passed", flush=True)
     return 0
 
 
