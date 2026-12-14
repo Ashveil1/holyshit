@@ -22,7 +22,7 @@ Supported here:
   each one (`made PATH`), so a second directory is never dropped silently;
   `write FILE TEXT...` reports `wrote PATH` like every other mutating command
   (B43). Gate: `tests/test_shell_messages.py` (QEMU);
-- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df exit`, served by the
+- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df head tail grep exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
 - every command line is tokenized quote-aware: text between double quotes is
@@ -193,6 +193,24 @@ Supported here:
   longer than 256 bytes is still cut at the buffer, which no path in the
   image comes near. Gates: `tests/test_shell_lsbig.py` (400 names, QEMU) and
   the `lsname` assertions in `kernel/kiotest.holy`.
+- `head [-N] FILE` and `tail [-N] FILE` (B44) print the first or last N lines
+  of a file, 10 when `-N` is left out, and a file shorter than N prints whole.
+  A count that is not a positive integer is refused by name
+  (`head: bad line count -x`), a directory is `head: is a directory PATH` and
+  a missing file `head: no such file PATH`. Gate:
+  `tests/test_shell_slices.py` (QEMU, both backends);
+- `grep [-n] PATTERN FILE...` (B44) prints the lines of each named file that
+  contain PATTERN as a literal substring, not a regular expression; `-n`
+  prefixes each line with its 1-based line number, and with more than one file
+  every line is prefixed with the path it came from, resolved against the
+  current directory (`/pat.txt:needle one`), so two files of the same name in
+  different directories stay apart. A file that does not match prints
+  nothing and the search carries on, a missing file prints
+  `grep: no such file PATH` while the remaining files are still searched, and
+  when nothing matched at all it ends with `grep: no match for "PATTERN"` so a
+  silent success is never ambiguous. `head`, `tail`, `grep` and the pager all
+  take a line from the same helper, so they agree on what a line is. Gate:
+  `tests/test_shell_slices.py` (QEMU, both backends);
 - `cat <file>...` (B27) prints each named file in argument order. A missing
   file prints `no such file <path>` and the files after it are still printed.
   A directory counts as a missing file. Gate: tests/test_shell_cat.py (QEMU).

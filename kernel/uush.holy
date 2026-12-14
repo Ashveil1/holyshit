@@ -43,6 +43,101 @@ def readline():
   if n <= 0:
     return null
   return read_mem(b, n)
+DIGITS = "0123456789"
+def isnum(s):
+  # true when s is a non-empty run of decimal digits
+  if len(s) == 0:
+    return false
+  i = 0
+  while i < len(s):
+    c = s[i:i + 1]
+    ok = false
+    d = 0
+    while d < 10:
+      if c == DIGITS[d:d + 1]:
+        ok = true
+      d = d + 1
+    if not ok:
+      return false
+    i = i + 1
+  return true
+def has(hay, needle):
+  # true when needle appears in hay: literal substring, no regular expressions
+  n = len(needle)
+  if n == 0:
+    return true
+  i = 0
+  while i + n <= len(hay):
+    if hay[i:i + n] == needle:
+      return true
+    i = i + 1
+  return false
+def readlines(path):
+  # a file's lines, or null when the path is not a readable file. One place
+  # decides what a line is, so head, tail, grep and the pager agree.
+  if isdir(path):
+    return null
+  if not isfile(path):
+    return null
+  rows = split(readfile(path), "\n")
+  if len(rows) > 0 and rows[len(rows) - 1] == "":
+    rows = rows[:len(rows) - 1]
+  return rows
+def head(path, n):
+  # the first n lines; a shorter file prints whole, with no note
+  rows = readlines(path)
+  if rows == null:
+    if isdir(path):
+      print "head: is a directory " + path
+    else:
+      print "head: no such file " + path
+    return
+  i = 0
+  while i < len(rows) and i < n:
+    print rows[i]
+    i = i + 1
+def tail(path, n):
+  # the last n lines; a shorter file prints whole, with no note
+  rows = readlines(path)
+  if rows == null:
+    if isdir(path):
+      print "tail: is a directory " + path
+    else:
+      print "tail: no such file " + path
+    return
+  i = len(rows) - n
+  if i < 0:
+    i = 0
+  while i < len(rows):
+    print rows[i]
+    i = i + 1
+def grep(pat, files, cwd, numbered):
+  # literal substring search, one line per match; a missing file is reported
+  # and the remaining files are still searched, and a run with no match at all
+  # says so instead of printing nothing
+  hits = 0
+  for f in files:
+    path = rp(cwd, f)
+    rows = readlines(path)
+    if rows == null:
+      if isdir(path):
+        print "grep: is a directory " + path
+      else:
+        print "grep: no such file " + path
+      continue
+    i = 0
+    while i < len(rows):
+      if has(rows[i], pat):
+        out = rows[i]
+        if numbered:
+          out = str(i + 1) + ":" + out
+        if len(files) > 1:
+          out = path + ":" + out
+        print out
+        hits = hits + 1
+      i = i + 1
+  if hits == 0:
+    print "grep: no match for \"" + pat + "\""
 def more():
   # pager prompt: one keyboard line. True to print the next page, false only
   # when the reader typed a line starting with q. An empty line comes back as
@@ -59,10 +154,10 @@ def catfile(path):
   # console keeps 16 lines). Each page goes out as ONE write: `print` adds
   # blank lines around every line, which would rewrite the file's own layout,
   # so the page is joined back into the bytes the file actually holds.
-  text = readfile(path)
-  rows = split(text, "\n")
-  if len(rows) > 0 and rows[len(rows) - 1] == "":
-    rows = rows[:len(rows) - 1]
+  rows = readlines(path)
+  if rows == null:
+    print "no such file " + path
+    return
   i = 0
   while i < len(rows):
     page = rows[i:i + PAGE]
@@ -523,6 +618,12 @@ def usage_of(name):
     return "sync - commit the tree to the volume and report what it wrote"
   if name == "df":
     return "df - the volume: user bytes, cap, generation, read-only latch"
+  if name == "head":
+    return "head [-N] FILE - the first N lines (default 10)"
+  if name == "tail":
+    return "tail [-N] FILE - the last N lines (default 10)"
+  if name == "grep":
+    return "grep [-n] PATTERN FILE... - lines containing PATTERN (literal text, not a regular expression)"
   if name == "exit":
     return "exit - end this shell; a fresh one starts at the saved directory"
   return ""
@@ -544,7 +645,7 @@ def main():
       return null
     if cmd == "help":
       if len(parts) == 1:
-        print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df exit"
+        print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep exit"
         continue
       if len(parts) > 2:
         print "usage: help [command]"
@@ -750,6 +851,37 @@ def main():
       continue
     if cmd == "df":
       df()
+      continue
+    if cmd == "head" or cmd == "tail":
+      words = parts[1:]
+      n = 10
+      if len(words) > 0 and words[0][0:1] == "-":
+        if not isnum(words[0][1:]):
+          print cmd + ": bad line count " + words[0]
+          continue
+        n = int(words[0][1:])
+        if n < 1:
+          print cmd + ": bad line count " + words[0]
+          continue
+        words = words[1:]
+      if len(words) != 1:
+        print "usage: " + cmd + " [-N] FILE"
+        continue
+      if cmd == "head":
+        head(rp(cwd, words[0]), n)
+      else:
+        tail(rp(cwd, words[0]), n)
+      continue
+    if cmd == "grep":
+      words = parts[1:]
+      numbered = false
+      if len(words) > 0 and words[0] == "-n":
+        numbered = true
+        words = words[1:]
+      if len(words) < 2:
+        print "usage: grep [-n] PATTERN FILE..."
+        continue
+      grep(words[0], words[1:], cwd, numbered)
       continue
     if cmd == "sync":
       # report what the commit did, not just that it was attempted: the byte
