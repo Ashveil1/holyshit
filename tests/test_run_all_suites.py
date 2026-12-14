@@ -215,6 +215,10 @@ assert names.count("test_shell_cwd.py") == 1
 assert "test_shell_cwd.py" in names and "test_shell_cwd.py" in run_all.QUICK_SKIP
 assert os.path.isfile(os.path.join(HERE, "test_shell_cwd.py"))
 print("1/1 run_all registers shell-cwd exactly once on the full path, quick-skipped")
+assert names.count("test_shell_sync.py") == 1
+assert "test_shell_sync.py" in names and "test_shell_sync.py" in run_all.QUICK_SKIP
+assert os.path.isfile(os.path.join(HERE, "test_shell_sync.py"))
+print("1/1 run_all registers shell-sync exactly once on the full path, quick-skipped")
 assert names.count("test_shell_backspace.py") == 1
 assert "test_shell_backspace.py" in names and "test_shell_backspace.py" in run_all.QUICK_SKIP
 assert os.path.isfile(os.path.join(HERE, "test_shell_backspace.py"))

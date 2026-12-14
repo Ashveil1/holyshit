@@ -683,10 +683,23 @@ def main():
       df()
       continue
     if cmd == "sync":
+      # report what the commit did, not just that it was attempted: the byte
+      # count is the image that was written and the generation is the value
+      # after the commit, which only moves on success. A refusal says why and
+      # says that nothing was written, so nobody has to wonder about a partial
+      # commit.
       if sc(SYS_SYNC, 0, 0, 0, 0, 0, 0) < 0:
-        print "sync failed: no disk or volume refused"
-      else:
-        print "synced"
+        used = sc(SYS_VOL, 0, 0, 0, 0, 0, 0)
+        cap = sc(SYS_VOL, 1, 0, 0, 0, 0, 0)
+        ro = sc(SYS_VOL, 3, 0, 0, 0, 0, 0)
+        if ro > 0:
+          print "sync failed: volume is read-only (corrupt mount); nothing written"
+        elif used > cap:
+          print "sync failed: image is " + str(used) + " bytes, over the " + str(cap) + " cap; nothing written"
+        else:
+          print "sync failed: no disk; nothing written"
+        continue
+      print "synced " + str(sc(SYS_VOL, 0, 0, 0, 0, 0, 0)) + " bytes, generation " + str(sc(SYS_VOL, 2, 0, 0, 0, 0, 0))
       continue
     if cmd == "run":
       if len(parts) > 1:
