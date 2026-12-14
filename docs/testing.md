@@ -32,3 +32,26 @@ No El Torito line means the image was never bootable.
 Run one suite per log file, named after the suite. Two suites writing to the
 same log interleave their output and none of it can be attributed to a suite,
 so it is not evidence.
+
+## Generated files
+
+Three documentation artifacts are generated from the sources that describe
+them. `tests/test_generated_current.py` runs each generator, compares the
+output with the committed file, and restores the tree, so a stale file fails
+on every run rather than passing on the second one:
+
+- `docs/errors.md` from `scripts/gen_errors.py`
+- `docs/api.json` and `docs/builtins.md` from `scripts/gen_api.py`
+- `selfhost/lspdata.holy` from `scripts/gen_lspdata.py`
+
+`selfhost/be/be.holy` is generated in the same way but is deliberately not in
+that gate. It is the Holy translation of `x64gen.py` and `irx64.py`, produced
+by `scripts/mkbe.sh`, and `tests/test_mkbe_pipeline.py` is what enforces it.
+Regenerating a 15k-line file on every gate run costs more than the check
+buys, and a suite already runs the whole pipeline.
+
+So: any change to `x64gen.py` or `irx64.py` has to regenerate `be.holy` in
+the same pull request, even a change that emits identical machine code,
+because the file tracks the source text. When that is missed the suite fails
+with rejected hunks and offsets rather than a message naming the cause; run
+`sh scripts/mkbe.sh` and commit the result.
