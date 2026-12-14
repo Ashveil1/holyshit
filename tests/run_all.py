@@ -165,6 +165,7 @@ def main(argv):
         print("--quick and --only-skipped select nothing between them", file=sys.stderr)
         return 2
     failed = []
+    ran = 0
     seed_why = seed_blocker()
     seed_skipped = []
     for script, label in SUITES:
@@ -173,6 +174,7 @@ def main(argv):
             continue
         if only_skipped and script not in QUICK_SKIP:
             continue
+        ran += 1
         started = time.monotonic()
         proc = subprocess.Popen([sys.executable, os.path.join(HERE, script)],
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -213,8 +215,12 @@ def main(argv):
             print(out[-4000:], flush=True)
             print(err[-2000:], flush=True)
     if seed_skipped:
-        print(f"\n{len(seed_skipped)} suite(s) skipped: builds a binary this host cannot run "
-              f"({seed_why})", flush=True)
+        # the fraction that ran is the point: a skip-heavy green on this host
+        # says nothing about the suites the seed would have driven
+        tested = ran - len(seed_skipped)
+        print(f"\n{len(seed_skipped)} suite(s) skipped, {tested} of {len(SUITES)} ran on this host"
+              f"{' (quick mode)' if quick else ''}: smoke test, not coverage -- "
+              f"builds a binary this host cannot run ({seed_why})", flush=True)
     if failed:
         print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}", flush=True)
         return 1
