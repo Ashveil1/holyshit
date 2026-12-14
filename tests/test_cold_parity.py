@@ -38,6 +38,9 @@ with tempfile.TemporaryDirectory()as temp:
       'xs = [1, 2]\nxs.append(3)\nprint len(xs)\n',
       'f = lambda x: x + 1\nprint f(1)\ng = lambda a, b: a * b\nprint g(3, 4)\n',
       'class P:\n  def __init__(self, x):\n    self.x = x\np = P(5)\nprint p.x\np.x = 7\nprint p.x\nq = P(1)\nprint q.x\nprint p.x\n',
+      'd = {"a": 1, "b": 2}\nks = d.keys()\nprint len(ks)\nprint ks[0]\nvs = d.values()\nprint vs[1]\nprint keys(d) == d.keys()\nprint values(d) == d.values()\n',
+      'd = {"x": 1, "y": 2}\nfor k in d.keys():\n  print k, d[k]\ntotal = 0\nfor v in d.values():\n  total = total + v\nprint total\n',
+      'd = {1: "one"}\nprint d.keys()[0]\nprint len(d.values())\n',
     ]
     source=d/'source.holy'
     for body in parity:

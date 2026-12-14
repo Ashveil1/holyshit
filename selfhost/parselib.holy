@@ -2,7 +2,7 @@
 import lexlib
 
 KEYWORDS = ["def", "if", "elif", "else", "while", "for", "in", "return", "break", "continue", "global", "and", "or", "not", "true", "false", "null", "pass", "import", "try", "except", "as", "extern", "raise", "lambda", "class", "assert"]
-METHODS = ["split", "find", "join", "append"]
+METHODS = ["split", "find", "join", "append", "keys", "values"]
 FFTYPE = ["U0", "I64", "U64", "F64", "Str", "Ptr"]
 UTYPES = ["I64", "U64", "Ptr"]
 # names a struct may not take (keep in sync with interp.BUILTINS)
@@ -876,7 +876,7 @@ def parse_class():
       if has(d, "defaults"):
         raise "default args are not supported on methods at line " + str(d["line"])
       if d["name"] in METHODS:
-        raise "method name '" + d["name"] + "' is taken by a builtin (split/find/join/append) at line " + str(d["line"])
+        raise "method name '" + d["name"] + "' is taken by a builtin (split/find/join/append/keys/values) at line " + str(d["line"])
       for m in methods:
         if m["name"] == d["name"]:
           raise "duplicate method '" + d["name"] + "' at line " + str(d["line"])

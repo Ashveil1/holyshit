@@ -1,0 +1,34 @@
+# Running the suites locally
+
+`tests/run_all.py` discovers `tests/test_*.py`; a suite that boots QEMU is in
+`QUICK_SKIP`, so the quick run never covers it and only the full run does.
+
+## QEMU from an unpacked prefix
+
+When QEMU and GRUB are unpacked into a private prefix instead of installed
+(`apt-get download` plus `dpkg-deb -x`, which is how the sandbox runs them),
+two exports decide whether a suite can boot at all:
+
+- `QEMU_MODULE_DIR` must point at the extracted module directory, for example
+  `<prefix>/usr/lib/x86_64-linux-gnu/qemu`. Without it QEMU aborts before the
+  guest starts with `accel_init_ops_interfaces: assertion failed: (ops != NULL)`,
+  because the accelerator module is not on the path it was built with.
+- `HS_TEST_GRUB_DIR` must point at `<prefix>/usr/lib/grub/i386-pc`, the
+  directory that holds `modinfo.sh`, not at its parent. Pointing at the parent
+  makes `grub-mkrescue` exit with
+  `modinfo.sh doesn't exist. Please specify --target or --directory`.
+
+Both failure modes are quiet in the way that costs an afternoon: the second one
+produces an ISO with no El Torito record, so QEMU runs, the serial stays empty
+and the suite reports a missing shell prompt instead of a bad image. If a boot
+suite fails with an empty serial and QEMU is still alive, check the ISO first:
+
+    xorriso -indev shell.iso -report_el_torito plain | grep -i 'el torito'
+
+No El Torito line means the image was never bootable.
+
+## One suite at a time
+
+Run one suite per log file, named after the suite. Two suites writing to the
+same log interleave their output and none of it can be attributed to a suite,
+so it is not evidence.
