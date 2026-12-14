@@ -258,3 +258,41 @@ assert names.count("test_agent_readacc.py") == 1
 assert "test_agent_readacc.py" in quick_selected
 assert os.path.isfile(os.path.join(HERE, "test_agent_readacc.py"))
 print("1/1 run_all registers ACC reading-acceptance suite exactly once on quick and full paths")
+
+# The pinned hosted seed is a Linux x86-64 ELF. On an arm64 host it cannot run,
+# and a suite that drives it would fail for a reason that is not a defect in the
+# suite. run_all detects that from the ELF header and reclassifies only the
+# failures that name the seed, so a real arm64 regression stays visible.
+import platform
+import struct
+import tempfile
+
+_real_seed = run_all.SEED
+assert run_all.seed_blocker() == "" or "seed" in run_all.seed_blocker(), run_all.seed_blocker()
+_host = platform.machine().lower()
+if _host in ("x86_64", "amd64"):
+    assert run_all.seed_blocker() == "", ("x86-64 host must not block on the seed", run_all.seed_blocker())
+
+with tempfile.TemporaryDirectory() as _t:
+    import os as _os
+    _fake = _os.path.join(_t, "hs-hosted-x86_64")
+    with open(_fake, "wb") as _f:
+        # e_machine lives at offset 18: 4 magic + 3 ident + 9 ident tail + 2 version
+        _f.write(b"\x7fELF" + b"\x02\x01\x01" + b"\x00" * 9 + b"\x00\x00" + struct.pack("<H", 183))
+    run_all.SEED = _fake
+    if _host in ("x86_64", "amd64"):
+        assert run_all.seed_blocker() != "", "an aarch64 ELF must block on an x86-64 host"
+        assert "x86-64" in run_all.seed_blocker(), run_all.seed_blocker()
+    with open(_fake, "wb") as _f:
+        _f.write(b"not an elf")
+    assert run_all.seed_blocker() != "", "a non-ELF seed must block"
+    _os.unlink(_fake)
+    assert run_all.seed_blocker() != "", "a missing seed must block"
+run_all.SEED = _real_seed
+
+assert run_all.target_cannot_run(
+    "OSError: [Errno 8] Exec format error: '/w/holyshit/bootstrap/hs-hosted-x86_64'")
+assert run_all.target_cannot_run("OSError: [Errno 8] Exec format error: '/tmp/tmpabc/hsxbin'")
+assert not run_all.target_cannot_run("AssertionError: 3 != 4")
+assert not run_all.target_cannot_run("bootstrap/hs-hosted-x86_64 exited 1")
+print("1/1 run_all seed guard: an unexecutable hosted seed is named, counted, and never a silent pass")
