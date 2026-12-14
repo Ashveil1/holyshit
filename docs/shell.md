@@ -22,7 +22,7 @@ Supported here:
   each one (`made PATH`), so a second directory is never dropped silently;
   `write FILE TEXT...` reports `wrote PATH` like every other mutating command
   (B43). Gate: `tests/test_shell_messages.py` (QEMU);
-- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df head tail grep exit`, served by the
+- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df head tail grep sh exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
 - every command line is tokenized quote-aware: text between double quotes is
@@ -211,6 +211,30 @@ Supported here:
   silent success is never ambiguous. `head`, `tail`, `grep` and the pager all
   take a line from the same helper, so they agree on what a line is. Gate:
   `tests/test_shell_slices.py` (QEMU, both backends);
+- `sh FILE` (B45) runs a file's lines as commands, one per line, through the
+  same dispatch a typed line uses, so a script cannot drift from the prompt.
+  A blank line and a line whose first non-space character is `#` are skipped
+  and do not count as commands. A full run ends with
+  `script /s.txt: 4 commands, 0 failed`. A line that refuses stops the script
+  and names itself, `script: stopped at line 2 of 4; 1 command ran`, and the
+  success sentence is never printed for a stopped run, so a half-run cannot be
+  read as a full one. `exit` inside a script stops the script
+  (`script: line 2: exit`) and leaves the shell alive. `sh`, `run` and `edit`
+  are refused inside a script (`script: line 2: sh cannot run inside a
+  script`) because a script has nobody to type, and `cat` of a long file
+  inside a script prints the whole file instead of waiting for Enter. A script
+  over 64 KiB is refused by name
+  (`sh: script too large PATH (limit 65536 bytes)`), a missing file is
+  `sh: no such file PATH` and a directory `sh: is a directory PATH`. This is
+  not a language: no variables, no arguments to a script, no conditionals, no
+  loops, no exit status, no redirection, no pipes, no nested scripts. Gate:
+  `tests/test_shell_script.py` (QEMU, both backends);
+- whether a line failed is recorded, not guessed (B45): every command that
+  refuses calls one `bad()` helper that prints the message and marks the line
+  failed, so a script can stop on the line that refused instead of reading the
+  text it just printed. The dispatch itself moved out of the prompt loop into
+  `runline`, which both a typed line and a script line go through, and which
+  answers 0 (did what it said), 1 (refused) or 2 (exit);
 - `cat <file>...` (B27) prints each named file in argument order. A missing
   file prints `no such file <path>` and the files after it are still printed.
   A directory counts as a missing file. Gate: tests/test_shell_cat.py (QEMU).

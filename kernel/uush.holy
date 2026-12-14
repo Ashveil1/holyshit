@@ -44,6 +44,38 @@ def readline():
     return null
   return read_mem(b, n)
 DIGITS = "0123456789"
+# one place decides whether a line did what it said. Every command that
+# refuses calls bad(), so the shell never has to guess a failure back out of
+# the text it just printed, and a script can stop on the line that refused.
+FAILED = false
+# 0 for a typed line, 1 inside a script. The pager and the line editor are the
+# two commands that want the keyboard, and a script has nobody to type: the
+# pager is bypassed and `edit` is refused, both by this one value.
+DEPTH = 0
+def bad(msg):
+  global FAILED
+  FAILED = true
+  print msg
+def status():
+  # 0 when the line did what it said, 1 when something in it refused
+  if FAILED:
+    return 1
+  return 0
+def skipspace(line):
+  # the line without its leading spaces, so a blank line and an indented
+  # comment are both recognised
+  i = 0
+  while i < len(line) and line[i:i + 1] == " ":
+    i = i + 1
+  return line[i:]
+def iscmd(line):
+  # true for a line a script should run: not blank, not a # comment
+  head = skipspace(line)
+  if head == "":
+    return false
+  if head[0:1] == "#":
+    return false
+  return true
 def isnum(s):
   # true when s is a non-empty run of decimal digits
   if len(s) == 0:
@@ -88,9 +120,9 @@ def head(path, n):
   rows = readlines(path)
   if rows == null:
     if isdir(path):
-      print "head: is a directory " + path
+      bad("head: is a directory " + path)
     else:
-      print "head: no such file " + path
+      bad("head: no such file " + path)
     return
   i = 0
   while i < len(rows) and i < n:
@@ -101,9 +133,9 @@ def tail(path, n):
   rows = readlines(path)
   if rows == null:
     if isdir(path):
-      print "tail: is a directory " + path
+      bad("tail: is a directory " + path)
     else:
-      print "tail: no such file " + path
+      bad("tail: no such file " + path)
     return
   i = len(rows) - n
   if i < 0:
@@ -121,9 +153,9 @@ def grep(pat, files, cwd, numbered):
     rows = readlines(path)
     if rows == null:
       if isdir(path):
-        print "grep: is a directory " + path
+        bad("grep: is a directory " + path)
       else:
-        print "grep: no such file " + path
+        bad("grep: no such file " + path)
       continue
     i = 0
     while i < len(rows):
@@ -137,7 +169,9 @@ def grep(pat, files, cwd, numbered):
         hits = hits + 1
       i = i + 1
   if hits == 0:
-    print "grep: no match for \"" + pat + "\""
+    # a search that matched nothing is a failed line, the way it is in a
+    # shell, so a script stops here instead of reading silence as success
+    bad("grep: no match for \"" + pat + "\"")
 def more():
   # pager prompt: one keyboard line. True to print the next page, false only
   # when the reader typed a line starting with q. An empty line comes back as
@@ -156,23 +190,25 @@ def catfile(path):
   # so the page is joined back into the bytes the file actually holds.
   rows = readlines(path)
   if rows == null:
-    print "no such file " + path
+    bad("no such file " + path)
     return
   i = 0
   while i < len(rows):
     page = rows[i:i + PAGE]
     i = i + len(page)
     puts(join("\n", page) + "\n")
-    if i < len(rows):
+    # a script has nobody to press Enter, so it gets the whole file instead of
+    # a prompt it could never answer
+    if i < len(rows) and DEPTH == 0:
       if not more():
         print "cat: stopped"
         return
 def cat(path):
   if isdir(path):
-    print "cat: is a directory " + path
+    bad("cat: is a directory " + path)
     return
   if not isfile(path):
-    print "no such file " + path
+    bad("no such file " + path)
     return
   catfile(path)
 def dirjoin(path, name):
@@ -202,7 +238,7 @@ def ls(path):
   # is bare (the VFS has no mode bits, so nothing else is marked)
   names = listdir(path)
   if names == null:
-    print "ls: no such dir " + path
+    bad("ls: no such dir " + path)
     return
   if len(names) == 0:
     print "(empty)"
@@ -220,7 +256,7 @@ def ls_long(path):
   # "- NAME/" for a directory (the VFS has no mode bits to show anything else)
   names = listdir(path)
   if names == null:
-    print "ls: no such dir " + path
+    bad("ls: no such dir " + path)
     return
   if len(names) == 0:
     print "(empty)"
@@ -262,7 +298,7 @@ def df():
 def writefile(path, text):
   fd = sc(SYS_OPEN, saddr(path), len(path), 1, 0, 0, 0)
   if fd < 0:
-    print "cannot write"
+    bad("cannot write")
     return
   sc(SYS_WRITE, fd, saddr(text), len(text), 0, 0, 0)
   sc(SYS_CLOSE, fd, 0, 0, 0, 0, 0)
@@ -306,29 +342,29 @@ def cp(src, dst):
   # copy one file; never overwrites (an existing file or directory at dst
   # is refused before dst is opened), and a failed write removes the new dst
   if not isfile(src):
-    print "cp: cannot read " + src
+    bad("cp: cannot read " + src)
     return
   if isfile(dst) or isdir(dst):
-    print "cp: destination exists " + dst
+    bad("cp: destination exists " + dst)
     return
   if not putfile(dst, readfile(src)):
     sc(SYS_UNLINK, saddr(dst), len(dst), 0, 0, 0, 0)
-    print "cp: cannot write " + dst
+    bad("cp: cannot write " + dst)
     return
   print "copied " + src + " to " + dst
 def mv(src, dst):
   # move one file: copy, check the copy is byte-identical, then unlink src.
   # Never overwrites; any refusal or failed copy leaves src intact.
   if not isfile(src):
-    print "mv: cannot read " + src
+    bad("mv: cannot read " + src)
     return
   if isfile(dst) or isdir(dst):
-    print "mv: destination exists " + dst
+    bad("mv: destination exists " + dst)
     return
   text = readfile(src)
   if not putfile(dst, text) or readfile(dst) != text:
     sc(SYS_UNLINK, saddr(dst), len(dst), 0, 0, 0, 0)
-    print "mv: cannot write " + dst
+    bad("mv: cannot write " + dst)
     return
   sc(SYS_UNLINK, saddr(src), len(src), 0, 0, 0, 0)
   print "moved " + src + " to " + dst
@@ -421,7 +457,7 @@ def append_line(path, text):
   # add text and a newline at the end of path, creating it when missing; a
   # newline is inserted first when the file does not already end with one
   if isdir(path):
-    print "append: cannot write " + path
+    bad("append: cannot write " + path)
     return
   old = readfile(path)
   sep = ""
@@ -432,7 +468,7 @@ def append_line(path, text):
     # (best effort; not atomic, a failure in between can lose them)
     if len(old) > 0:
       putfile(path, old)
-    print "append: cannot write " + path
+    bad("append: cannot write " + path)
     return
   print "appended " + path
 def redirect_write(path, text, app):
@@ -441,7 +477,7 @@ def redirect_write(path, text, app):
   # A directory or missing parent is refused before anything is touched; a
   # failed write puts the old bytes back or removes the file it just made.
   if isdir(path):
-    print "echo: cannot write " + path
+    bad("echo: cannot write " + path)
     return
   existed = isfile(path)
   old = readfile(path)
@@ -457,7 +493,7 @@ def redirect_write(path, text, app):
         putfile(path, old)
     else:
       sc(SYS_UNLINK, saddr(path), len(path), 0, 0, 0, 0)
-    print "echo: cannot write " + path
+    bad("echo: cannot write " + path)
 def echo_redirect(parts, cwd):
   # true when the line holds a standalone > or >> word and was handled here.
   # The operator must be its own word (a>b stays text); exactly one target
@@ -474,10 +510,10 @@ def echo_redirect(parts, cwd):
   if ops == 0:
     return false
   if ops > 1 or at < len(parts) - 2:
-    print "echo: one redirect target only"
+    bad("echo: one redirect target only")
     return true
   if at == len(parts) - 1:
-    print "echo: missing redirect target"
+    bad("echo: missing redirect target")
     return true
   redirect_write(rp(cwd, parts[at + 1]), join(" ", parts[1:at]), parts[at] == ">>")
   return true
@@ -519,7 +555,7 @@ def edit(path):
     if len(words) == 2 and words[0] == ".del":
       n = int(words[1])
       if n < 1 or n > len(lines):
-        print "no such line"
+        bad("no such line")
       else:
         rest = []
         i = 0
@@ -624,12 +660,370 @@ def usage_of(name):
     return "tail [-N] FILE - the last N lines (default 10)"
   if name == "grep":
     return "grep [-n] PATTERN FILE... - lines containing PATTERN (literal text, not a regular expression)"
+  if name == "sh":
+    return "sh <file> - run a file's lines as commands; no variables or conditionals"
   if name == "exit":
     return "exit - end this shell; a fresh one starts at the saved directory"
   return ""
+def ncmd(k):
+  # "1 command" or "3 commands", so the stopped line reads as English
+  if k == 1:
+    return "1 command"
+  return str(k) + " commands"
+def script(path):
+  # a script is a file of plain command lines, run one per line through the
+  # same dispatch a typed line uses. A line that refuses stops the script and
+  # names itself, because a half-run that says nothing is worse than one that
+  # stops. Blank lines and lines whose first non-space character is # are
+  # skipped. No variables, no arguments, no conditionals: see `help sh`.
+  if isdir(path):
+    bad("sh: is a directory " + path)
+    return
+  if not isfile(path):
+    bad("sh: no such file " + path)
+    return
+  # a whole script is read into one string, so it is capped by name instead of
+  # dying somewhere inside the reader with no message
+  if fsize(path) > 65536:
+    bad("sh: script too large " + path + " (limit 65536 bytes)")
+    return
+  rows = readlines(path)
+  if rows == null:
+    bad("sh: no such file " + path)
+    return
+  total = 0
+  i = 0
+  while i < len(rows):
+    if iscmd(rows[i]):
+      total = total + 1
+    i = i + 1
+  n = 0
+  i = 0
+  while i < len(rows):
+    line = rows[i]
+    i = i + 1
+    if not iscmd(line):
+      continue
+    n = n + 1
+    st = runline(line, 1, n)
+    if st == 2:
+      # `exit` stops the script, not the shell: the reader asked this script
+      # to end, and the line says so
+      print "script: line " + str(n) + ": exit"
+      return
+    if st != 0:
+      print "script: stopped at line " + str(n) + " of " + str(total) + "; " + ncmd(n - 1) + " ran"
+      return
+  print "script " + path + ": " + str(total) + " commands, 0 failed"
+def runline(line, depth, at):
+  # one line of a typed command or of a script: 0 did what it said, 1 it
+  # refused, 2 the shell should exit. `at` is the script line number, 0 for a
+  # typed line, which is what lets a refusal inside a script say where it
+  # happened. depth is 0 for a typed line and 1 inside a script: that is what
+  # refuses a script inside a script.
+  global FAILED
+  global DEPTH
+  FAILED = false
+  DEPTH = depth
+  cwd = readcwd()
+  parts = splitq(line)
+  if len(parts) == 0:
+    return 0
+  cmd = parts[0]
+  if cmd == "exit":
+    return 2
+  if cmd == "help":
+    if len(parts) == 1:
+      print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep sh exit"
+      return 0
+    if len(parts) > 2:
+      bad("usage: help [command]")
+      return 1
+    u = usage_of(parts[1])
+    if u == "":
+      bad("help: no such command " + parts[1])
+      return 1
+    print u
+    return 0
+  if cmd == "echo":
+    if echo_redirect(parts, cwd):
+      return status()
+    print join(" ", parts[1:])
+    return 0
+  if cmd == "cat":
+    if len(parts) > 1:
+      for f in parts[1:]:
+        cat(rp(cwd, f))
+    else:
+      bad("usage: cat <file>...")
+    return status()
+  if cmd == "pwd":
+    print cwd
+    return 0
+  if cmd == "cd":
+    if len(parts) > 2:
+      bad("usage: cd [dir]")
+      return 1
+    target = "/"
+    if len(parts) == 2:
+      target = rp(cwd, parts[1])
+    if isdir(target):
+      # remember it in the kernel: `run` replaces this process and the fresh
+      # shell must come back to the same directory, and a script's `cd` is
+      # meant to stay moved afterwards
+      sc(SYS_SETCWD, saddr(target), len(target), 0, 0, 0, 0)
+    else:
+      bad("cd: no such dir " + target)
+      return 1
+    return 0
+  if cmd == "ls":
+    words = parts[1:]
+    long = false
+    # a word that starts with - is an option, never a path: an unknown one
+    # is refused by name instead of being looked up as a directory
+    if len(words) > 0 and words[0][0:1] == "-":
+      if words[0] != "-l":
+        bad("ls: unknown option " + words[0])
+        return 1
+      long = true
+      words = words[1:]
+    if len(words) > 0 and words[0][0:1] == "-":
+      bad("ls: unknown option " + words[0])
+      return 1
+    if len(words) > 1:
+      bad("usage: ls [-l] [dir]")
+      return 1
+    target = cwd
+    if len(words) == 1:
+      target = rp(cwd, words[0])
+    if long:
+      ls_long(target)
+    else:
+      ls(target)
+    return status()
+  if cmd == "mkdir":
+    if len(parts) < 2:
+      bad("usage: mkdir <dir>...")
+      return 1
+    for w in parts[1:]:
+      # every argument is made, so `mkdir /a /b` cannot silently drop /b
+      if w[0:1] == "-":
+        bad("mkdir: unknown option " + w)
+        continue
+      d = rp(cwd, w)
+      if sc(SYS_MKDIR, saddr(d), len(d), 0, 0, 0, 0) < 0:
+        bad("mkdir: cannot make " + d)
+      else:
+        print "made " + d
+    return status()
+  if cmd == "rm":
+    words = parts[1:]
+    rec = false
+    if len(words) > 0 and words[0] == "-r":
+      rec = true
+      words = words[1:]
+    if len(words) != 1:
+      bad("usage: rm [-r] <path>")
+      return 1
+    d = rp(cwd, words[0])
+    if isdir(d):
+      # a directory goes only with -r, and only when the whole tree is inside
+      # the walk limit, so a refusal never leaves half a tree
+      if not rec:
+        bad("rm: is a directory " + d)
+        return 1
+      if not depth_ok(d, 1):
+        bad("rm: too deep " + d)
+        return 1
+      if not rmtree(d, 1):
+        bad("rm: cannot remove " + d)
+        return 1
+      print "removed " + d
+      return 0
+    if not isfile(d):
+      bad("rm: no such file " + d)
+      return 1
+    if sc(SYS_UNLINK, saddr(d), len(d), 0, 0, 0, 0) < 0:
+      bad("rm: cannot remove " + d)
+      return 1
+    print "removed " + d
+    return 0
+  if cmd == "write":
+    if len(parts) > 2:
+      p = rp(cwd, parts[1])
+      if putfile(p, join(" ", parts[2:])):
+        print "wrote " + p
+      else:
+        bad("write: cannot write " + p)
+    else:
+      bad("usage: write <file> <text...>")
+    return status()
+  if cmd == "append":
+    if len(parts) > 2:
+      append_line(rp(cwd, parts[1]), join(" ", parts[2:]))
+    else:
+      bad("usage: append <file> <text...>")
+    return status()
+  if cmd == "cp":
+    words = parts[1:]
+    rec = false
+    if len(words) > 0 and words[0] == "-r":
+      rec = true
+      words = words[1:]
+    if len(words) != 2:
+      bad("usage: cp [-r] <src> <dst>")
+      return 1
+    src = rp(cwd, words[0])
+    dst = rp(cwd, words[1])
+    # a directory destination takes the source's last name
+    if isdir(dst):
+      dst = dirjoin(dst, base(src))
+    if isdir(src):
+      if not rec:
+        bad("cp: is a directory " + src)
+        return 1
+      if isfile(dst) or isdir(dst):
+        bad("cp: destination exists " + dst)
+        return 1
+      if not depth_ok(src, 1):
+        bad("cp: too deep " + src)
+        return 1
+      if not copytree(src, dst, 1):
+        rmtree(dst, 1)
+        bad("cp: cannot write " + dst)
+        return 1
+      print "copied " + src + " to " + dst
+      return 0
+    if not isfile(src):
+      bad("cp: cannot read " + src)
+      return 1
+    if isfile(dst) or isdir(dst):
+      bad("cp: destination exists " + dst)
+      return 1
+    if not copyfile(src, dst):
+      sc(SYS_UNLINK, saddr(dst), len(dst), 0, 0, 0, 0)
+      bad("cp: cannot write " + dst)
+      return 1
+    print "copied " + src + " to " + dst
+    return 0
+  if cmd == "mv":
+    if len(parts) != 3:
+      bad("usage: mv <src> <dst>")
+      return 1
+    msrc = rp(cwd, parts[1])
+    mdst = rp(cwd, parts[2])
+    if isdir(mdst):
+      mdst = dirjoin(mdst, base(msrc))
+    if isdir(msrc):
+      # a directory moves as copy, check, then remove the source tree
+      if isfile(mdst) or isdir(mdst):
+        bad("mv: destination exists " + mdst)
+        return 1
+      if not depth_ok(msrc, 1):
+        bad("mv: too deep " + msrc)
+        return 1
+      if not copytree(msrc, mdst, 1) or not tree_same(msrc, mdst, 1):
+        rmtree(mdst, 1)
+        bad("mv: cannot write " + mdst)
+        return 1
+      if not rmtree(msrc, 1):
+        bad("mv: cannot remove " + msrc)
+        return 1
+      print "moved " + msrc + " to " + mdst
+      return 0
+    mv(msrc, mdst)
+    return status()
+  if cmd == "edit":
+    if depth > 0:
+      bad("script: line " + str(at) + ": edit cannot run inside a script")
+      return 1
+    if len(parts) > 1:
+      edit(rp(cwd, parts[1]))
+    else:
+      bad("usage: edit <file>")
+    return status()
+  if cmd == "df":
+    df()
+    return status()
+  if cmd == "head" or cmd == "tail":
+    words = parts[1:]
+    n = 10
+    if len(words) > 0 and words[0][0:1] == "-":
+      if not isnum(words[0][1:]):
+        bad(cmd + ": bad line count " + words[0])
+        return 1
+      n = int(words[0][1:])
+      if n < 1:
+        bad(cmd + ": bad line count " + words[0])
+        return 1
+      words = words[1:]
+    if len(words) != 1:
+      bad("usage: " + cmd + " [-N] FILE")
+      return 1
+    if cmd == "head":
+      head(rp(cwd, words[0]), n)
+    else:
+      tail(rp(cwd, words[0]), n)
+    return status()
+  if cmd == "grep":
+    words = parts[1:]
+    numbered = false
+    if len(words) > 0 and words[0] == "-n":
+      numbered = true
+      words = words[1:]
+    if len(words) < 2:
+      bad("usage: grep [-n] PATTERN FILE...")
+      return 1
+    grep(words[0], words[1:], cwd, numbered)
+    return status()
+  if cmd == "sh":
+    if depth > 0:
+      bad("script: line " + str(at) + ": sh cannot run inside a script")
+      return 1
+    if len(parts) != 2:
+      bad("usage: sh <file>")
+      return 1
+    script(rp(cwd, parts[1]))
+    return status()
+  if cmd == "sync":
+    # report what the commit did, not just that it was attempted: the byte
+    # count is the image that was written and the generation is the value
+    # after the commit, which only moves on success. A refusal says why and
+    # says that nothing was written, so nobody has to wonder about a partial
+    # commit.
+    if sc(SYS_SYNC, 0, 0, 0, 0, 0, 0) < 0:
+      used = sc(SYS_VOL, 0, 0, 0, 0, 0, 0)
+      cap = sc(SYS_VOL, 1, 0, 0, 0, 0, 0)
+      ro = sc(SYS_VOL, 3, 0, 0, 0, 0, 0)
+      if ro > 0:
+        bad("sync failed: volume is read-only (corrupt mount); nothing written")
+      elif used > cap:
+        bad("sync failed: image is " + str(used) + " bytes, over the " + str(cap) + " cap; nothing written")
+      else:
+        bad("sync failed: no disk; nothing written")
+      return 1
+    print "synced " + str(sc(SYS_VOL, 0, 0, 0, 0, 0, 0)) + " bytes, generation " + str(sc(SYS_VOL, 2, 0, 0, 0, 0, 0))
+    return 0
+  if cmd == "run":
+    if depth > 0:
+      bad("script: line " + str(at) + ": run cannot run inside a script")
+      return 1
+    if len(parts) > 1:
+      args = join(" ", parts[2:])
+      prog = rp(cwd, parts[1])
+      # a bare name (no slash) that is not a file in the working directory is
+      # looked up in /bin; a word with a slash is only ever a path
+      if not isfile(prog) and not hasslash(parts[1]):
+        prog = "/bin/" + parts[1]
+      if sc(SYS_EXEC, saddr(prog), len(prog), saddr(args), len(args), 0, 0) < 0:
+        bad("exec failed")
+    else:
+      bad("usage: run <prog> [args...]")
+    return status()
+  bad("unknown command: " + cmd)
+  return 1
 def main():
   print "holyshit sh - type help"
-  cwd = readcwd()
   while true:
     puts("sh> ")
     line = readline()
@@ -637,284 +1031,7 @@ def main():
       return null
     if line == "":
       continue
-    parts = splitq(line)
-    if len(parts) == 0:
-      continue
-    cmd = parts[0]
-    if cmd == "exit":
+    if runline(line, 0, 0) == 2:
       return null
-    if cmd == "help":
-      if len(parts) == 1:
-        print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep exit"
-        continue
-      if len(parts) > 2:
-        print "usage: help [command]"
-        continue
-      u = usage_of(parts[1])
-      if u == "":
-        print "help: no such command " + parts[1]
-      else:
-        print u
-      continue
-    if cmd == "echo":
-      if echo_redirect(parts, cwd):
-        continue
-      print join(" ", parts[1:])
-      continue
-    if cmd == "cat":
-      if len(parts) > 1:
-        for f in parts[1:]:
-          cat(rp(cwd, f))
-      else:
-        print "usage: cat <file>..."
-      continue
-    if cmd == "pwd":
-      print cwd
-      continue
-    if cmd == "cd":
-      if len(parts) > 2:
-        print "usage: cd [dir]"
-        continue
-      target = "/"
-      if len(parts) == 2:
-        target = rp(cwd, parts[1])
-      if isdir(target):
-        cwd = target
-        # remember it in the kernel: `run` replaces this process and the
-        # fresh shell must come back to the same directory
-        sc(SYS_SETCWD, saddr(target), len(target), 0, 0, 0, 0)
-      else:
-        print "cd: no such dir " + target
-      continue
-    if cmd == "ls":
-      words = parts[1:]
-      long = false
-      # a word that starts with - is an option, never a path: an unknown one
-      # is refused by name instead of being looked up as a directory
-      if len(words) > 0 and words[0][0:1] == "-":
-        if words[0] != "-l":
-          print "ls: unknown option " + words[0]
-          continue
-        long = true
-        words = words[1:]
-      if len(words) > 0 and words[0][0:1] == "-":
-        print "ls: unknown option " + words[0]
-        continue
-      if len(words) > 1:
-        print "usage: ls [-l] [dir]"
-        continue
-      target = cwd
-      if len(words) == 1:
-        target = rp(cwd, words[0])
-      if long:
-        ls_long(target)
-      else:
-        ls(target)
-      continue
-    if cmd == "mkdir":
-      if len(parts) < 2:
-        print "usage: mkdir <dir>..."
-        continue
-      for w in parts[1:]:
-        # every argument is made, so `mkdir /a /b` cannot silently drop /b
-        if w[0:1] == "-":
-          print "mkdir: unknown option " + w
-          continue
-        d = rp(cwd, w)
-        if sc(SYS_MKDIR, saddr(d), len(d), 0, 0, 0, 0) < 0:
-          print "mkdir: cannot make " + d
-        else:
-          print "made " + d
-      continue
-    if cmd == "rm":
-      words = parts[1:]
-      rec = false
-      if len(words) > 0 and words[0] == "-r":
-        rec = true
-        words = words[1:]
-      if len(words) != 1:
-        print "usage: rm [-r] <path>"
-        continue
-      d = rp(cwd, words[0])
-      if isdir(d):
-        # a directory goes only with -r, and only when the whole tree is
-        # inside the walk limit, so a refusal never leaves half a tree
-        if not rec:
-          print "rm: is a directory " + d
-          continue
-        if not depth_ok(d, 1):
-          print "rm: too deep " + d
-          continue
-        if not rmtree(d, 1):
-          print "rm: cannot remove " + d
-          continue
-        print "removed " + d
-        continue
-      if not isfile(d):
-        print "rm: no such file " + d
-        continue
-      if sc(SYS_UNLINK, saddr(d), len(d), 0, 0, 0, 0) < 0:
-        print "rm: cannot remove " + d
-        continue
-      print "removed " + d
-      continue
-    if cmd == "write":
-      if len(parts) > 2:
-        p = rp(cwd, parts[1])
-        if putfile(p, join(" ", parts[2:])):
-          print "wrote " + p
-        else:
-          print "write: cannot write " + p
-      else:
-        print "usage: write <file> <text...>"
-      continue
-    if cmd == "append":
-      if len(parts) > 2:
-        append_line(rp(cwd, parts[1]), join(" ", parts[2:]))
-      else:
-        print "usage: append <file> <text...>"
-      continue
-    if cmd == "cp":
-      words = parts[1:]
-      rec = false
-      if len(words) > 0 and words[0] == "-r":
-        rec = true
-        words = words[1:]
-      if len(words) != 2:
-        print "usage: cp [-r] <src> <dst>"
-        continue
-      src = rp(cwd, words[0])
-      dst = rp(cwd, words[1])
-      # a directory destination takes the source's last name
-      if isdir(dst):
-        dst = dirjoin(dst, base(src))
-      if isdir(src):
-        if not rec:
-          print "cp: is a directory " + src
-          continue
-        if isfile(dst) or isdir(dst):
-          print "cp: destination exists " + dst
-          continue
-        if not depth_ok(src, 1):
-          print "cp: too deep " + src
-          continue
-        if not copytree(src, dst, 1):
-          rmtree(dst, 1)
-          print "cp: cannot write " + dst
-          continue
-        print "copied " + src + " to " + dst
-        continue
-      if not isfile(src):
-        print "cp: cannot read " + src
-        continue
-      if isfile(dst) or isdir(dst):
-        print "cp: destination exists " + dst
-        continue
-      if not copyfile(src, dst):
-        sc(SYS_UNLINK, saddr(dst), len(dst), 0, 0, 0, 0)
-        print "cp: cannot write " + dst
-        continue
-      print "copied " + src + " to " + dst
-      continue
-    if cmd == "mv":
-      if len(parts) != 3:
-        print "usage: mv <src> <dst>"
-        continue
-      msrc = rp(cwd, parts[1])
-      mdst = rp(cwd, parts[2])
-      if isdir(mdst):
-        mdst = dirjoin(mdst, base(msrc))
-      if isdir(msrc):
-        # a directory moves as copy, check, then remove the source tree
-        if isfile(mdst) or isdir(mdst):
-          print "mv: destination exists " + mdst
-          continue
-        if not depth_ok(msrc, 1):
-          print "mv: too deep " + msrc
-          continue
-        if not copytree(msrc, mdst, 1) or not tree_same(msrc, mdst, 1):
-          rmtree(mdst, 1)
-          print "mv: cannot write " + mdst
-          continue
-        if not rmtree(msrc, 1):
-          print "mv: cannot remove " + msrc
-          continue
-        print "moved " + msrc + " to " + mdst
-        continue
-      mv(msrc, mdst)
-      continue
-    if cmd == "edit":
-      if len(parts) > 1:
-        edit(rp(cwd, parts[1]))
-      else:
-        print "usage: edit <file>"
-      continue
-    if cmd == "df":
-      df()
-      continue
-    if cmd == "head" or cmd == "tail":
-      words = parts[1:]
-      n = 10
-      if len(words) > 0 and words[0][0:1] == "-":
-        if not isnum(words[0][1:]):
-          print cmd + ": bad line count " + words[0]
-          continue
-        n = int(words[0][1:])
-        if n < 1:
-          print cmd + ": bad line count " + words[0]
-          continue
-        words = words[1:]
-      if len(words) != 1:
-        print "usage: " + cmd + " [-N] FILE"
-        continue
-      if cmd == "head":
-        head(rp(cwd, words[0]), n)
-      else:
-        tail(rp(cwd, words[0]), n)
-      continue
-    if cmd == "grep":
-      words = parts[1:]
-      numbered = false
-      if len(words) > 0 and words[0] == "-n":
-        numbered = true
-        words = words[1:]
-      if len(words) < 2:
-        print "usage: grep [-n] PATTERN FILE..."
-        continue
-      grep(words[0], words[1:], cwd, numbered)
-      continue
-    if cmd == "sync":
-      # report what the commit did, not just that it was attempted: the byte
-      # count is the image that was written and the generation is the value
-      # after the commit, which only moves on success. A refusal says why and
-      # says that nothing was written, so nobody has to wonder about a partial
-      # commit.
-      if sc(SYS_SYNC, 0, 0, 0, 0, 0, 0) < 0:
-        used = sc(SYS_VOL, 0, 0, 0, 0, 0, 0)
-        cap = sc(SYS_VOL, 1, 0, 0, 0, 0, 0)
-        ro = sc(SYS_VOL, 3, 0, 0, 0, 0, 0)
-        if ro > 0:
-          print "sync failed: volume is read-only (corrupt mount); nothing written"
-        elif used > cap:
-          print "sync failed: image is " + str(used) + " bytes, over the " + str(cap) + " cap; nothing written"
-        else:
-          print "sync failed: no disk; nothing written"
-        continue
-      print "synced " + str(sc(SYS_VOL, 0, 0, 0, 0, 0, 0)) + " bytes, generation " + str(sc(SYS_VOL, 2, 0, 0, 0, 0, 0))
-      continue
-    if cmd == "run":
-      if len(parts) > 1:
-        args = join(" ", parts[2:])
-        prog = rp(cwd, parts[1])
-        # a bare name (no slash) that is not a file in the working directory
-        # is looked up in /bin; a word with a slash is only ever a path
-        if not isfile(prog) and not hasslash(parts[1]):
-          prog = "/bin/" + parts[1]
-        if sc(SYS_EXEC, saddr(prog), len(prog), saddr(args), len(args), 0, 0) < 0:
-          print "exec failed"
-      else:
-        print "usage: run <prog> [args...]"
-      continue
-    print "unknown command: " + cmd
   return null
 main()
