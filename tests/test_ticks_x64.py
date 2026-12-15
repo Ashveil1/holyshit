@@ -13,9 +13,11 @@ Both runs have to satisfy the same three things:
   - the second call is at least 5 ms later, which the program waits for
   - the wait loop actually ran, so a clock stuck at a constant cannot pass
 
-A control program runs first. If the control prints and the timed program does
-not, the fault is in ticks; if neither prints, the fault is the build or the
-host, and the failure says which, with the build output and the process result.
+Both routes go through `hs.py run --backend`, the same way every other suite
+drives a backend, because that is the route whose output is captured reliably
+here. A control program (print(42)) runs first: if it does not print, the
+host cannot capture this backend's output at all and the failure says so
+instead of blaming ticks.
 """
 import subprocess
 import sys
@@ -46,26 +48,17 @@ def main():
 CEILING = 10 * 365 * 24 * 3600 * 1000
 
 
-def build(d, name, src):
-    prog = d / (name + ".holy")
-    prog.write_text(src)
-    exe = d / name
-    r = subprocess.run([sys.executable, str(ROOT / "hs.py"), "xbuild",
-                        str(prog), "-o", str(exe)],
-                       capture_output=True, text=True)
-    return prog, exe, r
-
-
-def run(exe, who, build_log):
-    r = subprocess.run([str(exe)], capture_output=True, text=True, timeout=120)
-    assert r.returncode == 0, (who, "exit", r.returncode, r.stdout, r.stderr,
-                               build_log)
-    return r
+def run(prog, backend):
+    return subprocess.run(
+        [sys.executable, str(ROOT / "hs.py"), "run", str(prog),
+         "--backend", backend],
+        capture_output=True, text=True, timeout=300)
 
 
 def shape(text, who, extra=""):
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    assert len(lines) >= 3, (who, "expected three lines, got", text, extra)
+    assert len(lines) >= 3, (who, "expected three lines, got", repr(text),
+                             extra)
     a, b = int(lines[0]), int(lines[1])
     assert 0 < a, (who, "ticks() is not positive", a)
     assert a < CEILING, (who, "ticks() is not a plausible uptime in ms", a)
@@ -79,24 +72,28 @@ def main():
     with tempfile.TemporaryDirectory(prefix="ticks-") as t:
         d = Path(t)
 
-        cprog, cexe, cbuild = build(d, "control", CONTROL)
-        assert cbuild.returncode == 0, cbuild.stdout + cbuild.stderr
-        control = run(cexe, "control x64", cbuild.stdout + cbuild.stderr)
-        assert control.stdout.strip() == "42", (
-            "the control program did not print on x64, so this host cannot "
-            "run the backend's images at all; the ticks result below would "
-            "not mean anything", repr(control.stdout), repr(control.stderr))
+        control = d / "control.holy"
+        control.write_text(CONTROL)
+        c = run(control, "x64")
+        assert c.returncode == 0, ("control x64", c.returncode, c.stdout,
+                                   c.stderr)
+        assert c.stdout.strip() == "42", (
+            "the control program did not print on the x64 backend, so this "
+            "host cannot capture its output and the ticks result below would "
+            "not mean anything", repr(c.stdout), repr(c.stderr))
 
-        prog, exe, b = build(d, "timed", PROG)
-        assert b.returncode == 0, b.stdout + b.stderr
-        got = run(exe, "x64 ticks", b.stdout + b.stderr)
-        a, bb = shape(got.stdout, "x64", got.stderr)
+        prog = d / "timed.holy"
+        prog.write_text(PROG)
+        x = run(prog, "x64")
+        assert x.returncode == 0, ("x64 ticks", x.returncode, x.stdout,
+                                   x.stderr)
+        a, b = shape(x.stdout, "x64", x.stderr)
 
-        r = subprocess.run([sys.executable, str(ROOT / "interp.py"), str(prog)],
-                           capture_output=True, text=True, timeout=120)
-        assert r.returncode == 0, (r.stdout, r.stderr)
-        ia, ib = shape(r.stdout, "interp")
-    print(f"ok ticks: x64 {a}..{bb} ms, interp {ia}..{ib} ms, both positive, "
+        i = run(prog, "interp")
+        assert i.returncode == 0, ("interp ticks", i.returncode, i.stdout,
+                                   i.stderr)
+        ia, ib = shape(i.stdout, "interp", i.stderr)
+    print(f"ok ticks: x64 {a}..{b} ms, interp {ia}..{ib} ms, both positive, "
           f"monotonic across a 5 ms wait, inside a plausible uptime")
     print("1/1 ticks() reports monotonic milliseconds on x64 and interp")
 
