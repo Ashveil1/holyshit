@@ -115,7 +115,7 @@ def readlines(path):
   if len(rows) > 0 and rows[len(rows) - 1] == "":
     rows = rows[:len(rows) - 1]
   return rows
-def head(path, n):
+def head(path, n, target, app):
   # the first n lines; a shorter file prints whole, with no note
   rows = readlines(path)
   if rows == null:
@@ -124,11 +124,13 @@ def head(path, n):
     else:
       bad("head: no such file " + path)
     return
+  out = []
   i = 0
   while i < len(rows) and i < n:
-    print rows[i]
+    append(out, rows[i])
     i = i + 1
-def tail(path, n):
+  emit(out, target, app)
+def tail(path, n, target, app):
   # the last n lines; a shorter file prints whole, with no note
   rows = readlines(path)
   if rows == null:
@@ -137,17 +139,20 @@ def tail(path, n):
     else:
       bad("tail: no such file " + path)
     return
+  out = []
   i = len(rows) - n
   if i < 0:
     i = 0
   while i < len(rows):
-    print rows[i]
+    append(out, rows[i])
     i = i + 1
-def grep(pat, files, cwd, numbered):
+  emit(out, target, app)
+def grep(pat, files, cwd, numbered, target, app):
   # literal substring search, one line per match; a missing file is reported
   # and the remaining files are still searched, and a run with no match at all
   # says so instead of printing nothing
   hits = 0
+  matches = []
   for f in files:
     path = rp(cwd, f)
     rows = readlines(path)
@@ -165,13 +170,17 @@ def grep(pat, files, cwd, numbered):
           out = str(i + 1) + ":" + out
         if len(files) > 1:
           out = path + ":" + out
-        print out
+        append(matches, out)
         hits = hits + 1
       i = i + 1
   if hits == 0:
     # a search that matched nothing is a failed line, the way it is in a
-    # shell, so a script stops here instead of reading silence as success
+    # shell, so a script stops here instead of reading silence as success, and
+    # nothing is written: a redirect never leaves an empty file behind a search
+    # that failed
     bad("grep: no match for \"" + pat + "\"")
+    return
+  emit(matches, target, app)
 def more():
   # pager prompt: one keyboard line. True to print the next page, false only
   # when the reader typed a line starting with q. An empty line comes back as
@@ -471,14 +480,16 @@ def append_line(path, text):
     bad("append: cannot write " + path)
     return
   print "appended " + path
-def redirect_write(path, text, app):
-  # echo > / >> target: `>` creates or truncates, `>>` appends (a newline is
-  # inserted first when the file does not end with one). Silent on success.
-  # A directory or missing parent is refused before anything is touched; a
-  # failed write puts the old bytes back or removes the file it just made.
+def redirect_save(path, text, app):
+  # the one place a redirect writes: `>` creates or truncates, `>>` appends (a
+  # newline is inserted first when the file does not end with one). Silent on
+  # success. A directory or missing parent is refused before anything is
+  # touched; a failed write puts the old bytes back or removes the file it just
+  # made. The text is written as given, so a command that copies bytes copies
+  # bytes.
   if isdir(path):
-    bad("echo: cannot write " + path)
-    return
+    bad("redirect: cannot write " + path)
+    return false
   existed = isfile(path)
   old = readfile(path)
   body = text + "\n"
@@ -493,11 +504,19 @@ def redirect_write(path, text, app):
         putfile(path, old)
     else:
       sc(SYS_UNLINK, saddr(path), len(path), 0, 0, 0, 0)
-    bad("echo: cannot write " + path)
-def echo_redirect(parts, cwd):
-  # true when the line holds a standalone > or >> word and was handled here.
-  # The operator must be its own word (a>b stays text); exactly one target
-  # word must follow it and nothing else.
+    bad("redirect: cannot write " + path)
+    return false
+  return true
+def redirect_write(path, text, app):
+  # echo's redirect: its text plus the newline a printed line carries
+  redirect_save(path, text + "\n", app)
+def split_redirect(parts):
+  # the line split at a standalone > or >> word: the words before it, the
+  # target word, and whether it appends. null when the line has no operator.
+  # The operator must be its own word (a>b stays text, and a quoted > stays
+  # text because splitq keeps quoted words whole); exactly one target word must
+  # follow it and nothing else. A bare or doubled operator is refused here,
+  # before any command runs.
   i = 1
   at = -1
   ops = 0
@@ -508,15 +527,51 @@ def echo_redirect(parts, cwd):
         at = i
     i = i + 1
   if ops == 0:
-    return false
+    return null
   if ops > 1 or at < len(parts) - 2:
-    bad("echo: one redirect target only")
-    return true
+    bad("redirect: one redirect target only")
+    return null
   if at == len(parts) - 1:
-    bad("echo: missing redirect target")
-    return true
-  redirect_write(rp(cwd, parts[at + 1]), join(" ", parts[1:at]), parts[at] == ">>")
-  return true
+    bad("redirect: missing redirect target")
+    return null
+  words = []
+  i = 0
+  while i < at:
+    append(words, parts[i])
+    i = i + 1
+  return [words, parts[at + 1], parts[at] == ">>"]
+def emit(rows, target, app):
+  # the one place a command's lines leave: the console, or the file a redirect
+  # names. The file gets ONE write, so a failed write cannot leave half the
+  # output behind; the console path is the same print it always was.
+  if target == "":
+    for r in rows:
+      print r
+    return
+  text = ""
+  for r in rows:
+    text = text + r + "\n"
+  redirect_save(target, text, app)
+def catinto(files, cwd, target, app):
+  # cat with a redirect: every source is read before the target is touched, so
+  # a missing source writes nothing and `cat /f > /f` cannot truncate the file
+  # it is still reading
+  text = ""
+  ok = true
+  for f in files:
+    path = rp(cwd, f)
+    if isdir(path):
+      bad("cat: is a directory " + path)
+      ok = false
+      continue
+    if not isfile(path):
+      bad("no such file " + path)
+      ok = false
+      continue
+    text = text + readfile(path)
+  if not ok:
+    return
+  redirect_save(target, text, app)
 def edit(path):
   # line editor: typed text appends a line; commands start with a dot
   lines = []
@@ -625,9 +680,9 @@ def usage_of(name):
   if name == "help":
     return "help [command] - this list, or one command's usage line"
   if name == "echo":
-    return "echo TEXT... | echo TEXT > FILE | echo TEXT >> FILE"
+    return "echo TEXT... [> OUT] - print the arguments, or write them to OUT"
   if name == "cat":
-    return "cat FILE... - print files, paging a long one 14 lines at a time"
+    return "cat FILE... [> OUT] - print files, paging a long one, or copy them into OUT"
   if name == "ls":
     return "ls [-l] [DIR] - names, or with -l each file's size"
   if name == "cd":
@@ -655,11 +710,11 @@ def usage_of(name):
   if name == "df":
     return "df - the volume: user bytes, cap, generation, read-only latch"
   if name == "head":
-    return "head [-N] FILE - the first N lines (default 10)"
+    return "head [-N] FILE [> OUT] - the first N lines (default 10)"
   if name == "tail":
-    return "tail [-N] FILE - the last N lines (default 10)"
+    return "tail [-N] FILE [> OUT] - the last N lines (default 10)"
   if name == "grep":
-    return "grep [-n] PATTERN FILE... - lines containing PATTERN (literal text, not a regular expression)"
+    return "grep [-n] PATTERN FILE... [> OUT] - lines containing PATTERN (literal text, not a regular expression)"
   if name == "sh":
     return "sh <file> - run a file's lines as commands; no variables or conditionals"
   if name == "exit":
@@ -730,6 +785,29 @@ def runline(line, depth, at):
   if len(parts) == 0:
     return 0
   cmd = parts[0]
+  # a pipe is refused before anything runs: no command here can hand a stream to
+  # another, and half a pipeline would be worse than a refusal that says so
+  i = 0
+  while i < len(parts):
+    if parts[i] == "|":
+      bad("pipes are not supported; write the output to a file and read it back")
+      return 1
+    i = i + 1
+  # one parse of > and >> for every command, before dispatch: a bare or doubled
+  # operator is refused once, and a command that cannot write a file refuses
+  # instead of quietly printing to the console
+  target = ""
+  app = false
+  red = split_redirect(parts)
+  if FAILED:
+    return 1
+  if red != null:
+    if cmd != "echo" and cmd != "cat" and cmd != "head" and cmd != "tail" and cmd != "grep":
+      bad(cmd + ": no file output to redirect")
+      return 1
+    parts = red[0]
+    target = rp(cwd, red[1])
+    app = red[2]
   if cmd == "exit":
     return 2
   if cmd == "help":
@@ -746,14 +824,18 @@ def runline(line, depth, at):
     print u
     return 0
   if cmd == "echo":
-    if echo_redirect(parts, cwd):
-      return status()
-    print join(" ", parts[1:])
-    return 0
+    if target != "":
+      redirect_write(target, join(" ", parts[1:]), app)
+    else:
+      print join(" ", parts[1:])
+    return status()
   if cmd == "cat":
     if len(parts) > 1:
-      for f in parts[1:]:
-        cat(rp(cwd, f))
+      if target != "":
+        catinto(parts[1:], cwd, target, app)
+      else:
+        for f in parts[1:]:
+          cat(rp(cwd, f))
     else:
       bad("usage: cat <file>...")
     return status()
@@ -961,9 +1043,9 @@ def runline(line, depth, at):
       bad("usage: " + cmd + " [-N] FILE")
       return 1
     if cmd == "head":
-      head(rp(cwd, words[0]), n)
+      head(rp(cwd, words[0]), n, target, app)
     else:
-      tail(rp(cwd, words[0]), n)
+      tail(rp(cwd, words[0]), n, target, app)
     return status()
   if cmd == "grep":
     words = parts[1:]
@@ -974,7 +1056,7 @@ def runline(line, depth, at):
     if len(words) < 2:
       bad("usage: grep [-n] PATTERN FILE...")
       return 1
-    grep(words[0], words[1:], cwd, numbered)
+    grep(words[0], words[1:], cwd, numbered, target, app)
     return status()
   if cmd == "sh":
     if depth > 0:

@@ -27,13 +27,13 @@ SCRIPT = [
     ('write /nn abc', None),
     ('echo def >> /nn', None),
     ('cat /nn', 'abc\ndef'),
-    ('echo hi > /nodir/x', 'echo: cannot write /nodir/x'),
+    ('echo hi > /nodir/x', 'redirect: cannot write /nodir/x'),
     ('mkdir /d1', None),
-    ('echo hi > /d1', 'echo: cannot write /d1'),
-    ('echo hi >> /d1', 'echo: cannot write /d1'),
-    ('echo hi >', 'echo: missing redirect target'),
-    ('echo hi > /a /b', 'echo: one redirect target only'),
-    ('echo hi > /c > /d', 'echo: one redirect target only'),
+    ('echo hi > /d1', 'redirect: cannot write /d1'),
+    ('echo hi >> /d1', 'redirect: cannot write /d1'),
+    ('echo hi >', 'redirect: missing redirect target'),
+    ('echo hi > /a /b', 'redirect: one redirect target only'),
+    ('echo hi > /c > /d', 'redirect: one redirect target only'),
     ('echo a>b|c<d', 'a>b|c<d'),
     ('cat /r1', 'replaced'),
     ('ls /d1', '(empty)'),
@@ -51,9 +51,9 @@ def run(ir):
         text = sd.boot(d, sb.USB_INPUT + ['-cdrom', str(iso), '-boot', 'd'], steps, 'redirect')
         assert text.count('hello\n') == 2, text[-1500:]            # first cat, then cat after append
         assert text.count('replaced') == 2, text[-1500:]         # two cats, the refusals changed nothing
-        assert text.count('echo: cannot write') == 3, text[-1500:]
-        assert text.count('echo: one redirect target only') == 2, text[-1500:]
-        assert text.count('echo: missing redirect target') == 1, text[-1500:]
+        assert text.count('redirect: cannot write') == 3, text[-1500:]
+        assert text.count('redirect: one redirect target only') == 2, text[-1500:]
+        assert text.count('redirect: missing redirect target') == 1, text[-1500:]
         ls = text[text.rindex('sh> \n', 0, text.index('plain words')):]
         for name in ('r1', 'new1', 'nn', 'd1'): assert name in ls.split('plain words', 1)[1], (name, text[-800:])
         for bad in ('\n/a\n', '\nb\n', '\nc\n', '\nd\n', 'a>b\n'):
