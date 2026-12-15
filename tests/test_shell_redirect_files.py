@@ -27,17 +27,31 @@ import test_shell_boot as sb
 import test_shell_disk as sd
 import test_shell_shift  # noqa: F401  (extends the sendkey map with shifted keys)
 
+# ls -l prints SIZE NAME, so the size steps pin the exact bytes a redirect
+# writes: an extra newline or a dropped one shows up here even though catting
+# the file back would still look right. /s.txt is 17 bytes (three 5-byte lines
+# with their newlines), head/tail of the 20-line file are 14, the nine grep
+# matches are 81, and echo adds the one newline a printed line carries.
 WRITE_STEPS = [
     ('cat /s.txt > /o.txt', None),
+    ('ls -l', '17 o.txt'),
     ('cat /o.txt', 'alpha'),
     ('cat /s.txt >> /o.txt', None),
+    ('ls -l', '34 o.txt'),
     ('cat /o.txt', 'gamma'),
     ('head -2 /long.txt > /h.txt', None),
+    ('ls -l', '14 h.txt'),
     ('cat /h.txt', 'line02'),
     ('tail -2 /long.txt > /t.txt', None),
+    ('ls -l', '14 t.txt'),
     ('cat /t.txt', 'line20'),
     ('grep -n line0 /long.txt > /g.txt', None),
+    ('ls -l', '81 g.txt'),
     ('cat /g.txt', '1:line01'),
+    ('echo hi > /e.txt', None),
+    ('ls -l', '3 e.txt'),
+    ('echo hi >> /e.txt', None),
+    ('ls -l', '6 e.txt'),
     ('cat /s.txt > /o.txt', None),
     ('cat /o.txt', 'beta'),
     ('cat /s.txt > /s.txt', None),

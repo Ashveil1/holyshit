@@ -492,7 +492,7 @@ def redirect_save(path, text, app):
     return false
   existed = isfile(path)
   old = readfile(path)
-  body = text + "\n"
+  body = text
   if app and len(old) > 0:
     if old[len(old) - 1:] != "\n":
       body = old + "\n" + body
