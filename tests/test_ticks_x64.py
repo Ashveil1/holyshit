@@ -14,10 +14,14 @@ Both runs have to satisfy the same three things:
   - the wait loop actually ran, so a clock stuck at a constant cannot pass
 
 Both routes go through `hs.py run --backend`, the same way every other suite
-drives a backend, because that is the route whose output is captured reliably
-here. A control program (print(42)) runs first: if it does not print, the
-host cannot capture this backend's output at all and the failure says so
-instead of blaming ticks.
+drives a backend. A control program (print(42)) runs first: if it does not
+print, the host cannot capture this backend's output at all and the failure
+says so instead of blaming ticks.
+
+The programs are top-level statements, the shape tests/test_utf8_decode.py
+uses. A program written as `def main(): print(42)` only defines main - the
+language does not call it - so it prints nothing on every route, including
+the interpreter, and the control then blames the host for a wrong probe.
 """
 import subprocess
 import sys
@@ -26,21 +30,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-CONTROL = """
-def main():
-  print(42)
+CONTROL = """print(42)
 """
 
-PROG = """
-def main():
-  a = ticks()
-  n = 0
-  while ticks() - a < 5:
-    n = n + 1
-  b = ticks()
-  print(a)
-  print(b)
-  print(n > 0)
+PROG = """a = ticks()
+n = 0
+while ticks() - a < 5:
+  n = n + 1
+b = ticks()
+print(a)
+print(b)
+print(n > 0)
 """
 
 # Ten years of uptime in milliseconds. Not a value to compare against, just a
@@ -64,7 +64,7 @@ def shape(text, who, extra=""):
     assert a < CEILING, (who, "ticks() is not a plausible uptime in ms", a)
     assert b >= a + 5, (who, "the clock did not advance 5 ms across the wait",
                         a, b)
-    assert lines[2] == "True", (who, "the wait loop never ran", text)
+    assert lines[2] == "true", (who, "the wait loop never ran", text)
     return a, b
 
 
