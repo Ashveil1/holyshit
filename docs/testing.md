@@ -71,3 +71,12 @@ translation rather than hand-editing temporary numbers:
 
 then confirm `sh scripts/mkbe.sh` leaves `be.holy` byte-identical with no
 rejects, which is what `tests/test_mkbe_pipeline.py` checks.
+
+Reproducing the file is necessary but not sufficient. `test_mkbe_pipeline.py`
+compares bytes; it does not compile the module. A be.holy that regenerates
+perfectly can still be broken, and the failure shows up only when something
+builds the compiler from it (`scripts/build-kernel-native.sh`, or the arm64-port
+job). So after touching `be.holy`, build it once:
+
+    HSROOT=$PWD HSPATH="$PWD:$PWD/kernel:$PWD/selfhost:$PWD/selfhost/be" \
+      bootstrap/hs-hosted-x86_64 selfhost/be/kernel_ir.holy /tmp/compiler-check

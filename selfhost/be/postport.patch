@@ -1462,7 +1462,7 @@
      asm.label(lab_done)
      asm.ret()
    def _emit_ifunc(self, key):
-@@ -14966,20 +15100,21 @@
+@@ -14966,20 +15100,18 @@
      else:
        asm.label(self.flabel[key])
      self._emit_frame_body(key, fdef, fr)
@@ -1487,13 +1487,10 @@
 +      fr["iraw"] = saved[0]
 +      fr["ivars"] = saved[1]
 +      fr["rawcalls"] = saved[2]
-+  def _emit_frame_body(self, key, fdef, fr):
-+    asm.push_r("rbp")
-+    asm.mov_rr("rbp", "rsp")
    def _emit_frame_body(self, key, fdef, fr):
      asm.push_r("rbp")
      asm.mov_rr("rbp", "rsp")
-@@ -14991,23 +15126,24 @@
+@@ -14991,23 +15123,24 @@
        asm.mov_mr("rbp", "r10", fr["slots"]["%cline"])
      self._gc_point()
      by = pyrt.py_dict([[b["label"], b] for b in fdef["blocks"]])
@@ -1522,7 +1519,7 @@
      self.emit_longmode_tail(mod)
      inits = pyrt.py_set([_p15038_0[1] for _p15038_0 in pyrt.py_items(self.mod_entries) if _p15038_0[0] != ""])
      for key in self.allorder:
-@@ -15025,7 +15161,7 @@
+@@ -15025,7 +15158,7 @@
      for nm in pyrt.py_sorted(self.mglob, null):
        self._glabel(nm, "")
      mod = {"name": "<main>", "prog": [], "pfx": "ir", "scope": Gen_Scope(null, false), "dir": self.prog_dir}
@@ -1531,7 +1528,7 @@
    def build_ir_image(self):
      asm.data_label("gc_data_lo")
      self._plan()
-@@ -15163,10 +15299,10 @@
+@@ -15163,10 +15296,10 @@
      if self.ffi_syms:
        asm.data_label("ffi_got_")
        asm.data_bytes(pyrt.py_rep([0], 8 * len(self.ffi_syms)))
@@ -1544,7 +1541,7 @@
      lo = elf.layout(len(asm.state()["code"]))
      code = asm.resolve_at(lo["text_vaddr"], lo["data_vaddr"])
      start_off = asm.state()["labels"]["_start"]
-@@ -15178,10 +15314,11 @@
+@@ -15178,10 +15311,11 @@
      self.allow_extern_sections = true
      return self.build_ir_sections()
  GenIR_JSON_CALLS = pyrt.py_set(["json_parse", "json_str", "json_load", "json_save", "utf8_decode"])
@@ -1558,7 +1555,7 @@
    try:
      f = pyrt.py_open(prog_path, null)
      src = f.read_()
-@@ -15190,13 +15327,13 @@
+@@ -15190,13 +15324,13 @@
      pyrt.py_print(["error: cannot read " + str(prog_path) + ": " + str(e.strerror or e)])
      return 1
    try:
@@ -1574,7 +1571,7 @@
    try:
      img = g.build_ir_image()
    except as e:
-@@ -15208,3 +15345,7 @@
+@@ -15208,3 +15342,7 @@
    pyrt.py_os_chmod(out_path, 493)
    pyrt.py_print(["ok: irx64 -> " + str(out_path) + " (" + str(len(img)) + " bytes, via IR, no gcc)"])
    return 0

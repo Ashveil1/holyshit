@@ -15115,9 +15115,6 @@ class GenIR(Gen):
   def _emit_frame_body(self, key, fdef, fr):
     asm.push_r("rbp")
     asm.mov_rr("rbp", "rsp")
-  def _emit_frame_body(self, key, fdef, fr):
-    asm.push_r("rbp")
-    asm.mov_rr("rbp", "rsp")
     if fr["nloc"]:
       asm.sub_ri32("rsp", 8 * fr["nloc"])
     asm.mov_rr("r10", "rsi")
