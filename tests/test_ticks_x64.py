@@ -18,10 +18,12 @@ drives a backend. A control program (print(42)) runs first: if it does not
 print, the host cannot capture this backend's output at all and the failure
 says so instead of blaming ticks.
 
-The programs are top-level statements, the shape tests/test_utf8_decode.py
-uses. A program written as `def main(): print(42)` only defines main - the
-language does not call it - so it prints nothing on every route, including
-the interpreter, and the control then blames the host for a wrong probe.
+Both programs call main() at the end, the shape bench/a19_dict_benchmark.holy
+and the rest of the tree use, so ticks() is exercised inside a function body
+and not only at top level. A program written as `def main(): print(42)` with
+no call only defines main - the language does not call it - so it prints
+nothing on every route, including the interpreter, and the control then
+blames the host for a wrong probe. That is how this suite failed first.
 """
 import subprocess
 import sys
@@ -30,17 +32,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-CONTROL = """print(42)
+CONTROL = """def main():
+  print(42)
+
+main()
 """
 
-PROG = """a = ticks()
-n = 0
-while ticks() - a < 5:
-  n = n + 1
-b = ticks()
-print(a)
-print(b)
-print(n > 0)
+PROG = """def main():
+  a = ticks()
+  n = 0
+  while ticks() - a < 5:
+    n = n + 1
+  b = ticks()
+  print(a)
+  print(b)
+  print(n > 0)
+
+main()
 """
 
 # Ten years of uptime in milliseconds. Not a value to compare against, just a
