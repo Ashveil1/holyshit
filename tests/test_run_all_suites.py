@@ -159,6 +159,10 @@ assert names.count("test_shell_cat.py") == 1
 assert "test_shell_cat.py" in names, "shell-cat suite must run on the full path"
 assert "test_shell_cat.py" in run_all.QUICK_SKIP, "shell-cat boots QEMU; pinned to the full path like test_shell_files"
 assert os.path.isfile(os.path.join(HERE, "test_shell_cat.py"))
+assert names.count("test_shell_slices.py") == 1
+assert "test_shell_slices.py" in names, "shell-slices suite must run on the full path"
+assert "test_shell_slices.py" in run_all.QUICK_SKIP, "shell-slices boots QEMU; pinned to the full path like test_shell_cat"
+assert os.path.isfile(os.path.join(HERE, "test_shell_slices.py"))
 assert names.count("test_shell_mv.py") == 1
 assert "test_shell_mv.py" in names, "shell-mv suite must run on the full path"
 assert "test_shell_mv.py" in run_all.QUICK_SKIP, "shell-mv boots QEMU; pinned to the full path like test_shell_files"
