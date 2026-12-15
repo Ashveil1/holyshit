@@ -55,3 +55,19 @@ the same pull request, even a change that emits identical machine code,
 because the file tracks the source text. When that is missed the suite fails
 with rejected hunks and offsets rather than a message naming the cause; run
 `sh scripts/mkbe.sh` and commit the result.
+
+`selfhost/be/postport.patch` is in the same boat and is easy to miss. It is the
+maintained adaptation patch `mkbe.sh` applies after the translation, and its
+hunk context carries pygen's generated temporary names (`_t14997` and the
+like), so adding or removing code anywhere above them renumbers the context and
+the patch stops applying. The symptom is the same unhelpful one: `2 out of 115
+hunks FAILED -- saving rejects to file selfhost/be/be.holy.rej`, with no
+message naming the patch or the cause. Regenerate it against the new
+translation rather than hand-editing temporary numbers:
+
+    sh scripts/mkbe.sh                       # translates, formats, fails to patch
+    # apply the pipeline's steps by hand up to the format step, then:
+    diff -u <formatted-but-unpatched> selfhost/be/be.holy
+
+then confirm `sh scripts/mkbe.sh` leaves `be.holy` byte-identical with no
+rejects, which is what `tests/test_mkbe_pipeline.py` checks.
