@@ -50,7 +50,7 @@ INLINE_ONLY = {"float", "write_bytes", "append_bytes"}
 # lines) while first-class uses go through the value/stub protocol
 # (whose type errors carry the stub's line 0, like x64gen-today).
 INLINE_DIRECT = {"write_bytes", "append_bytes", "float", "len", "str", "int",
-                 "range", "append",
+                 "range", "append", "ticks",
                  "read_text", "read_bytes", "write_text", "append_text", "exists", "ls",
                  "mkdir", "read_mem", "has", "contains",
                  "keys", "values", "split", "find", "join"}
@@ -2253,6 +2253,42 @@ class GenIR(Gen):
         a.label(lab_done)
         a.mov_mr("rbp", "rax", fr["slots"][dest])
 
+    def emit_ticks_userland(self, ln):
+        """rax = milliseconds from clock_gettime(CLOCK_MONOTONIC), tagged Int.
+
+        A raw syscall (228) rather than a libc call: this backend links no
+        libc. tv_sec * 1000 + tv_nsec / 1000000, truncated, the same
+        arithmetic interp's b_ticks does on time.monotonic().
+        """
+        a = self.a
+        a.sub_ri32("rsp", 16)          # struct timespec {tv_sec, tv_nsec}
+        a.mov_ri32("rdi", 1)           # CLOCK_MONOTONIC
+        a.mov_rr("rsi", "rsp")
+        a.mov_ri32("rax", 228)         # clock_gettime
+        a.syscall()
+        a.test_rr("rax", "rax")
+        lab_ok = self.new_tmp("tick")
+        a.jcc("ns", lab_ok)
+        a.add_ri32("rsp", 16)
+        # -errno (ENOSYS on a kernel without clock_gettime): refuse by name
+        # rather than report a clock of zero.
+        self.raise_static(
+            "ticks: clock_gettime is unavailable on this platform", ln)
+        a.label(lab_ok)
+        a.mov_rm("rax", "rsp", 0)      # tv_sec
+        a.mov_rm("rcx", "rsp", 8)      # tv_nsec
+        a.add_ri32("rsp", 16)
+        a.mov_ri32("rdx", 1000)
+        a.imul_rr("rax", "rdx")        # sec * 1000
+        a.push_r("rax")
+        a.mov_rr("rax", "rcx")
+        a.xor_rr("rdx", "rdx")
+        a.mov_ri32("rcx", 1000000)
+        a.div_r("rcx")                 # nsec / 1e6
+        a.pop_r("rcx")
+        a.add_rr("rax", "rcx")
+        self.tag_box()
+
     def _call(self, fr, dest, fn, args, ln):
         # Direct calls of inline builtins use the inline emitter (exact
         # error lines, like ev_call); first-class uses go through the
@@ -2285,6 +2321,17 @@ class GenIR(Gen):
                 self._kernel_raw_dynamic = False
             if pname == "as_int":
                 self.tag_box()
+            self.a.mov_mr("rbp", "rax", fr["slots"][dest])
+            return
+        if pname == "ticks" and not self.freestanding and \
+                fr["res"].get(pname) in ("novalue", "auto"):
+            # userland ticks(): clock_gettime(CLOCK_MONOTONIC) in
+            # milliseconds, the same unit and shape as interp's b_ticks
+            # (time.monotonic() * 1000). The freestanding path above keeps
+            # its own 100 Hz kernel counter.
+            if args:
+                raise HSErr("ticks takes no args", ln)
+            self.emit_ticks_userland(ln)
             self.a.mov_mr("rbp", "rax", fr["slots"][dest])
             return
         if pname in GenIR.JSON_CALLS and fr["res"].get(pname) == "novalue":

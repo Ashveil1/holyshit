@@ -566,6 +566,7 @@
    "backends": [
     "interp",
     "native",
+    "xbuild",
     "xkernel"
    ]
   },

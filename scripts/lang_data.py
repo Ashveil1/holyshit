@@ -123,7 +123,7 @@ BUILTINS = {
     "as_ptr": ("as_ptr(x)", "Int value -> Ptr (unsafe only)", ALL),
     "as_int": ("as_int(p)", "Ptr -> Int value (unsafe only)", ALL),
     # kernel surface (interp fakes PMM hosted; xkernel is real)
-    "ticks": ("ticks()", "ms ticks hosted, 100Hz timer on kernel", NO_XBUILD),
+    "ticks": ("ticks()", "ms ticks hosted, 100Hz timer on kernel", ALL),
     "readkey": ("readkey()", "stdin char hosted, last key or Null on kernel",
                 NO_XBUILD),
     "readkey_code": ("readkey_code()", "queued keyboard byte as Int or Null, no Str allocation (xkernel only)", {"xkernel"}),
