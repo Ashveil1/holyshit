@@ -13,7 +13,9 @@ Both runs have to satisfy the same three things:
   - the second call is at least 5 ms later, which the program waits for
   - the wait loop actually ran, so a clock stuck at a constant cannot pass
 
-The x64 half needs the x64 backend only, which builds without gcc.
+A control program runs first. If the control prints and the timed program does
+not, the fault is in ticks; if neither prints, the fault is the build or the
+host, and the failure says which, with the build output and the process result.
 """
 import subprocess
 import sys
@@ -21,6 +23,11 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+CONTROL = """
+def main():
+  print(42)
+"""
 
 PROG = """
 def main():
@@ -39,9 +46,26 @@ def main():
 CEILING = 10 * 365 * 24 * 3600 * 1000
 
 
-def shape(text, who):
+def build(d, name, src):
+    prog = d / (name + ".holy")
+    prog.write_text(src)
+    exe = d / name
+    r = subprocess.run([sys.executable, str(ROOT / "hs.py"), "xbuild",
+                        str(prog), "-o", str(exe)],
+                       capture_output=True, text=True)
+    return prog, exe, r
+
+
+def run(exe, who, build_log):
+    r = subprocess.run([str(exe)], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, (who, "exit", r.returncode, r.stdout, r.stderr,
+                               build_log)
+    return r
+
+
+def shape(text, who, extra=""):
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    assert len(lines) >= 3, (who, "expected three lines", text)
+    assert len(lines) >= 3, (who, "expected three lines, got", text, extra)
     a, b = int(lines[0]), int(lines[1])
     assert 0 < a, (who, "ticks() is not positive", a)
     assert a < CEILING, (who, "ticks() is not a plausible uptime in ms", a)
@@ -54,24 +78,25 @@ def shape(text, who):
 def main():
     with tempfile.TemporaryDirectory(prefix="ticks-") as t:
         d = Path(t)
-        prog = d / "t.holy"
-        prog.write_text(PROG)
-        exe = d / "t"
-        build = subprocess.run(
-            [sys.executable, str(ROOT / "hs.py"), "xbuild", str(prog),
-             "-o", str(exe)],
-            capture_output=True, text=True)
-        assert build.returncode == 0, build.stdout + build.stderr
-        got = subprocess.run([str(exe)], capture_output=True, text=True,
-                             timeout=120)
-        assert got.returncode == 0, got.stdout + got.stderr
-        a, b = shape(got.stdout, "x64")
-        ref = subprocess.run(
-            [sys.executable, str(ROOT / "interp.py"), str(prog)],
-            capture_output=True, text=True, timeout=120)
-        assert ref.returncode == 0, ref.stdout + ref.stderr
-        ia, ib = shape(ref.stdout, "interp")
-    print(f"ok ticks: x64 {a}..{b} ms, interp {ia}..{ib} ms, both positive, "
+
+        cprog, cexe, cbuild = build(d, "control", CONTROL)
+        assert cbuild.returncode == 0, cbuild.stdout + cbuild.stderr
+        control = run(cexe, "control x64", cbuild.stdout + cbuild.stderr)
+        assert control.stdout.strip() == "42", (
+            "the control program did not print on x64, so this host cannot "
+            "run the backend's images at all; the ticks result below would "
+            "not mean anything", repr(control.stdout), repr(control.stderr))
+
+        prog, exe, b = build(d, "timed", PROG)
+        assert b.returncode == 0, b.stdout + b.stderr
+        got = run(exe, "x64 ticks", b.stdout + b.stderr)
+        a, bb = shape(got.stdout, "x64", got.stderr)
+
+        r = subprocess.run([sys.executable, str(ROOT / "interp.py"), str(prog)],
+                           capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0, (r.stdout, r.stderr)
+        ia, ib = shape(r.stdout, "interp")
+    print(f"ok ticks: x64 {a}..{bb} ms, interp {ia}..{ib} ms, both positive, "
           f"monotonic across a 5 ms wait, inside a plausible uptime")
     print("1/1 ticks() reports monotonic milliseconds on x64 and interp")
 
