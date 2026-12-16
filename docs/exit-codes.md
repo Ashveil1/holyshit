@@ -43,7 +43,20 @@ error: exit wants exit(code) with an Int in 0..255 at line 1
 
 ## Where it runs
 
-The same rule is implemented on every execution path: the interpreter, the IR interpreter, the IR-lowered x64 build (`hs run` uses it by default), the legacy AST x64 build, and the self-hosted interpreter the parity suites compare against. A freestanding kernel build refuses the builtin by name, because a kernel has no process to exit:
+The same rule is implemented on every execution path. Six of them run Holy programs, and a change to what the language does with a program's exit status is not finished until all six agree:
+
+| # | Path | What runs it | Where it is gated |
+|---|------|--------------|-------------------|
+| 1 | Tree-walking interpreter | `interp.py` | the `reference` side of `test_unbound_read_routes.py`, `test_irinterp.py`, `test_ir.py`, `test_ir_params.py`, `test_ir_unbox.py` |
+| 2 | IR interpreter | `ir.run_module` in `ir.py` | the `reference-ir` side of `test_unbound_read_routes.py`, `test_ir.py` |
+| 3 | IR-lowered x64 | `x64gen.build_x64` on an `irx64.py` module, the default for `hs run` | `ir-x64` in `test_unbound_read_routes.py`, `test_irx64_text_errors.py`, `test_native_cc.py`, `test_run.py`, `test_run_auto_fallback.py`, `test_native_bundle.py`, `test_program_exit.py` |
+| 4 | AST x64 | `x64gen.build_x64_ast`, the front end that skips the IR | `ast-x64` in `test_unbound_read_routes.py`, `test_program_exit.py`, `test_utf8_decode.py`, `test_rawbytes.py`, `test_jsonbytes.py` |
+| 5 | Self-hosted interpreter | `selfhost/be/irinterp.holy`, built by `scripts/mkbe.sh` and run from the pinned seed `bootstrap/hs-hosted-x86_64` | `test_irinterp.py`, which compares its exit codes against `interp.py` program by program, `hs-interpreter` in `test_unbound_read_routes.py`, `test_native_interp_command.py`, and the `arm64-port` job, which boots the same binary under QEMU |
+| 6 | JIT driver | `selfhost/be/jit_run.holy`, the `jit` backend of `hs run` | `test_golden.py`, which freezes exit code, stdout and stderr byte for byte, and `test_jitrun.py` |
+
+The parity suites are what make the six a rule rather than an intention: `test_unbound_read_routes.py` runs the same program on six labelled routes and diffs exit code, stdout and last stderr line, and `test_irinterp.py` diffs the interpreter against the self-hosted one. A path that is not in a parity suite drifts silently, which is how the self-hosted interpreter kept reporting an unreadable source as 70 after the rest of the tree settled on 1.
+
+Two more surfaces see language behaviour but are not among the six. The optional gcc-backed `hs run --backend native` route is compared as `gcc-native` in `test_unbound_read_routes.py` when gcc and `gc.h` are present. A freestanding kernel build refuses the builtin by name, because a kernel has no process to exit:
 
 ```
 error: exit not in x64 subset: a freestanding kernel has no process to exit at line 3
