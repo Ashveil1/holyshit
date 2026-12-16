@@ -43,4 +43,6 @@ except as e:
     line = null
   if line != null:
     msg = msg + " at line " + str(line)
-  die(msg, 1)
+  # 70: the program ran and died, the same code interp.py and both x64
+  # backends use, so the parity suites compare like with like
+  die(msg, 70)
