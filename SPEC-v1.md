@@ -1323,6 +1323,12 @@ Evidence: `test_x64.py` 52 -> 97 (added the full corpus walk + 3 CLI cases),
   exit 97 (add/sub/mul/shift/tag assembly). If no output/side effect has happened
   yet, `hs run` re-runs with a slower backend itself; otherwise it prints a clear
   error + hint
+- **Exit codes**: an uncaught runtime error exits 70, except the tagged-Int
+  overflow trap above, which keeps 97. Both are runtime failures and a driver
+  can treat 70 and 97 together as "died rather than said it failed", while
+  0-255 minus those two are the program's to use (`exit(code)`). 1 means the
+  driver refused a source it could not read or parse, 2 means usage. See
+  `docs/exit-codes.md`
 - Values in `unsafe:` are raw machine words with no 62-bit check; the kernel
   (freestanding) still cuts to 62-bit as before
 - `true == 1` is `true` on every backend (like Python/interp)
