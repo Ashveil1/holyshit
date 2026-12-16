@@ -943,8 +943,8 @@ def runline(line, depth, at):
     append(exp, expand_word(parts[i]))
     i = i + 1
   parts = exp
-  if target != "":
-    target = rp(cwd, expand_word(target))
+  if redtarget != "":
+    redtarget = rp(cwd, expand_word(redtarget))
   cmd = parts[0]
   if cmd == "exit":
     return 2

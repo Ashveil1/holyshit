@@ -49,6 +49,10 @@ CAPTURE_STEPS = [
     ('grep volume: /d', 'volume:'),
     ('help cat > /hc', None),
     ('cat /hc', 'cat FILE... [> OUT]'),
+    # a relative target resolves against the working directory, the same
+    # absolutisation every other redirect gets before the write
+    ('help > rel.txt', None),
+    ('grep commands: /rel.txt', 'commands:'),
 ]
 RESERVED_STEPS = [
     ('status=9', None),
