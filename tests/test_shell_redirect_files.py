@@ -62,7 +62,10 @@ REFUSE_STEPS = [
     ('ls /x', 'ls: no such dir /x'),
     ('cat /s.txt > /dir', 'redirect: cannot write /dir'),
     ('cat /s.txt > /nodir/x', 'redirect: cannot write /nodir/x'),
-    ('ls > /x', 'ls: no file output to redirect'),
+    # ls redirects now (B48), so this is a write, not a refusal: the listing
+    # of / lands in /x, which is why the next step can grep it
+    ('ls > /x', None),
+    ('grep s.txt /x', 's.txt'),
     ('cat /s.txt >', 'redirect: missing redirect target'),
     ('cat /s.txt > /a /b', 'redirect: one redirect target only'),
     ('grep zzz /s.txt > /g2.txt', 'grep: no match for "zzz"'),
