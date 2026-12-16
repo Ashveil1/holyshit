@@ -604,6 +604,31 @@ with tempfile.TemporaryDirectory(prefix="hs-irinterp.") as d:
                 print(f"FAIL append_bytes error {source!r}: {ref!r} != {got!r}")
     print("17 append_bytes value/error/file-content programs checked")
 
+    # exit(code) and the codes a program leaves behind: the interpreter and
+    # the hs driver must agree on all of them, including that a try block
+    # cannot catch an exit, and that a program that died exits 70.
+    exit_sources = [
+        'print "a"\nexit(3)\nprint "unreachable"\n',
+        'def inner(c):\n  exit(c)\ndef outer():\n  inner(2)\nprint "s"\nouter()\n',
+        'f = exit\nf(7)\n',
+        'try:\n  exit(5)\nexcept:\n  print "caught"\nprint "end"\n',
+        'exit(256)\n',
+        'exit("x")\n',
+        'print 1 / 0\n',
+    ]
+    for source in exit_sources:
+        prog = os.path.join(module_dir, "exit_codes.holy")
+        with open(prog, "w") as f:
+            f.write(source)
+        ref = _run([sys.executable, os.path.join(ROOT, "interp.py"), prog], b"", _BASE_ENV)
+        got = _run(([OPTIONS.arm64_qemu] if OPTIONS.arm64_qemu else []) +
+                   [driver, prog], b"", _BASE_ENV)
+        total += 1
+        if ref != got:
+            fails += 1
+            print(f"FAIL exit code parity: {source!r}: {ref!r} != {got!r}")
+    print(f"{len(exit_sources)} exit-code parity programs checked")
+
     modulo_sources = []
     for value in ['true', 'null', '"s"', '[]', '{}', 'len', 'counter', 'local_fn']:
         for expr in [value + ' % 3', '3 % ' + value]:

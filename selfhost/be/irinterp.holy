@@ -156,6 +156,17 @@ def call_builtin(name, args, ln):
   if name == "split" and n != 1 and n != 2:
     fail("split wants split(s) or split(s, sep)", ln)
   try:
+    if name == "exit":
+      # exit(code): the guest asked to stop. Same words and same codes as
+      # interp.py, and the same immediate stop: scall(60) leaves the process
+      # with the code, so no unwinding can catch it (a try block included).
+      if n != 1 or type_name(args[0]) != "Int":
+        fail("exit wants exit(code) with an Int in 0..255", ln)
+      code = args[0]
+      if code < 0 or code > 255:
+        fail("exit code " + str(code) + " outside 0..255", ln)
+      scall(60, code, 0, 0, 0, 0, 0)
+      return null
     if name == "len":
       if pyrt.py_type(args[0]) == "func":
         fail("len of " + type_name(args[0]), ln)
@@ -819,7 +830,7 @@ def run_fn(st, key, fdef, frame):
         lab = tgt[1]
         prev = null
 SUPPORTED = ["const", "load", "stvar", "stglobal", "mkfunc", "bin", "un", "call", "print", "build_list", "build_dict", "index", "slice", "setindex", "iterseq", "copy", "phi", "try_push", "try_pop", "exc_str", "exc_pop", "unbind", "reraise", "import", "attr", "setattr", "sconst", "sdecl", "sset", "dset", "sstore", "sfstore", "sload", "sderef", "sfield", "sbin", "sun", "scall", "snz", "svarptr", "sstr", "serr", "ssizeof", "box", "sraw"]
-BUILTIN_NAMES = ["len", "str", "int", "float", "range", "append", "split", "find", "join", "has", "contains", "keys", "values", "read_text", "write_bytes", "write_text", "append_text", "append_bytes", "exists", "ls", "mkdir", "env", "argv", "input", "json_parse", "json_str", "json_load", "json_save", "open", "read", "write", "close", "system"]
+BUILTIN_NAMES = ["len", "str", "int", "float", "range", "append", "split", "find", "join", "has", "contains", "keys", "values", "read_text", "write_bytes", "write_text", "append_text", "append_bytes", "exists", "ls", "mkdir", "env", "argv", "input", "json_parse", "json_str", "json_load", "json_save", "open", "read", "write", "close", "system", "exit"]
 OTHER_BUILTINS = ["byte_len", "byte_find", "byte_at", "alloc", "as_int", "as_ptr", "http_get", "load32", "load64", "load8", "meminfo", "pmm_alloc", "pmm_free", "pmm_total", "read_mem", "readkey", "readkey_code", "readkey_nav", "readkey_event", "store32", "store64", "store8", "tcp_accept", "tcp_close", "tcp_connect", "tcp_listen", "tcp_recv", "tcp_send", "ticks"]
 # ---- unsafe static execution ----
 # Guest UnsafeVal = [UVTAG, utype, val]; utype in I64/U64/LIT/Ptr/Ptr:Struct.
