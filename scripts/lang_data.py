@@ -78,6 +78,12 @@ BUILTINS = {
     "env": ("env(name)", "env var or Null (hosted only)", HOSTED),
     "system": ("system(cmd)", "run shell command, exit code (hosted only)",
                HOSTED),
+    "exit": ("exit(code)",
+             "stop the program with a code in 0..255; not catchable by try. "
+             "70 is reserved for an uncaught runtime error and 97 for the "
+             "tagged-Int overflow trap, so a driver reads 70 and 97 together "
+             "as 'died rather than said it failed' (hosted only)",
+             HOSTED),
     "tcp_connect": ("tcp_connect(host, port)", "open TCP; private-network destinations blocked unless HS_ALLOW_PRIVATE_NET=1; 20s connect timeout (hosted only)",
                     NET),
     "tcp_send": ("tcp_send(sock, s|bytes)", "send Str (UTF-8 encoded) or Bytes verbatim (hosted only)", NET),

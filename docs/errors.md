@@ -28,7 +28,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 | `E011` | `json_parse not in x64 subset` | using `json_*` on the x64 side | see `x64-subset.md` |
 | `E012` | `cannot find module '<m>'` | `import` cannot find the file | set `HSPATH` to point at the module's directory |
 
-## interp.py - interpreter + parser (every language error) (258)
+## interp.py - interpreter + parser (every language error) (260)
 
 - `'in <Str>' needs a Str, got {tname(x)}`
 - `'in' needs a Str, List or Dict, got {tname(c)}`
@@ -138,6 +138,8 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `duplicate param '{a}'`
 - `empty {} in f-string`
 - `env wants env(name)`
+- `exit code {code} outside 0..255`
+- `exit wants exit(code) with an Int in 0..255`
 - `expected ':' then a new line`
 - `expected 'in', got '{p.peek().v}'`
 - `expected 'in', got {it.v}`
@@ -375,7 +377,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p, v)`
 - `{t} not allowed in unsafe`
 
-## x64gen.py - direct x86-64 backend (xbuild/xkernel) (120)
+## x64gen.py - direct x86-64 backend (xbuild/xkernel) (122)
 
 - `'{n}' already defined in this scope`
 - `Int literal {v} is outside the 62-bit range`
@@ -423,6 +425,8 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `enter_user wants enter_user(rip, frame)`
 - `env wants env(name)`
 - `exec_enter wants exec_enter(rip, frame)`
+- `exit not in x64 subset: a freestanding kernel has no process to exit`
+- `exit wants exit(code) with an Int in 0..255`
 - `field '{e['name']}' is not an array`
 - `field '{obj['name']}' is not a struct pointer`
 - `field '{x['name']}' is not an array`
@@ -681,4 +685,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-635 messages total - duplicates across files are counted once per file
+639 messages total - duplicates across files are counted once per file
