@@ -441,6 +441,7 @@ class Gen:
         "write": (2, 2, "write wants write(f, str)"),
         "close": (1, 1, "close wants close(f)"),
         "scall": (7, 7, "scall wants scall(nr, a1, a2, a3, a4, a5, a6)"),
+        "exit": (1, 1, "exit wants exit(code) with an Int in 0..255"),
     }
     BI_HOSTED = {"argv", "input", "env", "system", "open", "read", "write",
                  "close", "scall"}
@@ -1988,6 +1989,50 @@ class Gen:
                 a.pop_r(rg)
             a.syscall()
             self.tag_box()
+            return
+        if fn["t"] == "var" and fn["name"] == "exit":
+            # exit(code): stop the program with that code. 0..255 belongs to
+            # the program except 70 (an uncaught runtime error) and 97 (the
+            # tagged-Int overflow trap), which the runtime uses for itself.
+            # A freestanding kernel has no process to exit, so it refuses the
+            # builtin by name, like the rest of the hosted-only subset.
+            if len(e["args"]) != 1:
+                raise HSErr("exit wants exit(code) with an Int in 0..255", ln)
+            if self.freestanding:
+                raise HSErr("exit not in x64 subset: a freestanding kernel has "
+                            "no process to exit", ln)
+            self.ev(e["args"][0], sc, mod)
+            self.check_int(lambda: self.raise_static(
+                "exit wants exit(code) with an Int in 0..255", ln))
+            a.sar_ri8("rax", 2)            # untag
+            lab_code = self.new_tmp("exit")
+            a.cmp_ri32("rax", 255)         # unsigned: a negative code fails too
+            a.jcc("be", lab_code)
+            # "exit code N outside 0..255", the interpreter's words
+            a.push_r("rax")
+            a.lea_rip("rdi", self.rstr("exit code "))
+            a.mov_ri32("rsi", 10)
+            a.call("x_str_at")
+            a.push_r("rax")
+            a.mov_rm("rdi", "rsp", 8)
+            a.call("x_num_to_str")
+            a.mov_rr("rsi", "rax")
+            a.pop_r("rdi")
+            a.call("x_str_cat")
+            a.push_r("rax")
+            a.lea_rip("rdi", self.rstr(" outside 0..255"))
+            a.mov_ri32("rsi", 15)
+            a.call("x_str_at")
+            a.mov_rr("rsi", "rax")
+            a.pop_r("rdi")
+            a.call("x_str_cat")
+            a.mov_rr("rdi", "rax")
+            a.mov_ri32("rsi", ln)
+            a.jmp("hs_raise_msg")
+            a.label(lab_code)
+            a.mov_rr("rdi", "rax")
+            a.mov_ri32("rax", 60)
+            a.syscall()
             return
         if fn["t"] == "var" and fn["name"] == "argv":
             # hosted only: List of argv[1:] like interp (freestanding has no
@@ -6127,7 +6172,8 @@ class Gen:
         if self.freestanding:
             a.call("k_halt")
         else:
-            a.mov_ri32("rdi", 1)
+            # 70: the program died rather than saying it failed
+            a.mov_ri32("rdi", 70)
             a.mov_ri32("rax", 60)
             a.syscall()
         # hs_exc_str() -> rax = Str "msg at line N" for the active error.
@@ -6627,7 +6673,8 @@ class Gen:
         if self.freestanding:
             a.call("k_halt")
         else:
-            a.mov_ri32("rdi", 1)
+            # 70: the program died rather than saying it failed
+            a.mov_ri32("rdi", 70)
             a.mov_ri32("rax", 60)
             a.syscall()
 

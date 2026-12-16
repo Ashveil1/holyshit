@@ -203,6 +203,16 @@ INT62_MIN = -(1 << 61)
 INT62_MAX = (1 << 61) - 1
 
 
+class HSExit(BaseException):
+    """exit(code): the program asked to stop with a code in 0..255. Not an
+    HSErr and not even an Exception, so no `try` block and no internal
+    `except Exception` can catch it: the code reaches the host unchanged."""
+
+    def __init__(self, code):
+        self.code = code
+        BaseException.__init__(self, code)
+
+
 class HSOvf(Exception):
     """Safe Int outgrew the 62-bit range: bare trap, exit 97, no line - the
     same contract as the hosted x64/JIT backends."""
@@ -2716,6 +2726,15 @@ def b_input(args, ln):
     return line.rstrip("\n")
 
 
+def b_exit(args, ln):
+    if len(args) != 1 or isinstance(args[0], bool) or not isinstance(args[0], int):
+        raise HSErr("exit wants exit(code) with an Int in 0..255", ln)
+    code = args[0]
+    if code < 0 or code > 255:
+        raise HSErr(f"exit code {code} outside 0..255", ln)
+    raise HSExit(code)
+
+
 def b_open(args, ln):
     if len(args) != 2 or not isinstance(args[0], str) or not isinstance(args[1], str):
         raise HSErr("open wants open(path, mode)", ln)
@@ -3477,6 +3496,7 @@ BUILTINS = {
     "append_text": b_append_text, "append_bytes": b_append_bytes,
     "exists": b_exists, "ls": b_ls,
     "mkdir": b_mkdir, "json_load": b_json_load, "json_save": b_json_save,
+    "exit": b_exit,
 }
 
 
@@ -3543,13 +3563,15 @@ def main():
     sys.argv = [sys.argv[0]] + raw
     import json as _json
 
-    def fail(msg, line, extra=None):
+    def fail(msg, line, extra=None, code=1):
+        # 1: the driver refused the program (unreadable, does not parse).
+        # 70: the program died rather than saying it failed (EX_SOFTWARE).
         if as_json:
             print(_json.dumps({"file": raw[0], "line": line, "message": msg}),
                   file=sys.stderr)
         else:
             print(f"error: {msg}" + (f" at line {line}" if line else ""), file=sys.stderr)
-        sys.exit(1)
+        sys.exit(code)
 
     try:
         with open(raw[0], encoding="utf-8") as f:
@@ -3558,6 +3580,9 @@ def main():
         fail(f"cannot read {raw[0]}: {e.strerror or e}", None)
     try:
         prog = parse_program(src)
+    except HSErr as e:
+        fail(e.msg, e.line)
+    try:
         BUILTINS_ENV = Env()
         for n, fn in BUILTINS.items():
             BUILTINS_ENV.vars[n] = HSBuiltin(n, fn)
@@ -3566,13 +3591,15 @@ def main():
                        basedir=_os.path.dirname(_os.path.abspath(raw[0])))
         main_env.gbase = main_env
         ex_body(prog, main_env)
+    except HSExit as e:
+        sys.exit(e.code)
     except HSErr as e:
-        fail(e.msg, e.line)
+        fail(e.msg, e.line, code=70)
     except HSOvf:
         sys.stderr.write("error: Int outside the 62-bit range\n")
         sys.exit(97)
     except RecursionError:
-        fail("stack overflow (recursion too deep)", None)
+        fail("stack overflow (recursion too deep)", None, code=70)
 
 
 def _main_big_stack():
@@ -3585,6 +3612,8 @@ def _main_big_stack():
     def run():
         try:
             main()
+        except HSExit as e:
+            code[0] = e.code
         except SystemExit as e:
             code[0] = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
     threading.stack_size(512 * 1024 * 1024)

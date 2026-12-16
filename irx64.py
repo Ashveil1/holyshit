@@ -50,7 +50,7 @@ INLINE_ONLY = {"float", "write_bytes", "append_bytes"}
 # lines) while first-class uses go through the value/stub protocol
 # (whose type errors carry the stub's line 0, like x64gen-today).
 INLINE_DIRECT = {"write_bytes", "append_bytes", "float", "len", "str", "int",
-                 "range", "append", "ticks",
+                 "range", "append", "ticks", "exit",
                  "read_text", "read_bytes", "write_text", "append_text", "exists", "ls",
                  "mkdir", "read_mem", "has", "contains",
                  "keys", "values", "split", "find", "join"}
@@ -2400,6 +2400,13 @@ class GenIR(Gen):
                 self.a.mov_ri32("rsi", 0 if name == "keys" else 1)
                 self.a.call("x_dict_items")
                 self.a.mov_mr("rbp", "rax", fr["slots"][dest])
+            elif name == "exit":
+                # exit(code) never returns, so there is no dest slot to fill:
+                # the shared emitter ends in the exit syscall.
+                nodes = [{"t": "irtemp", "ref": ar, "line": ln} for ar in args]
+                self._kernel_frame = fr
+                Gen.ev_call(self, {"fn": {"t": "var", "name": "exit"},
+                                   "args": nodes, "line": ln}, None, None)
             elif name == "contains":
                 if len(args) != 2:
                     raise HSErr("contains wants contains(container, x)", ln)
