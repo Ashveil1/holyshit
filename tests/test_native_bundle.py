@@ -129,7 +129,7 @@ with tempfile.TemporaryDirectory(prefix='hs bundle space ') as temp:
     check(interp.stat().st_mtime_ns==interp_mtime and interp.read_bytes()==interp_before,'interpret does not rebuild installed driver')
     source.write_text('print "before"\nprint 1 / 0\n')
     r=subprocess.run(['/bin/sh',str(launcher),'interpret',str(source)],env=env,capture_output=True,text=True,timeout=30)
-    check(r.returncode==1 and r.stdout=='before\n' and 'division by zero' in r.stderr,'interpret runtime failure preserves output and status')
+    check(r.returncode==70 and r.stdout=='before\n' and 'division by zero' in r.stderr,'interpret runtime failure preserves output and status')
     r=subprocess.run(['/bin/sh',str(launcher),'interpret',str(d/'absent.holy')],env=env,capture_output=True,text=True,timeout=30)
     check(r.returncode==1 and not r.stdout and 'error:' in r.stderr,'interpret missing source failure')
     source.write_text('def broken(:\n')
