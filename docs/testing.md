@@ -3,6 +3,38 @@
 `tests/run_all.py` discovers `tests/test_*.py`; a suite that boots QEMU is in
 `QUICK_SKIP`, so the quick run never covers it and only the full run does.
 
+## The CI gate, and why the full run is two shards
+
+CI runs the gate as three jobs: `quick` (every suite except the pinned QEMU
+ones), `full` (the required QEMU pre-steps), and `full-suites`, which is the
+whole gate in two shards. A merge gate is **every shard green**, not "the full
+job green".
+
+The split exists because one job outgrew what a hosted runner allows. GitHub
+cancels a job at 6 hours; run 49639151013 on 2026-12-16 was cancelled at 6h00m
+with `test_xkernel.py` and `test_zlib.py` still to go, after 5.4 hours of
+measured suite time. A cancelled job is neither a pass nor a failure, so it
+cannot gate anything, and the gate had been sitting at 5h18m on the last green
+run before that. `--shard K/N` takes the K-th of N interleaved slices (index
+mod N) of whatever the invocation would otherwise run, so the slow pinned QEMU
+suites at the end of the order spread across the shards instead of piling into
+the last one.
+
+What keeps a sharded gate as strong as one run:
+
+- `tests/test_run_all_suites.py` asserts the partition: every discovered suite
+  in exactly one shard, none missing, none doubled, for N = 2 and N = 3, and a
+  `--shard` value that selects nothing exits non-zero instead of reporting a
+  green run over zero suites.
+- The shard counts are in each job's log line (`shard 1/2: 132 of the suites
+  this run would otherwise have taken`) and in the closing line.
+- On the timings from run 49639151013 the two shards are 2.9 h and 2.4 h, so
+  each has better than two hours of headroom under the limit. If a shard ever
+  gets close to 6 hours, say so and rebalance; do not add a third shard quietly.
+
+Locally, run the gate whole: `python3 tests/run_all.py`. Sharding is only for
+fitting the CI limit, and a local single run is the stronger evidence.
+
 ## QEMU from an unpacked prefix
 
 When QEMU and GRUB are unpacked into a private prefix instead of installed
