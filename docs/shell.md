@@ -252,7 +252,8 @@ Supported here:
   A `$` that does not name a set variable is left exactly as typed, so a
   literal `$` needs no escape (`echo $NOPE` prints `$NOPE`) and `$$` is one
   `$`. There is no field splitting: a value with spaces stays one word. The
-  table dies with the shell, so `exit` and `run` both lose it. Gate:
+  table dies with the shell, so `exit` and `run` both lose it, and `help`
+  says both things too. Gate:
   `tests/test_shell_vars.py` (QEMU, both backends, vars, args and safety
   parts);
 - whether a line failed is recorded, not guessed (B45): every command that

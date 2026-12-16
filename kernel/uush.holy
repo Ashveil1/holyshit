@@ -108,10 +108,10 @@ def lookup(name):
     return VARS[name]
   return null
 def expand_word(w):
-  # $NAME and $1..$9 replaced by their values. A $ that does not name a set
-  # variable is left exactly as typed, so a literal $ needs no escape and a
-  # typo stays visible instead of turning into an empty word. $$ is one
-  # literal $. This runs after the pipe and operator parse, so a value can
+  # $NAME and $1..$9 replaced by their values. An unset NAME is left exactly as
+  # typed, so a literal $ needs no escape and a typo stays visible instead of
+  # turning into an empty word; a positional with no argument expands to
+  # nothing, the way a script argument is usually read. $$ is one literal $. This runs after the pipe and operator parse, so a value can
   # never become an operator: nothing here is ever re-parsed.
   out = ""
   i = 0
@@ -813,6 +813,8 @@ def usage_of(name):
     return "grep [-n] PATTERN FILE... [> OUT] - lines containing PATTERN (literal text, not a regular expression)"
   if name == "sh":
     return "sh <file> [args...] - run a file's lines; $1..$9 are the arguments"
+  if name == "vars":
+    return "NAME=value - set a variable; $NAME and $1..$9 expand in a line; the table lives in this shell, and exit and run both lose it"
   if name == "exit":
     return "exit - end this shell; a fresh one starts at the saved directory"
   return ""
@@ -933,6 +935,8 @@ def runline(line, depth, at):
   if cmd == "help":
     if len(parts) == 1:
       print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep sh exit"
+      print "NAME=value sets a variable; $NAME and $1..$9 expand in a line"
+      print "variables live in this shell only: exit and run both lose them"
       return 0
     if len(parts) > 2:
       bad("usage: help [command]")
