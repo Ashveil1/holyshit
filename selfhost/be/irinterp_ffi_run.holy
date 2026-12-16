@@ -18,8 +18,14 @@ irmod = null
 # every error the language reports is 70, at whatever phase: a source that
 # does not parse and one the compiler rejects are the same answer from a
 # driver's side, and the native route cannot tell them apart either
+src = null
 try:
-  tree = normalize.parse(read_text(args[0]))
+  src = read_text(args[0])
+except as e:
+  # cannot read the source at all: the driver's refusal, 1 like interp.py
+  die(irinterp.strip_lines(e), 1)
+try:
+  tree = normalize.parse(src)
 except as e:
   once = irinterp.trailing_line(e)
   msg = e

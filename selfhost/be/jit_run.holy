@@ -189,8 +189,13 @@ def prepare():
   raw = jitcache.load_raw(srcpath)
   if raw == null:
     tree = null
+    src = null
     try:
-      tree = normalize.parse(read_text(srcpath))
+      src = read_text(srcpath)
+    except as e:
+      error_exit(e, 1)          # cannot read it at all: the driver's refusal
+    try:
+      tree = normalize.parse(src)
     except as e:
       error_exit(e, 70)
     m = irbuild.build_module(tree, "")

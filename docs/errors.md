@@ -629,7 +629,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-## irx64.py - IR to x86-64 (53)
+## irx64.py - IR to x86-64 (54)
 
 - `'{ins['name']}' already defined in this scope`
 - `'{name}' already defined in this scope`
@@ -655,6 +655,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `cannot read {path}: {e.strerror or e}`
 - `circular import '{dotted}'`
 - `contains wants contains(container, x)`
+- `exit wants exit(code) with an Int in 0..255`
 - `extern from '{lib}': a C source needs a C compiler; xbuild calls none (pass a prebuilt .so)`
 - `ffi '{name}': conflicting library owners`
 - `ffi '{name}': xbuild passes at most 32 args`
@@ -685,4 +686,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-639 messages total - duplicates across files are counted once per file
+640 messages total - duplicates across files are counted once per file
