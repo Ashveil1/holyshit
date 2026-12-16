@@ -23,8 +23,10 @@ def trailing_line(s):
   if s[k - 9:k] != " at line ":
     return [s, null]
   return [s[0:k - 9], s[k:n]]
-def error_exit(e):
-  # Match the interpreter's "error: {msg} at line {line}" on stderr, rc 1.
+def error_exit(e, code):
+  # Match the interpreter's "error: {msg} at line {line}" on stderr, with the
+  # code interp.py uses: 1 when the driver refused a source it could not
+  # parse, 70 when the program ran and died.
   # py_err strings carry the target line after a u0002 marker; hs raise then
   # appends " at line N" for the driver line, so py_eline's j+1 skip reads
   # the marker's own digits. Plain raises (parselib) get the same appended
@@ -49,10 +51,10 @@ def error_exit(e):
   f = open("/dev/stderr", "w")
   write(f, "error: " + msg + "\n")
   close(f)
-  # A compile-time failure normally exits 1 like the interpreter. When the
-  # caller sets HS_JIT_FALLBACK_RC (hs run's auto path does), exit with that
-  # code instead so the caller can tell "never ran the program" apart from a
-  # runtime failure and fall back to another backend safely.
+  # A failure exits with the code the interpreter would use for the same
+  # program. When the caller sets HS_JIT_FALLBACK_RC (hs run's auto path
+  # does), exit with that code instead so the caller can tell "never ran the
+  # program" apart from a runtime failure and fall back to another backend.
   # env() is null when the variable is unset, and x64 and/or do not
   # short-circuit - guard before len().
   stamp = env("HS_JIT_FALLBACK_RC")
@@ -66,7 +68,7 @@ def error_exit(e):
         k = k + 1
       if ok:
         exit(int(stamp))
-  exit(1)
+  exit(code)
 def emit_prologue():
   # Forward arguments and the Linux process environment through an initial
   # stack frame. Addresses are formed at runtime, after RIP-relative relocation.
@@ -187,7 +189,12 @@ def prepare():
   basedir = pyrt.py_os_path_dirname(srcpath)
   raw = jitcache.load_raw(srcpath)
   if raw == null:
-    m = irbuild.build_module(normalize.parse(read_text(srcpath)), "")
+    tree = null
+    try:
+      tree = normalize.parse(read_text(srcpath))
+    except as e:
+      error_exit(e, 1)
+    m = irbuild.build_module(tree, "")
     verify.verify_module(m)
     g = be.GenIR(m, basedir, false)
     sections = g.build_ir_extern_sections()
@@ -217,6 +224,6 @@ def prepare():
 try:
   pointer = prepare()
 except as e:
-  error_exit(e)
+  error_exit(e, 70)
 unsafe:
   I64 result = call0(as_ptr(pointer))

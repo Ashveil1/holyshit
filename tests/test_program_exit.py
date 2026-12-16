@@ -106,7 +106,9 @@ def refuse_freestanding():
     with tempfile.TemporaryDirectory(prefix='progexit-kx-') as t:
         d = Path(t)
         src = d/'kx.holy'
-        src.write_text('def main():\n  print 1\n  exit(1)\n')
+        # no `def main()` here: a freestanding build enters at the top level,
+        # and a gate that embeds a main() must call it (test_gate_selfcheck)
+        src.write_text('print 1\nexit(1)\n')
         r = subprocess.run([sys.executable, '-c',
                             'import sys; sys.path.insert(0, %r);'
                             'from x64gen import build_xkernel;'
