@@ -237,10 +237,25 @@ Supported here:
   over 64 KiB is refused by name
   (`sh: script too large PATH (limit 65536 bytes)`), a missing file is
   `sh: no such file PATH` and a directory `sh: is a directory PATH`. This is
-  not a language: no variables, no arguments to a script, no conditionals, no
-  loops, no exit status, no pipes and no nested scripts (a script line can
-  redirect to a file, because a line is a command). Gate:
+  not a language: no conditionals, no loops, no exit status, no pipes and no
+  nested scripts. A script line can redirect to a file and can use variables,
+  because a line is a command. Gate:
   `tests/test_shell_script.py` (QEMU, both backends);
+- variables and script arguments (B47): `NAME=value` as a whole line sets a
+  variable, and `$NAME` in any word is replaced with its value. The table is
+  one Dict in the shell process, so this is the language's own storage and not
+  a second language; there is no parser, no grammar and no new way to split a
+  line. `$1`..`$9` are the arguments of the script that is running, and
+  `sh FILE ARG...` passes them. Substitution runs after the pipe and operator
+  parse, so a value can never become an operator: `T=a>b` then `echo $T` prints
+  `a>b` and creates no file, and a value holding `|` is never seen as a pipe.
+  A `$` that does not name a set variable is left exactly as typed, so a
+  literal `$` needs no escape (`echo $NOPE` prints `$NOPE`) and `$$` is one
+  `$`. There is no field splitting: a value with spaces stays one word. The
+  table dies with the shell, so `exit` and `run` both lose it, and `help`
+  says both things too. Gate:
+  `tests/test_shell_vars.py` (QEMU, both backends, vars, args and safety
+  parts);
 - whether a line failed is recorded, not guessed (B45): every command that
   refuses calls one `bad()` helper that prints the message and marks the line
   failed, so a script can stop on the line that refused instead of reading the

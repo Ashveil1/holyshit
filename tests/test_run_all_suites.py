@@ -171,6 +171,10 @@ assert names.count("test_shell_redirect_files.py") == 1
 assert "test_shell_redirect_files.py" in names, "redirect-files suite must run on the full path"
 assert "test_shell_redirect_files.py" in run_all.QUICK_SKIP, "redirect-files boots QEMU; pinned to the full path like test_shell_cat"
 assert os.path.isfile(os.path.join(HERE, "test_shell_redirect_files.py"))
+assert names.count("test_shell_vars.py") == 1
+assert "test_shell_vars.py" in names, "shell-vars suite must run on the full path"
+assert "test_shell_vars.py" in run_all.QUICK_SKIP, "shell-vars boots QEMU; pinned to the full path like test_shell_cat"
+assert os.path.isfile(os.path.join(HERE, "test_shell_vars.py"))
 assert names.count("test_shell_mv.py") == 1
 assert "test_shell_mv.py" in names, "shell-mv suite must run on the full path"
 assert "test_shell_mv.py" in run_all.QUICK_SKIP, "shell-mv boots QEMU; pinned to the full path like test_shell_files"

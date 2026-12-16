@@ -68,6 +68,102 @@ def skipspace(line):
   while i < len(line) and line[i:i + 1] == " ":
     i = i + 1
   return line[i:]
+# shell variables live in one Dict: the language already has runtime
+# name-to-value storage, so there is no second language here, just a table and
+# a pass over the words the splitter already produced
+VARS = {}
+# the arguments of the script currently running, read by $1..$9. Scripts cannot
+# nest, so one list is enough; the `sh` branch clears it afterwards
+SARGS = []
+LOWER = "abcdefghijklmnopqrstuvwxyz"
+UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+def isletter(c):
+  # one ASCII letter
+  return has(LOWER, c) or has(UPPER, c)
+def isnamechar(c, first):
+  # a character allowed in a variable name: a letter or _ to start with, then
+  # letters, digits and _
+  if isletter(c) or c == "_":
+    return true
+  if not first and isnum(c):
+    return true
+  return false
+def validname(name):
+  # NAME: a letter or _ first, then letters, digits and _
+  if len(name) == 0:
+    return false
+  if not isnamechar(name[0:1], true):
+    return false
+  i = 1
+  while i < len(name):
+    if not isnamechar(name[i:i + 1], false):
+      return false
+    i = i + 1
+  return true
+def lookup(name):
+  # the variable's value, null when the name is not set. `contains` is the
+  # language's container membership; this file's own `has` is a string search
+  # and would slice the Dict.
+  if contains(VARS, name):
+    return VARS[name]
+  return null
+def expand_word(w):
+  # $NAME and $1..$9 replaced by their values. An unset NAME is left exactly as
+  # typed, so a literal $ needs no escape and a typo stays visible instead of
+  # turning into an empty word; a positional with no argument expands to
+  # nothing, the way a script argument is usually read. $$ is one literal $. This runs after the pipe and operator parse, so a value can
+  # never become an operator: nothing here is ever re-parsed.
+  out = ""
+  i = 0
+  while i < len(w):
+    c = w[i:i + 1]
+    if c != "$":
+      out = out + c
+      i = i + 1
+      continue
+    j = i + 1
+    if j < len(w) and w[j:j + 1] == "$":
+      out = out + "$"
+      i = j + 1
+      continue
+    if j < len(w) and isnum(w[j:j + 1]):
+      k = j
+      while k < len(w) and isnum(w[k:k + 1]):
+        k = k + 1
+      n = int(w[j:k])
+      if n >= 1 and n <= len(SARGS):
+        out = out + SARGS[n - 1]
+      i = k
+      continue
+    k = j
+    while k < len(w) and isnamechar(w[k:k + 1], k == j):
+      k = k + 1
+    if k > j:
+      v = lookup(w[j:k])
+      if v != null:
+        out = out + v
+      else:
+        out = out + w[i:k]
+      i = k
+      continue
+    out = out + c
+    i = i + 1
+  return out
+def assign(words):
+  # NAME=value as the whole line. A line with anything else on it is a
+  # command, so `write /f a=b` keeps its two arguments and every existing line
+  # means what it always did.
+  if len(words) != 1:
+    return false
+  w = words[0]
+  eq = find(w, "=")
+  if eq <= 0:
+    return false
+  name = w[0:eq]
+  if not validname(name):
+    return false
+  VARS[name] = expand_word(w[eq + 1:])
+  return true
 def iscmd(line):
   # true for a line a script should run: not blank, not a # comment
   head = skipspace(line)
@@ -716,7 +812,9 @@ def usage_of(name):
   if name == "grep":
     return "grep [-n] PATTERN FILE... [> OUT] - lines containing PATTERN (literal text, not a regular expression)"
   if name == "sh":
-    return "sh <file> - run a file's lines as commands; no variables or conditionals"
+    return "sh <file> [args...] - run a file's lines; $1..$9 are the arguments"
+  if name == "vars":
+    return "NAME=value - set a variable; $NAME and $1..$9 expand in a line; the table lives in this shell, and exit and run both lose it"
   if name == "exit":
     return "exit - end this shell; a fresh one starts at the saved directory"
   return ""
@@ -725,7 +823,7 @@ def ncmd(k):
   if k == 1:
     return "1 command"
   return str(k) + " commands"
-def script(path):
+def script(path, args):
   # a script is a file of plain command lines, run one per line through the
   # same dispatch a typed line uses. A line that refuses stops the script and
   # names itself, because a half-run that says nothing is worse than one that
@@ -746,6 +844,10 @@ def script(path):
   if rows == null:
     bad("sh: no such file " + path)
     return
+  # the script's arguments, read by $1..$9 while it runs; the `sh` branch
+  # clears them afterwards, and scripts cannot nest
+  global SARGS
+  SARGS = args
   total = 0
   i = 0
   while i < len(rows):
@@ -778,6 +880,7 @@ def runline(line, depth, at):
   # refuses a script inside a script.
   global FAILED
   global DEPTH
+  global SARGS
   FAILED = false
   DEPTH = depth
   cwd = readcwd()
@@ -805,14 +908,35 @@ def runline(line, depth, at):
     if cmd != "echo" and cmd != "cat" and cmd != "head" and cmd != "tail" and cmd != "grep":
       bad(cmd + ": no file output to redirect")
       return 1
+    if len(red[0]) == 0:
+      bad("redirect: missing command")
+      return 1
     parts = red[0]
-    target = rp(cwd, red[1])
+    target = red[1]
     app = red[2]
+  # NAME=value as the whole line sets a variable; anything else is a command,
+  # which is why `write /f a=b` keeps its two arguments
+  if target == "":
+    if assign(parts):
+      return 0
+  # substitution runs after the pipe and operator parse, so a value can never
+  # become an operator or a pipe: nothing here is re-parsed
+  exp = []
+  i = 0
+  while i < len(parts):
+    append(exp, expand_word(parts[i]))
+    i = i + 1
+  parts = exp
+  if target != "":
+    target = rp(cwd, expand_word(target))
+  cmd = parts[0]
   if cmd == "exit":
     return 2
   if cmd == "help":
     if len(parts) == 1:
       print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep sh exit"
+      print "NAME=value sets a variable; $NAME and $1..$9 expand in a line"
+      print "variables live in this shell only: exit and run both lose them"
       return 0
     if len(parts) > 2:
       bad("usage: help [command]")
@@ -1062,10 +1186,11 @@ def runline(line, depth, at):
     if depth > 0:
       bad("script: line " + str(at) + ": sh cannot run inside a script")
       return 1
-    if len(parts) != 2:
-      bad("usage: sh <file>")
+    if len(parts) < 2:
+      bad("usage: sh <file> [args...]")
       return 1
-    script(rp(cwd, parts[1]))
+    script(rp(cwd, parts[1]), parts[2:])
+    SARGS = []
     return status()
   if cmd == "sync":
     # report what the commit did, not just that it was attempted: the byte

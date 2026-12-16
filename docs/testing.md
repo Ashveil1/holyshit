@@ -161,3 +161,14 @@ stayed green - so if you want the check without the suite:
 
     HSROOT=$PWD HSPATH="$PWD:$PWD/kernel:$PWD/selfhost:$PWD/selfhost/be" \
       bootstrap/hs-hosted-x86_64 selfhost/be/kernel_ir.holy /tmp/compiler-check
+
+## Probes
+
+Two traps that cost real time on the shell lane:
+
+- The suites boot `kernel/kshellusb.holy`, the USB-keyboard shell image. A
+  probe built against `kernel/kshell.holy` (the PS/2 image) boots, prints its
+  banner and then ignores every typed key, which reads exactly like a hang.
+- A probe should print before and after the thing it tests. A program that
+  only prints the result cannot be told apart from one that hung, and a
+  failure then gets blamed on the wrong half of the code.
