@@ -310,6 +310,30 @@ with tempfile.TemporaryDirectory() as _t:
     assert run_all.seed_blocker() != "", "a missing seed must block"
 run_all.SEED = _real_seed
 
+# sharding gate: the full job runs the whole gate as two interleaved shards
+# because one job outgrew the 6-hour limit a hosted runner enforces (run
+# 49639151013 was cancelled at 6h00m with two suites left). A sharded gate is
+# only as strong as the partition, so the partition is asserted here rather
+# than trusted: every suite in exactly one shard, none missing, none doubled.
+_two = [run_all.shard_suites(names, k, 2) for k in (1, 2)]
+assert all(_two), "a shard of the full gate cannot be empty"
+assert len(_two[0]) + len(_two[1]) == len(names), (len(_two[0]), len(_two[1]), len(names))
+assert sorted(_two[0] + _two[1]) == sorted(names), "the two shards must cover every suite"
+assert len(set(_two[0] + _two[1])) == len(names), "a suite cannot be in both shards"
+assert not (set(_two[0]) & set(_two[1])), "the shards must not overlap"
+_three = [run_all.shard_suites(names, k, 3) for k in (1, 2, 3)]
+assert sorted(sum(_three, [])) == sorted(names), "shards must partition for any N"
+assert run_all.shard_suites(names, 1, 1) == names, "one shard is the whole gate"
+for _bad in ("0/2", "3/2", "1/0", "x/2", "2", ""):
+    try:
+        run_all.parse_shard(["--shard", _bad])
+    except SystemExit as _e:
+        assert _e.code not in (0, None), f"--shard {_bad!r} must exit non-zero"
+    else:
+        raise AssertionError(f"--shard {_bad!r} must be refused")
+assert run_all.parse_shard([]) is None
+assert run_all.parse_shard(["--shard", "2/2"]) == (2, 2)
+
 assert run_all.target_cannot_run(
     "OSError: [Errno 8] Exec format error: '/w/holyshit/bootstrap/hs-hosted-x86_64'")
 assert run_all.target_cannot_run("OSError: [Errno 8] Exec format error: '/tmp/tmpabc/hsxbin'")
@@ -317,3 +341,5 @@ assert run_all.target_cannot_run("FAIL bundle build Native install requires Linu
 assert not run_all.target_cannot_run("AssertionError: 3 != 4")
 assert not run_all.target_cannot_run("bootstrap/hs-hosted-x86_64 exited 1")
 print("1/1 run_all seed guard: an unexecutable hosted seed is named, counted, and never a silent pass")
+print(f"1/1 run_all shard gate: {len(_two[0])}+{len(_two[1])} of {len(names)} suites, "
+      f"every suite in exactly one shard, bad --shard values refused")

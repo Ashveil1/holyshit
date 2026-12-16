@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-"""Run every holyshit suite: python3 tests/run_all.py [--quick] [--only-skipped]
+"""Run every holyshit suite: python3 tests/run_all.py [--quick] [--only-skipped] [--shard K/N]
 
 --quick skips test_xkernel.py (needs qemu-system-x86_64 and boots 24 kernels).
 --only-skipped runs just the QUICK_SKIP suites, which is what --quick leaves
 out: the two together are the whole gate, and CI uses the pair to run the QEMU
 suites in their own job when a change can actually reach the kernel.
+
+--shard K/N runs the K-th of N interleaved slices of whatever this invocation
+would otherwise run, so N jobs together run every suite exactly once. It exists
+because the whole gate grew past the 6-hour job limit a hosted runner enforces:
+run 49639151013 was cancelled at 6h00m with two suites left, which is neither a
+pass nor a failure and so cannot gate anything. Interleaving (index mod N)
+rather than slicing keeps the slow pinned QEMU suites, which sit at the end of
+the order, spread across the shards instead of piled into the last one. A shard
+that selects nothing is an error, not a green run.
 
 Suites are discovered: every tests/test_*.py runs, except the names in
 SUITE_EXCLUDE, plus the few entries in SUITE_EXTRA that the glob cannot
@@ -158,21 +167,66 @@ def target_cannot_run(text):
     return False
 
 
+def parse_shard(argv):
+    """--shard K/N -> (K, N); None when the flag is absent. Bad values raise."""
+    if "--shard" not in argv:
+        return None
+    i = argv.index("--shard")
+    if i + 1 >= len(argv):
+        print("--shard needs K/N, for example --shard 1/2", file=sys.stderr)
+        raise SystemExit(2)
+    raw = argv[i + 1]
+    k, _, n = raw.partition("/")
+    try:
+        k, n = int(k), int(n)
+    except ValueError:
+        print(f"--shard wants K/N with two numbers, not {raw!r}", file=sys.stderr)
+        raise SystemExit(2)
+    if n < 1 or k < 1 or k > n:
+        print(f"--shard wants 1 <= K <= N with N >= 1, not {raw!r}", file=sys.stderr)
+        raise SystemExit(2)
+    return k, n
+
+
+def shard_suites(suites, k, n):
+    """The K-th of N interleaved slices of `suites`.
+
+    Interleaving, not contiguous slicing: the pinned QEMU suites sit at the end
+    of the discovered order, so slicing would put every slow one in the last
+    shard. Every suite lands in exactly one slice, which is the property the
+    registration gate asserts.
+    """
+    return [s for i, s in enumerate(suites) if i % n == k - 1]
+
+
 def main(argv):
     quick = "--quick" in argv
     only_skipped = "--only-skipped" in argv
     if quick and only_skipped:
         print("--quick and --only-skipped select nothing between them", file=sys.stderr)
         return 2
+    shard = parse_shard(argv)
     failed = []
     ran = 0
     seed_why = seed_blocker()
     seed_skipped = []
-    for script, label in SUITES:
+    # the slice is taken over the suites this invocation would run, so the
+    # shards partition the gate whatever the other flags select
+    selected = [s for s in SUITES
+                if not (quick and s[0] in QUICK_SKIP)
+                and not (only_skipped and s[0] not in QUICK_SKIP)]
+    if shard is not None:
+        k, n = shard
+        selected = shard_suites(selected, k, n)
+        if not selected:
+            print(f"--shard {k}/{n} selects none of the {len(SUITES)} suites, "
+                  f"which is not a green run", file=sys.stderr)
+            return 2
+        print(f"shard {k}/{n}: {len(selected)} of the suites this run would "
+              f"otherwise have taken, interleaved", flush=True)
+    for script, label in selected:
         if quick and script in QUICK_SKIP:
             print(f"skip {script:18s} ({label}) -- quick mode", flush=True)
-            continue
-        if only_skipped and script not in QUICK_SKIP:
             continue
         ran += 1
         started = time.monotonic()
@@ -224,7 +278,11 @@ def main(argv):
     if failed:
         print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}", flush=True)
         return 1
-    print("\nall suites passed", flush=True)
+    if shard is not None:
+        print(f"\nall suites passed in shard {shard[0]}/{shard[1]} "
+              f"({ran} suite(s)); the other shards are separate jobs", flush=True)
+    else:
+        print("\nall suites passed", flush=True)
     return 0
 
 
