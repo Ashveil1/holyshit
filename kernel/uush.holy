@@ -338,40 +338,46 @@ def listdir(path):
     append(names, read_mem(b, n))
     i = i + 1
   return names
-def ls(path):
+def ls(path, target, app):
   # one entry per line; a directory is marked with a trailing slash, a file
   # is bare (the VFS has no mode bits, so nothing else is marked)
   names = listdir(path)
   if names == null:
     bad("ls: no such dir " + path)
     return
+  rows = []
   if len(names) == 0:
-    print "(empty)"
+    append(rows, "(empty)")
+    emit(rows, target, app)
     return
   for name in names:
     if isdir(dirjoin(path, name)):
-      print name + "/"
+      append(rows, name + "/")
     else:
-      print name
+      append(rows, name)
+  emit(rows, target, app)
 def fsize(path):
   # file size in bytes, negative when the path is missing or is a directory
   return sc(SYS_STAT, saddr(path), len(path), 0, 0, 0, 0)
-def ls_long(path):
+def ls_long(path, target, app):
   # one entry per line with the file's size: "SIZE NAME" for a file and
   # "- NAME/" for a directory (the VFS has no mode bits to show anything else)
   names = listdir(path)
   if names == null:
     bad("ls: no such dir " + path)
     return
+  rows = []
   if len(names) == 0:
-    print "(empty)"
+    append(rows, "(empty)")
+    emit(rows, target, app)
     return
   for name in names:
     child = dirjoin(path, name)
     if isdir(child):
-      print "- " + name + "/"
+      append(rows, "- " + name + "/")
     else:
-      print str(fsize(child)) + " " + name
+      append(rows, str(fsize(child)) + " " + name)
+  emit(rows, target, app)
 def kib(n):
   # whole KiB by counting, because safe `/` is Float in this language and the
   # cap is the only size printed this way (and is an exact multiple)
@@ -380,7 +386,7 @@ def kib(n):
     n = n - 1024
     k = k + 1
   return k
-def df():
+def df(target, app):
   # the persistent volume as the KVOL layer sees it, without touching the
   # disk: the image size the tree would sync to (user files only - the
   # packaged /bin is never serialized), the cap, the generation, and whether
@@ -390,7 +396,7 @@ def df():
   gen = sc(SYS_VOL, 2, 0, 0, 0, 0, 0)
   ro = sc(SYS_VOL, 3, 0, 0, 0, 0, 0)
   if used < 0 or cap < 0 or gen < 0:
-    print "df: no volume layer"
+    bad("df: no volume layer")
     return
   line = "volume: used " + str(used) + " B of " + str(kib(cap)) + " KiB, generation " + str(gen)
   if used > cap:
@@ -399,7 +405,9 @@ def df():
     line = line + " (over cap: sync would refuse)"
   if ro > 0:
     line = line + " (read-only: corrupt volume)"
-  print line
+  rows = []
+  append(rows, line)
+  emit(rows, target, app)
 def writefile(path, text):
   fd = sc(SYS_OPEN, saddr(path), len(path), 1, 0, 0, 0)
   if fd < 0:
@@ -774,17 +782,17 @@ def readcwd():
 def usage_of(name):
   # one line per command, "" when the name is not a command
   if name == "help":
-    return "help [command] - this list, or one command's usage line"
+    return "help [command] [> OUT] - this list, or one command's usage line"
   if name == "echo":
     return "echo TEXT... [> OUT] - print the arguments, or write them to OUT"
   if name == "cat":
     return "cat FILE... [> OUT] - print files, paging a long one, or copy them into OUT"
   if name == "ls":
-    return "ls [-l] [DIR] - names, or with -l each file's size"
+    return "ls [-l] [DIR] [> OUT] - names, or with -l each file's size"
   if name == "cd":
     return "cd [DIR] - enter DIR (no argument returns to /)"
   if name == "pwd":
-    return "pwd - print the working directory"
+    return "pwd [> OUT] - print the working directory"
   if name == "mkdir":
     return "mkdir DIR... - make directories, parents included"
   if name == "rm":
@@ -804,7 +812,7 @@ def usage_of(name):
   if name == "sync":
     return "sync - commit the tree to the volume and report what it wrote"
   if name == "df":
-    return "df - the volume: user bytes, cap, generation, read-only latch"
+    return "df [> OUT] - the volume: user bytes, cap, generation, read-only latch"
   if name == "head":
     return "head [-N] FILE [> OUT] - the first N lines (default 10)"
   if name == "tail":
@@ -812,7 +820,7 @@ def usage_of(name):
   if name == "grep":
     return "grep [-n] PATTERN FILE... [> OUT] - lines containing PATTERN (literal text, not a regular expression)"
   if name == "sh":
-    return "sh <file> [args...] - run a file's lines; $1..$9 are the arguments"
+    return "sh [-k] <file> [args...] - run a file's lines; -k keeps going past a failure, $1..$9 are the arguments"
   if name == "vars":
     return "NAME=value - set a variable; $NAME and $1..$9 expand in a line; the table lives in this shell, and exit and run both lose it"
   if name == "exit":
@@ -823,7 +831,7 @@ def ncmd(k):
   if k == 1:
     return "1 command"
   return str(k) + " commands"
-def script(path, args):
+def script(path, args, keep):
   # a script is a file of plain command lines, run one per line through the
   # same dispatch a typed line uses. A line that refuses stops the script and
   # names itself, because a half-run that says nothing is worse than one that
@@ -855,6 +863,7 @@ def script(path, args):
       total = total + 1
     i = i + 1
   n = 0
+  fails = 0
   i = 0
   while i < len(rows):
     line = rows[i]
@@ -863,15 +872,22 @@ def script(path, args):
       continue
     n = n + 1
     st = runline(line, 1, n)
+    # the line's own code, for the next line to read as $status
+    VARS["status"] = str(st)
     if st == 2:
       # `exit` stops the script, not the shell: the reader asked this script
       # to end, and the line says so
       print "script: line " + str(n) + ": exit"
       return
     if st != 0:
-      print "script: stopped at line " + str(n) + " of " + str(total) + "; " + ncmd(n - 1) + " ran"
-      return
-  print "script " + path + ": " + str(total) + " commands, 0 failed"
+      fails = fails + 1
+      # without -k a failing line stops the script, because a half-run that
+      # says nothing is worse than one that stops; with -k the run continues
+      # and the closing line counts what failed
+      if not keep:
+        print "script: stopped at line " + str(n) + " of " + str(total) + "; " + ncmd(n - 1) + " ran"
+        return
+  print "script " + path + ": " + str(total) + " commands, " + str(fails) + " failed"
 def runline(line, depth, at):
   # one line of a typed command or of a script: 0 did what it said, 1 it
   # refused, 2 the shell should exit. `at` is the script line number, 0 for a
@@ -899,24 +915,24 @@ def runline(line, depth, at):
   # one parse of > and >> for every command, before dispatch: a bare or doubled
   # operator is refused once, and a command that cannot write a file refuses
   # instead of quietly printing to the console
-  target = ""
+  redtarget = ""
   app = false
   red = split_redirect(parts)
   if FAILED:
     return 1
   if red != null:
-    if cmd != "echo" and cmd != "cat" and cmd != "head" and cmd != "tail" and cmd != "grep":
+    if cmd != "echo" and cmd != "cat" and cmd != "head" and cmd != "tail" and cmd != "grep" and cmd != "ls" and cmd != "df" and cmd != "help" and cmd != "pwd":
       bad(cmd + ": no file output to redirect")
       return 1
     if len(red[0]) == 0:
       bad("redirect: missing command")
       return 1
     parts = red[0]
-    target = red[1]
+    redtarget = red[1]
     app = red[2]
   # NAME=value as the whole line sets a variable; anything else is a command,
   # which is why `write /f a=b` keeps its two arguments
-  if target == "":
+  if redtarget == "":
     if assign(parts):
       return 0
   # substitution runs after the pipe and operator parse, so a value can never
@@ -927,17 +943,19 @@ def runline(line, depth, at):
     append(exp, expand_word(parts[i]))
     i = i + 1
   parts = exp
-  if target != "":
-    target = rp(cwd, expand_word(target))
+  if redtarget != "":
+    redtarget = rp(cwd, expand_word(redtarget))
   cmd = parts[0]
   if cmd == "exit":
     return 2
   if cmd == "help":
     if len(parts) == 1:
-      print "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep sh exit"
-      print "NAME=value sets a variable; $NAME and $1..$9 expand in a line"
-      print "variables live in this shell only: exit and run both lose them"
-      return 0
+      rows = []
+      append(rows, "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep sh exit")
+      append(rows, "NAME=value sets a variable; $NAME and $1..$9 expand in a line")
+      append(rows, "variables live in this shell only: exit and run both lose them")
+      emit(rows, redtarget, app)
+      return status()
     if len(parts) > 2:
       bad("usage: help [command]")
       return 1
@@ -945,18 +963,20 @@ def runline(line, depth, at):
     if u == "":
       bad("help: no such command " + parts[1])
       return 1
-    print u
-    return 0
+    rows = []
+    append(rows, u)
+    emit(rows, redtarget, app)
+    return status()
   if cmd == "echo":
-    if target != "":
-      redirect_write(target, join(" ", parts[1:]), app)
+    if redtarget != "":
+      redirect_write(redtarget, join(" ", parts[1:]), app)
     else:
       print join(" ", parts[1:])
     return status()
   if cmd == "cat":
     if len(parts) > 1:
-      if target != "":
-        catinto(parts[1:], cwd, target, app)
+      if redtarget != "":
+        catinto(parts[1:], cwd, redtarget, app)
       else:
         for f in parts[1:]:
           cat(rp(cwd, f))
@@ -964,8 +984,10 @@ def runline(line, depth, at):
       bad("usage: cat <file>...")
     return status()
   if cmd == "pwd":
-    print cwd
-    return 0
+    rows = []
+    append(rows, cwd)
+    emit(rows, redtarget, app)
+    return status()
   if cmd == "cd":
     if len(parts) > 2:
       bad("usage: cd [dir]")
@@ -1003,9 +1025,9 @@ def runline(line, depth, at):
     if len(words) == 1:
       target = rp(cwd, words[0])
     if long:
-      ls_long(target)
+      ls_long(target, redtarget, app)
     else:
-      ls(target)
+      ls(target, redtarget, app)
     return status()
   if cmd == "mkdir":
     if len(parts) < 2:
@@ -1149,7 +1171,7 @@ def runline(line, depth, at):
       bad("usage: edit <file>")
     return status()
   if cmd == "df":
-    df()
+    df(redtarget, app)
     return status()
   if cmd == "head" or cmd == "tail":
     words = parts[1:]
@@ -1167,9 +1189,9 @@ def runline(line, depth, at):
       bad("usage: " + cmd + " [-N] FILE")
       return 1
     if cmd == "head":
-      head(rp(cwd, words[0]), n, target, app)
+      head(rp(cwd, words[0]), n, redtarget, app)
     else:
-      tail(rp(cwd, words[0]), n, target, app)
+      tail(rp(cwd, words[0]), n, redtarget, app)
     return status()
   if cmd == "grep":
     words = parts[1:]
@@ -1180,16 +1202,21 @@ def runline(line, depth, at):
     if len(words) < 2:
       bad("usage: grep [-n] PATTERN FILE...")
       return 1
-    grep(words[0], words[1:], cwd, numbered, target, app)
+    grep(words[0], words[1:], cwd, numbered, redtarget, app)
     return status()
   if cmd == "sh":
     if depth > 0:
       bad("script: line " + str(at) + ": sh cannot run inside a script")
       return 1
-    if len(parts) < 2:
-      bad("usage: sh <file> [args...]")
+    words = parts[1:]
+    keep = false
+    if len(words) > 0 and words[0] == "-k":
+      keep = true
+      words = words[1:]
+    if len(words) < 1:
+      bad("usage: sh [-k] <file> [args...]")
       return 1
-    script(rp(cwd, parts[1]), parts[2:])
+    script(rp(cwd, words[0]), words[1:], keep)
     SARGS = []
     return status()
   if cmd == "sync":
@@ -1238,7 +1265,11 @@ def main():
       return null
     if line == "":
       continue
-    if runline(line, 0, 0) == 2:
+    code = runline(line, 0, 0)
+    # the previous line's code, the way a shell keeps $?: read by $status on the
+    # next line, and set after the line so a line never reads its own result
+    VARS["status"] = str(code)
+    if code == 2:
       return null
   return null
 main()
