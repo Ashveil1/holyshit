@@ -625,7 +625,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-## irx64.py - IR to x86-64 (52)
+## irx64.py - IR to x86-64 (53)
 
 - `'{ins['name']}' already defined in this scope`
 - `'{name}' already defined in this scope`
@@ -672,6 +672,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `strings not allowed in unsafe (use unsafe: outside)`
 - `struct '{xs}' has no field '{name}'`
 - `struct type unknown (x64)`
+- `ticks takes no args`
 - `type_name wants type_name(x)`
 - `unknown struct '{st}'`
 - `unknown variable '{name}'`
@@ -680,4 +681,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-634 messages total - duplicates across files are counted once per file
+635 messages total - duplicates across files are counted once per file

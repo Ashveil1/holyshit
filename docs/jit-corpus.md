@@ -24,7 +24,7 @@ HTTP server for `t_sock` and the `/tmp/opencode/hs_fs_test` pre-clean for
 | test | reason |
 | --- | --- |
 | `t_ffi` | The JIT driver cannot bind C-source externs (`extern from "file.c"`); library externs work, and the Python native path covers C sources via gcc (`test_native.py`). |
-| `t_sock` | The self-hosted x64 backend has no socket/http/ticks runtime support yet; the Python native path covers it (`test_native.py`). |
+| `t_sock` | The self-hosted x64 backend has no socket/http runtime support yet (ticks landed, these have not); the Python native path covers it (`test_native.py`). |
 
 ## Driver error surfacing
 

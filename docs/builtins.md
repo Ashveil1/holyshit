@@ -119,7 +119,7 @@
 | | recv bytes as Bytes; 10s idle timeout closes and raises (hosted only) |||||
 | `tcp_send` | `tcp_send(sock, s|bytes)` | ✓ | ✓ |   |   |
 | | send Str (UTF-8 encoded) or Bytes verbatim (hosted only) |||||
-| `ticks` | `ticks()` | ✓ | ✓ |   | ✓ |
+| `ticks` | `ticks()` | ✓ | ✓ | ✓ | ✓ |
 | | ms ticks hosted, 100Hz timer on kernel |||||
 | `utf8_decode` | `utf8_decode(s, mode="replace")` | ✓ | ✓ | ✓ | ✓ |
 | | UTF-8 decode Str/Bytes to Str; CPython-exact, "strict" raises |||||
