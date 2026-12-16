@@ -10,6 +10,13 @@ ones), `full` (the required QEMU pre-steps), and `full-suites`, which is the
 whole gate in two shards. A merge gate is **every shard green**, not "the full
 job green".
 
+The shards run on a push to master as well as on a pull request that can reach
+the kernel. Two pull requests that are each green on their own head are not a
+statement about what is on master, so "master is green" means the post-merge
+shards on the current head. They do not block the merge they follow; a red
+post-merge shard is simply the top of the queue, and the fix is the gate or the
+code, never switching the run off.
+
 The split exists because one job outgrew what a hosted runner allows. GitHub
 cancels a job at 6 hours; run 49639151013 on 2026-12-16 was cancelled at 6h00m
 with `test_xkernel.py` and `test_zlib.py` still to go, after 5.4 hours of

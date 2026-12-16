@@ -81,7 +81,13 @@ jobs:
           name: irbuild-diag
           path: ${{ runner.temp }}/irbuild-diag
 
-  # The whole gate, as two interleaved shards. One job outgrew the 6-hour limit
+  # The whole gate, as two interleaved shards, on every push to master as well
+  # as on the pull requests that can reach the kernel: "master is green" has to
+  # mean the shards on the current head, not the pull request that produced it.
+  # A red post-merge shard is the top of the queue when it happens, and the fix
+  # is the gate or the code, never switching the run off.
+  #
+  # One job outgrew the 6-hour limit
   # a hosted runner enforces: run 49639151013 was cancelled at 6h00m with
   # test_xkernel and test_zlib left, and a cancelled job is neither a pass nor
   # a failure, so it cannot gate a merge. Round-robin over the discovered order
@@ -93,7 +99,7 @@ jobs:
     env:
       HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
     needs: changes
-    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -162,11 +168,13 @@ jobs:
       # Test BIOS GRUB only, independent of preinstalled EFI modules/tools.
       HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
     needs: changes
-    # the nightly, a manual dispatch, or a pull request whose changed paths can
-    # reach the kernel. Same steps in all three cases, so a green run here is
-    # the same evidence a dispatched run would give. The suites themselves run
-    # in full-suites below, in two shards; this job is the QEMU pre-steps.
-    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
+    # a push to master, the nightly, a manual dispatch, or a pull request whose
+    # changed paths can reach the kernel. Same steps in every case, so a green
+    # run here is the same evidence a dispatched run would give. Pushes run it
+    # because two pull requests that are each green on their own head are not a
+    # statement about what is on master. The suites themselves run in
+    # full-suites below, in two shards; this job is the QEMU pre-steps.
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
