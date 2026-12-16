@@ -61,7 +61,7 @@ check("trap after output is loud, not silent",
 rc, out, err = run("x = 4294967296\nprint x * x\n", {"HS_BACKEND": "x64"})
 check("multiply overflow traps", rc == 97, (rc, out, err))
 rc, out, err = run("x = 0xFFFFFFFFFFFFFFF0\nprint x & 255\n", {"HS_BACKEND": "interp"})
-check("big safe literal is a clean error", rc == 1 and "Int literal" in err
+check("big safe literal is a clean error", rc == 70 and "Int literal" in err
       and "62-bit" in err and out == "", (rc, out, err))
 rc, out, err = run("print true == 1, 1 == true, false == 0, true == 2\n")
 check("Bool == Int like interp", out == "true true true false\n",
@@ -70,7 +70,7 @@ REC = "def f(n):\n  return f(n + 1) + 1\nprint f(0)\n"
 for be in ("interp", "native", "x64"):
     rc, out, err = run(REC, {"HS_BACKEND": be})
     check(f"runaway recursion is a clean error ({be})",
-          rc == 1 and "stack overflow" in err and out == "", (rc, out, err))
+          rc == 70 and "stack overflow" in err and out == "", (rc, out, err))
 TESTSRC = ("def test_ok():\n  assert 1 + 1 == 2\n"
            "def test_bad():\n  assert 1 == 2, \"nope\"\n"
            "def test_boom():\n  x = [1][3]\n"
@@ -226,8 +226,8 @@ with tempfile.TemporaryDirectory() as d:
     open(rp, "w").write("print 5\nxs = [1]\nprint xs[argv()[0] == \"go\" and 5 or 0]\n")
     r = subprocess.run([sys.executable, HS, "--json", "run", rp, "go"], capture_output=True, text=True)
     j = _json.loads(r.stderr.strip().split("\n")[-1]) if r.stderr.strip() else {}
-    check("run --json: runtime error is JSON with code, stdout kept, exit 1",
-          r.returncode == 1 and r.stdout == "5\n" and j.get("message") == "index out of range" and j.get("code") == "E002" and j.get("line") == 3,
+    check("run --json: runtime error is JSON with code, stdout kept, exit 70",
+          r.returncode == 70 and r.stdout == "5\n" and j.get("message") == "index out of range" and j.get("code") == "E002" and j.get("line") == 3,
           (r.returncode, r.stdout, r.stderr))
     r = subprocess.run([sys.executable, HS, "--json", "run", rp, "no"], capture_output=True, text=True)
     check("run --json: success passes output through untouched", r.returncode == 0 and r.stdout == "5\n1\n" and r.stderr == "", (r.returncode, r.stdout, r.stderr))

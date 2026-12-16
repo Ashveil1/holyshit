@@ -11,8 +11,8 @@ import jitimage
 import jitmem
 import jitbind
 import jitcache
-extern:
-  U0 exit(I64 status)
+# exit(code) is a builtin now: the driver leaves with the program's code the
+# same way any other program does, so there is no C extern to declare.
 def trailing_line(s):
   n = len(s)
   k = n
@@ -25,8 +25,7 @@ def trailing_line(s):
   return [s[0:k - 9], s[k:n]]
 def error_exit(e, code):
   # Match the interpreter's "error: {msg} at line {line}" on stderr, with the
-  # code interp.py uses: 1 when the driver refused a source it could not
-  # parse, 70 when the program ran and died.
+  # code interp.py uses: 70 for anything the language itself reports.
   # py_err strings carry the target line after a u0002 marker; hs raise then
   # appends " at line N" for the driver line, so py_eline's j+1 skip reads
   # the marker's own digits. Plain raises (parselib) get the same appended
@@ -193,7 +192,7 @@ def prepare():
     try:
       tree = normalize.parse(read_text(srcpath))
     except as e:
-      error_exit(e, 1)
+      error_exit(e, 70)
     m = irbuild.build_module(tree, "")
     verify.verify_module(m)
     g = be.GenIR(m, basedir, false)

@@ -287,7 +287,7 @@
   },
   "exit": {
    "sig": "exit(code)",
-   "desc": "stop the program with a code in 0..255; not catchable by try. 70 is reserved for an uncaught runtime error and 97 for the tagged-Int overflow trap, so a driver reads 70 and 97 together as 'died rather than said it failed' (hosted only)",
+   "desc": "stop the program with a code in 0..255; not catchable by try. 70 is reserved for an uncaught runtime error (and for a source that does not parse) and 97 for the tagged-Int overflow trap, so a driver reads 70 and 97 together as 'died rather than said it failed' (hosted only)",
    "backends": [
     "interp",
     "native",

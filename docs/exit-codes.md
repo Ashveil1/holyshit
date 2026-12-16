@@ -8,7 +8,9 @@ An uncaught runtime error exits 70, except the tagged-Int overflow trap which ke
 
 A program that exits 70 on purpose is indistinguishable from one that crashed. The shell says which it thinks happened and a driver should read the code, not the annotation.
 
-The rest of the numbers belong to the driver rather than the program: 1 when it refuses a source it cannot read or parse, 2 for usage. Nothing else is reserved.
+70 covers every error the language itself reports, whether the program died at runtime or never started because the source does not parse. That is deliberate: the native route compiles through an hs-written compiler that reports a parse failure and a codegen failure the same way, so a driver cannot be told "this file is broken" apart from "this program died" without inventing a distinction the implementations do not have.
+
+The rest of the numbers belong to the driver rather than the program: 1 when it cannot read or use the source at all (a missing file, a corrupt bundle, a tool like `hs check` or `hs test` reporting its own outcome), 2 for usage. Nothing else is reserved.
 
 ## `exit(code)`
 
@@ -77,4 +79,4 @@ It also asserts that a program that exited did not run its next line, that the `
 
 ## The observable change
 
-A program that ran and died exits 70 where it exited 1 before. Anything that classified a program's failure by `rc == 1` needs `rc == 70`. The driver's own refusals (unreadable or unparseable source) still exit 1, and the overflow trap still exits 97.
+A program that ran and died exits 70 where it exited 1 before, and so does a source that does not parse. Anything that classified a program's failure by `rc == 1` needs `rc == 70`. Only the driver's own failures (it cannot read the source, the bundle is corrupt, a tool is reporting its own result) still exit 1, and the overflow trap still exits 97.

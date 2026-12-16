@@ -2645,10 +2645,6 @@ def main(argv):
     try:
         interp.reset_parse_state()
         prog = interp.parse_program(src)
-    except HSErr as e:
-        print(str(e), file=sys.stderr)
-        return 1            # the driver refused the program: it does not parse
-    try:
         run_module(build_module(prog),
                    os.path.dirname(os.path.abspath(argv[1])))
     except interp.HSExit as e:

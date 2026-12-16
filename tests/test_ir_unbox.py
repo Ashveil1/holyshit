@@ -124,9 +124,9 @@ n = 0 - 8
 print n >> 1
 print n << 2
 ''', '42\n100\n3\n15\n2\n-4\n-32\n', 0, None),
- ('divzero', 'x = 10\ny = 0\nz = x % y\nprint z\n', '', 1, 'error: division by zero at line 3\n'),
- ('shiftrange', 'x = 1\ny = 64\nz = x << y\nprint z\n', '', 1, 'error: shift count 64 out of range (0..63) at line 3\n'),
- ('mixedtype', 'x = 5\ny = "a"\nz = x + y\nprint z\n', '', 1, 'error: cannot add Int and Str at line 3\n'),
+ ('divzero', 'x = 10\ny = 0\nz = x % y\nprint z\n', '', 70, 'error: division by zero at line 3\n'),
+ ('shiftrange', 'x = 1\ny = 64\nz = x << y\nprint z\n', '', 70, 'error: shift count 64 out of range (0..63) at line 3\n'),
+ ('mixedtype', 'x = 5\ny = "a"\nz = x + y\nprint z\n', '', 70, 'error: cannot add Int and Str at line 3\n'),
  ('overflow', 'a = 2147483648\nb = a * a\nprint b\n', '', 97, 'error: Int outside the 62-bit range\n'),
 ]
 with tempfile.TemporaryDirectory() as d:

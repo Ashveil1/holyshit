@@ -15,9 +15,9 @@ args = argv()
 if len(args) < 1:
   die("irinterp wants SOURCE", 2)
 irmod = null
-# a source that does not parse is the driver's refusal (1); a source the
-# language rejects, at whatever phase, is the language's (70) - the same split
-# interp.py and ir.py make
+# every error the language reports is 70, at whatever phase: a source that
+# does not parse and one the compiler rejects are the same answer from a
+# driver's side, and the native route cannot tell them apart either
 try:
   tree = normalize.parse(read_text(args[0]))
 except as e:
@@ -29,7 +29,7 @@ except as e:
       msg = msg + " at line " + str(irinterp.ir_eline(e))
   elif once[1] != null and irinterp.trailing_line(once[0])[1] != null:
     msg = once[0]
-  die(msg, 1)
+  die(msg, 70)
 try:
   irmod = irbuild.build_module(tree, "")
   irinterp.merge_structs()

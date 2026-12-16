@@ -1462,17 +1462,17 @@
      asm.label(lab_done)
      asm.ret()
    def _emit_ifunc(self, key):
-@@ -15122,20 +15256,18 @@
+@@ -15169,20 +15303,18 @@
      else:
        asm.label(self.flabel[key])
      self._emit_frame_body(key, fdef, fr)
 -    if key in pyrt.py_getattr(self, "rawabi", []):
 +    if key in pyrt.py_getattr(self, "rawabi", pyrt.py_set(null)):
        saved = [fr["iraw"], fr["ivars"], fr["rawcalls"]]
--      _t15037 = [fr["iraw_r"], fr["ivars_r"], fr["rawcalls_r"]]
--      fr["iraw"] = _t15037[0]
--      fr["ivars"] = _t15037[1]
--      fr["rawcalls"] = _t15037[2]
+-      _t15066 = [fr["iraw_r"], fr["ivars_r"], fr["rawcalls_r"]]
+-      fr["iraw"] = _t15066[0]
+-      fr["ivars"] = _t15066[1]
+-      fr["rawcalls"] = _t15066[2]
 +      fr["iraw"] = fr["iraw_r"]
 +      fr["ivars"] = fr["ivars_r"]
 +      fr["rawcalls"] = fr["rawcalls_r"]
@@ -1480,17 +1480,17 @@
        asm.label(self.rawlabel[key])
        self._emit_frame_body(key, fdef, fr)
        self._rawabi_emit = false
--      _t15045 = saved
--      fr["iraw"] = _t15045[0]
--      fr["ivars"] = _t15045[1]
--      fr["rawcalls"] = _t15045[2]
+-      _t15074 = saved
+-      fr["iraw"] = _t15074[0]
+-      fr["ivars"] = _t15074[1]
+-      fr["rawcalls"] = _t15074[2]
 +      fr["iraw"] = saved[0]
 +      fr["ivars"] = saved[1]
 +      fr["rawcalls"] = saved[2]
    def _emit_frame_body(self, key, fdef, fr):
      asm.push_r("rbp")
      asm.mov_rr("rbp", "rsp")
-@@ -15147,23 +15279,24 @@
+@@ -15194,23 +15326,24 @@
        asm.mov_mr("rbp", "r10", fr["slots"]["%cline"])
      self._gc_point()
      by = pyrt.py_dict([[b["label"], b] for b in fdef["blocks"]])
@@ -1517,7 +1517,7 @@
 -      return Gen.emit_main(self, mod)
 +      return self._base_emit_main(mod)
      self.emit_longmode_tail(mod)
-     inits = pyrt.py_set([_p15078_0[1] for _p15078_0 in pyrt.py_items(self.mod_entries) if _p15078_0[0] != ""])
+     inits = pyrt.py_set([_p15107_0[1] for _p15107_0 in pyrt.py_items(self.mod_entries) if _p15107_0[0] != ""])
      for key in self.allorder:
 @@ -15025,7 +15158,7 @@
      for nm in pyrt.py_sorted(self.mglob, null):

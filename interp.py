@@ -3580,9 +3580,6 @@ def main():
         fail(f"cannot read {raw[0]}: {e.strerror or e}", None)
     try:
         prog = parse_program(src)
-    except HSErr as e:
-        fail(e.msg, e.line)
-    try:
         BUILTINS_ENV = Env()
         for n, fn in BUILTINS.items():
             BUILTINS_ENV.vars[n] = HSBuiltin(n, fn)
