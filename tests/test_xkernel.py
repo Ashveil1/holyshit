@@ -248,6 +248,42 @@ with tempfile.TemporaryDirectory() as d:
         m = re.search(r"fails (\d+)", out)
         check("kheap all assertions pass", m and m.group(1) == "0", out[-800:])
         check("kheap ran its checks", out.count("\nok ") >= 25, out[-800:])
+    # klink's AST path. The kernels tests/test_klink.py compares are only ever
+    # booted in their IR build, so for the AST linker the evidence was two
+    # implementations agreeing byte for byte - and agreement is not execution:
+    # two implementations can be wrong the same way. Build the same kernel with
+    # the hs AST kernel compiler, which links through klink, and boot it. The
+    # compiler build is the cost (about half a minute, the same one test_xhci
+    # pays twice); the boot is the evidence.
+    if QEMU is not None:
+        ast_env = dict(os.environ,
+                       HSPATH=os.pathsep.join(os.path.join(ROOT, p) for p in
+                                              ("", "kernel", "selfhost", "selfhost/be")),
+                       HSROOT=ROOT)
+        ast_compiler = os.path.join(d, "kernel-ast-compiler")
+        r = subprocess.run([os.path.join(ROOT, "bootstrap", "hs-hosted-x86_64"),
+                            os.path.join(ROOT, "selfhost", "be", "kernel_hex.holy"),
+                            ast_compiler],
+                           env=ast_env, capture_output=True, text=True, timeout=600)
+        check("klink AST: the hs AST kernel compiler builds", r.returncode == 0, r.stderr[-400:])
+        if r.returncode == 0:
+            r = subprocess.run([ast_compiler, os.path.join(ROOT, "kernel", "kheaptest.holy")],
+                               env=ast_env, capture_output=True, text=True, timeout=300)
+            try:
+                image = bytes.fromhex("".join(r.stdout.split()))
+            except ValueError:
+                image = b""
+            check("klink AST: it emits an image", r.returncode == 0 and len(image) > 0,
+                  (r.returncode, r.stderr[-400:]))
+            if image:
+                kast = os.path.join(d, "kh-ast.elf")
+                with open(kast, "wb") as f:
+                    f.write(image)
+                out = boot(kast, timeout=10)
+                check("klink AST: the AST-built kernel finished", "kheap-done" in out, out[-800:])
+                check("klink AST: it did not fault", "EXC " not in out, out[-800:])
+                m = re.search(r"fails (\d+)", out)
+                check("klink AST: every guest assertion passed", m and m.group(1) == "0", out[-800:])
     # ksurface: dirty-rect double-buffered surface over a mock framebuffer
     ks = os.path.join(d, "ks.elf")
     rc = build_xkernel(os.path.join(ROOT, "kernel", "ksurfacetest.holy"), ks)
