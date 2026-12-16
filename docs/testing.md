@@ -65,6 +65,31 @@ Run one suite per log file, named after the suite. Two suites writing to the
 same log interleave their output and none of it can be attributed to a suite,
 so it is not evidence.
 
+## Gates about gates
+
+`tests/test_gate_selfcheck.py` exists because two gates in this tree stopped
+testing what they claimed and stayed green while doing it. It checks two shapes:
+
+- an embedded `.holy` program that defines `main()` and never calls it. The
+  language does not call `main`, so such a program prints nothing on every
+  route, and any assertion about its output fails for a reason unrelated to what
+  the suite tests. `tests/test_ticks_x64.py` had exactly that in its control.
+  A suite that legitimately embeds an uncalled program (one that must fail to
+  compile, say) goes in the `ALLOW` table with a one-line reason, so the entry
+  can be audited instead of inherited.
+- a committed generated artifact with no gate that rebuilds it. The manifest
+  maps each artifact to the command that regenerates it and the suite that must
+  invoke that command; an artifact that says it is generated but has no entry
+  fails, and so does an entry whose suite stops invoking the builder. This is
+  how `selfhost/be/irbuild.holy` was found: `scripts/mkirbuild.py` generates it
+  and no suite ran the generator.
+
+Its limit, and this belongs with the gate: both checks are text-level. They
+prove a suite mentions the builder, not that the built thing is what gets
+asserted. A suite can pass this and still compare the wrong bytes. It catches
+the two mechanical mistakes cheaply; it does not replace reading a gate before
+trusting it.
+
 ## Generated files
 
 Three documentation artifacts are generated from the sources that describe
