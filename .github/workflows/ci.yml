@@ -81,6 +81,42 @@ jobs:
           name: irbuild-diag
           path: ${{ runner.temp }}/irbuild-diag
 
+  # The whole gate, as two interleaved shards. One job outgrew the 6-hour limit
+  # a hosted runner enforces: run 49639151013 was cancelled at 6h00m with
+  # test_xkernel and test_zlib left, and a cancelled job is neither a pass nor
+  # a failure, so it cannot gate a merge. Round-robin over the discovered order
+  # spreads the slow pinned QEMU suites instead of piling them into the last
+  # shard; tests/test_run_all_suites.py asserts the partition, so a green pair
+  # means every suite ran exactly once, none missing and none doubled. A merge
+  # gate is "every shard green", not "the full job green".
+  full-suites:
+    env:
+      HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y gcc libgc-dev zlib1g-dev qemu-system-x86 qemu-user grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools ovmf
+      - run: mkdir -p /tmp/opencode
+      - name: every suite, shard ${{ matrix.shard }} of 2 (includes xkernel on QEMU)
+        env:
+          IRBUILD_DIAG_DIR: ${{ runner.temp }}/irbuild-diag
+        run: python3 tests/run_all.py --shard ${{ matrix.shard }}/2
+      - name: IR builder failure diagnostics (full, shard ${{ matrix.shard }})
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: irbuild-diag-full-${{ matrix.shard }}
+          path: ${{ runner.temp }}/irbuild-diag
+
   # Supported arm64 slice is a required job on PR/push/dispatch. Keep the
   # broad legacy/x86 sweep below informational rather than hiding failures
   # of the now-supported compiler/interpreter gates behind continue-on-error.
@@ -128,7 +164,8 @@ jobs:
     needs: changes
     # the nightly, a manual dispatch, or a pull request whose changed paths can
     # reach the kernel. Same steps in all three cases, so a green run here is
-    # the same evidence a dispatched run would give.
+    # the same evidence a dispatched run would give. The suites themselves run
+    # in full-suites below, in two shards; this job is the QEMU pre-steps.
     if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
     runs-on: ubuntu-latest
     steps:
@@ -189,16 +226,6 @@ jobs:
         run: HS_REQUIRE_KSPACE=1 python3 tests/test_address_space.py
       - name: bounded static Linux write/exit personality (required)
         run: HS_REQUIRE_LINUX_STATIC=1 python3 tests/test_linux_static.py
-      - name: every suite including xkernel on QEMU
-        env:
-          IRBUILD_DIAG_DIR: ${{ runner.temp }}/irbuild-diag
-        run: python3 tests/run_all.py
-      - name: IR builder failure diagnostics (full)
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: irbuild-diag-full
-          path: ${{ runner.temp }}/irbuild-diag
       - name: benchmarks vs CPython
         # pipefail: without it the step's status is tee's, so a benchmark that
         # failed to build printed a line and the job stayed green.
