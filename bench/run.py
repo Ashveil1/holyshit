@@ -12,6 +12,13 @@ at the end: that is a known limit of the backend, not a build failure. Every
 other build failure, and every wrong-output or timeout case, counts as bad and
 makes this script exit 1, so a CI step that pipes its output through tee needs
 pipefail to fail on it.
+
+A .holy with no .py twin has nothing to compare against, so it is timed and
+reported as `no twin` rather than called DIFFERENT, and counted in its own
+line at the end. bench/a19_dict_benchmark.holy is that case: it is the A19
+preflight benchmark, its numbers are wall-clock by nature, and it could not be
+built for x64 at all until ticks() gained a userland runtime, which is why the
+missing twin only started to matter then.
 """
 import os, re, resource, subprocess, sys, tempfile, time
 
@@ -26,7 +33,7 @@ ROOT = os.path.dirname(HERE)
 # generated-artifact chain, and a CI-only change would then have to
 # regenerate and commit a 15k-line generated file.
 X64_FREESTANDING_ONLY = (
-    "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event",
+    "readkey", "readkey_code", "readkey_nav", "readkey_event",
     "mouse_event", "pmm_alloc", "pmm_total", "pmm_free",
     "mb_info", "mb_magic", "image_end", "cr2", "cr3",
     "set_cr3", "invlpg", "tlb_flush",
@@ -85,6 +92,7 @@ def main(argv):
     print(f"{'case':10} {'cpython':>10} {'hs xbuild':>10} {'ratio':>8} {'MB py':>7} {'MB hs':>7}  output")
     bad = 0
     skipped = []
+    untwinned = []
     for n in names:
         exe = os.path.join(tempfile.mkdtemp(), n)
         b = subprocess.run([sys.executable, os.path.join(ROOT, "hs.py"), "xbuild",
@@ -101,18 +109,29 @@ def main(argv):
             print(f"{n:10} xbuild FAILED: {b.stderr.strip()[:80]}")
             bad += 1
             continue
-        pt, po, _ = run([sys.executable, os.path.join(HERE, n + ".py")], timeout)
+        twin = os.path.join(HERE, n + ".py")
         ht, ho, he = run([exe], timeout)
         if ht is None:
-            print(f"{n:10} {pt:9.3f}s {'TIMEOUT':>10}  (hs {he})")
+            print(f"{n:10} {'-':>10} {'TIMEOUT':>10}  (hs {he})")
             bad += 1
             continue
+        if not os.path.isfile(twin):
+            mp = float("nan")
+            mh = rss_mb([exe], timeout)
+            print(f"{n:10} {'-':>10} {ht:9.3f}s {'-':>8} {mp:7.0f} {mh:7.0f}  no twin")
+            untwinned.append(n)
+            continue
+        pt, po, _ = run([sys.executable, twin], timeout)
         same = "same" if (po or "").split() == (ho or "").split() else "DIFFERENT"
         if same != "same":
             bad += 1
         mp = rss_mb([sys.executable, os.path.join(HERE, n + ".py")], timeout)
         mh = rss_mb([exe], timeout)
         print(f"{n:10} {pt:9.3f}s {ht:9.3f}s {pt / ht:7.2f}x {mp:7.0f} {mh:7.0f}  {same}")
+    if untwinned:
+        print(f"\n{len(untwinned)} case(s) timed with no .py twin to compare "
+              f"against, so their output was not checked: "
+              f"{', '.join(sorted(untwinned))}")
     if skipped:
         names = ", ".join(sorted({why for _n, why in skipped}))
         print(f"\n{len(skipped)} case(s) skipped, not timed on the hs side: the x64 "

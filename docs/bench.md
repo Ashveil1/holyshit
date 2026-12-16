@@ -5,6 +5,12 @@ Each case is a `bench/<name>.holy` + `bench/<name>.py` pair printing identical
 output (the script checks this). It compares `hs.py xbuild` (direct ELF, no
 gcc) against CPython; CI runs it nightly and keeps the results as an artifact.
 
+A `.holy` with no `.py` twin is timed and reported as `no twin` instead of
+being compared, and the run says so again in its closing summary. That is
+`a19_dict_benchmark`, the A19 preflight benchmark: its numbers are wall-clock
+by nature, and it could not be built for x64 at all until `ticks()` gained a
+userland runtime, which is when the missing twin started to matter.
+
 ## Baseline at v0.6.30 (measured 2026-10-12)
 
 Machine: 2-core sandbox, CPython 3.10.12 (absolute numbers vary by machine; read the ratios)

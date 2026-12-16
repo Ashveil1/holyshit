@@ -28,17 +28,26 @@ with tempfile.TemporaryDirectory(prefix='hs auto fallback ') as temp:
     big = d / 'big.holy'
     big.write_text('n = int(argv()[0])\nr = 1\nfor i in range(2, n + 1):\n'
                    '  r = r * i\nprint r\n')
-    # outside the x64 subset (ticks has no x64 runtime), so the auto chain
-    # must reach the interpreter even when gcc cannot build
+    # outside the x64 subset, so the auto chain must reach the interpreter even
+    # when gcc cannot build. ticks used to be the vehicle until the x64 backend
+    # gained a userland runtime for it (B46-era ticks work), which quietly
+    # turned this into a test of the x64 route: it passed without ever reaching
+    # the arm it exists for. readkey() is still refused, and the refusal is
+    # asserted below so the day it lands here this fails instead of going quiet.
     sub = d / 'sub.holy'
-    sub.write_text('print ticks() > 0\n')
+    sub.write_text('if false:\n  print readkey()\nprint "ok"\n')
 
     def run(args):
         return subprocess.run([sys.executable, str(ROOT / 'hs.py')] + args,
                               capture_output=True, text=True, timeout=120, env=env)
 
+    r = run(['xbuild', str(sub), '-o', str(d / 'sub.x')])
+    check(r.returncode != 0 and 'readkey' in r.stderr and 'not a value' in r.stderr,
+          'the fallback probe is still outside the x64 subset',
+          repr((r.returncode, r.stderr[-200:])))
+
     r = run(['run', str(sub)])
-    check((r.returncode, r.stdout) == (0, 'true\n'),
+    check((r.returncode, r.stdout) == (0, 'ok\n'),
           'auto falls back to the interpreter when gcc cannot build',
           repr((r.returncode, r.stdout, r.stderr[-200:])))
     check('compile failed' not in r.stderr,
