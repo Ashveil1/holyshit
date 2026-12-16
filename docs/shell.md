@@ -102,7 +102,9 @@ Supported here:
   whole file. `CMD ... > FILE` creates or truncates FILE and `CMD ... >> FILE`
   appends (a newline is inserted first when FILE does not end with one), for the
   commands whose output is a whole file rather than a stream: `cat`, `head`,
-  `tail`, `grep` and `echo` (B46). This is shell-level redirection to a file, not
+  `tail`, `grep`, `echo`, and since B48 the printers `ls`, `df`, `help` and
+  `pwd`, so a listing, the volume line and the command list can be collected
+  as files instead of read off a screen. This is shell-level redirection to a file, not
   a file-descriptor model: there is no `<`, no `2>`, no stderr capture and no
   pipes, and a command with no file output refuses by name
   (`ls: no file output to redirect`) instead of quietly printing to the console.
@@ -222,6 +224,18 @@ Supported here:
   silent success is never ambiguous. `head`, `tail`, `grep` and the pager all
   take a line from the same helper, so they agree on what a line is. Gate:
   `tests/test_shell_slices.py` (QEMU, both backends);
+- every line has a code and the next line can read it (B48): 0 did what it
+  said, 1 refused, 2 was `exit`. After the line runs, the shell stores the code
+  as `$status`, so `cat /nope` then `echo $status` prints 1 without anything
+  matching English. `status` is a reserved name: an assignment to it is
+  overwritten by the next line. `sh -k FILE` keeps going past a failing line
+  and counts them in the closing line (`script /f.txt: 2 commands, 1 failed`),
+  which is what lets a script read `$status` on the line after a failure;
+  without -k the script stops there and the next line never runs. The code is
+  the shell's own: a program started with `run` still reports 0 whatever it
+  does, because a program cannot report failure yet. Gate:
+  `tests/test_shell_status.py` (QEMU, both backends, status, capture and
+  reserved parts);
 - `sh FILE` (B45) runs a file's lines as commands, one per line, through the
   same dispatch a typed line uses, so a script cannot drift from the prompt.
   A blank line and a line whose first non-space character is `#` are skipped
