@@ -90,6 +90,29 @@ asserted. A suite can pass this and still compare the wrong bytes. It catches
 the two mechanical mistakes cheaply; it does not replace reading a gate before
 trusting it.
 
+### What the audit of 2026-12-16 found
+
+Two classes of bad gate, both green while testing nothing:
+
+1. a gate that compares an artifact it never builds or runs;
+2. a gate whose own probe stopped testing what it claims.
+
+Found and fixed: `tests/test_mkbe_pipeline.py` compared `be.holy` without
+compiling it (it compiles it now); `tests/test_ticks_x64.py` ran a control that
+could never print; `tests/test_run_auto_fallback.py` used `ticks()` as its
+example of a program outside the x64 subset, so it stopped reaching the gcc arm
+once ticks landed there; `bench/run.py` called `a19_dict_benchmark` DIFFERENT
+because a19 had no `.py` twin and had only become buildable; `selfhost/be/irbuild.holy`
+was generated and had no gate at all; and the AST path of the hs kernel linker
+rested on two implementations agreeing byte for byte, with no boot of either.
+
+Two questions to ask of any new gate, and of any gate you are about to trust:
+
+- If the artifact this gate compares were wrong but consistent, would the gate
+  still pass?
+- If the gate's own probe or example were wrong, would the gate notice, or
+  would it fail for a reason that points somewhere else?
+
 ## Generated files
 
 Three documentation artifacts are generated from the sources that describe
