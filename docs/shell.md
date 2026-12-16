@@ -99,15 +99,26 @@ Supported here:
   at `sync`, so no typed input reaches it (the kernel-level refusals are
   gated by `kernel/kvolsafety.holy`); `cp` only ever
   writes a new file and removes it again if the write is short; `write` still replaces the
-  whole file. There are no pipes. `echo TEXT > FILE` creates or truncates FILE and
-  `echo TEXT >> FILE` appends (a newline is inserted first when FILE does not end
-  with one); both write TEXT plus a newline and are silent on success. The operator
-  must be its own word (`a>b` stays text) and exactly one target word must follow it:
-  `echo: missing redirect target`, `echo: one redirect target only` (extra words or
-  a second redirect) and `echo: cannot write FILE` (directory or missing parent)
-  change nothing; a failed write restores the old text or removes the file it just
-  created. Only `echo` redirects (no `write`/`cat`/other command), and redirection is
-  only typeable on the USB-keyboard shell image. The USB-keyboard
+  whole file. `CMD ... > FILE` creates or truncates FILE and `CMD ... >> FILE`
+  appends (a newline is inserted first when FILE does not end with one), for the
+  commands whose output is a whole file rather than a stream: `cat`, `head`,
+  `tail`, `grep` and `echo` (B46). This is shell-level redirection to a file, not
+  a file-descriptor model: there is no `<`, no `2>`, no stderr capture and no
+  pipes, and a command with no file output refuses by name
+  (`ls: no file output to redirect`) instead of quietly printing to the console.
+  The operator must be its own word (`a>b` stays text, and a quoted `>` stays
+  text) and exactly one target word must follow it: `redirect: missing redirect
+  target`, `redirect: one redirect target only` (extra words or a second
+  redirect) and `redirect: cannot write FILE` (directory or missing parent)
+  change nothing; a failed write restores the old text or removes the file it
+  just created. A line holding `|` refuses before anything runs:
+  `pipes are not supported; write the output to a file and read it back`.
+  Every source is read before the target is touched, which is what makes a
+  failed source write nothing (`cat /nope > /x` leaves no /x) and `cat /f > /f`
+  safe; `grep` that matches nothing writes nothing either, so a failed search
+  never leaves an empty file behind. `cat` copies bytes as they are, so it adds
+  no newline; `head`, `tail`, `grep` and `echo` write the lines they would have
+  printed. Redirection is only typeable on the USB-keyboard shell image. The USB-keyboard
   shell image (kshellusb, xHCI) now types Shift: uppercase letters, `! @ # $ % ^ & * ( )`,
   `_ + : ? " ~ { }` and `> < |`, plus unshifted `= [ ] \ ; ' ` and the existing set
   (QEMU sendkey gate `tests/test_shell_shift.py`). The default PS/2 shell image types Shift too (left or right): uppercase letters and
@@ -227,7 +238,8 @@ Supported here:
   (`sh: script too large PATH (limit 65536 bytes)`), a missing file is
   `sh: no such file PATH` and a directory `sh: is a directory PATH`. This is
   not a language: no variables, no arguments to a script, no conditionals, no
-  loops, no exit status, no redirection, no pipes, no nested scripts. Gate:
+  loops, no exit status, no pipes and no nested scripts (a script line can
+  redirect to a file, because a line is a command). Gate:
   `tests/test_shell_script.py` (QEMU, both backends);
 - whether a line failed is recorded, not guessed (B45): every command that
   refuses calls one `bad()` helper that prints the message and marks the line
@@ -262,9 +274,10 @@ Supported here:
   copy-check-remove path above instead. Gate: tests/test_shell_mv.py (QEMU).
 
 This does not provide a USB keyboard at the shell (the desktop's xHCI path
-is a separate target), a scripting language, pipes or redirection, disk
-writes beyond the existing kvfs semantics, networking, or any claim about
-specific machines. The desktop stays in the tree and its gates unchanged.
+is a separate target), a scripting language, pipes, a file-descriptor model
+or redirection of anything but a command's own file output, disk writes
+beyond the existing kvfs semantics, networking, or any claim about specific
+machines. The desktop stays in the tree and its gates unchanged.
 
 Verified by `tests/test_shell_boot.py` on both kernel backends: the
 packaging script's no-argument default build is proven byte-identical to the
