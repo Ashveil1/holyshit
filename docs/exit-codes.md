@@ -77,6 +77,8 @@ error: division by zero at line 2
 program exit /bin/crash 70 (runtime error)
 ```
 
+The line is not the only way to read it. `run` replaces the shell, so the code survives into the shell that starts next: it asks once, before the first prompt, through the additive `SYS_LASTEXIT` (101), and seeds `$status` with the answer. A driver can therefore ask the next prompt what happened instead of scraping the line, and `$status` is 70 there exactly when the program died rather than said it failed. One case is lost on the way: a program that exits 3 reads as having said nothing, because 3 is what falling off the end leaves behind.
+
 ## The gates
 
 `tests/test_program_exit.py` boots one session per backend with four programs in `/bin` and asserts the four lines against each other:
