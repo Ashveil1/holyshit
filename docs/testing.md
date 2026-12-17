@@ -194,3 +194,14 @@ Two traps that cost real time on the shell lane:
   and `rg -o 'bad\("[^"]*"' kernel/uush.holy | sort -u | wc -l` gives 63
   distinct literal messages. Both change whenever a refusal is added, which is
   the point.
+
+## A typed command is a flake surface
+
+The QEMU harness sends a command as individual key events with 0.6 s between
+them, so every character is a chance for a loaded runner to drop or double a
+keystroke. `echo quiet $quiet` reached the shell as `quiuiet` on #590: nothing
+was wrong with the code, every line before it passed, and the gate went red
+anyway. Keep a typed command short, and put anything with real content in a
+script on the ramdisk (`sh /q2.txt`), where it is read from the disk image and
+no keystroke can reach it. A typed line longer than a command name and one
+argument is a flake waiting for a busy runner.
