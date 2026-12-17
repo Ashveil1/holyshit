@@ -326,13 +326,13 @@ Supported here:
   source intact after every refusal. A directory source takes the B34
   copy-check-remove path above instead. Gate: tests/test_shell_mv.py (QEMU).
 
-## Messages a program may read
+## Messages and settings a program may read
 
 Two kinds of output, kept apart on purpose. The English stays good for people
 and may be improved; the machine-shaped lines below are a contract, and
 changing one of them requires a `VERSION` bump and a note here.
 
-Load-bearing, safe to parse:
+Load-bearing, safe to rely on:
 - `script: result ran=N total=N failed=N code=N name=PATH` - every script run,
   every path, field names and order fixed, `name` last so a path with a space
   cannot break the line (B50).
@@ -343,6 +343,13 @@ Load-bearing, safe to parse:
   `run` the code the program exited with (0..255, 70 when it died). This is the
   supported way to read success or failure; matching the sentences below is
   not.
+- `$quiet` - the one setting here rather than a message: a driver writes it
+  instead of reading it. `0` or an empty value turns the banner and the prompt
+  on, anything else turns them off, and reading it gives the value in force,
+  including in the shell that `run` starts, because the kernel holds it (B51).
+  It is decoration only: refusals, the English result lines and every machine
+  line above still print, which is what makes it safe to leave on while a
+  driver reads the output.
 
 Three sets of numbers meet here and they are not interchangeable. A line's code
 is the shell's own 0 / 1 / 2, and so is `code=` on the result line, where 2
