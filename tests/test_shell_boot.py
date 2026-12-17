@@ -89,7 +89,11 @@ def package_usb(d, ir_backend, kernel, uush, hi):
     return d/'usb.img'
 
 
-def package_iso(d, kernel, uush, hi):
+def package_iso(d, kernel, uush, hi, extra=None):
+    # extra: {name: body} written at the root of the ramdisk. A step whose
+    # command is long belongs in a script here rather than in keystrokes: the
+    # harness types one key at a time and a busy runner can drop or double one
+    # (docs/testing.md, "A typed command is a flake surface").
     # BIOS El Torito leg: same tree shape the script ships, built locally so
     # both firmware paths gate the identical reference bytes.
     tree = d/'isotree'; stage = d/'isostage'; (tree/'boot/grub').mkdir(parents=True); (stage/'bin').mkdir(parents=True)
@@ -99,6 +103,8 @@ def package_iso(d, kernel, uush, hi):
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, dest)
     shutil.copyfile(uush, stage/'bin/uush'); shutil.copyfile(hi, stage/'bin/hi')
+    for name, body in (extra or {}).items():
+        (stage/name).write_text(body)
     subprocess.run([sys.executable, str(ROOT/'scripts/mkramdisk.py'), str(stage),
                     str(tree/'boot/ramdisk.krfs')], check=True, capture_output=True)
     shutil.copyfile(kernel, tree/'boot/kernel.elf')

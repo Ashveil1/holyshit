@@ -22,7 +22,7 @@ SCRIPT = [
     ('cat /r1', 'second line'),
     ('echo replaced > /r1', None),
     ('cat /r1', 'replaced'),
-    ('echo made by append >> /new1', None),
+    ('sh /append.txt', None),
     ('cat /new1', 'made by append'),
     ('write /nn abc', None),
     ('echo def >> /nn', None),
@@ -46,7 +46,8 @@ SCRIPT = [
 def run(ir):
     with tempfile.TemporaryDirectory(prefix='shellredir-'+('ir-' if ir else 'ast-')) as t:
         d = Path(t); _, kernel_usb, uush, hi = sb.build(d, ir)
-        iso = sb.package_iso(d, kernel_usb, uush, hi)
+        iso = sb.package_iso(d, kernel_usb, uush, hi,
+                             extra={'append.txt': 'echo made by append >> /new1\n'})
         steps = [(c, e if e is not None else 'sh> ') for c, e in SCRIPT]
         text = sd.boot(d, sb.USB_INPUT + ['-cdrom', str(iso), '-boot', 'd'], steps, 'redirect')
         assert text.count('hello\n') == 2, text[-1500:]            # first cat, then cat after append

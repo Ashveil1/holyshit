@@ -35,7 +35,7 @@ GREP_STEPS = [
     ('grep needle /pat.txt', 'needle one', 'needle one'),
     ('grep -n needle /pat.txt', '2:needle one', '2:needle one'),
     ('grep zzz /pat.txt', 'no match', 'grep: no match for "zzz"'),
-    ('grep needle /nope /pat.txt', 'no such file', 'grep: no such file /nope'),
+    ('sh /gg.txt', 'no such file', 'grep: no such file /nope'),
     ('head -x /long.txt', 'bad line count', 'head: bad line count -x'),
 ]
 PARTS = {'head': HEAD_STEPS, 'grep': GREP_STEPS}
@@ -51,6 +51,8 @@ def package_iso_fixture(d, kernel, uush, hi):
             shutil.copyfile(f, dest)
     (stage/'long.txt').write_text(''.join('line%02d\n' % i for i in range(1, 21)))
     (stage/'pat.txt').write_text('alpha\nneedle one\nbeta\nneedle two\n')
+    # 26 characters typed as single key events, so it is read from the ramdisk
+    (stage/'gg.txt').write_text('grep needle /nope /pat.txt\n')
     shutil.copyfile(uush, stage/'bin/uush'); shutil.copyfile(hi, stage/'bin/hi')
     subprocess.run([sys.executable, str(sb.ROOT/'scripts/mkramdisk.py'), str(stage),
                     str(tree/'boot/ramdisk.krfs')], check=True, capture_output=True)

@@ -21,7 +21,12 @@ def run(ir):
         iso = sb.package_iso(d, kernel, uush, hi)
         text = sd.boot(d, ['-cdrom', str(iso), '-boot', 'd'], [
             ('run /bin/hi one two', 'program exit /bin/hi 0'),
-            ('run /bin/hi a b c d e f g h i j k l m n o p q', 'exec failed'),
+            # the one line in the gate that must be typed: `run` is refused
+            # inside a script ("run cannot run inside a script") because it
+            # replaces the shell, so there is no script form of this step. The
+            # bare name keeps it at 40 characters instead of 45 and exercises
+            # the /bin lookup at the same time.
+            ('run hi a b c d e f g h i j k l m n o p q', 'exec failed'),
             ('echo alive after args', 'alive after args'),
             ('exit', 'shell exit 0')], 'args')
         assert 'argc 2' in text and 'arg 0 one' in text and 'arg 1 two' in text, text[-800:]

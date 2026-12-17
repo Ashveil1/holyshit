@@ -39,13 +39,13 @@ WRITE_STEPS = [
     ('cat /s.txt >> /o.txt', None),
     ('ls -l', '34 o.txt'),
     ('cat /o.txt', 'gamma'),
-    ('head -2 /long.txt > /h.txt', None),
+    ('sh /head.txt', None),
     ('ls -l', '14 h.txt'),
     ('cat /h.txt', 'line02'),
-    ('tail -2 /long.txt > /t.txt', None),
+    ('sh /tail.txt', None),
     ('ls -l', '14 t.txt'),
     ('cat /t.txt', 'line20'),
-    ('grep -n line0 /long.txt > /g.txt', None),
+    ('sh /grep.txt', None),
     ('ls -l', '81 g.txt'),
     ('cat /g.txt', '1:line01'),
     ('echo hi > /e.txt', None),
@@ -89,6 +89,11 @@ def package_iso_fixture(d, kernel, uush, hi):
     (stage/'dir').mkdir()
     # the one case the harness cannot type: a literal pipe, carried by a script
     (stage/'pipe.txt').write_text('cat /s.txt | grep alpha\necho after the pipe\n')
+    # the slices are long typed lines, so they are read from the ramdisk for the
+    # same reason the pipe is
+    (stage/'head.txt').write_text('head -2 /long.txt > /h.txt\n')
+    (stage/'tail.txt').write_text('tail -2 /long.txt > /t.txt\n')
+    (stage/'grep.txt').write_text('grep -n line0 /long.txt > /g.txt\n')
     shutil.copyfile(uush, stage/'bin/uush'); shutil.copyfile(hi, stage/'bin/hi')
     subprocess.run([sys.executable, str(sb.ROOT/'scripts/mkramdisk.py'), str(stage),
                     str(tree/'boot/ramdisk.krfs')], check=True, capture_output=True)
