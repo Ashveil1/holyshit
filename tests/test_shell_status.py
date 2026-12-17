@@ -147,10 +147,14 @@ def quiet_part(ir):
         d = Path(t); _, kernel_usb, uush, hi = sb.build(d, ir)
         iso = package_iso_fixture(d, kernel_usb, uush, hi)
         args = sb.USB_INPUT + ['-cdrom', str(iso), '-boot', 'd']
-        loud = sd.boot(d, args, [('sh /ok.txt', 'name=/ok.txt')], 'quiet-loud')
+        # both runs do the same work, including a `run`, so the banner count
+        # below compares two respawns rather than one respawn against none
+        loud = sd.boot(d, args, [('sh /ok.txt', 'name=/ok.txt'),
+                                 ('run /bin/hi', 'program exit')], 'quiet-loud')
         quiet = sd.boot(d, args, [('sh /q.txt', 'code=0', 'script: result'),
                                   ('sh /ok.txt', 'name=/ok.txt', 'script: result'),
-                                  ('run /bin/hi', 'program exit', 'program exit')], 'quiet-quiet')
+                                  ('run /bin/hi', 'program exit', 'program exit'),
+                                  ('echo quiet $quiet', 'quiet 1', 'quiet 1')], 'quiet-quiet')
         want = ['a', 'b', 'c',
                 'script /ok.txt: 3 commands, 0 failed',
                 'script: result ran=3 total=3 failed=0 code=0 name=/ok.txt']
@@ -163,11 +167,16 @@ def quiet_part(ir):
         # after the script that turned it on
         assert loudlines.count('sh>') >= 2, loud[-2500:]
         assert quietlines.count('sh>') == 1, quiet[-2500:]
-        # one banner each: the boot one; quiet suppresses the respawn's, and a
-        # fresh loud shell would have printed a second
-        assert loudlines.count('holyshit sh - type help') == 1, loud[-2500:]
+        # the banner is the decoration that only a respawn can prove: both runs
+        # start one shell at boot, then `run /bin/hi` replaces it. Loud prints
+        # the banner twice, quiet once, so the count is the evidence and the
+        # assertion is not satisfied by a run that never respawned
+        assert loudlines.count('holyshit sh - type help') == 2, loud[-2500:]
         assert quietlines.count('holyshit sh - type help') == 1, quiet[-2500:]
-        assert 'hi from exec' in quietlines, quiet[-2500:]
+        assert 'hi from exec' in loudlines and 'hi from exec' in quietlines, (loud[-2500:], quiet[-2500:])
+        # and the setting is readable, not just effective: the respawned shell
+        # reports the value the kernel holds
+        assert 'quiet 1' in quietlines, quiet[-2500:]
         assert 'EXC ' not in loud and 'EXC ' not in quiet
     print('ok shell quiet', 'ir' if ir else 'ast')
 

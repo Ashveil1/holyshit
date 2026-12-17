@@ -179,6 +179,7 @@ Two traps that cost real time on the shell lane:
 - A probe should print before and after the thing it tests. A program that
   only prints the result cannot be told apart from one that hung, and a
   failure then gets blamed on the wrong half of the code.
+
 ## Two rules for gates, paid for twice
 
 - One assertion across every path a field appears on. A field that reports on
@@ -187,6 +188,9 @@ Two traps that cost real time on the shell lane:
   path on its own is how `ran` meant "lines attempted" on a `-k` run and
   "lines completed" on a stopped one, with every test passing.
 - A number only with the command that rederives it. "62 refusal messages"
-  was measured once and wrong one commit later; the same two commands now
-  give 63 distinct literals over 81 `bad("` sites. Either state the shape
-  without a count, or print the command that produces the number next to it.
+  was measured once and wrong one commit later. Either state the shape without
+  a count, or print the command that produces the number next to it, as here -
+  at this commit, `rg -o 'bad\("' kernel/uush.holy | wc -l` gives 81 call sites
+  and `rg -o 'bad\("[^"]*"' kernel/uush.holy | sort -u | wc -l` gives 63
+  distinct literal messages. Both change whenever a refusal is added, which is
+  the point.

@@ -169,10 +169,14 @@ def assign(words):
   # decoration, and the choice is written through to the kernel so the shell
   # that `run` starts keeps it
   if name == "quiet":
+    # 0 and empty turn it off, anything else turns it on: one rule, and the
+    # value the shell keeps in VARS is the same one the kernel now holds
     if VARS[name] == "0" or VARS[name] == "":
       sc(SYS_QUIET, 2, 0, 0, 0, 0, 0)
+      VARS[name] = "0"
     else:
       sc(SYS_QUIET, 1, 0, 0, 0, 0, 0)
+      VARS[name] = "1"
   return true
 def iscmd(line):
   # true for a line a script should run: not blank, not a # comment
@@ -1305,6 +1309,13 @@ def main():
   # the first thing it does is ask what that program said: its exit code, or 70
   # when it died instead of saying anything
   VARS["status"] = str(sc(SYS_LASTEXIT, 0, 0, 0, 0, 0, 0))
+  # `quiet` is the kernel's, so a shell that starts after `run` reads the
+  # session's choice instead of finding nothing: `echo $quiet` answers with the
+  # setting that is in force, not with the last assignment this process saw
+  if quieton():
+    VARS["quiet"] = "1"
+  else:
+    VARS["quiet"] = "0"
   while true:
     if not quieton():
       puts("sh> ")
