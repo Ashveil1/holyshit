@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_shell_boot as sb
 import test_shell_disk as sd
 import test_shell_shift  # noqa: F401  (extends the sendkey map with shifted keys)
+from x64gen import build_x64
 
 STATUS_STEPS = [
     ('cat /s.txt', 'one'),
@@ -60,7 +61,14 @@ RESERVED_STEPS = [
     ('echo $status', '0'),
     ('echo $status', '0'),
 ]
-PARTS = {'status': STATUS_STEPS, 'capture': CAPTURE_STEPS, 'reserved': RESERVED_STEPS}
+PROGRAM_STEPS = [
+    ('run /bin/ec5', 'program exit /bin/ec5 5'),
+    ('echo $status', '5'),
+    ('run /bin/hi', 'program exit /bin/hi 0'),
+    ('echo $status', '0'),
+]
+PARTS = {'status': STATUS_STEPS, 'capture': CAPTURE_STEPS, 'reserved': RESERVED_STEPS,
+         'program': PROGRAM_STEPS}
 
 
 def package_iso_fixture(d, kernel, uush, hi):
@@ -74,6 +82,13 @@ def package_iso_fixture(d, kernel, uush, hi):
     (stage/'s.txt').write_text('one\ntwo\nthree\n')
     # a failing line followed by a line that reads its code
     (stage/'fail.txt').write_text('cat /nope\necho code$status\n')
+    # a program that says it failed: exit(3). run replaces the shell, so the
+    # code has to survive the respawn - the fresh shell asks for it
+    # exit(3) would be ambiguous: sys_exit reads a bare 3 as "the program fell
+    # off the end and said nothing", so the test uses 5
+    src = d/'ec5.holy'
+    src.write_text('print "exiting 5"\nexit(5)\n')
+    build_x64(str(src), str(stage/'bin/ec5'))
     shutil.copyfile(uush, stage/'bin/uush'); shutil.copyfile(hi, stage/'bin/hi')
     subprocess.run([sys.executable, str(sb.ROOT/'scripts/mkramdisk.py'), str(stage),
                     str(tree/'boot/ramdisk.krfs')], check=True, capture_output=True)

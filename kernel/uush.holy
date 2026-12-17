@@ -17,6 +17,7 @@ SYS_SETCWD = 84
 SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
+SYS_LASTEXIT = 101
 # a copy or removal walks at most this many directory levels below its
 # start, so the recursion stays shallow (the runtime stack is 16 KiB, no
 # guard page)
@@ -1258,6 +1259,10 @@ def runline(line, depth, at):
   return 1
 def main():
   print "holyshit sh - type help"
+  # a fresh shell starts after a program ran (run replaces this process), so
+  # the first thing it does is ask what that program said: its exit code, or 70
+  # when it died instead of saying anything
+  VARS["status"] = str(sc(SYS_LASTEXIT, 0, 0, 0, 0, 0, 0))
   while true:
     puts("sh> ")
     line = readline()

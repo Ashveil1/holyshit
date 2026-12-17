@@ -231,11 +231,16 @@ Supported here:
   overwritten by the next line. `sh -k FILE` keeps going past a failing line
   and counts them in the closing line (`script /f.txt: 2 commands, 1 failed`),
   which is what lets a script read `$status` on the line after a failure;
-  without -k the script stops there and the next line never runs. The code is
-  the shell's own: a program started with `run` still reports 0 whatever it
-  does, because a program cannot report failure yet. Gate:
-  `tests/test_shell_status.py` (QEMU, both backends, status, capture and
-  reserved parts);
+  without -k the script stops there and the next line never runs. A program
+  started with `run` is different: it replaces the shell, so the code it exits
+  with is what the fresh shell reads at startup, through the additive
+  `SYS_LASTEXIT` (101), and `$status` shows it before the first line runs.
+  70 means the program died instead of saying it failed, and a program that
+  exits 70 deliberately is indistinguishable from one that crashed; a program
+  that exits 3 is read as having said nothing, because 3 is the value the
+  runtime uses for "no code" when a program falls off the end. Gate:
+  `tests/test_shell_status.py` (QEMU, both backends, status, capture, reserved
+  and program parts);
 - `sh FILE` (B45) runs a file's lines as commands, one per line, through the
   same dispatch a typed line uses, so a script cannot drift from the prompt.
   A blank line and a line whose first non-space character is `#` are skipped
