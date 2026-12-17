@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""$status and redirect for the remaining printers (B48), a program's exit code (B49), and a script's machine line (B50).
+"""$status and redirect for the remaining printers (B48), a program's exit code (B49), a script's machine line (B50), and quiet mode (B51).
 
 Every line the shell runs has a code - 0 did what it said, 1 refused, 2 exit -
 and after the line it is stored as `$status`, so the next line can read it
@@ -115,6 +115,9 @@ def package_iso_fixture(d, kernel, uush, hi):
     # turns quiet on from inside a script, so the harness has a result line to
     # wait on instead of a prompt that is about to stop appearing
     (stage/'q.txt').write_text('quiet=1\n')
+    # read the setting back from inside a script: no keystrokes, so a loaded
+    # runner cannot turn `echo q$quiet` into gibberish and fail the gate
+    (stage/'q2.txt').write_text('echo q$quiet\n')
     (stage/'sp ace.txt').write_text('echo a\n')
     (stage/'empty.txt').write_text('# a comment only\n')
     # a program that says it failed: exit(3). run replaces the shell, so the
@@ -154,7 +157,11 @@ def quiet_part(ir):
         quiet = sd.boot(d, args, [('sh /q.txt', 'code=0', 'script: result'),
                                   ('sh /ok.txt', 'name=/ok.txt', 'script: result'),
                                   ('run /bin/hi', 'program exit', 'program exit'),
-                                  ('echo quiet $quiet', 'quiet 1', 'quiet 1')], 'quiet-quiet')
+                                  # read it back through a script rather than a typed
+                                  # line: the value is what matters, and a script is
+                                  # read from the ramdisk instead of arriving as 16
+                                  # keystrokes, which a loaded runner can mangle
+                                  ('sh /q2.txt', 'q1', 'script: result')], 'quiet-quiet')
         want = ['a', 'b', 'c',
                 'script /ok.txt: 3 commands, 0 failed',
                 'script: result ran=3 total=3 failed=0 code=0 name=/ok.txt']
@@ -176,7 +183,7 @@ def quiet_part(ir):
         assert 'hi from exec' in loudlines and 'hi from exec' in quietlines, (loud[-2500:], quiet[-2500:])
         # and the setting is readable, not just effective: the respawned shell
         # reports the value the kernel holds
-        assert 'quiet 1' in quietlines, quiet[-2500:]
+        assert 'q1' in quietlines, quiet[-2500:]
         assert 'EXC ' not in loud and 'EXC ' not in quiet
     print('ok shell quiet', 'ir' if ir else 'ast')
 
