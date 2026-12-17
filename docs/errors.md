@@ -6,7 +6,7 @@
 
 Every error is a Str `"<message> at line N"` - no exception object,
 catchable with `try/except as e`; uncaught = prints `error: <msg> at line N`
-to stderr and exits 1. `{...}` in the table is a value substituted at runtime
+to stderr and exits 70. `{...}` in the table is a value substituted at runtime
 
 Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 (0-based line) or `python3 hs.py --json check prog.holy`
