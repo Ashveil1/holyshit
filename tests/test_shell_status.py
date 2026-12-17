@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""$status and redirect for the remaining printers (B48).
+"""$status and redirect for the remaining printers (B48), and a program's exit code (B49).
 
 Every line the shell runs has a code - 0 did what it said, 1 refused, 2 exit -
 and after the line it is stored as `$status`, so the next line can read it
@@ -14,8 +14,10 @@ ls, df, help and pwd now redirect through the same emit()/redirect_save() that
 cat, head, tail, grep and echo use, so a program can collect a listing, the
 volume line or the command list as a file instead of scraping a screen.
 
-A program started with `run` still reports 0 whatever it does: programs cannot
-report failure yet, so `$status` covers shell lines only.
+A program started with `run` replaces the shell, so the code it exits with is
+what the fresh shell reads at startup through the additive SYS_LASTEXIT (101):
+after `run /bin/ec5` an `echo $status` prints 5, and 70 means the program died
+rather than said it failed. That is the fourth part, run on both backends.
 """
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
