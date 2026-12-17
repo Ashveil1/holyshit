@@ -343,6 +343,11 @@ Load-bearing, safe to parse:
   `run` the code the program exited with (0..255, 70 when it died). This is the
   supported way to read success or failure; matching the sentences below is
   not.
+- `$quiet` - a driver sets it to 1 to turn the banner and the prompt off, and to
+  0 to turn them back on; reading it gives the current answer. It is decoration
+  only: refusals, the English result lines and every machine line above still
+  print. The shell that `run` starts keeps the setting, which is why a driver
+  can set it once (B51).
 
 Three sets of numbers meet here and they are not interchangeable. A line's code
 is the shell's own 0 / 1 / 2, and so is `code=` on the result line, where 2

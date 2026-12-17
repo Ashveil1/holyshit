@@ -42,6 +42,12 @@ SYS_WIN_TEXT_SCALED = 100
 # can tell what the program it just replaced said about itself. It is a read of
 # state this file already keeps for `program exit NAME CODE`.
 SYS_LASTEXIT = 101
+# additive, 102: whether the shell should print its banner and prompt. `run`
+# replaces the shell process, so a session's choice has to live somewhere the
+# next process can read; this is that place, and it is one Int with no other
+# meaning. 1 turns quiet on, 2 turns it off, anything else reads it.
+SYS_QUIET = 102
+quiet = 0
 # user pages live in PML4 slot 1 and up, so a user address space can be built
 # without ever touching the kernel half (PML4[0])
 USER_BIAS = 0x80000000000
@@ -525,6 +531,13 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return kwinroute.sys_key_any()
   if nr == SYS_LASTEXIT:
     return exit_code
+  if nr == SYS_QUIET:
+    global quiet
+    if a1 == 1:
+      quiet = 1
+    elif a1 == 2:
+      quiet = 0
+    return quiet
   if nr == SYS_EXEC:
     return sys_exec(a1, a2, a3, a4)
   return -38
