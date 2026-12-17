@@ -208,7 +208,7 @@ Every error message in the language lives in [`errors.md`](errors.md)
 (extracted from source automatically)
 
 All errors are Str `"message at line N"`; there is no exception object.
-Uncaught = prints `error: <msg> at line N` to stderr and exits 1.
+Uncaught = prints `error: <msg> at line N` to stderr and exits 70.
 `hs.py --json check/build` and `interp.py --json` produce JSON output.
 
 ## Gotchas that break things most often

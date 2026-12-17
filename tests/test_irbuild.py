@@ -120,7 +120,7 @@ for f in sorted(files):
                                 text=True, timeout=60)
         # the hs JSON loader rejects literals past the 62-bit safe range
         # with the same "cannot convert" error on every backend
-        traps = lambda rr: (rr.returncode == 1 and rr.stdout == "" and
+        traps = lambda rr: (rr.returncode == 70 and rr.stdout == "" and
                             "cannot convert '" in rr.stderr and
                             "to Int" in rr.stderr)
         if traps(r) and traps(native):

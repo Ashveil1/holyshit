@@ -35,7 +35,8 @@ from interp import HSErr, HSOvf, chk62
 # Builtins the IR runtime reuses verbatim (same function objects as interp,
 # so messages match by construction). Anything else fails at call time.
 IR_BUILTINS = {"len", "str", "int", "float", "range", "append",
-               "split", "find", "join", "has", "contains", "keys", "values"}
+               "split", "find", "join", "has", "contains", "keys", "values",
+               "exit"}
 
 # read_mem is special: it reads the *simulated* memory, so the IR needs
 # its own copy bound to _US_MEM (reusing interp's would read the wrong
@@ -2646,15 +2647,17 @@ def main(argv):
         prog = interp.parse_program(src)
         run_module(build_module(prog),
                    os.path.dirname(os.path.abspath(argv[1])))
+    except interp.HSExit as e:
+        return e.code        # exit(code): the program's own code
     except HSOvf:
         sys.stderr.write("error: Int outside the 62-bit range\n")
         return 97
     except HSErr as e:
         print(str(e), file=sys.stderr)
-        return 1
+        return 70           # died rather than saying it failed
     except RecursionError:
         print("error: recursion too deep", file=sys.stderr)
-        return 1
+        return 70
     return 0
 
 

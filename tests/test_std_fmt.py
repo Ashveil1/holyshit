@@ -131,7 +131,7 @@ def check_raises():
                                env=env, capture_output=True, text=True, timeout=30)
         finally:
             os.unlink(path)
-        assert r.returncode == 1, (call, r.returncode, r.stdout, r.stderr)
+        assert r.returncode == 70, (call, r.returncode, r.stdout, r.stderr)
         assert r.stderr.startswith('error: ' + message + ' at line '), (call, r.stderr)
     print('ok std.fmt raise paths', len(RAISE_CASES), 'cases (reference route)', flush=True)
 

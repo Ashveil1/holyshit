@@ -373,16 +373,16 @@ def sys_mmap(addr, len, prot, flags, fd, off):
   brk = start + got * PAGE
   return start
 def sys_exit(code):
-  # exit_group / exit: remember the code and end the user program. The stub
-  # tags every register word, so `code` already is the original word as an
-  # hs Int — except a real user program passes its hs return value, which
-  # may itself be tagged (usually Null). Interpret what is left.
+  # exit_group / exit: remember the code and end the user program. rdi is the
+  # code itself, 0..255 - that is what the compiler's exit path puts there,
+  # and what a hand-written payload puts there. A program that simply falls
+  # off the end leaves its hs return value (Null, 3), which means no code.
+  # Masking rather than untagging matters: untagging a raw odd code turned
+  # exit(1) into 0, because 1 looks like a tagged Int.
   global exit_code, stopped
   if code == 3:
     code = 0
-  elif code & 3 == 1:
-    code = code >> 2
-  exit_code = code
+  exit_code = code & 255
   stopped = true
   # close the dying program's compositor windows before leaving
   kwinroute.sys_close_all()

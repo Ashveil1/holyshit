@@ -70,7 +70,7 @@ python3 scripts/gen_errors.py  # rewrites docs/errors.md (from source)
 3. `for i in 0..5` does not exist - use `range(5)`
 4. `print (1+2)*3` breaks - write `print ((1+2)*3)`
 5. Unsure what an error means -> grep `docs/errors.md` (it has every message)
-6. Every error looks like `error: <msg> at line N` (stderr, exit 1)
+6. Every error looks like `error: <msg> at line N` (stderr, exit 70)
 7. `print x, y` is space-separated + trailing newline - not Python print separators
 8. Tests that need files/argv/stdin need `.args`/`.stdin` too,
    and never use absolute paths

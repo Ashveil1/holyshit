@@ -69,7 +69,14 @@ while true:
   kuser.run()
   print "shell exit", ksyscall.user_exit_code()
   if ksyscall.last_exec != "":
-    print "program exit", ksyscall.last_exec, ksyscall.user_exit_code()
+    # the program's own code, or 70 when it died instead of saying it failed.
+    # A program that exits 70 deliberately is indistinguishable from a crash;
+    # docs/shell.md says so, and 70 is reserved for the runtime either way.
+    code = ksyscall.user_exit_code()
+    line = "program exit " + ksyscall.last_exec + " " + str(code)
+    if code == 70:
+      line = line + " (runtime error)"
+    print line
     kfbcon.put_str("[" + ksyscall.last_exec + " exited " + str(ksyscall.user_exit_code()) + "]\n")
     ksyscall.last_exec = ""
   else:

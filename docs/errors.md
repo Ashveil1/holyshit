@@ -6,7 +6,7 @@
 
 Every error is a Str `"<message> at line N"` - no exception object,
 catchable with `try/except as e`; uncaught = prints `error: <msg> at line N`
-to stderr and exits 1. `{...}` in the table is a value substituted at runtime
+to stderr and exits 70. `{...}` in the table is a value substituted at runtime
 
 Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 (0-based line) or `python3 hs.py --json check prog.holy`
@@ -28,7 +28,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 | `E011` | `json_parse not in x64 subset` | using `json_*` on the x64 side | see `x64-subset.md` |
 | `E012` | `cannot find module '<m>'` | `import` cannot find the file | set `HSPATH` to point at the module's directory |
 
-## interp.py - interpreter + parser (every language error) (258)
+## interp.py - interpreter + parser (every language error) (260)
 
 - `'in <Str>' needs a Str, got {tname(x)}`
 - `'in' needs a Str, List or Dict, got {tname(c)}`
@@ -138,6 +138,8 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `duplicate param '{a}'`
 - `empty {} in f-string`
 - `env wants env(name)`
+- `exit code {code} outside 0..255`
+- `exit wants exit(code) with an Int in 0..255`
 - `expected ':' then a new line`
 - `expected 'in', got '{p.peek().v}'`
 - `expected 'in', got {it.v}`
@@ -375,7 +377,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p, v)`
 - `{t} not allowed in unsafe`
 
-## x64gen.py - direct x86-64 backend (xbuild/xkernel) (120)
+## x64gen.py - direct x86-64 backend (xbuild/xkernel) (122)
 
 - `'{n}' already defined in this scope`
 - `Int literal {v} is outside the 62-bit range`
@@ -423,6 +425,8 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `enter_user wants enter_user(rip, frame)`
 - `env wants env(name)`
 - `exec_enter wants exec_enter(rip, frame)`
+- `exit not in x64 subset: a freestanding kernel has no process to exit`
+- `exit wants exit(code) with an Int in 0..255`
 - `field '{e['name']}' is not an array`
 - `field '{obj['name']}' is not a struct pointer`
 - `field '{x['name']}' is not an array`
@@ -625,7 +629,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-## irx64.py - IR to x86-64 (53)
+## irx64.py - IR to x86-64 (54)
 
 - `'{ins['name']}' already defined in this scope`
 - `'{name}' already defined in this scope`
@@ -651,6 +655,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `cannot read {path}: {e.strerror or e}`
 - `circular import '{dotted}'`
 - `contains wants contains(container, x)`
+- `exit wants exit(code) with an Int in 0..255`
 - `extern from '{lib}': a C source needs a C compiler; xbuild calls none (pass a prebuilt .so)`
 - `ffi '{name}': conflicting library owners`
 - `ffi '{name}': xbuild passes at most 32 args`
@@ -681,4 +686,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-635 messages total - duplicates across files are counted once per file
+640 messages total - duplicates across files are counted once per file

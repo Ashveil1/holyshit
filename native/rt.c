@@ -53,7 +53,7 @@ static void hs_segv(int sig, siginfo_t *si, void *ctx) {
         static const char m[] = "error: stack overflow (recursion too deep)\n";
         ssize_t r = write(2, m, sizeof(m) - 1);
         (void)r;
-        _exit(1);
+        _exit(70);
     }
     signal(sig, SIG_DFL);  // not ours: fault again with the default action
 }
@@ -91,7 +91,7 @@ void hs_err(int line, const char *fmt, ...) {
         longjmp(f->buf, 1);
     }
     fprintf(stderr, "error: %s at line %d\n", buf, line);
-    exit(1);
+    exit(70);
 }
 
 // ---------- try/except ----------

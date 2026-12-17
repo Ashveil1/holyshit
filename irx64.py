@@ -50,7 +50,7 @@ INLINE_ONLY = {"float", "write_bytes", "append_bytes"}
 # lines) while first-class uses go through the value/stub protocol
 # (whose type errors carry the stub's line 0, like x64gen-today).
 INLINE_DIRECT = {"write_bytes", "append_bytes", "float", "len", "str", "int",
-                 "range", "append", "ticks",
+                 "range", "append", "ticks", "exit",
                  "read_text", "read_bytes", "write_text", "append_text", "exists", "ls",
                  "mkdir", "read_mem", "has", "contains",
                  "keys", "values", "split", "find", "join"}
@@ -2400,6 +2400,48 @@ class GenIR(Gen):
                 self.a.mov_ri32("rsi", 0 if name == "keys" else 1)
                 self.a.call("x_dict_items")
                 self.a.mov_mr("rbp", "rax", fr["slots"][dest])
+            elif name == "exit":
+                # exit(code) never returns, so there is no dest slot to fill.
+                # Emitted here rather than through a synthetic ev_call node:
+                # the translated compiler in selfhost/be/be.holy could not
+                # walk that node (it died with "index must be Int"), and this
+                # is the same instruction sequence x64gen's arm emits, with
+                # interp's words for both refusals.
+                if len(args) != 1:
+                    raise HSErr("exit wants exit(code) with an Int in 0..255", ln)
+                self._load(fr, args[0], ln)
+                self.check_int(lambda: self.raise_static(
+                    "exit wants exit(code) with an Int in 0..255", ln))
+                a = self.a
+                a.sar_ri8("rax", 2)            # untag
+                lab_code = self.new_tmp("exit")
+                a.cmp_ri32("rax", 255)         # unsigned: a negative code fails too
+                a.jcc("be", lab_code)
+                # "exit code N outside 0..255", the interpreter's words
+                a.push_r("rax")
+                a.lea_rip("rdi", self.rstr("exit code "))
+                a.mov_ri32("rsi", 10)
+                a.call("x_str_at")
+                a.push_r("rax")
+                a.mov_rm("rdi", "rsp", 8)
+                a.call("x_num_to_str")
+                a.mov_rr("rsi", "rax")
+                a.pop_r("rdi")
+                a.call("x_str_cat")
+                a.push_r("rax")
+                a.lea_rip("rdi", self.rstr(" outside 0..255"))
+                a.mov_ri32("rsi", 15)
+                a.call("x_str_at")
+                a.mov_rr("rsi", "rax")
+                a.pop_r("rdi")
+                a.call("x_str_cat")
+                a.mov_rr("rdi", "rax")
+                a.mov_ri32("rsi", ln)
+                a.jmp("hs_raise_msg")
+                a.label(lab_code)
+                a.mov_rr("rdi", "rax")
+                a.mov_ri32("rax", 60)
+                a.syscall()
             elif name == "contains":
                 if len(args) != 2:
                     raise HSErr("contains wants contains(container, x)", ln)
@@ -4054,8 +4096,9 @@ class GenIR(Gen):
         a.mov_ri32("rax", 60)
         a.syscall()
         # SIGSEGV handler (rsi = siginfo, rdx = ucontext): a fault within 64KB
-        # of the faulting rsp is runaway recursion (exit 1, like interp and
-        # native); any other fault re-raises.
+        # of the faulting rsp is runaway recursion (exit 70, like interp and
+        # native: it died rather than saying it failed); any other fault
+        # re-raises.
         msg1 = "error: stack overflow (recursion too deep)\n"
         a.label("segv_handler")
         a.mov_rm("rax", "rsi", 16)         # si_addr
@@ -4076,7 +4119,7 @@ class GenIR(Gen):
         a.label("segv_stack_out")
         a.lea_rip("rsi", self.rstr(msg1))
         a.mov_ri32("rdx", len(msg1))
-        a.mov_ri32("r8", 1)
+        a.mov_ri32("r8", 70)
         a.label("segv_out")
         a.mov_ri32("rdi", 2)
         a.mov_ri32("rax", 1)

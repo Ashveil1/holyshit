@@ -13,6 +13,7 @@ references (builtins.md, api.json, errors.md) are checked by tests.
 | See runnable examples | `../examples/` |
 | Look up a builtin/keyword (human) | `builtins.md` |
 | Find out what an error means | `errors.md` |
+| Know what code a program exits with | [exit codes](exit-codes.md) |
 | Write my own `std.*` / use std | `stdlib.md` |
 | Run without gcc / go bare metal | `x64-subset.md`, `kernel.md` |
 | Test opt-in read-only SATA DMA on QEMU | [AHCI scope and gates](ahci.md) |

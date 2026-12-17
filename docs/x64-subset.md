@@ -75,7 +75,7 @@ print argv()     # argv: not in x64 subset
 
 ## Runaway recursion
 
-Every backend reports `error: stack overflow (recursion too deep)` (exit 1):
+Every backend reports `error: stack overflow (recursion too deep)` (exit 70):
 interp through its recursion limit, native through a SIGSEGV handler, x64
 through a SIGSEGV handler (rt_sigaction + sigaltstack at _start; zero
 per-call cost, compares rsp against 7MB of used stack; a smaller `ulimit -s`

@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix='hs-split-parity-') as td:
    assert ir==ref, (name, 'IR direct parity', ir, ref)
   elif group=='shadow':
    assert ir==ref==native and ref['stdout']=='42\n', (name,row)
-   assert ast['rc']==1 and ast['stdout']=='', (name,ast)
+   assert ast['rc']==70 and ast['stdout']=='', (name,ast)
   elif group=='types':
    assert ir==native==ast==no_location(ref), (name,'alias unchanged',row)
   elif group=='eval':

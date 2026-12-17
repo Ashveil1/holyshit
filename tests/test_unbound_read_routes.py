@@ -44,16 +44,16 @@ env = dict(os.environ, HSROOT=str(ROOT),
 NEG = [
     ('dead_branch',
      'if false:\n  x = 1\nprint "before"\nprint x\nprint "after"\n',
-     'before\n', "error: unknown variable 'x' at line 4", 1),
+     'before\n', "error: unknown variable 'x' at line 4", 70),
     ('aug_unbound',
      'print "before"\ny = y + 1\nprint "after"\n',
-     'before\n', "error: unknown variable 'y' at line 2", 1),
+     'before\n', "error: unknown variable 'y' at line 2", 70),
     ('read_before_store',
      'print z\nz = 3\nprint "after"\n',
-     '', "error: unknown variable 'z' at line 1", 1),
+     '', "error: unknown variable 'z' at line 1", 70),
     ('fn_dead_branch',
      'def f():\n  if false:\n    q = 1\n  return q\nprint f()\n',
-     '', "error: unknown variable 'q' at line 4", 1),
+     '', "error: unknown variable 'q' at line 4", 70),
 ]
 POS = [
     ('while_store',
@@ -86,7 +86,7 @@ def run_routes(d, src_path, text):
                 ir.run_module(ir.build_module(interp.parse_program(text)), str(d))
             res['reference-ir'] = (0, out.getvalue().encode(), '')
         except interp.HSErr as e:
-            res['reference-ir'] = (1, out.getvalue().encode(), str(e))
+            res['reference-ir'] = (70, out.getvalue().encode(), str(e))
 
         runner = []
         if platform.machine() not in ('x86_64', 'amd64'):

@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix='hs auto fallback ') as temp:
     err = d / 'err.holy'
     err.write_text('print 1 / 0\n')
     r = run(['run', str(err)])
-    check(r.returncode == 1 and 'division by zero' in r.stderr,
+    check(r.returncode == 70 and 'division by zero' in r.stderr,
           'a program error still surfaces truthfully after fallback',
           repr((r.returncode, r.stderr[-200:])))
 
