@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""$status and redirect for the remaining printers (B48), and a program's exit code (B49).
+"""$status and redirect for the remaining printers (B48), a program's exit code (B49), and a script's machine line (B50).
 
 Every line the shell runs has a code - 0 did what it said, 1 refused, 2 exit -
 and after the line it is stored as `$status`, so the next line can read it
@@ -18,6 +18,11 @@ A program started with `run` replaces the shell, so the code it exits with is
 what the fresh shell reads at startup through the additive SYS_LASTEXIT (101):
 after `run /bin/ec5` an `echo $status` prints 5, and 70 means the program died
 rather than said it failed. That is the fourth part, run on both backends.
+
+Every script also prints one machine-shaped line beside its English sentence,
+`script: result ran=N total=N failed=N code=N name=PATH`, on every path a
+script can take; that is the fifth part, and it asserts the English lines are
+still there next to it.
 """
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -69,8 +74,23 @@ PROGRAM_STEPS = [
     ('run /bin/hi', 'program exit /bin/hi 0'),
     ('echo $status', '0'),
 ]
+RESULT_STEPS = [
+    # a clean run, a run that stopped, a -k run that kept going, a script that
+    # never started, one stopped by exit, and one whose path has a space: every
+    # path prints the machine line, and the code says which happened. ran
+    # counts the line that stopped the script, because that line did run
+    ('sh /ok.txt', 'script: result ran=3 total=3 failed=0 code=0 name=/ok.txt'),
+    ('sh /fail.txt', 'script: result ran=1 total=2 failed=1 code=1 name=/fail.txt'),
+    ('sh -k /fail.txt', 'script: result ran=2 total=2 failed=1 code=1 name=/fail.txt'),
+    ('sh /nope', 'script: result ran=0 total=0 failed=0 code=1 name=/nope'),
+    ('sh /exit.txt', 'script: result ran=2 total=2 failed=0 code=2 name=/exit.txt'),
+    # name is last and unquoted, so a path with a space is still one field
+    ('sh "/sp ace.txt"', 'script: result ran=1 total=1 failed=0 code=0 name=/sp ace.txt'),
+    # a script with no command lines is not a missing one: same numbers, code 0
+    ('sh /empty.txt', 'script: result ran=0 total=0 failed=0 code=0 name=/empty.txt'),
+]
 PARTS = {'status': STATUS_STEPS, 'capture': CAPTURE_STEPS, 'reserved': RESERVED_STEPS,
-         'program': PROGRAM_STEPS}
+         'program': PROGRAM_STEPS, 'result': RESULT_STEPS}
 
 
 def package_iso_fixture(d, kernel, uush, hi):
@@ -84,6 +104,10 @@ def package_iso_fixture(d, kernel, uush, hi):
     (stage/'s.txt').write_text('one\ntwo\nthree\n')
     # a failing line followed by a line that reads its code
     (stage/'fail.txt').write_text('cat /nope\necho code$status\n')
+    (stage/'exit.txt').write_text('echo a\nexit\n')
+    (stage/'ok.txt').write_text('echo a\necho b\necho c\n')
+    (stage/'sp ace.txt').write_text('echo a\n')
+    (stage/'empty.txt').write_text('# a comment only\n')
     # a program that says it failed: exit(3). run replaces the shell, so the
     # code has to survive the respawn - the fresh shell asks for it
     # exit(3) would be ambiguous: sys_exit reads a bare 3 as "the program fell
@@ -119,6 +143,14 @@ def run(ir, part):
             if part == 'capture':
                 assert want in text, (want, text[-2500:])
             else:
+                assert want in lines, (want, text[-2500:])
+        if part == 'result':
+            # the English lines are unchanged and still there beside the
+            # machine ones, and the machine ones are the contract
+            for want in ('script /ok.txt: 3 commands, 0 failed',
+                         'script: stopped at line 1 of 2; 0 commands ran',
+                         'script /fail.txt: 2 commands, 1 failed',
+                         'script: line 2: exit'):
                 assert want in lines, (want, text[-2500:])
         if part == 'status':
             # without -k the second line of /fail.txt never ran, so its code

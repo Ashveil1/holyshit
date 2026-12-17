@@ -239,8 +239,27 @@ Supported here:
   exits 70 deliberately is indistinguishable from one that crashed; a program
   that exits 3 is read as having said nothing, because 3 is the value the
   runtime uses for "no code" when a program falls off the end. Gate:
-  `tests/test_shell_status.py` (QEMU, both backends, status, capture, reserved
-  and program parts);
+  `tests/test_shell_status.py` (QEMU, both backends, status, capture, reserved,
+  program and result parts);
+- every script also reports itself in one machine-shaped line, printed on every
+  path a script can take, with the English sentence still printed beside it for
+  people (B50):
+  `script: result ran=N total=N failed=N code=N name=PATH`. The field names and
+  their order are the contract. `ran` is how many command lines the script
+  started, including the one that stopped it, because a line that refused did
+  run; `total` is how many the file holds; `failed` is how many refused; `code`
+  is 0 when every line did what it said, 1 when a line refused (with `-k`, at
+  least one did), and 2 when a line was `exit`. `name` is the script resolved
+  against the working directory, and it comes last and unquoted because a path
+  may contain spaces: the value runs to the end of the line, so a parser never
+  has to know where a name stops. A script that never started - missing, a
+  directory, over the size cap - still prints it, with
+  `ran=0 total=0 failed=0 code=1`, so a reader never has to guess whether a
+  missing result means failure or nothing to report. The machine line counts
+  lines started and the English stop line counts lines that completed, so a run
+  that stopped on its first line reads `ran=1 failed=1` beside "0 commands ran":
+  subtract `failed` from `ran` for what finished, and read `ran` for how far the
+  script got;
 - `sh FILE` (B45) runs a file's lines as commands, one per line, through the
   same dispatch a typed line uses, so a script cannot drift from the prompt.
   A blank line and a line whose first non-space character is `#` are skipped
@@ -306,6 +325,38 @@ Supported here:
   refuses a missing source and a missing destination parent, and leaves the
   source intact after every refusal. A directory source takes the B34
   copy-check-remove path above instead. Gate: tests/test_shell_mv.py (QEMU).
+
+## Messages a program may read
+
+Two kinds of output, kept apart on purpose. The English stays good for people
+and may be improved; the machine-shaped lines below are a contract, and
+changing one of them requires a `VERSION` bump and a note here.
+
+Load-bearing, safe to parse:
+- `script: result ran=N total=N failed=N code=N name=PATH` - every script run,
+  every path, field names and order fixed, `name` last so a path with a space
+  cannot break the line (B50).
+- `program exit NAME CODE` - printed by the kernel when a program started with
+  `run` ends, `CODE` being 0..255, with ` (runtime error)` appended when the
+  program died instead of saying it failed (code 70).
+- `$status` - the shell's number for the previous line, 0 / 1 / 2, and after a
+  `run` the code the program exited with (0..255, 70 when it died). This is the
+  supported way to read success or failure; matching the sentences below is
+  not.
+
+Three sets of numbers meet here and they are not interchangeable. A line's code
+is the shell's own 0 / 1 / 2, and so is `code=` on the result line, where 2
+means a line was `exit` rather than anything going wrong. A program's exit code
+is its own 0..255, and that is the number in `program exit NAME CODE`. The
+driver's codes are a third set: 1 when it cannot read or use the source, 2 for
+usage, 70 for an error the language reported, 97 for the overflow trap, as
+`docs/exit-codes.md` has it. A `code=2` on a script result never means the
+driver was called wrong.
+
+English, for people, not a contract: every refusal (`<command>: <what
+happened> PATH`), `grep: no match for "PAT"`, the pager prompt, `(empty)`, the
+banner. They name what happened and they may change when the wording improves,
+which it did three times in one week.
 
 This does not provide a USB keyboard at the shell (the desktop's xHCI path
 is a separate target), a scripting language, pipes, a file-descriptor model
