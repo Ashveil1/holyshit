@@ -69,8 +69,18 @@ PROGRAM_STEPS = [
     ('run /bin/hi', 'program exit /bin/hi 0'),
     ('echo $status', '0'),
 ]
+RESULT_STEPS = [
+    # a clean run, a run that stopped, a -k run that kept going, a script that
+    # never started, and one stopped by exit: every path prints the machine
+    # line, and the code says which happened
+    ('sh /ok.txt', 'script: result name=/ok.txt ran=3 total=3 code=0'),
+    ('sh /fail.txt', 'script: result name=/fail.txt ran=0 total=2 code=1'),
+    ('sh -k /fail.txt', 'script: result name=/fail.txt ran=2 total=2 code=1'),
+    ('sh /nope', 'script: result name=/nope ran=0 total=0 code=1'),
+    ('sh /exit.txt', 'script: result name=/exit.txt ran=2 total=2 code=2'),
+]
 PARTS = {'status': STATUS_STEPS, 'capture': CAPTURE_STEPS, 'reserved': RESERVED_STEPS,
-         'program': PROGRAM_STEPS}
+         'program': PROGRAM_STEPS, 'result': RESULT_STEPS}
 
 
 def package_iso_fixture(d, kernel, uush, hi):
@@ -84,6 +94,8 @@ def package_iso_fixture(d, kernel, uush, hi):
     (stage/'s.txt').write_text('one\ntwo\nthree\n')
     # a failing line followed by a line that reads its code
     (stage/'fail.txt').write_text('cat /nope\necho code$status\n')
+    (stage/'exit.txt').write_text('echo a\nexit\n')
+    (stage/'ok.txt').write_text('echo a\necho b\necho c\n')
     # a program that says it failed: exit(3). run replaces the shell, so the
     # code has to survive the respawn - the fresh shell asks for it
     # exit(3) would be ambiguous: sys_exit reads a bare 3 as "the program fell
@@ -119,6 +131,14 @@ def run(ir, part):
             if part == 'capture':
                 assert want in text, (want, text[-2500:])
             else:
+                assert want in lines, (want, text[-2500:])
+        if part == 'result':
+            # the English lines are unchanged and still there beside the
+            # machine ones, and the machine ones are the contract
+            for want in ('script /ok.txt: 3 commands, 0 failed',
+                         'script: stopped at line 1 of 2; 0 commands ran',
+                         'script /fail.txt: 2 commands, 1 failed',
+                         'script: line 2: exit'):
                 assert want in lines, (want, text[-2500:])
         if part == 'status':
             # without -k the second line of /fail.txt never ran, so its code

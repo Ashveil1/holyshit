@@ -832,6 +832,19 @@ def ncmd(k):
   if k == 1:
     return "1 command"
   return str(k) + " commands"
+def scriptresult(name, ran, total, code):
+  # the machine-shaped half of a script's report: fixed field names and order,
+  # so a program parses this instead of the English sentence printed next to
+  # it. Printed on every path a script can take, including the ones that never
+  # start, so a reader never has to guess whether a result line is missing
+  # because it failed or because it was never meant to appear.
+  #   name=PATH  the script, resolved against the working directory
+  #   ran=N      how many command lines actually ran
+  #   total=N    how many command lines the file holds
+  #   code=0     every line did what it said
+  #   code=1     a line refused (with -k: at least one did)
+  #   code=2     a line was exit, so the script stopped early
+  print "script: result name=" + name + " ran=" + str(ran) + " total=" + str(total) + " code=" + str(code)
 def script(path, args, keep):
   # a script is a file of plain command lines, run one per line through the
   # same dispatch a typed line uses. A line that refuses stops the script and
@@ -840,18 +853,22 @@ def script(path, args, keep):
   # skipped. No variables, no arguments, no conditionals: see `help sh`.
   if isdir(path):
     bad("sh: is a directory " + path)
+    scriptresult(path, 0, 0, 1)
     return
   if not isfile(path):
     bad("sh: no such file " + path)
+    scriptresult(path, 0, 0, 1)
     return
   # a whole script is read into one string, so it is capped by name instead of
   # dying somewhere inside the reader with no message
   if fsize(path) > 65536:
     bad("sh: script too large " + path + " (limit 65536 bytes)")
+    scriptresult(path, 0, 0, 1)
     return
   rows = readlines(path)
   if rows == null:
     bad("sh: no such file " + path)
+    scriptresult(path, 0, 0, 1)
     return
   # the script's arguments, read by $1..$9 while it runs; the `sh` branch
   # clears them afterwards, and scripts cannot nest
@@ -879,6 +896,7 @@ def script(path, args, keep):
       # `exit` stops the script, not the shell: the reader asked this script
       # to end, and the line says so
       print "script: line " + str(n) + ": exit"
+      scriptresult(path, n, total, 2)
       return
     if st != 0:
       fails = fails + 1
@@ -887,8 +905,13 @@ def script(path, args, keep):
       # and the closing line counts what failed
       if not keep:
         print "script: stopped at line " + str(n) + " of " + str(total) + "; " + ncmd(n - 1) + " ran"
+        scriptresult(path, n - 1, total, 1)
         return
   print "script " + path + ": " + str(total) + " commands, " + str(fails) + " failed"
+  if fails > 0:
+    scriptresult(path, total, total, 1)
+  else:
+    scriptresult(path, total, total, 0)
 def runline(line, depth, at):
   # one line of a typed command or of a script: 0 did what it said, 1 it
   # refused, 2 the shell should exit. `at` is the script line number, 0 for a
