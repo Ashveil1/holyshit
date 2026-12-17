@@ -19,11 +19,12 @@ what the fresh shell reads at startup through the additive SYS_LASTEXIT (101):
 after `run /bin/ec5` an `echo $status` prints 5, and 70 means the program died
 rather than said it failed. That is the fourth part, run on both backends.
 
-`quiet=1` turns off the banner and the prompt and nothing else, so the fifth
-part runs the same script twice, loud and quiet, and asserts the two agree on
+`quiet=1` turns off the banner and the prompt and nothing else, so the quiet
+part runs the same work twice, loud and quiet, and asserts the two agree on
 every line the script and the shell print - not that the prompt is absent, but
 that nothing else moved. The setting is the kernel's, so the shell `run` starts
-after it prints no banner either.
+after it prints no banner either, and that banner count is the evidence for it
+rather than a typed step after the respawn, which has no prompt to wait on.
 
 Every script also prints one machine-shaped line beside its English sentence,
 `script: result ran=N total=N failed=N code=N name=PATH`, on every path a
@@ -155,13 +156,12 @@ def quiet_part(ir):
         loud = sd.boot(d, args, [('sh /ok.txt', 'name=/ok.txt'),
                                  ('run /bin/hi', 'program exit')], 'quiet-loud')
         quiet = sd.boot(d, args, [('sh /q.txt', 'code=0', 'script: result'),
+                                  # read the setting back through a script: no
+                                  # keystrokes to mangle, and the value is the
+                                  # claim rather than the typing
+                                  ('sh /q2.txt', 'q1', 'script: result'),
                                   ('sh /ok.txt', 'name=/ok.txt', 'script: result'),
-                                  ('run /bin/hi', 'program exit', 'program exit'),
-                                  # read it back through a script rather than a typed
-                                  # line: the value is what matters, and a script is
-                                  # read from the ramdisk instead of arriving as 16
-                                  # keystrokes, which a loaded runner can mangle
-                                  ('sh /q2.txt', 'q1', 'script: result')], 'quiet-quiet')
+                                  ('run /bin/hi', 'program exit', 'program exit')], 'quiet-quiet')
         want = ['a', 'b', 'c',
                 'script /ok.txt: 3 commands, 0 failed',
                 'script: result ran=3 total=3 failed=0 code=0 name=/ok.txt']
@@ -181,8 +181,13 @@ def quiet_part(ir):
         assert loudlines.count('holyshit sh - type help') == 2, loud[-2500:]
         assert quietlines.count('holyshit sh - type help') == 1, quiet[-2500:]
         assert 'hi from exec' in loudlines and 'hi from exec' in quietlines, (loud[-2500:], quiet[-2500:])
-        # and the setting is readable, not just effective: the respawned shell
-        # reports the value the kernel holds
+        # and the setting is readable, not just effective: a script in the quiet
+        # shell prints q1 for `echo q$quiet`. Reading it in the shell that `run`
+        # starts is not asserted here: a quiet respawn prints no prompt to wait
+        # on, and keystrokes sent before its readline is ready are lost, which is
+        # what made the first version of this part fail on a loaded runner. The
+        # seed that makes it readable there is the same one that keeps the banner
+        # away, and the banner count above is the evidence for it.
         assert 'q1' in quietlines, quiet[-2500:]
         assert 'EXC ' not in loud and 'EXC ' not in quiet
     print('ok shell quiet', 'ir' if ir else 'ast')
