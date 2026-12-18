@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_shell_boot as sb
 import test_shell_disk as sd
+import test_shell_shift  # noqa: F401  (sendkey map with shifted keys, for '>')
 from test_gui_session import qemu
 
 LAYOUTS = {
@@ -27,7 +28,7 @@ LAYOUTS = {
     'ahci': (['-machine', 'q35', '-device', 'ich9-ahci,id=sata',
               '-drive', 'if=none,id=d0,file=DISK,format=raw',
               '-device', 'ide-hd,bus=sata.2,drive=d0'],
-             ['ata=0', 'choice=ahci', 'volume=none']),
+             ['ata=0', 'choice=ahci', 'volume=ahci']),
     'none': ([], ['ata=0', 'choice=none', 'volume=none']),
 }
 
@@ -72,13 +73,38 @@ def run(ir, layout='ata', iso=None):
     print('ok disk scan', 'ir' if ir else 'ast', layout, '->', scan[0])
 
 
+def roundtrip(ir):
+    # The only assertion that proves the write path rather than the command
+    # encoding: write a file on an AHCI disk, sync, reboot the same image, and
+    # read it back.
+    with tempfile.TemporaryDirectory(prefix='diskrt-') as t:
+        d = Path(t)
+        iso = sd.build(d, ir)
+        disk = d/'disk.img'; disk.write_bytes(b'\0' * (1 << 20))
+        args = ['-machine', 'q35', '-device', 'ich9-ahci,id=sata',
+                '-drive', 'if=none,id=d0,file='+str(disk)+',format=raw',
+                '-device', 'ide-hd,bus=sata.2,drive=d0', '-cdrom', str(iso), '-boot', 'd']
+        first = sd.boot(d, args, [('echo hi > /f', 'sh> '), ('sync', 'synced'),
+                                  ('exit', 'shell exit 0')], 'rt1')
+        assert 'volume=ahci' in first, first[-1200:]
+        second = sd.boot(d, args, [('cat /f', 'hi'), ('exit', 'shell exit 0')], 'rt2')
+        # mount() returns the entry count, not a flag: 0 is a blank volume, so
+        # anything else means the image came back off the AHCI disk
+        assert 'SHELL VOLUME 0' not in second, second[-1200:]
+    print('ok disk roundtrip', 'ir' if ir else 'ast')
+
+
 if __name__ == '__main__':
     backends = (True, False)
     if '--backend' in sys.argv: backends = (sys.argv[sys.argv.index('--backend')+1] == 'ir',)
-    layouts = ['ata', 'ahci', 'none']
+    layouts = ['ata', 'ahci', 'none', 'roundtrip']
     if '--layout' in sys.argv: layouts = [sys.argv[sys.argv.index('--layout')+1]]
     for ir in backends:
         with tempfile.TemporaryDirectory(prefix='diskscan-build-') as t:
             iso = sd.build(Path(t), ir)
-            for layout in layouts: run(ir, layout, iso)
+            for layout in layouts:
+                if layout == 'roundtrip':
+                    roundtrip(ir)
+                else:
+                    run(ir, layout, iso)
     print(f'{len(backends)*len(layouts)}/{len(backends)*len(layouts)} disk scan gates')

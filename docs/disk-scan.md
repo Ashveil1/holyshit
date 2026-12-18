@@ -11,13 +11,20 @@ for NVMe), `-1` when absent. `ata` is 1 when `kvol.probe()` finds a legacy ATA
 disk, which is the interface ATA PIO talks to.
 
 `choice` is the transport the machine offers, in the order the boot prefers
-them; `volume` is the transport the volume can actually use. They differ on a
-machine with AHCI or NVMe and no ATA - the likely shape of the HP Pavilion -
-and that difference is the point of reporting both: the volume still goes
-through ATA PIO, because that is the only transport with a write path today.
-AHCI and NVMe are read-only experiments (docs/ahci.md, docs/nvme.md), so
-`volume=none` means "found storage, cannot keep files on it yet", not "no
-storage".
+them; `volume` is the transport the volume can actually use. They differ only
+when the machine has storage the volume cannot use, and reporting both is what
+makes that visible instead of a mount that quietly keeps nothing.
+
+Two transports carry the volume today: ATA PIO through the legacy IDE
+interface, and AHCI through a port scan (`kahci.bringup` plus `scan_ports`,
+which binds the first port whose PxSSTS and PxSIG say "SATA disk" - no port
+number is passed in). AHCI writes with WRITE DMA EXT, chunked to the 8-sector
+command cap, so a 256-sector volume operation is 32 commands.
+
+NVMe stays read-only (docs/nvme.md): there is no write opcode and no PRP write
+path, so it is reported in the line and never chosen for the volume. That is a
+known gap, not an accident, and it is paid for only if the machine turns out to
+have no SATA at all.
 
 `tests/test_disk_scan.py` boots the same image three ways and asserts the line
 and that the shell still starts: a disk on the legacy IDE interface, a disk

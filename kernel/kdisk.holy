@@ -32,7 +32,17 @@ def scan():
   # command's data phase.
   if kvol.probe():
     ata_ = 1
+    kvol.use_ata()
   return ata_ + 1
+def bind():
+  # Give the volume the best transport it can actually use: ATA PIO when the
+  # machine has an IDE interface, otherwise AHCI through the port scan. NVMe is
+  # read-only (docs/nvme.md), so it is reported and not chosen.
+  if ata_ == 1:
+    return "ata"
+  if ahci_ >= 0 and kvol.use_ahci(ahci_):
+    return "ahci"
+  return "none"
 def choice():
   if ata_ == 1:
     return "ata"
@@ -42,8 +52,6 @@ def choice():
     return "nvme"
   return "none"
 def volume():
-  if ata_ == 1:
-    return "ata"
-  return "none"
+  return kvol.transport()
 def line():
   return "disk: scan ahci=" + str(ahci_) + " nvme=" + str(nvme_) + " ata=" + str(ata_) + " choice=" + choice() + " volume=" + volume()

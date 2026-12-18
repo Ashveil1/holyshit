@@ -14,6 +14,7 @@
 # no ATA device exists, -2 for a recognized but corrupt volume. A corrupt
 # mount latches write refusal until reboot. Helpers come before their users: the x64 backend
 # resolves module-level names statically.
+import kahci
 import kata
 import kkrfs
 import kvfs
@@ -23,6 +24,43 @@ import kvfs
 # so offset arithmetic on buffer addresses is not available here at all.
 MAX_BYTES = 131072
 gen_ = 0
+# B53b: which transport the volume talks to. ATA PIO is the default and the
+# fallback; AHCI is chosen when the machine has no IDE interface but does have
+# a SATA disk, which is the HP's likely shape. NVMe has no write path yet, so
+# it is never chosen here.
+trans_ = "none"
+def transport():
+  return trans_
+def use_ata():
+  global trans_
+  trans_ = "ata"
+  return true
+def use_ahci(index):
+  # Bind the first SATA disk the controller reports. No port number is passed
+  # in: that is the whole point of the scan.
+  global trans_
+  if not kahci.bringup(index):
+    return false
+  if kahci.scan_ports() < 1:
+    return false
+  if not kahci.init(index, kahci.scan_port(0)):
+    return false
+  trans_ = "ahci"
+  return true
+def read_sectors(lba, count, buf):
+  # One sector interface for both transports. AHCI commands cap at 8 sectors,
+  # so a 256-sector volume read becomes 32 commands.
+  if trans_ == "ata":
+    return kata.read(lba, count, buf)
+  if trans_ == "ahci":
+    return kahci.read_all(lba, count, buf)
+  return false
+def write_sectors(lba, count, buf):
+  if trans_ == "ata":
+    return kata.write(lba, count, buf)
+  if trans_ == "ahci":
+    return kahci.write_all(lba, count, buf)
+  return false
 volume_blocked_ = false
 def ceil512(n):
   # sector count for n bytes with integer division (safe `/` is Float)
@@ -35,10 +73,13 @@ def zero(base, n):
     kkrfs.put8le(base, i, 0)
     i = i + 1
 def probe():
-  # present() issues IDENTIFY, which stages a 512-byte data block (DRQ);
-  # kata leaves draining it to the caller. Undrained, the next commands'
-  # data phases run against that stale block and silently do nothing, so
-  # every probe drains it even though the volume layer never inspects it.
+  # ATA presence: present() issues IDENTIFY, which stages a 512-byte data block
+  # (DRQ); kata leaves draining it to the caller. Undrained, the next commands'
+  # data phases run against that stale block and silently do nothing, so every
+  # probe drains it even though the volume layer never inspects it. When the
+  # volume is bound to AHCI, the binding already proved the disk.
+  if trans_ == "ahci":
+    return kahci.ready()
   if not kata.present():
     return false
   kata.read_identify(kata.identify_buf())
@@ -48,7 +89,7 @@ def mount():
   if not probe():
     return -1
   hdr = alloc(512)
-  kata.read(0, 1, hdr)
+  read_sectors(0, 1, hdr)
   if read_mem(kkrfs.addr_of(hdr), 4) != "KVOL":
     return 0
   n = kkrfs.rd32le(hdr, 4)
@@ -58,7 +99,7 @@ def mount():
     return -2
   nsec = ceil512(n)
   buf = alloc(nsec * 512)
-  kata.read(1, nsec, buf)
+  read_sectors(1, nsec, buf)
   loaded = kkrfs.parse(buf, n)
   if loaded < 0:
     # A corrupt volume stays write-blocked even if callers change the VFS.
@@ -91,7 +132,7 @@ def sync():
   while i < nsec * 512:
     kkrfs.put8le(base, i, 0)
     i = i + 1
-  kata.write(1, nsec, base)
+  write_sectors(1, nsec, base)
   # Header last is only an ordering convention, NOT an atomic commit.
   hdr = alloc(512)
   zero(hdr, 512)
@@ -101,7 +142,7 @@ def sync():
   kkrfs.put8le(hdr, 3, 76)
   kkrfs.put32le(hdr, 4, n)
   kkrfs.put32le(hdr, 8, gen_ + 1)
-  kata.write(0, 1, hdr)
+  write_sectors(0, 1, hdr)
   gen_ = gen_ + 1
   return true
 def generation():
