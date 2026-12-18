@@ -54,11 +54,27 @@ def lines_with(lines, prefix):
     return [l for l in lines if l.startswith(prefix)]
 
 
+def firmware():
+    # A missing OVMF is a failure here, not a skip. This suite is the only
+    # proof that the UEFI image reaches a shell at all, and firmware_paths()
+    # skips when the firmware is optional - a skip that reads as a pass in the
+    # shard log, which is the shape of a red hidden behind green. The shard job
+    # installs ovmf, so nothing legitimate is refused by failing here.
+    try:
+        return firmware_paths()
+    except SystemExit as exc:
+        if exc.code not in (0, None):
+            raise
+        raise AssertionError(
+            'FAIL the UEFI shell gate needs OVMF firmware: firmware_paths() '
+            'found none and skipped, which would hide this gate entirely')
+
+
 def run(ir):
     with tempfile.TemporaryDirectory(prefix='uefishell-'+('ir-' if ir else 'ast-')) as t:
         d = Path(t)
         bios = sd.build(d, ir)
-        fw, vars_ = firmware_paths()
+        fw, vars_ = firmware()
         scratch = d/'OVMF_VARS.fd'; scratch.write_bytes(Path(vars_).read_bytes())
         uefi_iso = d/'uefi.iso'
         subprocess.run([str(sd.ROOT/'scripts/build-gui-iso.sh'), str(uefi_iso), 'shell-disk', 'uefi'],

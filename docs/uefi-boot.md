@@ -28,7 +28,14 @@ running rather than assuming.
 `scripts/build-gui-iso.sh OUTPUT shell-disk uefi` needs `grub-mkimage`, the
 `x86_64-efi` GRUB modules (`HS_GRUB_EFI_DIR`), mtools (`mformat`, `mmd`,
 `mcopy`) and `xorriso`. The boot needs OVMF (`HS_OVMF_CODE`, with its matching
-`OVMF_VARS` template); the test skips without it unless `HS_REQUIRE_UEFI=1`.
+`OVMF_VARS` template).
+
+A missing OVMF is a **failure** here, not a skip. Most optional UEFI gates in
+this tree skip without the firmware, which is right for them and wrong for this
+one: it is the only proof that the UEFI image reaches a shell, and a skip reads
+as a pass in the shard log - a red hidden behind green. The shard job installs
+`ovmf`, so nothing legitimate is refused. A boot that never reaches the shell
+fails on the same principle, with the serial log in the message.
 
 ## What this does not claim
 
