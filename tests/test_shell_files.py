@@ -47,18 +47,25 @@ SCRIPT = [
 ]
 
 
+def expected(script, needle):
+    # How many times this message should appear: one per step that declares it
+    # as its expectation. A hardcoded total turns a legitimate new case into a
+    # red gate (test_ahci.py cost a three-hour run that way), while this still
+    # catches a message that is printed twice or not at all.
+    return sum(1 for _cmd, want in script if want and needle in want)
+
 def run(ir):
     with tempfile.TemporaryDirectory(prefix='shellfiles-'+('ir-' if ir else 'ast-')) as t:
         d = Path(t); kernel, _, uush, hi = sb.build(d, ir)
         iso = sb.package_iso(d, kernel, uush, hi)
         steps = [(c, e if e is not None else 'sh> ') for c, e in SCRIPT]
         text = sd.boot(d, ['-cdrom', str(iso), '-boot', 'd'], steps, 'files')
-        assert text.count('copied ') == 5, text[-1500:]
-        assert text.count('destination exists') == 2, text[-1500:]
-        assert text.count('cp: cannot read') == 1, text[-1500:]
-        assert text.count('cp: is a directory') == 1, text[-1500:]
-        assert text.count('cp: cannot write') == 1, text[-1500:]
-        assert text.count('append: cannot write') == 2, text[-1500:]
+        assert text.count('copied ') == expected(SCRIPT, 'copied '), text[-1500:]
+        assert text.count('destination exists') == expected(SCRIPT, 'destination exists'), text[-1500:]
+        assert text.count('cp: cannot read') == expected(SCRIPT, 'cp: cannot read'), text[-1500:]
+        assert text.count('cp: is a directory') == expected(SCRIPT, 'cp: is a directory'), text[-1500:]
+        assert text.count('cp: cannot write') == expected(SCRIPT, 'cp: cannot write'), text[-1500:]
+        assert text.count('append: cannot write') == expected(SCRIPT, 'append: cannot write'), text[-1500:]
         assert text.count('program exit /hi2 0') == 1, text[-1500:]
         assert 'EXC ' not in text
         ev = os.environ.get('HS_SHELL_FILES_EVIDENCE')
