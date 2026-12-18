@@ -174,9 +174,15 @@ def _side(e, parent, side, op):
     c = _prec(e)
     if c < parent:
         return f"({fmt_expr(e)})"
-    # right operand at equal precedence: only + and * are safe to flatten
-    # (a & (b | c) must keep its parens, as must a - (b - c))
-    if c == parent and side == "r" and op not in ("+", "*"):
+    # A right operand at equal precedence keeps its parentheses unless the
+    # operator is both associative and trap-free, which here is only &, | and ^.
+    # `+` and `*` are not: this language traps on tagged-Int overflow, so
+    # a + (b - c) and a + b - c can differ in whether they trap at all (a=-1,
+    # b=MAX, c=-1 traps in the first and not the second), and even
+    # a + (b + c) is not safe to flatten (a=MAX, b=1, c=-1 returns MAX as
+    # written and traps flattened). Dropping those parentheses changes which
+    # programs die, so it is never a formatting decision.
+    if c == parent and side == "r" and not (op == e["op"] and op in ("&", "|", "^")):
         return f"({fmt_expr(e)})"
     return fmt_expr(e)
 
