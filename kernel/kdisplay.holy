@@ -142,6 +142,7 @@ def start():
   # and safe to fail: kframebuffer.map() raises, and a raise here is before the
   # first line prints, which is the black screen with no evidence this unit
   # exists to prevent. map_ok() is the same mapping without the raise.
+  global frame_
   if frame_ == 0:
     return false
   if not kframebuffer.map_ok(frame_):

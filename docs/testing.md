@@ -216,6 +216,17 @@ when a commit adds an `expect()` to a kernel check program, grep the tests for
 a count of that program's output before pushing: the three above were in the
 same file as the program being edited.
 
+## An assignment re-scopes every read in the function
+
+The kernel backend decides a name is local if the function assigns it anywhere,
+so adding one `frame_ = 0` to a function that had only ever read the module
+global turned every earlier read of `frame_` into a read of an unassigned local:
+`error: unknown variable 'frame_'`, raised before the boot reached anything. The
+interpreter accepts the same function in silence - it makes the name local and
+the write goes nowhere - so the first sign is three booted tests going red.
+If a function assigns a module global, put a `global` line at the top of it, and
+read the function for that before pushing rather than after.
+
 ## A typed command is a flake surface
 
 The QEMU harness sends a command as individual key events with 0.6 s between
