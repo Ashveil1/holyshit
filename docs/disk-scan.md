@@ -19,7 +19,10 @@ Two transports carry the volume today: ATA PIO through the legacy IDE
 interface, and AHCI through a port scan (`kahci.bringup` plus `scan_ports`,
 which binds the first port whose PxSSTS and PxSIG say "SATA disk" - no port
 number is passed in). AHCI writes with WRITE DMA EXT, chunked to the 8-sector
-command cap, so a 256-sector volume operation is 32 commands.
+command cap, so a 256-sector volume operation is 32 commands. Neither
+transport flushes the drive's write cache (`kernel/kvol.holy` says so at the
+top): `sync` orders the header last, but a power cut can still lose a file the
+shell said it kept.
 
 NVMe stays read-only (docs/nvme.md): there is no write opcode and no PRP write
 path, so it is reported in the line and never chosen for the volume. That is a

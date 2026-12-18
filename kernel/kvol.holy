@@ -49,18 +49,17 @@ def use_ahci(index):
   return true
 def read_sectors(lba, count, buf):
   # One sector interface for both transports. AHCI commands cap at 8 sectors,
-  # so a 256-sector volume read becomes 32 commands.
-  if trans_ == "ata":
-    return kata.read(lba, count, buf)
+  # so a 256-sector volume read becomes 32 commands. ATA PIO is the default
+  # branch, not a named case: the desktop session, the persistence and the
+  # volume tests mount without running the scan, and they have always talked
+  # ATA. Only kdisk.bind() can make the volume anything else.
   if trans_ == "ahci":
     return kahci.read_all(lba, count, buf)
-  return false
+  return kata.read(lba, count, buf)
 def write_sectors(lba, count, buf):
-  if trans_ == "ata":
-    return kata.write(lba, count, buf)
   if trans_ == "ahci":
     return kahci.write_all(lba, count, buf)
-  return false
+  return kata.write(lba, count, buf)
 volume_blocked_ = false
 def ceil512(n):
   # sector count for n bytes with integer division (safe `/` is Float)
