@@ -471,7 +471,29 @@ def ctrl_bringup(index, number):
   if not wait_clear(opreg + 4, 1):
     return poison("xHCI run timeout")
   return true
-def init(index, number, want):
+def skip_port(second, was):
+  # A connected port whose device cannot be used, before any slot exists:
+  # forget the device index this attempt would have taken and let the scan move
+  # to the next port. No slot to release, so nothing is commanded.
+  global slotid, port, portsc, attempted, slotid1, port1, active1
+  if second:
+    slotid1 = 0
+    port1 = 0
+    active1 = false
+  else:
+    slotid = 0
+    port = 0
+    portsc = 0
+    attempted = was
+  return false
+def skip_slot(sid, second, was):
+  # Same, after a slot was enabled: Disable Slot (opcode 10) is what forgets an
+  # addressed device, and without it the next attempt would be handed a new
+  # slot number and fail the slot-id check.
+  if cmd_exec(0, 0, 0, 10 << 10 | (sid << 24)) < 0:
+    return poison("xHCI disable slot failed")
+  return skip_port(second, was)
+def init(index, number, want, skip_ok):
   # First call brings the controller up and configures one HID device; a
   # second call configures a second device on another root port. Per-device
   # state runs through locals (l_*) and is written back to the dev0/dev1
@@ -483,6 +505,10 @@ def init(index, number, want):
   global hid_dci, hid_len, failure, active1, slotid1, port1, kind1, iface1
   global hid_dci1, hid_len1
   second = false
+  # skip_ok: a scan is trying ports in order, so a device that is not the kind
+  # asked for is not a terminal failure - the slot is released and the caller
+  # moves on. An explicit init() keeps the terminal model it always had.
+  was_attempted = attempted
   if attempted:
     # A second device needs the first one's controller rings; after a
     # terminal failure or before the first device is up there is nothing
@@ -534,6 +560,8 @@ def init(index, number, want):
     return poison("xHCI port reset timeout")
   wr32(pregs, rd32(pregs) & 514 | 0x1FE0000)
   if rd32(pregs) >> 10 & 15 != 3:
+    if skip_ok:
+      return skip_port(second, was_attempted)
     return fail("USB HID speed unsupported")
   if cmd_exec(0, 0, 0, 9 << 10) < 0:
     return false
@@ -570,6 +598,8 @@ def init(index, number, want):
   if got != 18:
     return poison("xHCI device descriptor short")
   if rd8(l_databuf + 1) != 1 or rd8(l_databuf + 7) != 64:
+    if skip_ok:
+      return skip_slot(l_slotid, second, was_attempted)
     return fail("USB device descriptor unsupported")
   if second:
     got = ctl1(128, 6, 512, 0, 9, 1)
@@ -611,6 +641,8 @@ def init(index, number, want):
         found = true
     pos = pos + length
   if not found:
+    if skip_ok:
+      return skip_slot(l_slotid, second, was_attempted)
     if want == 1:
       return fail("USB device is not boot keyboard")
     return fail("USB device is not boot mouse")

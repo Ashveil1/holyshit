@@ -68,8 +68,10 @@ if ctrli >= 0 and kxhci.bringup(ctrli):
     uline = uline + str(kxhci.scan_port(ui))
     ui = ui + 1
   print uline
-if not kusbin.start(5, 6, true):
+if not kusbin.start_auto(true):
+  print "usb: error " + kxhci.error()
   raise "USB input unavailable"
+print "usb: bind kbd=" + str(kusbin.bound_kbd()) + " mouse=" + str(kusbin.bound_mouse())
 ksyscall.set_console(kfbcon.put_str)
 ksyscall.set_keyboard(usb_readkey)
 while true:

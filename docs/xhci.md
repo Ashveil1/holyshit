@@ -21,8 +21,21 @@ The shell image prints the result before it binds anything:
 The line reports what the controller says, not where the image expects the
 devices to be: the same two devices asked for different root ports come out as
 a different list, and `tests/test_usb_scan.py` boots both layouts and asserts
-the numbers change while the count stays two. Binding by what the device
-reports, rather than by the fixed ports `kusbin.start` passes today, is B53b.
+the numbers change while the count stays two.
+
+`kusbin.start_auto(exclusive)` then binds by kind: every connected port is
+offered to the keyboard pass and then to the mouse pass, and a device that is
+not a boot HID is skipped - its slot released with Disable Slot, its device
+index put back - so a storage stick or a hub on a lower port cannot stop the
+keyboard from being found. A keyboard is required; the mouse is optional,
+because a laptop may have none on USB. The image prints what it chose:
+
+    usb: bind kbd=PORT mouse=PORT
+
+The gate's third layout puts a usb-storage device on the lowest port with the
+keyboard above it and asserts the boot still reaches the shell, which is the
+only way the skip path is proven rather than believed. `kusbin.start(5, 6,
+true)` stays as the explicit form, unchanged and still terminal on a mismatch.
 
 ## Scope
 

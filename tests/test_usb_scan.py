@@ -24,15 +24,21 @@ LAYOUTS = {
     # and 7. Left alone, the two devices land on 5 and 6.
     'default': (['-device', 'usb-kbd,bus=xhci.0', '-device', 'usb-mouse,bus=xhci.0'], 'ports=5,6'),
     'moved': (['-device', 'usb-kbd,bus=xhci.0,port=2', '-device', 'usb-mouse,bus=xhci.0,port=3'], 'ports=6,7'),
+    # a mass-storage device on the lowest port, with the keyboard above it: the
+    # scan must skip what it cannot bind and still reach the shell
+    'storage': (['-device', 'usb-storage,bus=xhci.0,port=1,drive=usbdisk',
+                 '-device', 'usb-kbd,bus=xhci.0,port=3'], 'count=2'),
 }
 
 
-def scan_line(d, ir, extra, wait_for=None):
+def scan_line(d, ir, extra, wait_for=None, drive=None):
     kernel, kernel_usb, uush, hi = sb.build(d, ir)
     iso = sb.package_iso(d, kernel_usb, uush, hi)
     serial = d/'serial'; serial.unlink(missing_ok=True)
     err = (d/'qemu.stderr').open('wb')
     args = ['-machine', 'q35', '-device', 'qemu-xhci,id=xhci'] + extra + ['-cdrom', str(iso), '-boot', 'd']
+    if drive is not None:
+        args = ['-drive', 'if=none,id=usbdisk,file='+str(drive)+',format=raw'] + args
     p = subprocess.Popen([qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
         '-serial', 'file:'+str(serial)] + args, stderr=err)
     try:
@@ -62,21 +68,25 @@ def scan_line(d, ir, extra, wait_for=None):
 def run(ir, layout='default'):
     extra, want_ports = LAYOUTS[layout]
     with tempfile.TemporaryDirectory(prefix='usbscan-'+layout+'-') as t:
-        line, text = scan_line(Path(t), ir, extra, 'shell start' if layout == 'default' else None)
+        d = Path(t)
+        drive = None
+        if layout == 'storage':
+            drive = d/'disk.img'; drive.write_bytes(b'\0' * 65536)
+        line, text = scan_line(d, ir, extra, 'shell start', drive)
         assert 'count=2' in line, (line, text[-1500:])
         assert want_ports in line, (line, want_ports, text[-1500:])
         assert 'ctrl=' in line, line
-        # the default layout goes on to bind and start the shell, so the scan
-        # is proven not to disturb the existing path
-        if layout == 'default':
-            assert 'shell start' in text, text[-1500:]
+        # every layout now binds by kind and reaches the shell, including the
+        # one where a storage device sits below the keyboard
+        assert 'shell start' in text, text[-1500:]
+        assert 'usb: bind kbd=' in text, text[-1500:]
     print('ok usb scan', 'ir' if ir else 'ast', layout, '->', line)
 
 
 if __name__ == '__main__':
     backends = (True, False)
     if '--backend' in sys.argv: backends = (sys.argv[sys.argv.index('--backend')+1] == 'ir',)
-    layouts = ['default', 'moved']
+    layouts = ['default', 'moved', 'storage']
     if '--layout' in sys.argv: layouts = [sys.argv[sys.argv.index('--layout')+1]]
     for ir in backends:
         for layout in layouts: run(ir, layout)

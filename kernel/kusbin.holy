@@ -26,6 +26,8 @@ acc_dx = 0
 acc_dy = 0
 dropped = 0
 started = false
+kbd_port = 0
+mouse_port = 0
 def kbd_map(u, shift):
   # USB HID usage -> readkey_event spelling for a US layout. shift picks
   # the shifted spelling: uppercase letters, the digit-row symbols and the
@@ -278,12 +280,52 @@ def start(kbd_port, mouse_port, exclusive):
   idx = kpci.find_class_pi(12, 3, 48)
   if idx < 0:
     return false
-  if not kxhci.init(idx, kbd_port, 1):
+  if not kxhci.init(idx, kbd_port, 1, false):
     return false
-  if not kxhci.init(idx, mouse_port, 2):
+  if not kxhci.init(idx, mouse_port, 2, false):
     return false
   kwinroute.usb_pointer_fn = read
   kwinroute.usb_key_fn = readkey_event
   kwinroute.usb_only = exclusive
   started = true
   return true
+def start_auto(exclusive):
+  # Bind by what each device says it is, not by the port it sits on (B53a).
+  # Every connected port is offered to the keyboard pass first and then to the
+  # mouse pass; a device that is neither is skipped with its slot released, so
+  # a storage stick or a hub on a lower port cannot stop the keyboard from
+  # being found. A keyboard is required - without one there is no shell - and
+  # the mouse is optional, because a laptop may have none on USB.
+  global started, kbd_port, mouse_port
+  if started:
+    return false
+  kpci.init()
+  idx = kpci.find_class_pi(12, 3, 48)
+  if idx < 0:
+    return false
+  if not kxhci.bringup(idx):
+    return false
+  n = kxhci.scan()
+  i = 0
+  while i < n:
+    p = kxhci.scan_port(i)
+    if kbd_port == 0 and kxhci.init(idx, p, 1, true):
+      kbd_port = p
+    i = i + 1
+  if kbd_port == 0:
+    return false
+  i = 0
+  while i < n:
+    p = kxhci.scan_port(i)
+    if mouse_port == 0 and p != kbd_port and kxhci.init(idx, p, 2, true):
+      mouse_port = p
+    i = i + 1
+  kwinroute.usb_pointer_fn = read
+  kwinroute.usb_key_fn = readkey_event
+  kwinroute.usb_only = exclusive
+  started = true
+  return true
+def bound_kbd():
+  return kbd_port
+def bound_mouse():
+  return mouse_port
