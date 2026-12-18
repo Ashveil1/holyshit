@@ -5,6 +5,57 @@ keyboard and mouse. It is not imported by any desktop, shell or input-queue
 entry point. Default BIOS/UEFI desktop behavior and PS/2 input are unchanged.
 This is tested on QEMU, not on an HP or any physical USB hardware.
 
+## Port scan (B53a)
+
+`kxhci.bringup(index)` brings the controller up without configuring a device,
+and `kxhci.scan()` then reports which root ports have something plugged in, in
+port order, by PORTSC's current-connect bit. The scan only reads: no slot is
+enabled, no port is reset, and an empty port is not a failure, which is what
+lets it run before anything is bound and keeps it from tripping the module's
+terminal-failure model.
+
+The shell image prints the result before it binds anything:
+
+    usb: scan ctrl=IDX count=K ports=P,Q
+
+The line reports what the controller says, not where the image expects the
+devices to be: the same two devices asked for different root ports come out as
+a different list, and `tests/test_usb_scan.py` boots both layouts and asserts
+the numbers change while the count stays two.
+
+`kusbin.start_auto(exclusive)` then binds by kind: every connected port is
+offered to the keyboard pass and then to the mouse pass, and a device that is
+not a boot HID is skipped - its slot released with Disable Slot, its device
+index put back - so a storage stick or a hub on a lower port cannot stop the
+keyboard from being found. A keyboard is required; the mouse is optional,
+because a laptop may have none on USB. The image prints what it chose:
+
+    usb: bind kbd=PORT mouse=PORT
+
+The gate's third layout puts a usb-storage device on the lowest port with the
+keyboard above it and asserts the boot still reaches the shell, which is the
+only way the skip path is proven rather than believed. `kusbin.start(5, 6,
+true)` stays as the explicit form, unchanged and still terminal on a mismatch.
+
+Skipping is bounded on purpose, and the boundary is worth knowing before
+trusting it on a machine nobody has booted:
+
+- skipped, with the slot released: a port whose device resets and then reports
+  the wrong speed, a device descriptor that is not a boot HID's, and a device
+  with no boot HID interface of the kind being asked for.
+- still terminal, even with `skip_ok`: a port reset that never completes, a
+  control transfer that times out, a short or failed descriptor read, a slot id
+  that is not the expected 1 or 2, and a failed Disable Slot. After a stalled
+  transfer the controller's state is not something this unit knows how to
+  recover, and no QEMU device resets and then stops answering, so a skip on
+  those paths would be untested code.
+
+Disable Slot is not optional in the skip path. The module requires slot id 1
+for the first device and 2 for the second, and the controller hands out the
+lowest free slot: a skipped device that kept its slot would make the next
+enable-slot return 3 and the module would poison on "xHCI slot id unexpected".
+Releasing the slot is what lets the scan offer the next port at all.
+
 ## Scope
 
 A caller first runs `kpci.init()`, then calls `kxhci.init(pci_index, port,

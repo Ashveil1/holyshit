@@ -133,7 +133,9 @@ def wrapper(d,name,body,ir):
 def negative(d,ir,name,selection,number,want,reason,args):
     body=('import kxhcicheck\nimport kpci\nimport kxhci\n'
           'kxhcicheck.discover()\n'
-          f'kxhcicheck.expect("refusal", kxhci.init({selection}, {number}, {want}), false)\n'
+          # skip_ok false: these are the explicit-init refusals, which are
+          # terminal by design (B53a added the fourth argument)
+          f'kxhcicheck.expect("refusal", kxhci.init({selection}, {number}, {want}, false), false)\n'
           f'kxhcicheck.expect("reason", kxhci.error(), "{reason}")\n'
           'kxhcicheck.expect("not ready", kxhci.ready(), false)\n'
           'kxhcicheck.expect("no event", kxhci.poll(), 0)\n'
