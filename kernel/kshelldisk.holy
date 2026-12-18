@@ -9,6 +9,7 @@ import kpmm
 import ksyscall
 import kvfs
 import kramdisk
+import kacpi
 import kdisk
 import kvol
 import kkrfs
@@ -29,6 +30,9 @@ if not kvfs.vfs_init():
 kdisk.scan()
 kdisk.bind()
 print kdisk.line()
+# B54: what the firmware says this machine is, read and printed, never acted on.
+kacpi.scan()
+print kacpi.line()
 storage = kvol.mount()
 print "SHELL VOLUME", storage
 if storage > 0:

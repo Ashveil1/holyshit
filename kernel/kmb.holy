@@ -128,6 +128,40 @@ def detect():
   detected = ABI_NONE
   return ABI_NONE
 
+def acpi_rsdp():
+  # multiboot2 tag 14 carries the address of the ACPI RSDP the loader validated
+  # (tag 15 is the older 32-bit form). Only multiboot2 has it; firmware that
+  # omits it is handled by scanning, which is kacpi's job.
+  p = info()
+  if p == 0 or magic() != MB2_MAGIC:
+    return 0
+  total = rd32(p)
+  if total < 8 or total > 65536:
+    return 0
+  off = 8
+  old = 0
+  fresh = 0
+  while off + 8 <= total:
+    tag = p + off
+    ttype = rd32(tag)
+    tsize = rd32(tag + 4)
+    if tsize < 8 or off + tsize > total:
+      break
+    if ttype == 0:
+      break
+    # multiboot2 carries a COPY of the RSDP inside the tag, not a pointer to
+    # it: tag 14 holds the 20-byte ACPI 1.0 structure, tag 15 the 36-byte one.
+    # So the address to hand out is the payload's, and reading the payload as
+    # an address yields "RSD " - the first four bytes of the table. Both may be
+    # present; the 36-byte copy is the one with an XSDT in it.
+    if ttype == 14 and tsize >= 28 and old == 0:
+      old = tag + 8
+    if ttype == 15 and tsize >= 44 and fresh == 0:
+      fresh = tag + 8
+    off = (off + tsize + 7) & -8
+  if fresh != 0:
+    return fresh
+  return old
 def abi():
   if detected == 0:
     detect()
