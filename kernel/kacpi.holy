@@ -23,12 +23,12 @@ import kpage
 # Little-endian u32 of the first eight bytes of "RSD PTR ". Written out rather
 # than spelled, because the byte order is exactly the thing that is easy to get
 # wrong: "RSD " is 0x20445352, not 0x20534452.
-RD32 = 0x20445352   # "RSD "
+RD32 = 0x20445352  # "RSD "
 RD32B = 0x20525450  # "PTR "
-RSDT = 0x54445352   # "RSDT"
-XSDT = 0x54445358   # "XSDT"
-FACP = 0x50434146   # "FACP" (FADT)
-APIC = 0x43495041   # "APIC" (MADT)
+RSDT = 0x54445352  # "RSDT"
+XSDT = 0x54445358  # "XSDT"
+FACP = 0x50434146  # "FACP" (FADT)
+APIC = 0x43495041  # "APIC" (MADT)
 BAD_UNREAD = 0xFFFFFFFF  # a table the walk could not read, or no root table
 rsdp_ = 0
 rev_ = 0
@@ -226,7 +226,7 @@ def ioapic_lines(address):
     return 0
   wr32(address, 1)
   v = rd32(address + 16)
-  return (v >> 16 & 255) + 1
+  return v >> 16 & 255 + 1
 def read_madt(at, length):
   global apic_, ioapic_, gsis_, cpus_, lapic_
   if length < 44:
