@@ -11,10 +11,13 @@
 #
 # The line:
 #   acpi: scan rsdp=0|1 rev=N oem=XXXXXXXX apic=0|1 lapic=HEX ioapic=HEX
-#         gsis=N cpus=N bad=NONE|SIG
-# `bad` names the first table whose checksum failed, or NONE. A field that
-# could not be read is printed as 0 rather than dropped, so the line always has
-# the same shape.
+#         gsis=N cpus=N bad=NONE|SIG|ffffffff
+# `bad` names the first table whose checksum failed. It is ffffffff when a
+# table could not be read at all, or when the RSDP named no root table - a walk
+# that never happened is not a clean machine, and a field that reads as "no bad
+# tables" when nothing was checked is worse than no field. NONE is reserved for
+# "no RSDP passed its checksum". A field that could not be read prints as 0
+# rather than being dropped, so the line keeps its shape.
 import kmb
 import kpage
 # Little-endian u32 of the first eight bytes of "RSD PTR ". Written out rather
@@ -26,6 +29,7 @@ RSDT = 0x54445352   # "RSDT"
 XSDT = 0x54445358   # "XSDT"
 FACP = 0x50434146   # "FACP" (FADT)
 APIC = 0x43495041   # "APIC" (MADT)
+BAD_UNREAD = 0xFFFFFFFF  # a table the walk could not read, or no root table
 rsdp_ = 0
 rev_ = 0
 oem_ = ""
@@ -142,15 +146,29 @@ def parse(rsdp):
   if root == 0:
     root = rsdt
     wide = false
+  total = 0
   if root == 0:
+    # A valid RSDP that names no root table: nothing was walked, and bad= says
+    # that instead of reading as a machine with no problems.
+    bad_ = BAD_UNREAD
     return 1
-  if not map_region(root, 4096):
+  # Map what is about to be checksummed, not the first page: the checksum walks
+  # every byte, and firmware that puts its tables above the boot's 1GiB
+  # identity map has them mapped here one page at a time.
+  mapped = map_region(root, 36)
+  if mapped:
+    total = table_length(root)
+    if total < 36:
+      mapped = false
+    if total > 65536:
+      mapped = false
+  if mapped:
+    mapped = map_region(root, total)
+  if not mapped:
+    bad_ = BAD_UNREAD
     return 1
-  if not checksum(root, table_length(root)):
+  if not checksum(root, total):
     bad_ = rd32(root)
-    return 1
-  total = table_length(root)
-  if total < 36 or total > 65536:
     return 1
   # entries start at offset 36 and are 4 or 8 bytes wide; the loop steps by the
   # width rather than dividing, because `/` on Ints is Float outside unsafe
@@ -165,16 +183,29 @@ def parse(rsdp):
     entry = rd32(at)
     if wide:
       entry = rd64(at)
-    if entry != 0 and map_region(entry, 64):
-      length = table_length(entry)
-      if length >= 36 and length <= 65536:
-        if not checksum(entry, length):
-          if bad_ == 0:
-            bad_ = rd32(entry)
-        elif rd32(entry) == FACP:
-          read_fadt(entry, length)
-        elif rd32(entry) == APIC:
-          read_madt(entry, length)
+    if entry != 0:
+      length = 0
+      # The length lives inside the table, so a page has to be mapped before it
+      # can be read; the rest of the table is mapped once the length is known.
+      mapped = map_region(entry, 36)
+      if mapped:
+        length = table_length(entry)
+        if length < 36:
+          mapped = false
+        if length > 65536:
+          mapped = false
+      if mapped:
+        mapped = map_region(entry, length)
+      if not mapped:
+        if bad_ == 0:
+          bad_ = BAD_UNREAD
+      elif not checksum(entry, length):
+        if bad_ == 0:
+          bad_ = rd32(entry)
+      elif rd32(entry) == FACP:
+        read_fadt(entry, length)
+      elif rd32(entry) == APIC:
+        read_madt(entry, length)
     pos = pos + step
   return 1
 def read_fadt(at, length):
@@ -185,8 +216,10 @@ def read_fadt(at, length):
   return 0
 def ioapic_lines(address):
   # The IOAPIC's version register carries the number of redirection entries in
-  # bits 16-23, which is the number of interrupt lines it can route. A read
-  # only: select the register, read the window.
+  # bits 16-23, which is the number of interrupt lines it can route. Reading it
+  # means writing the register selector (IOSEL) first: that is the only write
+  # this module makes, it arms nothing, and a wrong-but-checksummed IOAPIC
+  # address is the one way it could land somewhere unexpected.
   if address == 0:
     return 0
   if not map_region(address, 32):
@@ -214,7 +247,10 @@ def read_madt(at, length):
       # processor local APIC: one per CPU the firmware will hand over
       if rd32(at + pos + 4) & 1 != 0:
         cpus_ = cpus_ + 1
-    if kind == 1 and elen >= 12:
+    if kind == 1 and elen >= 12 and ioapic_ == 0:
+      # The first IOAPIC, which is the one the line and the docs name. A
+      # machine with two would otherwise report whichever the firmware listed
+      # last.
       ioapic_ = rd32(at + pos + 4)
       gsis_ = ioapic_lines(ioapic_)
     pos = pos + elen

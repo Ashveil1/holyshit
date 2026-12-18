@@ -14,10 +14,15 @@ is brought up, and nothing about how the machine runs changes.
 - `apic` is the MADT's PCAT-compatibility bit, `lapic` the local APIC address,
   `ioapic` the first IOAPIC's address, `gsis` the number of redirection entries
   that IOAPIC reports in its version register, and `cpus` the number of enabled
-  processor entries.
-- `bad` names the first table whose checksum failed, or NONE when the RSDP
-  itself was not found. A field that could not be read prints as 0 rather than
-  being dropped, so the line keeps its shape and a parser has one case.
+  processor entries. `apic` is that bit and not "an APIC exists": a firmware
+  that leaves it clear prints `apic=0` beside a real `lapic` and `ioapic`
+  address, which is worth knowing before the line is read as a verdict.
+- `bad` names the first table whose checksum failed. It is `ffffffff` when a
+  table could not be read at all, or when the RSDP named no root table: a walk
+  that never ran is not a clean machine, and a field that reads as "no bad
+  tables" because nothing was checked is worse than no field. `NONE` is
+  reserved for "no RSDP passed its checksum". A field that could not be read
+  prints as 0 rather than being dropped, so the line keeps its shape.
 
 Sources, in order: the multiboot2 ACPI tag, then the EBDA and the
 0xE0000-0xFFFFF region for firmware that omits the tag.
@@ -36,6 +41,15 @@ Sources, in order: the multiboot2 ACPI tag, then the EBDA and the
 - `kpage.map()` reports failure for a page that is already mapped, so the
   region mapper asks `is_mapped()` first; otherwise the loader's own region
   looks unmappable.
+- The boot identity-maps the first 1GiB with 2MiB pages, so tables below that
+  are readable without any mapping at all. Above it, `map_region` maps 4KiB
+  pages, and it has to be given the table's whole length: the checksum walks
+  every byte, and a table that straddles a page boundary beyond the first page
+  is a fault, not a bad checksum.
+- `gsis` comes from reading the IOAPIC's version register, which means writing
+  the register selector (IOSEL) first. That is the only write this module makes
+  and it arms nothing, but a checksummed table with a wrong IOAPIC address is
+  the one way it could land on something that is not an IOAPIC.
 
 ## Gate
 

@@ -195,6 +195,27 @@ Two traps that cost real time on the shell lane:
   distinct literal messages. Both change whenever a refusal is added, which is
   the point.
 
+## An enumeration assertion is a claim the set will not grow
+
+Two gates went red on 2026-12-18 on runs where nothing was wrong with the code,
+and both were assertions that enumerated cases instead of checking them:
+
+- `opcode_refusals()` in `kernel/kahcicheck.holy` tries all 256 opcodes and
+  requires `issue()` to refuse every one except IDENTIFY and READ DMA EXT.
+  Adding WRITE DMA EXT did not break the driver; it broke the assertion, and
+  the sweep then sent a real write of the payload to LBA 0 because it had no
+  idea the new opcode existed.
+- `tests/test_ahci.py` asserts the exact number of `ok` lines the check program
+  prints - 31, 29 and 31 in three places. Three new expectations made them 34,
+  and a run that ended `AHCI DONE 0` with every line ok failed anyway.
+
+Assert the lines that must be there and the lines that must not. Where a count
+is unavoidable - "every other opcode is refused" has no list to name - put the
+reason next to it and the way to rederive it, as the section above says. And
+when a commit adds an `expect()` to a kernel check program, grep the tests for
+a count of that program's output before pushing: the three above were in the
+same file as the program being edited.
+
 ## A typed command is a flake surface
 
 The QEMU harness sends a command as individual key events with 0.6 s between
