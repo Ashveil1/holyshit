@@ -84,6 +84,11 @@ EXPECTED_FAILURE_GLOBS = ('tests/err_*.holy',)
 # Sites this gate cannot see, with the reason they are allowed. A call site that
 # is reachable from a gate belongs in neither list.
 ALLOWED_SITES = {
+    ('tests/xkernel/xkernel_raisehalt.holy', 'init'): 'fixture: the program is '
+        'built against tests/xkernel/xkernel_raisehalt_kxhci.holy, a frozen '
+        'three-parameter copy of kxhci, and tests/test_xkernel.py asserts it '
+        'completes against that copy and raises against the real module, so a '
+        'fourth argument here would delete the case',
     ('selfhost/be/be.holy', 'Gen'): 'the self-hosted AST build path calls a '
         'three-parameter constructor with two arguments; nothing in the tree '
         'calls the hs build_x64_ast, so the path is unreachable and the fix '
