@@ -3,9 +3,9 @@ import kxhci
 print "P6B START"
 kpci.init()
 idx = kpci.find(6966, 13)
-a = kxhci.init(idx, 6, 2)
+a = kxhci.init(idx, 6, 2, false)
 print "mouse", a
-b = kxhci.init(idx, 5, 1)
+b = kxhci.init(idx, 5, 1, false)
 print "kbd", b
 print "ready", kxhci.ready(), kxhci.ready1()
 print "P6B DONE"

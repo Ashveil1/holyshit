@@ -37,6 +37,25 @@ keyboard above it and asserts the boot still reaches the shell, which is the
 only way the skip path is proven rather than believed. `kusbin.start(5, 6,
 true)` stays as the explicit form, unchanged and still terminal on a mismatch.
 
+Skipping is bounded on purpose, and the boundary is worth knowing before
+trusting it on a machine nobody has booted:
+
+- skipped, with the slot released: a port whose device resets and then reports
+  the wrong speed, a device descriptor that is not a boot HID's, and a device
+  with no boot HID interface of the kind being asked for.
+- still terminal, even with `skip_ok`: a port reset that never completes, a
+  control transfer that times out, a short or failed descriptor read, a slot id
+  that is not the expected 1 or 2, and a failed Disable Slot. After a stalled
+  transfer the controller's state is not something this unit knows how to
+  recover, and no QEMU device resets and then stops answering, so a skip on
+  those paths would be untested code.
+
+Disable Slot is not optional in the skip path. The module requires slot id 1
+for the first device and 2 for the second, and the controller hands out the
+lowest free slot: a skipped device that kept its slot would make the next
+enable-slot return 3 and the module would poison on "xHCI slot id unexpected".
+Releasing the slot is what lets the scan offer the next port at all.
+
 ## Scope
 
 A caller first runs `kpci.init()`, then calls `kxhci.init(pci_index, port,

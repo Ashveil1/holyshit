@@ -83,7 +83,7 @@ def check_mouse_event(i):
 def run_keyboard(port):
   print "XHCI START"
   idx = discover()
-  expect("init", kxhci.init(idx, port, 1), true)
+  expect("init", kxhci.init(idx, port, 1, false), true)
   expect("ready", kxhci.ready(), true)
   expect("reason", kxhci.error(), "ready")
   guard_set()
@@ -102,7 +102,7 @@ def run_keyboard(port):
 def run_mouse(port):
   print "XHCI START"
   idx = discover()
-  expect("init", kxhci.init(idx, port, 2), true)
+  expect("init", kxhci.init(idx, port, 2, false), true)
   expect("ready", kxhci.ready(), true)
   expect("reason", kxhci.error(), "ready")
   guard_set()
@@ -120,7 +120,7 @@ def run_mouse(port):
 def run_stall(port):
   print "XHCI START"
   idx = discover()
-  expect("init", kxhci.init(idx, port, 1), true)
+  expect("init", kxhci.init(idx, port, 1, false), true)
   expect("ready", kxhci.ready(), true)
   guard_set()
   before = kxhci.issued()
@@ -129,7 +129,7 @@ def run_stall(port):
   expect("not ready", kxhci.ready(), false)
   expect("bus master disabled", kxhci.config(4) & 4, 0)
   expect("no report", kxhci.report_byte(0), -1)
-  expect("no reinit", kxhci.init(idx, port, 1), false)
+  expect("no reinit", kxhci.init(idx, port, 1, false), false)
   expect("no new command", kxhci.issued(), before)
   expect("no event", kxhci.poll(), 0)
   expect("DMA guards", guards(), true)
