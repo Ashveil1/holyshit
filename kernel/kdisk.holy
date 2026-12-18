@@ -1,0 +1,57 @@
+# Which storage controller this machine has, and which one the volume uses
+# (B53b). Discovery only: nothing here reads or writes a sector. The volume
+# still goes through ATA PIO, because that is the only transport with a write
+# path today - AHCI and NVMe are read-only experiments (docs/ahci.md,
+# docs/nvme.md) - so a machine with only those gets a report that says so
+# instead of a mount that pretends.
+#
+# The line is the same shape as the USB ones, so a photo of a screen is enough
+# to say what a machine presented:
+#
+#   disk: scan ahci=IDX nvme=IDX ata=0|1 choice=NAME volume=NAME
+#
+# choice is the transport the machine offers, in the order the boot prefers
+# them; volume is the transport the volume can actually use. They differ when
+# the machine has AHCI or NVMe but no ATA, which is the HP's likely case and
+# the reason the two fields are separate.
+import kpci
+import kvol
+ahci_ = -1
+nvme_ = -1
+ata_ = 0
+def scan():
+  global ahci_, nvme_, ata_
+  kpci.init()
+  # class 1 is mass storage; subclass 6 programming interface 1 is AHCI, and
+  # subclass 8 programming interface 2 is NVM Express
+  ahci_ = kpci.find_class_pi(1, 6, 1)
+  nvme_ = kpci.find_class_pi(1, 8, 2)
+  ata_ = 0
+  # kvol.probe() is the safe ATA presence check: it drains the IDENTIFY block
+  # that kata.present() leaves staged, which otherwise corrupts the next
+  # command's data phase.
+  if kvol.probe():
+    ata_ = 1
+    kvol.use_ata()
+  return ata_ + 1
+def bind():
+  # Give the volume the best transport it can actually use: ATA PIO when the
+  # machine has an IDE interface, otherwise AHCI through the port scan. NVMe is
+  # read-only (docs/nvme.md), so it is reported and not chosen.
+  if ata_ == 1:
+    return "ata"
+  if ahci_ >= 0 and kvol.use_ahci(ahci_):
+    return "ahci"
+  return "none"
+def choice():
+  if ata_ == 1:
+    return "ata"
+  if ahci_ >= 0:
+    return "ahci"
+  if nvme_ >= 0:
+    return "nvme"
+  return "none"
+def volume():
+  return kvol.transport()
+def line():
+  return "disk: scan ahci=" + str(ahci_) + " nvme=" + str(nvme_) + " ata=" + str(ata_) + " choice=" + choice() + " volume=" + volume()

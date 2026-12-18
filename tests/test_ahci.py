@@ -206,7 +206,7 @@ def uefi_check(d,image,disk):
     subprocess.run([str(ROOT/'scripts/package-gui-uefi.sh'),str(tree),str(iso)],
                    env=ENV,check=True,capture_output=True,timeout=60)
     out=boot(d/'uefi',iso,['q35']+drive(disk),True,(code,variables))
-    assert out.count('\nok ')==31,out
+    assert out.count('\nok ')==34,out
     assert hashlib.sha256(code.read_bytes()).digest()==before_code,'OVMF code changed'
     assert template.read_bytes()==before_vars,'OVMF variables template changed'
     return 1
@@ -226,14 +226,16 @@ def main():
             source=ROOT/'kernel/kahcitest.holy';reference=work/'reference.elf';build(source,reference,ir)
             compiler=native_compiler(work,ir);image=native_identity(work,source,reference,compiler,ir)
             out=boot(work/'normal',image,['q35']+drive(disk),True)
-            assert out.count('\nok ')==31,out
+            # one per expect() in kernel/kahcicheck.holy, including the three
+            # write-opcode rejections added with the AHCI write path
+            assert out.count('\nok ')==34,out
             uefi_boots+=uefi_check(work,image,disk)
             for port in (4,):
                 image=wrapper(work,'port4',f'import kahcicheck\nkahcicheck.run({port}, 65536)',ir)
                 boot(work/'port4',image,['q35']+drive(disk,port),True)
             image=wrapper(work,'large',f'import kahcicheck\nkahcicheck.run(0, {large})',ir)
             out=boot(work/'large',image,['q35']+drive(sparse),True)
-            assert out.count('\nok ')==29,out
+            assert out.count('\nok ')==32,out
             for name,selection,number,reason,args in [
                 ('no-controller','kpci.find_class(1, 6)',0,'AHCI selection invalid',['pc']),
                 ('bad-index','kpci.count()',0,'AHCI selection invalid',['q35']),

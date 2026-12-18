@@ -1,15 +1,17 @@
-# Experimental read-only AHCI
+# Experimental AHCI
 
-`kernel/kahci.holy` adds an opt-in SATA path beside the existing legacy ATA
-PIO driver. It is not imported by any desktop, shell or volume entry point.
-Default BIOS/UEFI desktop behavior and ATA-backed note saves are unchanged.
-This is tested on QEMU, not on an HP or any physical disk.
+`kernel/kahci.holy` is a SATA path beside the existing legacy ATA PIO
+driver. `kernel/kvol.holy` imports it, and `kdisk.bind()` gives the volume this
+transport on a machine that has an AHCI controller and no IDE interface; every
+other entry point (desktop session, persistence, volume tests) still mounts
+through ATA PIO. This is tested on QEMU, not on an HP or any physical disk.
 
 ## Scope
 
-A caller first runs `kpci.init()`, then calls `kahci.init(pci_index, port)`
-with an explicit PCI function and port. There is no automatic disk selection
-or mount. Initialization takes ownership of the entire selected HBA, not just
+A caller first runs `kpci.init()`, then `kahci.bringup(pci_index)` for the
+controller, `kahci.scan_ports()` to find the first port whose PxSSTS and PxSIG
+say "SATA disk", and `kahci.init(pci_index, port)` for that port; `init` still
+takes an explicit port number. Initialization takes ownership of the entire selected HBA, not just
 the selected port: it refuses outstanding work, stops all implemented ports'
 command and receive engines, and disables their interrupts. There must be no
 other driver using that HBA. All other ports remain stopped.
@@ -20,14 +22,16 @@ Supported here:
 - a 32-bit, non-prefetchable BAR5 in the upper 1..4GiB physical range;
 - a firmware-initialized, active, direct SATA disk with LBA48 and 512-byte
   logical sectors, on an explicitly implemented port 0..31;
-- IDENTIFY DEVICE and READ DMA EXT, slot0, one PRDT entry, 1..8 sectors per
-  read. No storage-write opcode is accepted, even by the internal command
-  helper. DMA uses a pinned low physical arena, not a virtual-heap pointer.
+- IDENTIFY DEVICE, READ DMA EXT and WRITE DMA EXT, slot0, one PRDT entry, 1..8
+  sectors per command; a longer buffer is chunked by `read_all`/`write_all`.
+  `issue()` accepts those three opcodes and refuses every other one. DMA uses a
+  pinned low physical arena, not a virtual-heap pointer.
 
 This does not implement AHCI mode switching, controller/port resets,
 firmware-ownership handoff waits, hotplug, spin-up, sleeping links, NCQ,
-interrupt-driven completions, ATAPI, port multipliers, 64-bit BARs, writes,
-flushes, partitions or filesystems. Firmware ownership/busy state is refused,
+interrupt-driven completions, ATAPI, port multipliers, 64-bit BARs, cache
+flushes, partitions or filesystems. Without a flush, a write that the shell
+reports as synced is still only ordered, not durable. Firmware ownership/busy state is refused,
 not forcibly taken over. Native 4Kn disks are refused by the IDENTIFY decoder;
 that refusal has not been exercised with a real/emulated 4Kn device.
 NVMe and USB storage are different drivers and are not covered.

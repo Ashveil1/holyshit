@@ -9,6 +9,7 @@ import kpmm
 import ksyscall
 import kvfs
 import kramdisk
+import kdisk
 import kvol
 import kkrfs
 import kuser
@@ -23,6 +24,11 @@ kfbcon.init(frame)
 kfbcon.put_str("holyshit os - shell (disk)\n")
 if not kvfs.vfs_init():
   raise "vfs init failed"
+# B53b: say which storage the machine has and which one the volume will use,
+# before mounting, so a photo of the screen answers "why is there no volume".
+kdisk.scan()
+kdisk.bind()
+print kdisk.line()
 storage = kvol.mount()
 print "SHELL VOLUME", storage
 if storage > 0:

@@ -35,8 +35,12 @@ def guards():
       return false
   return true
 def opcode_refusals():
+  # 0x35 is the write opcode, and issue() accepts it now, so the sweep skips
+  # it: calling it here would send a real WRITE DMA EXT of whatever the payload
+  # holds to LBA 0. That fails this check and changes the disk the host hashes
+  # before and after the run.
   for opcode in range(256):
-    if opcode != 0xEC and opcode != 0x25:
+    if opcode != 0xEC and opcode != 0x25 and opcode != 0x35:
       if kahci.issue(opcode, 0, 1):
         return false
   return true
@@ -91,6 +95,9 @@ def run(number, expected):
   expect("reject huge lba", kahci.read(281474976710656, 1), false)
   expect("reject every other opcode", opcode_refusals(), true)
   expect("reject raw past end", kahci.issue(0x25, expected, 1), false)
+  expect("reject write past end", kahci.issue(0x35, expected, 1), false)
+  expect("reject write zero count", kahci.issue(0x35, 0, 0), false)
+  expect("reject write huge lba", kahci.issue(0x35, 281474976710656, 1), false)
   expect("no invalid commands", kahci.commands(), before)
   expect("invalid result hidden", kahci.byte_at(0), -1)
   expect("read after refusal", verify(13, 2), true)

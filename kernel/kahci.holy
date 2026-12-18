@@ -8,6 +8,11 @@ SPIN = 20000000
 TIMEOUT_TICKS = 100
 MAX_SECTORS = 8
 attempted = false
+# B53b: the controller can be brought up without selecting a port, so a scan
+# can run before anything is configured.
+ctl_up = false
+ports_n = 0
+ports_ = [0, 0, 0, 0, 0, 0, 0, 0]
 active = false
 controller = -1
 abar = 0
@@ -78,11 +83,11 @@ def issue(opcode, lba, count):
   if not active:
     return false
   # Even this low-level helper refuses all other ATA commands before MMIO.
-  if opcode != 0xEC and opcode != 0x25:
+  if opcode != 0xEC and opcode != 0x25 and opcode != 0x35:
     return false
   if count < 1 or count > MAX_SECTORS or lba < 0 or lba >= 281474976710656:
     return false
-  if opcode == 0x25 and (lba >= capacity or count > capacity - lba):
+  if opcode != 0xEC and (lba >= capacity or count > capacity - lba):
     return false
   if opcode == 0xEC and (lba != 0 or count != 1):
     return false
@@ -92,9 +97,17 @@ def issue(opcode, lba, count):
     return poison("AHCI device busy")
   zero(arena, 1024)
   zero(arena + 1280, 256)
-  zero(payload, 4096)
-  # CFL=5 DWORDs, PRDTL=1, W=0, ATAPI=0, PMP=0, slot0.
-  wr32(arena, 65541)
+  # The payload is cleared before a command that fills it. A write is the other
+  # way round: the caller has already put the sectors there, and clearing it
+  # would send zeros to the disk.
+  if opcode != 0x35:
+    zero(payload, 4096)
+  # CFL=5 DWORDs, PRDTL=1, ATAPI=0, PMP=0, slot0; W (bit 6) says which way the
+  # data moves, so a write is the same command block with that bit set.
+  if opcode == 0x35:
+    wr32(arena, 65541 | 64)
+  else:
+    wr32(arena, 65541)
   wr32(arena + 8, arena + 1280)
   table = arena + 1280
   wr8(table, 0x27)
@@ -107,7 +120,7 @@ def issue(opcode, lba, count):
   wr8(table + 8, lba >> 24 & 255)
   wr8(table + 9, lba >> 32 & 255)
   wr8(table + 10, lba >> 40 & 255)
-  if opcode == 0x25:
+  if opcode == 0x25 or opcode == 0x35:
     wr8(table + 12, count)
   wr32(table + 128, payload)
   wr32(table + 140, count * 512 - 1)
@@ -133,12 +146,14 @@ def issue(opcode, lba, count):
   return poison("AHCI command timeout")
 def word(index):
   return rd8(payload + index * 2) | (rd8(payload + index * 2 + 1) << 8)
-def init(index, number):
-  global attempted, controller, abar, port, arena, payload, active, capacity, failure
-  if attempted:
-    return false
-  attempted = true
-  if index < 0 or index >= kpci.count() or number < 0 or number >= 32:
+def bringup(index):
+  # Controller-level bring-up, shared by init() and the port scan: PCI checks,
+  # BAR mapping, AHCI enable and the legacy-mode refusal. Stops before any
+  # port, so a scan can run on a controller that will be configured after it.
+  global ctl_up, controller, abar
+  if ctl_up:
+    return true
+  if index < 0 or index >= kpci.count():
     return fail("AHCI selection invalid")
   if kpci.classof(index) != 1 or kpci.subclass(index) != 6 or kpci.progif(index) != 1:
     return fail("not an AHCI controller")
@@ -161,8 +176,6 @@ def init(index, number):
   version = rd32(abar + 16)
   if version < 0x10000 or version > 0x10301:
     return fail("AHCI version unsupported")
-  if rd32(abar + 12) & (1 << number) == 0 or number > rd32(abar) & 31:
-    return fail("AHCI port not implemented")
   if version >= 0x10200 and rd32(abar + 36) & 1 != 0:
     ownership = rd32(abar + 40)
     # No pretend millisecond handshake using an instruction-count timeout.
@@ -172,6 +185,44 @@ def init(index, number):
   # Do not change AHCI-enable mode on a controller left in legacy mode.
   if rd32(abar + 4) & 0x80000000 == 0:
     return fail("AHCI mode disabled")
+  ctl_up = true
+  return true
+def scan_ports():
+  # Which implemented ports hold a SATA disk, in port order: PxSSTS.DET == 3
+  # (device present and ready) and PxSIG == 0x101 (ATA signature). Reads only,
+  # so an empty port costs nothing and no port is reset.
+  global ports_n
+  ports_n = 0
+  if not ctl_up:
+    return 0
+  cap = rd32(abar) & 31
+  implemented = rd32(abar + 12)
+  n = 0
+  while n <= cap and n < 32 and ports_n < 8:
+    if implemented & (1 << n) != 0:
+      p = abar + 256 + n * 128
+      if rd32(p + 40) & 0xF0F == 0x103 and rd32(p + 36) == 0x101:
+        ports_[ports_n] = n
+        ports_n = ports_n + 1
+    n = n + 1
+  return ports_n
+def scan_count():
+  return ports_n
+def scan_port(i):
+  if i < 0 or i >= ports_n:
+    return -1
+  return ports_[i]
+def init(index, number):
+  global attempted, controller, abar, port, arena, payload, active, capacity, failure
+  if attempted:
+    return false
+  attempted = true
+  if number < 0 or number >= 32:
+    return fail("AHCI selection invalid")
+  if not bringup(index):
+    return false
+  if rd32(abar + 12) & (1 << number) == 0 or number > rd32(abar) & 31:
+    return fail("AHCI port not implemented")
   port = abar + 256 + number * 128
   if rd32(port + 40) & 0xF0F != 0x103:
     return fail("AHCI port not active")
@@ -239,6 +290,48 @@ def read(lba, count):
   if lba >= capacity or count > capacity - lba:
     return false
   return issue(0x25, lba, count)
+def read_all(lba, count, dst):
+  # A whole buffer in one call: MAX_SECTORS caps a single command, so a 256
+  # sector volume read becomes 32 commands. The chunk offset arithmetic happens
+  # here, inside unsafe, because a buffer handle cannot be added to outside one
+  # (kvol.holy says the same thing about the ATA path).
+  done = 0
+  while done < count:
+    n = count - done
+    if n > MAX_SECTORS:
+      n = MAX_SECTORS
+    if not read(lba + done, n):
+      return false
+    i = 0
+    # one store per byte: the x64 unsafe block allows only load/store/as_*
+    # calls, so the loop counter lives outside it
+    while i < n * 512:
+      unsafe:
+        Ptr p = as_ptr(dst)
+        Ptr q = as_ptr(payload)
+        store8(p + done * 512 + i, load8(q + i))
+      i = i + 1
+    done = done + n
+  return true
+def write_all(lba, count, src):
+  # The same chunking for WRITE DMA EXT, copying each chunk out of the caller's
+  # buffer into the pinned payload the PRDT points at.
+  done = 0
+  while done < count:
+    n = count - done
+    if n > MAX_SECTORS:
+      n = MAX_SECTORS
+    i = 0
+    while i < n * 512:
+      unsafe:
+        Ptr p = as_ptr(src)
+        Ptr q = as_ptr(payload)
+        store8(q + i, load8(p + done * 512 + i))
+      i = i + 1
+    if not issue(0x35, lba + done, n):
+      return false
+    done = done + n
+  return true
 def byte_at(index):
   if index < 0 or index >= valid_bytes:
     return -1
