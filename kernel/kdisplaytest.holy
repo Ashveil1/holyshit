@@ -1,0 +1,64 @@
+# Synthetic multiboot2 blocks fed to the display probe (B55).
+#
+# A QEMU flag cannot make GRUB withhold a framebuffer or hand over a depth this
+# kernel cannot draw in - it gives a 32bpp tag whatever the configuration says -
+# so the two paths that matter for a machine we have never booted are exercised
+# with blocks built here instead. Three cases, three lines.
+import kdisplay
+import kkrfs
+def put8(base, off, v):
+  kkrfs.put8le(base, off, v)
+def put32(base, off, v):
+  kkrfs.put32le(base, off, v)
+def info_block(base, tagtype, bpp, red, green, blue):
+  # total size, reserved, then one tag of 38 bytes (or just an end tag).
+  put32(base, 0, 48)
+  put32(base, 4, 0)
+  put32(base, 8, tagtype)
+  put32(base, 12, 38)
+  if tagtype == 8:
+    put32(base, 16, 0xFD000000)
+    put32(base, 20, 0)
+    put32(base, 24, 2560)
+    put32(base, 28, 640)
+    put32(base, 32, 480)
+    put8(base, 36, bpp)
+    put8(base, 37, 1)
+    put8(base, 38, 0)
+    # mask sizes: 5/6/5 for RGB565, 8/8/8 for the byte-per-component depths
+    rs = 8
+    gs = 8
+    bs = 8
+    if bpp == 16:
+      rs = 5
+      gs = 6
+      bs = 5
+    put8(base, 40, red)
+    put8(base, 41, rs)
+    put8(base, 42, green)
+    put8(base, 43, gs)
+    put8(base, 44, blue)
+    put8(base, 45, bs)
+  # end tag
+  put32(base, 46, 0)
+  put32(base, 50, 8)
+buf = alloc(4096)
+base = kkrfs.addr_of(buf)
+info_block(base, 0, 0, 0, 0, 0)
+kdisplay.probe_at(base)
+print "displaytest notag", kdisplay.line()
+# 16bpp in the one layout the kernel draws in: accepted, with the packed
+# shifts the renderer needs.
+info_block(base, 8, 16, 11, 5, 0)
+kdisplay.probe_at(base)
+print "displaytest rgb565", kdisplay.line()
+# 8bpp is a palette mode: nothing here can draw in it, so it must be refused
+# by name.
+info_block(base, 8, 8, 11, 5, 0)
+kdisplay.probe_at(base)
+print "displaytest depth", kdisplay.line()
+# 32bpp, but red and green claim the same position: a descriptor no renderer
+# can honour, which must be refused with a reason rather than drawn wrong.
+info_block(base, 8, 32, 0, 0, 16)
+kdisplay.probe_at(base)
+print "displaytest masks", kdisplay.line()

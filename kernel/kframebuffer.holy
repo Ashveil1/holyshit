@@ -57,6 +57,15 @@ def pixel(frame, x, y, color):
   red = color >> 16 & 255
   green = color >> 8 & 255
   blue = color & 255
+  if frame[4] == 2:
+    # 16bpp RGB565: one little-endian word, with the components scaled to the
+    # field widths (5/6/5) instead of written as whole bytes. The descriptor's
+    # shifts are 11/5/0 for this depth.
+    value = (red >> 3) << 11 | (green >> 2) << 5 | (blue >> 3)
+    unsafe:
+      store8(as_ptr(address), value & 255)
+      store8(as_ptr(address + 1), value >> 8 & 255)
+    return
   red_address = address + frame[5]
   green_address = address + frame[6]
   blue_address = address + frame[7]
