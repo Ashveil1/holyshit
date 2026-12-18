@@ -144,23 +144,6 @@ def issue(opcode, lba, count):
       return true
     i = i + 1
   return poison("AHCI command timeout")
-def write(lba, count, src):
-  # WRITE DMA EXT over the same slot, PRDT and arena as read. The caller's
-  # sectors are copied into the pinned payload first, because the PRDT points
-  # there and a write is the one command where the device reads the buffer
-  # instead of filling it. MAX_SECTORS still caps one command, so a caller with
-  # more has to chunk.
-  if not active:
-    return false
-  if count < 1 or count > MAX_SECTORS:
-    return false
-  if lba < 0 or lba >= capacity or count > capacity - lba:
-    return false
-  i = 0
-  while i < count * 512:
-    wr8(payload + i, rd8(src + i))
-    i = i + 1
-  return issue(0x35, lba, count)
 def word(index):
   return rd8(payload + index * 2) | (rd8(payload + index * 2 + 1) << 8)
 def bringup(index):
