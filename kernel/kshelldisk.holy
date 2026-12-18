@@ -10,6 +10,7 @@ import ksyscall
 import kvfs
 import kramdisk
 import kacpi
+import kdisplay
 import kdisk
 import kvol
 import kkrfs
@@ -19,10 +20,13 @@ if not kmb.usable():
   raise "multiboot2 boot info missing"
 if kpmm.init() == 0:
   raise "pmm init failed"
-frame = kframebuffer.descriptor()
-kframebuffer.map(frame)
-kfbcon.init(frame)
-kfbcon.put_str("holyshit os - shell (disk)\n")
+# B55: the display is probed, never assumed. A machine whose firmware offers no
+# framebuffer still boots and still prints - on the serial port - so a failed
+# boot says why instead of showing a black screen.
+kdisplay.probe()
+kdisplay.start()
+print kdisplay.line()
+kdisplay.put("holyshit os - shell (disk)\n")
 if not kvfs.vfs_init():
   raise "vfs init failed"
 # B53b: say which storage the machine has and which one the volume will use,
@@ -36,16 +40,16 @@ print kacpi.line()
 storage = kvol.mount()
 print "SHELL VOLUME", storage
 if storage > 0:
-  kfbcon.put_str("volume: restored files\n")
+  kdisplay.put("volume: restored files\n")
 elif storage == 0:
-  kfbcon.put_str("volume: blank, sync saves files\n")
+  kdisplay.put("volume: blank, sync saves files\n")
 elif storage == -2:
-  kfbcon.put_str("volume: corrupt, sync refused\n")
+  kdisplay.put("volume: corrupt, sync refused\n")
 else:
-  kfbcon.put_str("volume: no disk, files are RAM only\n")
+  kdisplay.put("volume: no disk, files are RAM only\n")
 if kramdisk.load() <= 0:
   raise "ramdisk module missing"
-ksyscall.set_console(kfbcon.put_str)
+ksyscall.set_console(kdisplay.put)
 while true:
   data = kvfs.read("/bin/uush")
   if data == null:
@@ -68,7 +72,7 @@ while true:
     if code == 70:
       line = line + " (runtime error)"
     print line
-    kfbcon.put_str("[" + ksyscall.last_exec + " exited " + str(ksyscall.user_exit_code()) + "]\n")
+    kdisplay.put("[" + ksyscall.last_exec + " exited " + str(ksyscall.user_exit_code()) + "]\n")
     ksyscall.last_exec = ""
   else:
-    kfbcon.put_str("[sh exited - restarting]\n")
+    kdisplay.put("[sh exited - restarting]\n")
