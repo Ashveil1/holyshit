@@ -10,8 +10,17 @@ screen and no evidence.
 `why=ok` means a framebuffer was found and understood. Anything else names the
 first thing wrong, and the console falls back to the serial port, so the report
 lines and the shell appear either way. The console is one entry point,
-`kdisplay.put`, which routes to the framebuffer when there is one and to the
-serial port otherwise.
+`kdisplay.put`, which writes to both channels: the framebuffer when there is
+one, and always the serial port. Routing to one or the other was the first
+version, and it put the disk, ACPI and display lines on a port a laptop does
+not have - the screen showed the banner and the shell while the evidence went
+nowhere anyone could read.
+
+`kframebuffer.map()` raises on a page it cannot map. `map_ok()` is the same
+mapping without the raise, and `kdisplay.start()` uses it: a descriptor that
+decodes but cannot be mapped sets `why=mapping failed` and falls back to the
+serial port. A raise there would land before the first line prints, which is
+the black screen with no evidence this unit exists to prevent.
 
 Depths: 24 and 32bpp with 8-bit components, and 16bpp in the one layout worth
 supporting, RGB565. A palette mode (8bpp) is refused by name rather than drawn

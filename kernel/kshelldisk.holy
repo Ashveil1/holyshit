@@ -25,7 +25,7 @@ if kpmm.init() == 0:
 # boot says why instead of showing a black screen.
 kdisplay.probe()
 kdisplay.start()
-print kdisplay.line()
+kdisplay.say(kdisplay.line())
 kdisplay.put("holyshit os - shell (disk)\n")
 if not kvfs.vfs_init():
   raise "vfs init failed"
@@ -33,12 +33,12 @@ if not kvfs.vfs_init():
 # before mounting, so a photo of the screen answers "why is there no volume".
 kdisk.scan()
 kdisk.bind()
-print kdisk.line()
+kdisplay.say(kdisk.line())
 # B54: what the firmware says this machine is, read and printed, never acted on.
 kacpi.scan()
-print kacpi.line()
+kdisplay.say(kacpi.line())
 storage = kvol.mount()
-print "SHELL VOLUME", storage
+kdisplay.say("SHELL VOLUME " + str(storage))
 if storage > 0:
   kdisplay.put("volume: restored files\n")
 elif storage == 0:

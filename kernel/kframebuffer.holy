@@ -40,16 +40,24 @@ def descriptor():
       return std.fbinfo.decode(data)
     offset = (offset + length + 7) & -8
   raise "no framebuffer tag"
-def map(frame):
+def map_ok(frame):
+  # The same mapping as map(), without the raise: kpage.map() reports failure
+  # for a page that is already mapped, so ask first, and let the caller decide
+  # what a failure means. A display problem must not cost the boot.
   root = cr3()
   start = frame[0] & -4096
   stop = (frame[0] + frame[1] * frame[3] + 4095) & -4096
   page = start
   while page < stop:
-    # Supervisor writable, cache-disable and write-through device mapping.
-    if not kpage.map(root, page, page, 27):
-      raise "framebuffer mapping failed"
+    if not kpage.is_mapped(root, page):
+      # Supervisor writable, cache-disable and write-through device mapping.
+      if not kpage.map(root, page, page, 27):
+        return false
     page = page + 4096
+  return true
+def map(frame):
+  if not map_ok(frame):
+    raise "framebuffer mapping failed"
 def pixel(frame, x, y, color):
   if x < 0 or y < 0 or x >= frame[2] or y >= frame[3]:
     return

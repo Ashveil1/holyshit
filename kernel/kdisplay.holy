@@ -10,6 +10,9 @@
 #
 # why=ok when a framebuffer was found and understood; otherwise it names the
 # first thing that was wrong, and the console falls back to the serial port.
+# Output goes to both channels: the screen when there is one, and always the
+# serial port, because the machine this exists for has no serial port and the
+# report lines are the evidence.
 import kfbcon
 import kframebuffer
 import kpage
@@ -121,16 +124,28 @@ def line():
     found = 1
   return "display: scan fb=" + str(found) + " width=" + str(width_) + " height=" + str(height_) + " bpp=" + str(bpp_) + " pitch=" + str(pitch_) + " why=" + why_
 def put(s):
-  # one console entry point: the framebuffer when there is one, the serial port
-  # otherwise, so the report lines and the shell go somewhere either way
+  # Both channels, always. Writing to the framebuffer OR the serial port was
+  # the first version of this, and it left the report lines on a port the
+  # machine this exists for does not have: the screen showed the banner and the
+  # shell while the disk, ACPI and display lines went nowhere anyone could read.
   if frame_ != 0:
     kfbcon.put_str(s)
-  else:
-    print s
+  print s
+def say(s):
+  # A whole line: the framebuffer needs the newline written to it, the serial
+  # port adds one of its own.
+  if frame_ != 0:
+    kfbcon.put_str(s + "\n")
+  print s
 def start():
-  # Map and initialise whatever probe() found. Safe to call with no framebuffer.
+  # Map and initialise whatever probe() found. Safe to call with no framebuffer,
+  # and safe to fail: kframebuffer.map() raises, and a raise here is before the
+  # first line prints, which is the black screen with no evidence this unit
+  # exists to prevent. map_ok() is the same mapping without the raise.
   if frame_ == 0:
     return false
-  kframebuffer.map(frame_)
+  if not kframebuffer.map_ok(frame_):
+    frame_ = 0
+    return fail("mapping failed")
   kfbcon.init(frame_)
   return true
