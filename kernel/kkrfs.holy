@@ -50,6 +50,11 @@ def rd32le(base, off):
     Ptr p = as_ptr(base)
     return load32(p + off)
 
+def rd8le(base, off):
+  unsafe:
+    Ptr p = as_ptr(base)
+    return load8(p + off)
+
 def put8le(base, off, v):
   unsafe:
     Ptr p = as_ptr(base)

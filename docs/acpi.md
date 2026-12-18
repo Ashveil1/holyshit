@@ -46,9 +46,14 @@ still print with `rsdp=0` and the boot must still reach the shell. A machine
 where the line is missing is indistinguishable from one where the unit is
 broken.
 
-A deliberately corrupt table cannot be produced by a QEMU flag. That case is
-not gated yet: it needs a synthetic buffer fed to the parser, which means
-splitting `scan()` into "find the RSDP" and "parse this one" and a test kernel
-that builds the buffer. Until then the `bad=` field is code that has been read
-but not exercised, and this paragraph is here so nobody mistakes the two
-layouts above for proof of it.
+A deliberately corrupt table cannot be produced by a QEMU flag, so that case
+does not go through a boot layout. `kernel/kacpitest.holy` builds an RSDP, an
+RSDT and a MADT in memory, parses them, then breaks one byte of the RSDT
+checksum and parses again; `tests/test_acpi_tables.py` boots that kernel on
+both backends and asserts both lines. The second one must report
+`bad=54445352` (RSDT's signature, little-endian) with every other field back at
+zero, and the kernel must still be running to print it - a parser that poisons
+the boot on a bad table is exactly what that case exists to catch.
+
+That split is why `scan()` is only "find the RSDP" and `parse()` is "read this
+one": a test has to be able to hand the parser a table it built itself.

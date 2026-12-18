@@ -105,7 +105,7 @@ def find_rsdp():
   return 0
 def table_length(address):
   return rd32(address + 4)
-def scan():
+def clear():
   global rsdp_, rev_, oem_, apic_, lapic_, ioapic_, gsis_, cpus_, bad_
   rsdp_ = 0
   rev_ = 0
@@ -116,9 +116,18 @@ def scan():
   gsis_ = 0
   cpus_ = 0
   bad_ = 0
+def scan():
+  # Find the firmware's RSDP and parse it. parse() is separate so a test can
+  # feed it a table it built itself - a corrupt table cannot be produced by a
+  # QEMU flag, and an unexercised bad= field is a field nobody should trust.
+  clear()
   rsdp = find_rsdp()
   if rsdp == 0:
     return 0
+  return parse(rsdp)
+def parse(rsdp):
+  global rsdp_, rev_, oem_, apic_, lapic_, ioapic_, gsis_, cpus_, bad_
+  clear()
   rsdp_ = 1
   rev_ = rd8(rsdp + 15)
   # OEM ID is six ASCII bytes; read_mem turns a buffer into a Str, so the line

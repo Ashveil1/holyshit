@@ -58,11 +58,14 @@ def boot_lines(d, iso, extra):
         err.close()
 
 
-def run(ir, layout='present'):
+def run(ir, layout='present', iso=None):
     extra, want = LAYOUTS[layout]
     with tempfile.TemporaryDirectory(prefix='acpiscan-'+layout+'-') as t:
         d = Path(t)
-        iso = sd.build(d, ir)
+        if iso is None:
+            # one ISO per backend: the ir build packages a whole image and two
+            # of those do not fit in a gate run
+            iso = sd.build(d, ir)
         lines, text = boot_lines(d, iso, extra)
         scan = [l for l in lines if l.startswith('acpi: scan ')]
         assert len(scan) == 1, (scan, text[-1500:])
@@ -77,5 +80,7 @@ if __name__ == '__main__':
     layouts = ['present', 'absent']
     if '--layout' in sys.argv: layouts = [sys.argv[sys.argv.index('--layout')+1]]
     for ir in backends:
-        for layout in layouts: run(ir, layout)
+        with tempfile.TemporaryDirectory(prefix='acpiscan-build-') as t:
+            iso = sd.build(Path(t), ir)
+            for layout in layouts: run(ir, layout, iso)
     print(f'{len(backends)*len(layouts)}/{len(backends)*len(layouts)} acpi scan gates')
