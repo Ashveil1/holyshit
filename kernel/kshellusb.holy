@@ -10,7 +10,9 @@ import kvfs
 import kramdisk
 import kuser
 import kfbcon
+import kpci
 import kusbin
+import kxhci
 key_strs = null
 def key_base():
   # boxed helper: an unsafe-block local escapes as a raw word under the
@@ -51,6 +53,21 @@ if not kvfs.vfs_init():
   raise "vfs init failed"
 if kramdisk.load() <= 0:
   raise "ramdisk module missing"
+# B53a: say what is on the controller before binding anything. The ports come
+# from PORTSC, not from where QEMU happens to put the devices, and the line is
+# the same shape a real machine will print.
+kpci.init()
+ctrli = kpci.find_class_pi(12, 3, 48)
+if ctrli >= 0 and kxhci.bringup(ctrli):
+  nports = kxhci.scan()
+  uline = "usb: scan ctrl=" + str(ctrli) + " count=" + str(nports) + " ports="
+  ui = 0
+  while ui < nports:
+    if ui > 0:
+      uline = uline + ","
+    uline = uline + str(kxhci.scan_port(ui))
+    ui = ui + 1
+  print uline
 if not kusbin.start(5, 6, true):
   raise "USB input unavailable"
 ksyscall.set_console(kfbcon.put_str)

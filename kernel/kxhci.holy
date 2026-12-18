@@ -13,6 +13,12 @@ SPIN = 20000000
 TIMEOUT_TICKS = 100
 RING = 64
 attempted = false
+# B53a: the controller can be brought up without configuring a device, so a
+# scan of the root ports can run before anything is bound. `brought` keeps
+# init() from repeating the bring-up; `attempted` keeps its own meaning.
+brought = false
+ports_n = 0
+ports = [0, 0, 0, 0, 0, 0, 0, 0]
 active = false
 controller = -1
 xbar = 0
@@ -311,6 +317,42 @@ def control(bmreq, req, val, idx, length, direction):
     i = i + 1
   poison("xHCI control timeout")
   return -1
+def bringup(index):
+  # Controller only: PCI validation, BAR mapping, reset, rings, run. Nothing is
+  # addressed and no port is touched, so this is safe to call before a scan.
+  global brought
+  if brought:
+    return true
+  if attempted:
+    return active
+  if not ctrl_bringup(index, 1):
+    return false
+  brought = true
+  return true
+def scan():
+  # Which root ports have something plugged in, in port order, by PORTSC's
+  # current-connect bit (bit 0). Reads only - no slot, no reset, no failure -
+  # so an empty port costs nothing and a scan can run on a controller that
+  # will be configured afterwards.
+  global ports_n
+  ports_n = 0
+  if maxports_g == 0:
+    return 0
+  p = 1
+  while p <= maxports_g and ports_n < 8:
+    if rd32(opreg + 1024 + (p - 1) * 16) & 1 != 0:
+      ports[ports_n] = p
+      ports_n = ports_n + 1
+    p = p + 1
+  return ports_n
+def scan_count():
+  return ports_n
+def scan_port(i):
+  if i < 0 or i >= ports_n:
+    return 0
+  return ports[i]
+def scan_ctrl():
+  return controller
 def ctrl_bringup(index, number):
   # Controller bring-up: PCI validation, BAR mapping, reset, DMA arena and
   # ring programming, run. Split out of init() so the per-device init frame
@@ -437,7 +479,7 @@ def init(index, number, want):
   # enable-slot (control/ctl1 and the doorbells read them), the rest at the
   # end. One frame for both devices: a second init frame on top of this one
   # was what overflowed the 16KB runtime stack.
-  global attempted, active, controller, port, portsc, slotid, kind, iface
+  global attempted, brought, active, controller, port, portsc, slotid, kind, iface
   global hid_dci, hid_len, failure, active1, slotid1, port1, kind1, iface1
   global hid_dci1, hid_len1
   second = false
@@ -462,8 +504,12 @@ def init(index, number, want):
       return fail("xHCI selection invalid")
     if want != 1 and want != 2:
       return fail("USB HID kind invalid")
-    if not ctrl_bringup(index, number):
-      return false
+    if not brought:
+      if not ctrl_bringup(index, number):
+        return false
+      brought = true
+    elif number > maxports_g:
+      return fail("xHCI port not implemented")
   l_dctx = dctx
   l_ep0ring = ep0ring
   l_hidring = hidring

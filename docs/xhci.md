@@ -5,6 +5,25 @@ keyboard and mouse. It is not imported by any desktop, shell or input-queue
 entry point. Default BIOS/UEFI desktop behavior and PS/2 input are unchanged.
 This is tested on QEMU, not on an HP or any physical USB hardware.
 
+## Port scan (B53a)
+
+`kxhci.bringup(index)` brings the controller up without configuring a device,
+and `kxhci.scan()` then reports which root ports have something plugged in, in
+port order, by PORTSC's current-connect bit. The scan only reads: no slot is
+enabled, no port is reset, and an empty port is not a failure, which is what
+lets it run before anything is bound and keeps it from tripping the module's
+terminal-failure model.
+
+The shell image prints the result before it binds anything:
+
+    usb: scan ctrl=IDX count=K ports=P,Q
+
+The line reports what the controller says, not where the image expects the
+devices to be: the same two devices asked for different root ports come out as
+a different list, and `tests/test_usb_scan.py` boots both layouts and asserts
+the numbers change while the count stays two. Binding by what the device
+reports, rather than by the fixed ports `kusbin.start` passes today, is B53b.
+
 ## Scope
 
 A caller first runs `kpci.init()`, then calls `kxhci.init(pci_index, port,
