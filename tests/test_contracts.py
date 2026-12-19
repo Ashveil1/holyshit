@@ -69,6 +69,13 @@ CASES = [
     ('ensures_null_result',
      'def noRet(a) ensures result > 0:\n  a = a + 1\n\nprint noRet(1)\n',
      '', 'error: cannot compare Null and Int at line 1', 70),
+    # a value longer than the 80-character cut: every route must cut it the
+    # same way, which is the whole point of building one message shape
+    ('long_value_cut',
+     'def f(a) requires a == "z":\n  return 1\nprint f("' + 'A' * 90 + '")\n',
+     '',
+     'error: contract failed: f requires a == "z" (a=' + 'A' * 80
+     + ') in prog.holy at line 1', 70),
     ('catchable',
      'def f(a) requires a > 0:\n  return a\n\ntry:\n  print f(0)\n'
      'except:\n  print "caught"\nprint "after"\n',
