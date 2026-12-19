@@ -24,6 +24,21 @@ from test_uefi_desktop import firmware_paths
 # machine rather than the firmware's choice of table revision
 SAME = ('display: scan ', 'disk: scan ', 'acpi: scan ')
 
+# OVMF's console writes ANSI escapes in front of what the firmware itself
+# prints, so a line that reads 'display: scan ' in the log can begin with an
+# escape sequence instead. Which line it prefixes depends on the firmware
+# build, so the matcher strips escapes unconditionally and requires none: a
+# gate that insisted on them would be green on one machine and red on another.
+ESC = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]')
+
+
+def clean(lines):
+    """Strip console escapes and trailing space, and prove the strip is total."""
+    out = [ESC.sub('', l).strip() for l in lines]
+    left = [l for l in out if ESC.search(l)]
+    assert not left, ('escape stripper left sequences behind', left[:3])
+    return out
+
 
 def boot(d, iso, extra, label):
     serial = d/(label+'.serial'); serial.unlink(missing_ok=True)
@@ -39,11 +54,9 @@ def boot(d, iso, extra, label):
         while time.monotonic() < end:
             text = serial.read_text(errors='replace') if serial.exists() else ''
             if 'shell start' in text:
-                # OVMF's console puts ANSI escapes in front of the first line,
-                # so a line that starts with 'display: scan' in the log starts
-                # with \x1b[0m\x1b[37m\x1b[40m here. Strip them before splitting.
-                clean = re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', text)
-                return [l.strip() for l in clean.splitlines()], text
+                raw = text.splitlines()
+                # recorded, never required: how many lines the firmware escaped
+                return clean(raw), text, sum(1 for l in raw if ESC.search(l))
             assert p.poll() is None, ('QEMU exited', label, text[-1500:])
             time.sleep(.05)
         raise AssertionError(('no shell start', label, (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
@@ -83,10 +96,10 @@ def run(ir):
         uefi_iso = d/'uefi.iso'
         subprocess.run([str(sd.ROOT/'scripts/build-gui-iso.sh'), str(uefi_iso), 'shell-disk', 'uefi'],
                        env=dict(sb.ENV), check=True, capture_output=True, timeout=300)
-        b_lines, b_text = boot(d, bios, [], 'bios')
-        u_lines, u_text = boot(d, uefi_iso,
-                               ['-drive', 'if=pflash,format=raw,readonly=on,file='+str(fw),
-                                '-drive', 'if=pflash,format=raw,file='+str(scratch)], 'uefi')
+        b_lines, b_text, b_esc = boot(d, bios, [], 'bios')
+        u_lines, u_text, u_esc = boot(d, uefi_iso,
+                                      ['-drive', 'if=pflash,format=raw,readonly=on,file='+str(fw),
+                                       '-drive', 'if=pflash,format=raw,file='+str(scratch)], 'uefi')
         for prefix in SAME:
             b = lines_with(b_lines, prefix); u = lines_with(u_lines, prefix)
             assert len(b) == 1 and len(u) == 1, (prefix, b, u, u_text[-1200:])
@@ -102,6 +115,7 @@ def run(ir):
         u_rev = u_lines[[i for i, l in enumerate(u_lines) if l.startswith('acpi: scan ')][0]]
         assert 'rsdp=1' in u_rev, u_rev
     print('ok uefi shell', 'ir' if ir else 'ast')
+    print(' console escapes stripped: bios=%d uefi=%d' % (b_esc, u_esc))
     print('  bios:', b_rev)
     print('  uefi:', u_rev)
 
