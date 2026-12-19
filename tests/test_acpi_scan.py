@@ -10,10 +10,10 @@ boots of the same image:
 
 - present: QEMU's own tables. The values are QEMU's and are pinned, because a
   field that silently becomes zero is the failure this line exists to catch.
-- absent: QEMU with -no-acpi, which must still print the line - rsdp=0, every
-  field zero - and still reach the shell. A machine where the line is missing
-  is indistinguishable from one where the unit is broken, and a photograph of a
-  blank screen tells us nothing.
+- absent: QEMU with `-machine pc,acpi=off`, which must still print the line -
+  rsdp=0, every field zero - and still reach the shell. A machine where the
+  line is missing is indistinguishable from one where the unit is broken, and
+  a photograph of a blank screen tells us nothing.
 
 The bad-checksum case needs a table we control, so it lives in
 tests/test_acpi_tables.py against a synthetic buffer rather than here.

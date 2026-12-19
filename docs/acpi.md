@@ -55,10 +55,12 @@ Sources, in order: the multiboot2 ACPI tag, then the EBDA and the
 
 `tests/test_acpi_scan.py` boots the disk image twice: with QEMU's own tables,
 where every field is pinned (a field that silently becomes zero is exactly the
-failure this line exists to catch), and with `-no-acpi`, where the line must
-still print with `rsdp=0` and the boot must still reach the shell. A machine
-where the line is missing is indistinguishable from one where the unit is
-broken.
+failure this line exists to catch), and with `-machine pc,acpi=off`, where the
+line must still print with `rsdp=0` and the boot must still reach the shell. A
+machine where the line is missing is indistinguishable from one where the unit
+is broken. The absent leg used `-no-acpi` until it was caught: that option was
+removed in QEMU 10, which is what ubuntu-latest ships, so the leg had never
+run in CI - the runner rejected the flag and QEMU exited before the boot.
 
 A deliberately corrupt table cannot be produced by a QEMU flag, so that case
 does not go through a boot layout. `kernel/kacpitest.holy` builds an RSDP, an
