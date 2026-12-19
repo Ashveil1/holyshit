@@ -216,6 +216,30 @@ when a commit adds an `expect()` to a kernel check program, grep the tests for
 a count of that program's output before pushing: the three above were in the
 same file as the program being edited.
 
+## A report line that only reaches the serial port is not a report
+
+Five kernel report lines were written with `print` in images that have a
+screen - B55's four display lines, then B58's three usb and input lines - and
+each one cost a review to find. The line existed, the log said it, and the
+screen a person was looking at did not. On the trial laptop the photograph of
+that screen is the only evidence we get, so this is not a cosmetic slip: a
+machine whose keyboard bound but was ignored would photograph as a healthy
+boot.
+
+`put()` is the user console: the framebuffer when there is one, the serial port
+otherwise. `say()` writes both, and it is what a kernel's own report line uses.
+`tests/test_report_channel.py` checks the class statically in every kernel that
+imports `kdisplay`: a `display:`, `disk:`, `usb:`, `acpi:`, `input:` or
+`SHELL VOLUME` line may not reach `print`, whether it is a literal, a name
+holding one, or a line returned by `kdisplay.line()`; and a report line that is
+computed and never emitted fails too. It fails rather than skipping when it
+cannot resolve a print, and a self-test proves it still catches each shape.
+
+The same question applies to the other direction: an assertion that counts a
+report line in the serial log needs to know which channel it is reading and
+what else writes there. `say()` writes one copy to each channel, so a count of
+`say` lines in the serial log is a count of lines, not of screens.
+
 ## The runner's QEMU is not your QEMU
 
 CI runs on `ubuntu-latest`, which is Ubuntu 26.04 and QEMU 10.2; a developer
