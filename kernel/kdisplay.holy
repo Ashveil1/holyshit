@@ -124,13 +124,15 @@ def line():
     found = 1
   return "display: scan fb=" + str(found) + " width=" + str(width_) + " height=" + str(height_) + " bpp=" + str(bpp_) + " pitch=" + str(pitch_) + " why=" + why_
 def put(s):
-  # Both channels, always. Writing to the framebuffer OR the serial port was
-  # the first version of this, and it left the report lines on a port the
-  # machine this exists for does not have: the screen showed the banner and the
-  # shell while the disk, ACPI and display lines went nowhere anyone could read.
+  # The user console: the framebuffer when there is one, the serial port
+  # otherwise. It is not the place to add a second channel - user output
+  # already reaches the serial port by its own path, and teeing here printed
+  # every shell line twice in the log (test_shell_sync caught it). The kernel's
+  # own report lines go through say(), which does write to both.
   if frame_ != 0:
     kfbcon.put_str(s)
-  print s
+  else:
+    print s
 def say(s):
   # A whole line: the framebuffer needs the newline written to it, the serial
   # port adds one of its own.

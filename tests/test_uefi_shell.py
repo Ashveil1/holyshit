@@ -12,7 +12,7 @@ is reported rather than smoothed over - the ACPI revision already differs
 between firmware modes (GRUB hands over the ACPI 1.0 copy under BIOS and the
 36-byte copy under UEFI), which is the parser proving both table paths.
 """
-import os, shutil, subprocess, sys, tempfile, time
+import os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_shell_boot as sb
@@ -39,7 +39,11 @@ def boot(d, iso, extra, label):
         while time.monotonic() < end:
             text = serial.read_text(errors='replace') if serial.exists() else ''
             if 'shell start' in text:
-                return [l.strip() for l in text.splitlines()], text
+                # OVMF's console puts ANSI escapes in front of the first line,
+                # so a line that starts with 'display: scan' in the log starts
+                # with \x1b[0m\x1b[37m\x1b[40m here. Strip them before splitting.
+                clean = re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', text)
+                return [l.strip() for l in clean.splitlines()], text
             assert p.poll() is None, ('QEMU exited', label, text[-1500:])
             time.sleep(.05)
         raise AssertionError(('no shell start', label, (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
