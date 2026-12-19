@@ -83,7 +83,7 @@ class Gen:
         with open(p, encoding="utf-8") as f:
             src = f.read()
         try:
-            prog = interp.parse_program(src)
+            prog = interp.parse_program(src, path=p)
         except HSErr as e:
             raise HSErr(f"in module '{name}': {e.msg}", e.line)
         mod = {"name": name, "prog": prog, "dir": _os.path.dirname(p),
@@ -3725,6 +3725,8 @@ class Gen:
             for _ in range(self.try_depth):
                 a.call("hs_try_pop")
             a.pop_r("rax")
+            if getattr(self, "_curfn", None) is not None:
+                self.contract_return(self._curfn, sc, mod, ln)
             a.mov_rr("rsp", "rbp")
             a.pop_r("rbp")
             a.ret()
@@ -4501,6 +4503,68 @@ class Gen:
         a.mov_ri32("rsi", len(msg.encode()))
         a.call("hs_raise_raw")
 
+    # ----- contract failures (B61) -----
+    def emit_lit_str(self, text):
+        """rax = a Str value for `text` (kernel builds allocate, hosted
+        builds point at the static Str object)."""
+        a = self.a
+        if self.freestanding:
+            b = text.encode()
+            a.lea_rip("rdi", self.rstr(text))
+            a.mov_ri32("rsi", len(b))
+            a.call("x_str_at")
+        else:
+            a.lea_rip("rax", self.sstr(text))
+
+    def emit_contract_raise(self, parts, ln, load):
+        """Raise the contract message built from `parts`; never returns.
+
+        parts: [("lit", str) | ("val", ref)]; load(ref) puts the tagged value
+        in rax. The text is the same shape interp.contract_line_msg builds,
+        so a failure reads identically on every route.
+        """
+        a = self.a
+        n = 0
+        for kind, x in parts:
+            if kind == "lit":
+                if not x:
+                    continue
+                self.emit_lit_str(x)
+            else:
+                load(x)
+                a.mov_rr("rdi", "rax")
+                a.call("x_str")
+            if n:
+                a.mov_rr("rsi", "rax")
+                a.pop_r("rdi")
+                a.call("x_str_cat")
+            a.push_r("rax")
+            n += 1
+        if not n:
+            self.emit_lit_str("contract failed")
+            a.push_r("rax")
+        a.pop_r("rdi")
+        a.mov_ri32("rsi", ln)
+        a.jmp("hs_raise_msg")
+
+    def contract_parts(self, ins):
+        """The message for one `contract` IR op, as lit/val parts."""
+        kind = ins["kind"]
+        parts = [("lit", "contract failed: " + ins["fn"] + " " + kind + " "
+                  + (ins.get("text") or ""))]
+        names = ins.get("names") or []
+        if names:
+            parts.append(("lit", " ("))
+            for i, nm in enumerate(names):
+                if i:
+                    parts.append(("lit", ", "))
+                parts.append(("lit", nm + "="))
+                parts.append(("val", ins["vals"][i]))
+            parts.append(("lit", ")"))
+        if ins.get("file"):
+            parts.append(("lit", " in " + ins["file"]))
+        return parts
+
     def raise_unop(self, code, ln):
         """rax = tagged value -> hs_unop_err(code, val, ln)."""
         a = self.a
@@ -4599,15 +4663,67 @@ class Gen:
         a.label(label)
         a.push_r("rbp")
         a.mov_rr("rbp", "rsp")
+        if node.get("ensures") is not None:
+            self.decl(fscope, "result")  # the value an ensures clause reads
         n = fscope.nloc
         if n:
             a.sub_ri32("rsp", 8 * n)
         self.frame_init_unbound(n)
+        self._curfn = node
+        if node.get("requires") is not None:
+            self.contract_check(node, "requires", fscope, mod,
+                                node.get("requires_line") or node["line"])
         self.ex_body(node["body"], fscope, mod, 1)
         a.mov_ri64("rax", Gen.HS_NULL)
+        self.contract_return(node, fscope, mod, node["line"])
+        self._curfn = None
         a.mov_rr("rsp", "rbp")
         a.pop_r("rbp")
         a.ret()
+
+    def contract_check(self, node, kind, sc, mod, ln):
+        """Evaluate one clause; raise its message when the condition is false."""
+        a = self.a
+        self.ev(node[kind], sc, mod)
+        a.mov_rr("rdi", "rax")
+        a.call("x_truth")
+        a.test_rr("rax", "rax")
+        lab_ok = self.new_tmp("ct")
+        a.jcc("ne", lab_ok)
+        self.emit_contract_raise(self.contract_parts_ast(node, kind), ln,
+                                 load=lambda n: self.ev(
+                                     {"t": "var", "name": n, "line": ln},
+                                     sc, mod))
+        a.label(lab_ok)
+
+    def contract_return(self, node, sc, mod, ln):
+        """An ensures clause on the value in rax, right before the epilogue."""
+        if node.get("ensures") is None:
+            return
+        a = self.a
+        a.push_r("rax")
+        self.var_set("result", sc, mod, ln)
+        self.contract_check(node, "ensures", sc, mod,
+                            node.get("ensures_line") or ln)
+        a.pop_r("rax")
+
+    def contract_parts_ast(self, node, kind):
+        """The message for one clause, as lit/val parts (same shape as
+        interp.contract_line_msg, which irx64 builds from the IR op)."""
+        parts = [("lit", "contract failed: " + node["name"] + " " + kind
+                  + " " + (node.get(kind + "_text") or ""))]
+        names = node.get(kind + "_names") or []
+        if names:
+            parts.append(("lit", " ("))
+            for i, nm in enumerate(names):
+                if i:
+                    parts.append(("lit", ", "))
+                parts.append(("lit", nm + "="))
+                parts.append(("val", nm))
+            parts.append(("lit", ")"))
+        if node.get("file"):
+            parts.append(("lit", " in " + node["file"]))
+        return parts
 
     def emit_mod_init(self, m):
         # guarded one-time module body: first call runs it, later calls ret
@@ -4627,6 +4743,7 @@ class Gen:
             a.mov_rr("rbp", "rsp")
             a.sub_ri32("rsp", 8 * n)
             self.frame_init_unbound(n)
+        self._curfn = None
         self.ex_body(m["prog"], m["scope"], m, 0)
         if n:
             a.mov_rr("rsp", "rbp")
@@ -12612,7 +12729,7 @@ def build_x64(prog_path, out_path):
         print(f"error: cannot read {prog_path}: {e.strerror or e}", file=sys.stderr)
         return 1
     try:
-        prog = interp.parse_program(src)
+        prog = interp.parse_program(src, path=prog_path)
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
@@ -12651,7 +12768,7 @@ def build_x64_ast(prog_path, out_path):
         print(f"error: cannot read {prog_path}: {e.strerror or e}", file=sys.stderr)
         return 1
     try:
-        prog = interp.parse_program(src)
+        prog = interp.parse_program(src, path=prog_path)
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
@@ -12712,7 +12829,7 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
         print(f"error: cannot read {prog_path}: {e.strerror or e}", file=sys.stderr)
         return 1
     try:
-        prog = interp.parse_program(src)
+        prog = interp.parse_program(src, path=prog_path)
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1

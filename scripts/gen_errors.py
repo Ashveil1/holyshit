@@ -104,6 +104,8 @@ def main():
              "| `E010` | `extern handled elsewhere or not in x64 subset` | using `extern:` on the x64 side | see `x64-subset.md` |",
              "| `E011` | `json_parse not in x64 subset` | using `json_*` on the x64 side | see `x64-subset.md` |",
              "| `E012` | `cannot find module '<m>'` | `import` cannot find the file | set `HSPATH` to point at the module's directory |",
+             "| `E013` | `contract failed: <fn> <requires|ensures> <clause> (<name>=<value>, ...) in <file>` | a clause was false at the function boundary | the message names the values the clause read: fix the caller, or the clause if it is wrong |",
+             "| `E014` | `<requires|ensures> clause reads '<n>', which is not a parameter of '<fn>'` | a clause reads something the caller cannot see | clauses may read only the function's parameters and, in ensures, `result` |",
              ""]
     total = 0
     for path, title in SOURCES:
