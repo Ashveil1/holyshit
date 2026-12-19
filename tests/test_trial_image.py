@@ -142,18 +142,8 @@ def report_lines(text, label):
     assert not missing, ('report lines missing', label, missing, text[-2000:])
 
 
-def volume_files(text, label):
-    """The count in 'SHELL VOLUME n', asserted as a state, not as a number.
-
-    n is how many files the volume restored, so it moves whenever the ramdisk
-    gains or loses a file - a count pinned to six would redden on a change
-    that is not a fault. What this boot has to show is that a volume was found
-    and its files came back; the cat below is what proves the files are real."""
-    lines = [l.strip() for l in text.splitlines() if 'SHELL VOLUME ' in l]
-    assert len(lines) == 1, (label, 'volume line', lines, text[-1500:])
-    n = int(lines[0].split('SHELL VOLUME ')[1].split()[0])
-    assert n > 0, (label, 'a volume was found but restored no files', lines[0])
-    return n
+# the same helper test_shell_disk uses, so one definition covers both suites
+volume_files = sd.volume_files
 
 
 def sha(path):
