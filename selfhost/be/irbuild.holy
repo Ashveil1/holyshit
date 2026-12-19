@@ -172,7 +172,7 @@ class Builder:
       self._finallies(fb, ln, false)
       if fb.cur == null:
         return null
-      fb.end(_t("ret", ln, {"val": v}))
+      self._ret(fb, ln, v)
       return null
     if t == "break":
       if not fb.loops:
@@ -263,12 +263,14 @@ class Builder:
     ln = s["line"]
     qname = str(self.pfx) + str(s["name"]) + "$L" + str(ln)
     child = _FuncBuild(self, qname, s["params"], s["name"], s["body"])
+    child.defnode = s
     entry = child.block("entry")
     child.start(entry)
+    self._contract(child, s, "requires")
     self._body(child, s["body"])
     if child.cur != null:
       last = s["body"][0 - 1]["line"] if s["body"] else ln
-      child.end(_t("ret", last, {"val": null}))
+      self._ret(child, last, null)
     self.funcs[qname] = {"name": qname, "dispname": s["name"], "params": pyrt.py_list(s["params"]), "blocks": child.blocks, "entry": entry["label"], "globals": pyrt.py_sorted(child.gnames, null)}
     append(self.order, qname)
     d = fb.temp()
@@ -277,6 +279,30 @@ class Builder:
       fb.emit(_n("stglobal", ln, {"name": s["name"], "src": d}))
     else:
       fb.emit(_n("stvar", ln, {"name": s["name"], "src": d}))
+  def _contract(self, fb, s, kind):
+    expr = pyrt.py_get(s, kind, null)
+    if expr == null:
+      return null
+    ln = pyrt.py_get(s, kind + "_line", null) or s["line"]
+    cond = self._expr(fb, expr)
+    names = pyrt.py_list(pyrt.py_get(s, kind + "_names", null) or [])
+    vals = []
+    for n in names:
+      d = fb.temp()
+      fb.emit(_n("load", ln, {"dest": d, "name": n}))
+      append(vals, d)
+    fb.emit(_n("contract", ln, {"cond": cond, "kind": kind, "eid": "contract." + kind, "fn": s["name"], "text": pyrt.py_get(s, kind + "_text", null) or "", "file": pyrt.py_get(s, "file", null), "cline": pyrt.py_get(s, kind + "_line", null) or ln, "names": names, "vals": vals}))
+  def _ret(self, fb, ln, v):
+    node = pyrt.py_getattr(fb, "defnode", null)
+    if node != null and pyrt.py_get(node, "ensures", null) != null and fb.cur != null:
+      if v == null:
+        v = fb.temp()
+        fb.emit(_n("const", ln, {"dest": v, "val": null}))
+      fb.emit(_n("stvar", ln, {"name": "result", "src": v}))
+      self._contract(fb, node, "ensures")
+    if fb.cur == null:
+      return null
+    fb.end(_t("ret", ln, {"val": v}))
   def _if(self, fb, s):
     ln = s["line"]
     join_ = fb.block("join")
@@ -384,7 +410,7 @@ class Builder:
       fb.emit(_n("build_list", ln, {"dest": d, "items": items}))
       return d
     if t == "dict":
-      pairs = [[self._expr(fb, _p375_0[0]), self._expr(fb, _p375_0[1])] for _p375_0 in e["pairs"]]
+      pairs = [[self._expr(fb, _p401_0[0]), self._expr(fb, _p401_0[1])] for _p401_0 in e["pairs"]]
       d = fb.temp()
       fb.emit(_n("build_dict", ln, {"dest": d, "pairs": pairs}))
       return d

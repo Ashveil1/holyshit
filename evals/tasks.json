@@ -788,5 +788,37 @@
         "out": "no\n"
       }
     ]
+  },
+  {
+   "id": "contract_mean",
+   "prompt": "Read N from the first command-line argument and print the mean of 1..N as the language prints a Float (2.5, 1.0). When N is 0 the program must stop with a contract failure instead of printing anything: the last stderr line must contain `contract failed:` and `requires n > 0`, and the exit code must be 70. A guard that raises its own message does not count - the check has to be a clause on the function that computes the mean.",
+   "cases": [
+    {
+     "args": [
+      "4"
+     ],
+     "out": "2.5\n"
+    },
+    {
+     "args": [
+      "1"
+     ],
+     "out": "1.0\n"
+    },
+    {
+     "args": [
+      "10"
+     ],
+     "out": "5.5\n"
+    },
+    {
+     "args": [
+      "0"
+     ],
+     "out": "",
+     "rc": 70,
+     "err_has": "contract failed: mean requires n > 0"
+    }
+   ]
   }
-]
+ ]

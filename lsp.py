@@ -205,6 +205,12 @@ def _collect(body, doc):
                 fs = _Scope(sc, True)
                 for p in params:
                     bind(fs, p, "param", s["line"])
+                # contract clauses: hover/signature text, and the names they
+                # read are uses of the parameters (so hover works inside them)
+                for kind in ("requires", "ensures"):
+                    if s.get(kind) is not None:
+                        sym[kind] = s.get(kind + "_text") or ""
+                        expr(s[kind], fs)
                 stmts(s.get("body", []), fs)
             elif st == "set":
                 bind(sc, s["name"], "variable", s["line"])
@@ -368,6 +374,15 @@ def load_module_doc(path):
     _collect(ast, fake)
     _mod_cache[path] = doc
     return doc
+
+
+def contract_md(sym):
+    """The `requires` / `ensures` lines of a function, as markdown."""
+    out = ""
+    for kind in ("requires", "ensures"):
+        if sym.get(kind):
+            out += f"\n\n**{kind}** `{sym[kind]}`"
+    return out
 
 
 def top_symbol(symbols, name):
@@ -670,8 +685,9 @@ class Server:
     def sym_hover(self, sym):
         kind = sym["kind"]
         if kind == "function":
-            return (f"**`def {sym['name']}{sym.get('detail', '')}`**\n\n"
-                    f"function defined at line {sym['line']}")
+            txt = (f"**`def {sym['name']}{sym.get('detail', '')}`**\n\n"
+                   f"function defined at line {sym['line']}")
+            return txt + contract_md(sym)
         if kind == "param":
             return (f"**`{sym['name']}`** (parameter)\n\n"
                     f"declared at line {sym['line']}")
@@ -904,6 +920,7 @@ class Server:
                 return None
             params_list = sym.get("params") or []
             label = f"{sym['name']}({', '.join(params_list)})"
+            doc_txt = contract_md(sym).strip() or None
         sig = {"label": label,
                "parameters": [{"label": p} for p in params_list]}
         if doc_txt:

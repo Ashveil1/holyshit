@@ -37,12 +37,24 @@ class ContinueExc(Exception):
 
 # ---------- values ----------
 class HSFunc:
-    def __init__(self, name, params, body, closure, line):
+    def __init__(self, name, params, body, closure, line, node=None):
         self.name = name
         self.params = params
         self.body = body
         self.closure = closure
         self.line = line
+        # contracts (B61): optional `requires` / `ensures` clauses, checked
+        # at the function boundary. The node carries the parsed clause, its
+        # source text, its line and the names it reads.
+        self.req = node.get("requires") if node else None
+        self.ens = node.get("ensures") if node else None
+        self.req_txt = node.get("requires_text") if node else None
+        self.ens_txt = node.get("ensures_text") if node else None
+        self.req_line = node.get("requires_line") if node else None
+        self.ens_line = node.get("ensures_line") if node else None
+        self.req_names = node.get("requires_names") if node else None
+        self.ens_names = node.get("ensures_names") if node else None
+        self.file = node.get("file") if node else None
 
 
 class HSBuiltin:
@@ -551,7 +563,7 @@ def lex(src):
 
 # ---------- parser ----------
 class P:
-    def __init__(self, toks):
+    def __init__(self, toks, path=None):
         self.t = toks
         self.i = 0
         self.unsafe = 0
@@ -559,6 +571,7 @@ class P:
         self.nlam = 0
         self.mods = set()  # first segment of every `import` seen so far
         self.classes = {}  # class name -> (method table, init fn name, init params)
+        self.path = path  # source file, stamped on defs for contract errors
 
     def peek(self):
         return self.t[self.i]
@@ -693,8 +706,8 @@ def _inject_prelude(body, src):
     return pre + body
 
 
-def parse_program(src, raw=False):
-    p = P(lex(src))
+def parse_program(src, raw=False, path=None):
+    p = P(lex(src), path=path)
     body = parse_body(p, top=True)
     p.expect("EOF")
     if not raw:
@@ -1163,11 +1176,147 @@ def parse_def(p):
                 continue
             break
     p.expect("OP", ")")
+    d = N("def", t.line, name=name, params=params, body=None)
+    # contracts (B61): `def f(a) requires a > 0 ensures result >= a:`.
+    # Both clauses are optional, in this order, and each is one expression
+    # in the language's own grammar (parse_expr, no second parser).
+    while p.at("ID", "requires") or p.at("ID", "ensures"):
+        kw = p.next()
+        kind = kw.v
+        if kind in d:
+            raise HSErr(f"a def takes at most one {kind} clause", kw.line)
+        nhoist = len(p.hoist)
+        try:
+            e = parse_expr(p)
+        except HSErr as err:
+            raise HSErr(f"{kind} clause: {err.msg}", err.line)
+        if len(p.hoist) != nhoist:
+            raise HSErr(f"a {kind} clause cannot define a function", kw.line)
+        check_clause(e, kind, name)
+        d[kind] = e
+        d[kind + "_line"] = kw.line
+        d[kind + "_names"] = clause_names(e) if kind == "ensures" else \
+            [n for n in clause_names(e) if n != "result"]
+        import fmt as _fmt
+        d[kind + "_text"] = _fmt.fmt_expr(e)
+        if kind == "requires" and "result" in clause_names(e):
+            raise HSErr("'result' is only available in an ensures clause",
+                        clause_line(e, "result"))
     p.expect("OP", ":")
-    d = N("def", t.line, name=name, params=params, body=parse_block(p, t.line))
+    d["body"] = parse_block(p, t.line)
     if defaults:
         d["defaults"] = defaults
+    if "requires" in d or "ensures" in d:
+        d["file"] = _os.path.basename(p.path) if getattr(p, "path", None) else None
+        if "result" in params:
+            raise HSErr("'result' is reserved in a function with a contract "
+                        "(name the parameter something else)", t.line)
+        if "ensures" in d:
+            bad = body_sets(d["body"], "result")
+            if bad:
+                raise HSErr("the body assigns 'result', which an ensures "
+                            "clause already uses", bad)
     return d
+
+
+# ---------- contracts: clause validation ----------
+
+_CLAUSE_NOUN = {
+    "index": "indexing",
+    "slice": "slicing",
+    "attr": "module attributes",
+    "sizeof": "sizeof",
+    "field": "struct fields",
+    "deref": "pointer dereference",
+}
+
+
+def _clause_walk(e, fn):
+    fn(e)
+    t = e["t"]
+    if t == "list":
+        for x in e["items"]:
+            _clause_walk(x, fn)
+    elif t == "dict":
+        for k, v in e["pairs"]:
+            _clause_walk(k, fn)
+            _clause_walk(v, fn)
+    elif t in ("neg", "not", "unot"):
+        _clause_walk(e["val"], fn)
+    elif t == "bin":
+        _clause_walk(e["l"], fn)
+        _clause_walk(e["r"], fn)
+    elif t == "call":
+        # only `x in y` reaches here (a synthesized call to `contains`);
+        # its fn is the operator, not a name the clause reads
+        for a in e["args"]:
+            _clause_walk(a, fn)
+
+
+def check_clause(e, kind, fname):
+    """Reject clause shapes a boundary check must not run.
+
+    First cut: no calls (a clause that calls user code can recurse and the
+    failure would be a stack trace instead of a contract message), and no
+    indexing/slicing/attributes (their errors read like language bugs, not
+    like contract failures). Comparisons, arithmetic, and/or/not, `in`,
+    literals and the function's own names stay.
+    """
+    def one(x):
+        t = x["t"]
+        if t == "call" and not x.get("inop"):
+            nm = x["fn"]["name"] if x["fn"].get("t") == "var" else "a function"
+            raise HSErr(f"a {kind} clause cannot call '{nm}' "
+                        "(contracts hold comparisons and arithmetic only)",
+                        x["line"])
+        if t in _CLAUSE_NOUN:
+            raise HSErr(f"a {kind} clause cannot use {_CLAUSE_NOUN[t]} "
+                        "(contracts hold comparisons and arithmetic only)",
+                        x["line"])
+    _clause_walk(e, one)
+
+
+def clause_names(e):
+    """Names a clause reads, in first-use order (used for the failure
+    message: it prints the values the clause actually looked at)."""
+    out = []
+
+    def one(x):
+        if x["t"] == "var" and x["name"] not in out:
+            out.append(x["name"])
+    _clause_walk(e, one)
+    return out
+
+
+def clause_line(e, name):
+    found = [e["line"]]
+
+    def one(x):
+        if x["t"] == "var" and x["name"] == name:
+            found[0] = x["line"]
+    _clause_walk(e, one)
+    return found[0]
+
+
+def body_sets(body, name):
+    """Line of the first assignment to `name` in this function body
+    (nested defs excluded: their names are their own)."""
+    for s in body:
+        t = s["t"]
+        if t in ("set", "for", "udecl") and s.get("name", s.get("var")) == name:
+            return s["line"]
+        if t == "def":
+            continue
+        for k in ("then", "els", "body", "ebody", "fbody"):
+            if isinstance(s.get(k), list):
+                ln = body_sets(s[k], name)
+                if ln:
+                    return ln
+        for _, eb in s.get("elifs", []):
+            ln = body_sets(eb, name)
+            if ln:
+                return ln
+    return None
 
 
 def parse_unsafe(p):
@@ -2029,12 +2178,81 @@ def ev_call(e, env):
         fenv = Env(parent=fn.closure)
         for n, v in zip(fn.params, args):
             fenv.vars[n] = v
+        if fn.req is not None:
+            contract_check(fn, "requires", fn.req, fn.req_names, fn.req_txt,
+                           fn.req_line, fenv)
+        result = None
         try:
             ex_body(fn.body, fenv)
         except ReturnExc as r:
-            return r.value
-        return None
+            result = r.value
+        if fn.ens is not None:
+            fenv.vars["result"] = result
+            contract_check(fn, "ensures", fn.ens, fn.ens_names, fn.ens_txt,
+                           fn.ens_line, fenv)
+        return result
     raise HSErr(f"not callable: {tname(fn)}", ln)
+
+
+# ---------- contracts at the boundary ----------
+
+def _short(v, n=80):
+    # Cut at 80 with no ellipsis: the compiled routes cut at the same width
+    # (x64gen slices the Str, the native runtime prints %.80s), and three
+    # different truncations of one value is three different messages for one
+    # failure - the thing this unit exists to prevent.
+    s = disp(v)
+    return s if len(s) <= n else s[:n]
+
+
+def contract_where(fn, cline):
+    return f"{fn.file}:{cline}" if fn.file else f"clause line {cline}"
+
+
+
+
+def contract_msg(fn, kind, text, names, cline, env):
+    vals = [_clause_val(env, n) for n in names]
+    return contract_line_msg(fn.name, kind, text, names, vals, fn.file)
+
+
+def contract_line_msg(fname, kind, text, names, vals, file):
+    """The one contract-failure message shape every backend builds.
+
+    contract failed: <fn> <requires|ensures> <clause> (<name>=<value>, ...)
+      in <file>
+
+    The error printer adds the usual ` at line N` tail, N being the clause's
+    own line, so the line number appears once. A clause that cannot be
+    evaluated at all (a Str where the clause compares Ints, say) reports the
+    language's own error at that same line on every route, never a wrapper:
+    routes that disagree in message text are the bug this shape avoids.
+    """
+    pairs = ", ".join(f"{n}={_short(v)}" for n, v in zip(names, vals))
+    body = (f"contract failed: {fname} {kind} {text}"
+            + (f" ({pairs})" if pairs else ""))
+    return body + (f" in {file}" if file else "")
+
+
+def _clause_val(env, n):
+    try:
+        return env.get(n, 0)
+    except HSErr:
+        return "<unbound>"
+
+
+def contract_check(fn, kind, expr, names, text, cline, env):
+    """Run one clause at the function boundary.
+
+    A false clause raises the contract message. A clause that cannot be
+    evaluated at all lets the language's own error out at the clause line,
+    which is what the compiled routes do too (their prologue has no catch
+    frame), so every route says the same thing. The reported line is the
+    clause's own line: it is the one location every backend knows, and the
+    clause is what failed.
+    """
+    if not ev(expr, env):
+        raise HSErr(contract_msg(fn, kind, text, names, cline, env), cline)
 
 
 def sev(e, env):
@@ -2383,7 +2601,7 @@ def _load_mod_file(name, path, line):
     with open(path, encoding="utf-8") as f:
         src = f.read()
     try:
-        prog = parse_program(src)
+        prog = parse_program(src, path=path)
     except HSErr as e:
         raise HSErr(f"in module '{name}': {e.msg}", e.line)
     mod = HSMod(name, None)
@@ -2604,7 +2822,8 @@ def ex(s, env, ux=False):
     if t == "continue":
         raise ContinueExc()
     if t == "def":
-        env.vars[s["name"]] = HSFunc(s["name"], s["params"], s["body"], env, ln)
+        env.vars[s["name"]] = HSFunc(s["name"], s["params"], s["body"], env, ln,
+                                      node=s)
         return
     if t == "if":
         cond = sev(s["cond"], env)[1] != 0 if ux else ev(s["cond"], env)
@@ -3579,7 +3798,7 @@ def main():
     except OSError as e:
         fail(f"cannot read {raw[0]}: {e.strerror or e}", None)
     try:
-        prog = parse_program(src)
+        prog = parse_program(src, path=raw[0])
         BUILTINS_ENV = Env()
         for n, fn in BUILTINS.items():
             BUILTINS_ENV.vars[n] = HSBuiltin(n, fn)
