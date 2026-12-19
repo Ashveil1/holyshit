@@ -48,9 +48,13 @@ def boot_lines(d, iso, extra):
             text = serial.read_text(errors='replace') if serial.exists() else ''
             if 'shell start' in text:
                 return [l.strip() for l in text.splitlines()], text
-            assert p.poll() is None, ('QEMU exited', text[-1500:])
+            assert p.poll() is None, ('QEMU exited', p.returncode,
+                                      (d/'qemu.stderr').read_text(errors='replace')[-1500:],
+                                      text[-1500:])
             time.sleep(.05)
-        raise AssertionError(('no shell start', (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
+        raise AssertionError(('no shell start',
+                              (d/'qemu.stderr').read_text(errors='replace')[-1500:],
+                              (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
     finally:
         p.terminate()
         try: p.wait(timeout=10)
