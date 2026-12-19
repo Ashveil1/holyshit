@@ -149,8 +149,9 @@ kbd = kusbin.bound_kbd()
 mouse = kusbin.bound_mouse()
 kdisplay.say("input: usb kbd=" + str(kbd) + " mouse=" + str(mouse) + " ps2=" + ps2 + " status=" + str(ps2_status))
 if kbd == 0 and ps2 == "absent":
-  print "input: no input device found"
-  kdisplay.put("input: no keyboard found - this machine cannot be typed on\n")
+  # say() rather than print plus a differently worded put(): the screen is what
+  # Ash photographs, so it must carry the same words as the serial log.
+  kdisplay.say("input: no input device found")
 # Both paths live at once, neither starves the other: kinputmerge.key() asks
 # the USB queue and then the PS/2 queue, one poll each, and returns the first
 # key either of them has.
