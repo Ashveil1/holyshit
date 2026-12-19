@@ -31,7 +31,9 @@ error: contract failed: mean ensures result >= 0 (result=-1, n=2) in prog.holy a
 - the clause as written (canonical spelling, the same text `hs fmt` prints);
 - every name the clause actually read, with the value it had: the parameters
   for `requires`, plus `result` for `ensures`. Values are shown the way
-  `print` shows them, cut at 80 characters;
+  `print` shows them, cut at 80 characters with no ellipsis - a slice on every
+  route rather than a formatter's idea of one, because an ellipsis added by one
+  backend and not another is a different message for the same failure;
 - the file the clause lives in, and the clause's line as the usual
   ` at line N` tail. The line number appears once.
 

@@ -4534,6 +4534,16 @@ class Gen:
                 load(x)
                 a.mov_rr("rdi", "rax")
                 a.call("x_str")
+                # Cut at 80 like every other route: interp._short and the
+                # native runtime's %.80s both stop there, so the value is
+                # sliced before it joins the message. x_slice is in the
+                # runtime for freestanding builds too, so the kernel route
+                # gets the same text.
+                a.mov_rr("rdi", "rax")
+                a.mov_ri32("rsi", 0)
+                a.mov_ri32("rdx", 80)
+                a.mov_ri32("rcx", 3)
+                a.call("x_slice")
             if n:
                 a.mov_rr("rsi", "rax")
                 a.pop_r("rdi")

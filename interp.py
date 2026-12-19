@@ -2197,8 +2197,12 @@ def ev_call(e, env):
 # ---------- contracts at the boundary ----------
 
 def _short(v, n=80):
+    # Cut at 80 with no ellipsis: the compiled routes cut at the same width
+    # (x64gen slices the Str, the native runtime prints %.80s), and three
+    # different truncations of one value is three different messages for one
+    # failure - the thing this unit exists to prevent.
     s = disp(v)
-    return s if len(s) <= n else s[:n - 3] + "..."
+    return s if len(s) <= n else s[:n]
 
 
 def contract_where(fn, cline):
