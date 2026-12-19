@@ -216,6 +216,22 @@ when a commit adds an `expect()` to a kernel check program, grep the tests for
 a count of that program's output before pushing: the three above were in the
 same file as the program being edited.
 
+## The runner's QEMU is not your QEMU
+
+CI runs on `ubuntu-latest`, which is Ubuntu 26.04 and QEMU 10.2; a developer
+box on 6.2 is two major versions behind. `-no-acpi` was removed in QEMU 10, so
+`tests/test_acpi_scan.py`'s absent leg - the one that proves a machine with no
+ACPI tables still prints its line - was rejected at launch and had never run
+in CI. It read as a boot failure because the suite discarded QEMU's stderr;
+with the stderr kept, the answer was one line: `-no-acpi: invalid option`.
+
+Two rules follow. A suite that starts QEMU reports QEMU's exit code and the
+tail of its stderr on every failure path, so a launch failure cannot look like
+a boot failure. And a green local run says nothing about a QEMU option that
+exists on one version and not another: prefer the spelling that works on both,
+and when a leg has never been seen green on the runner, treat it as unrun
+rather than as passing.
+
 ## An assignment re-scopes every read in the function
 
 The kernel backend decides a name is local if the function assigns it anywhere,
