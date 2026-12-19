@@ -149,9 +149,15 @@ kbd = kusbin.bound_kbd()
 mouse = kusbin.bound_mouse()
 kdisplay.say("input: usb kbd=" + str(kbd) + " mouse=" + str(mouse) + " ps2=" + ps2 + " status=" + str(ps2_status))
 if kbd == 0 and ps2 == "absent":
-  # say() rather than print plus a differently worded put(): the screen is what
-  # Ash photographs, so it must carry the same words as the serial log.
+  # The machine-shaped line on both channels, so the screen and the log agree.
+  # Then the sentence a person needs, on the screen only: put() is the
+  # framebuffer when there is one and the serial port otherwise, so a laptop
+  # gets the explanation where somebody is looking at it, and a serial-only
+  # boot gets nothing it did not already have. This branch is one of the two
+  # ways the trial can end - a laptop that ignores its owner - and it is the
+  # one where the sentence is the most useful thing on the screen.
   kdisplay.say("input: no input device found")
+  kdisplay.put("input: no keyboard found - this machine cannot be typed on\n")
 # Both paths live at once, neither starves the other: kinputmerge.key() asks
 # the USB queue and then the PS/2 queue, one poll each, and returns the first
 # key either of them has.
