@@ -160,6 +160,12 @@ def kbd_edge():
           if len(keys) >= QUEUE_MAX:
             dropped = dropped + 1
           else:
+            # The ONLY append to the key queue, and it is guarded: an
+            # unmapped usage (including the rollover phantom) never gets
+            # here, and mouse reports never reach this function at all -
+            # they arrive on the other transfer and go to the pointer
+            # queue. kinputmerge relies on that: anything else appended
+            # here would be returned as a key and would skip the PS/2 poll.
             append(keys, code)
     i = i + 1
   i = 0
