@@ -1,0 +1,270 @@
+# ACPI tables, read and reported only (B54). Nothing here enables an APIC, arms
+# an interrupt or changes how the machine runs: it asks the firmware what the
+# machine has and prints it, so a photograph of a screen answers questions we
+# have otherwise been guessing at from a 2012 spec sheet.
+#
+# Sources, in order: the multiboot2 ACPI tag (the address the firmware wants us
+# to use), then the EBDA and the 0xE0000-0xFFFFF region for "RSD PTR " on
+# firmware that omits the tag. Every table is checksummed; a table that fails
+# is named in the line and skipped, because bad firmware tables exist and the
+# boot must survive them.
+#
+# The line:
+#   acpi: scan rsdp=0|1 rev=N oem=XXXXXXXX apic=0|1 lapic=HEX ioapic=HEX
+#         gsis=N cpus=N bad=NONE|SIG|ffffffff
+# `bad` names the first table whose checksum failed. It is ffffffff when a
+# table could not be read at all, or when the RSDP named no root table - a walk
+# that never happened is not a clean machine, and a field that reads as "no bad
+# tables" when nothing was checked is worse than no field. NONE is reserved for
+# "no RSDP passed its checksum". A field that could not be read prints as 0
+# rather than being dropped, so the line keeps its shape.
+import kmb
+import kpage
+# Little-endian u32 of the first eight bytes of "RSD PTR ". Written out rather
+# than spelled, because the byte order is exactly the thing that is easy to get
+# wrong: "RSD " is 0x20445352, not 0x20534452.
+RD32 = 0x20445352  # "RSD "
+RD32B = 0x20525450  # "PTR "
+RSDT = 0x54445352  # "RSDT"
+XSDT = 0x54445358  # "XSDT"
+FACP = 0x50434146  # "FACP" (FADT)
+APIC = 0x43495041  # "APIC" (MADT)
+BAD_UNREAD = 0xFFFFFFFF  # a table the walk could not read, or no root table
+rsdp_ = 0
+rev_ = 0
+oem_ = ""
+apic_ = 0
+lapic_ = 0
+ioapic_ = 0
+gsis_ = 0
+cpus_ = 0
+bad_ = 0
+def wr32(address, value):
+  unsafe:
+    store32(as_ptr(address), value)
+def rd8(address):
+  unsafe:
+    return load8(as_ptr(address))
+def rd32(address):
+  unsafe:
+    return load32(as_ptr(address))
+def rd64(address):
+  unsafe:
+    return load64(as_ptr(address))
+def checksum(address, length):
+  # Every ACPI table is valid when the bytes sum to zero in one byte.
+  if length < 1 or length > 65536:
+    return false
+  sum = 0
+  i = 0
+  while i < length:
+    sum = sum + rd8(address + i)
+    i = i + 1
+  return sum & 255 == 0
+def sig8(address, want):
+  return rd32(address) == want
+def map_region(start, length):
+  # ACPI tables live in low physical memory the kernel may not have touched, and
+  # some of it is already mapped. Ask before mapping: kpage.map() reports
+  # failure for a page that is already there, which would otherwise make this
+  # function return false on exactly the region the loader handed us.
+  page = start & -4096
+  last = (start + length + 4095) & -4096
+  while page < last:
+    if not kpage.is_mapped(cr3(), page):
+      if not kpage.map(cr3(), page, page, 27):
+        return false
+    page = page + 4096
+  return true
+def find_rsdp():
+  # The tag first: it is what the loader validated.
+  tag = kmb.acpi_rsdp()
+  if tag != 0 and map_region(tag, 36):
+    # The tag is the firmware's own copy of the table, so the checksum is the
+    # test; the signature is checked too, but a valid checksum over the first
+    # 20 bytes is what makes it an RSDP rather than a coincidence.
+    if checksum(tag, 20) and sig8(tag, RD32):
+      return tag
+  # Then the two places firmware puts it: the EBDA (16-bit segment at 0x40E)
+  # and the BIOS region 0xE0000-0xFFFFF, on 16-byte boundaries.
+  # The EBDA pointer lives at 0x40E in the BIOS data area, which the kernel
+  # does not map by default: map it before reading, and treat a missing page as
+  # "no EBDA" rather than faulting.
+  ebda = 0
+  if map_region(0x400, 64):
+    ebda = rd32(0x40E) & 65535
+  bases = [ebda << 4, 0xE0000]
+  lengths = [1024, 0x20000]
+  k = 0
+  while k < 2:
+    base = bases[k]
+    if base != 0 and map_region(base, lengths[k]):
+      off = 0
+      while off + 20 <= lengths[k]:
+        at = base + off
+        if sig8(at, RD32) and rd32(at + 4) == RD32B and checksum(at, 20):
+          return at
+        off = off + 16
+    k = k + 1
+  return 0
+def table_length(address):
+  return rd32(address + 4)
+def clear():
+  global rsdp_, rev_, oem_, apic_, lapic_, ioapic_, gsis_, cpus_, bad_
+  rsdp_ = 0
+  rev_ = 0
+  oem_ = ""
+  apic_ = 0
+  lapic_ = 0
+  ioapic_ = 0
+  gsis_ = 0
+  cpus_ = 0
+  bad_ = 0
+def scan():
+  # Find the firmware's RSDP and parse it. parse() is separate so a test can
+  # feed it a table it built itself - a corrupt table cannot be produced by a
+  # QEMU flag, and an unexercised bad= field is a field nobody should trust.
+  clear()
+  rsdp = find_rsdp()
+  if rsdp == 0:
+    return 0
+  return parse(rsdp)
+def parse(rsdp):
+  global rsdp_, rev_, oem_, apic_, lapic_, ioapic_, gsis_, cpus_, bad_
+  clear()
+  rsdp_ = 1
+  rev_ = rd8(rsdp + 15)
+  # OEM ID is six ASCII bytes; read_mem turns a buffer into a Str, so the line
+  # carries the firmware's own name instead of a number nobody can read
+  oem_ = read_mem(rsdp + 9, 6)
+  xsdt = 0
+  if rev_ >= 2:
+    xsdt = rd64(rsdp + 24)
+  rsdt = rd32(rsdp + 16)
+  root = xsdt
+  wide = true
+  if root == 0:
+    root = rsdt
+    wide = false
+  total = 0
+  if root == 0:
+    # A valid RSDP that names no root table: nothing was walked, and bad= says
+    # that instead of reading as a machine with no problems.
+    bad_ = BAD_UNREAD
+    return 1
+  # Map what is about to be checksummed, not the first page: the checksum walks
+  # every byte, and firmware that puts its tables above the boot's 1GiB
+  # identity map has them mapped here one page at a time.
+  mapped = map_region(root, 36)
+  if mapped:
+    total = table_length(root)
+    if total < 36:
+      mapped = false
+    if total > 65536:
+      mapped = false
+  if mapped:
+    mapped = map_region(root, total)
+  if not mapped:
+    bad_ = BAD_UNREAD
+    return 1
+  if not checksum(root, total):
+    bad_ = rd32(root)
+    return 1
+  # entries start at offset 36 and are 4 or 8 bytes wide; the loop steps by the
+  # width rather than dividing, because `/` on Ints is Float outside unsafe
+  pos = 36
+  # RSDT entries are 4 bytes and XSDT entries 8; stepping both by 8 skips half
+  # the RSDT, which reads as "the machine has no MADT" rather than as a bug.
+  step = 8
+  if not wide:
+    step = 4
+  while pos + step <= total:
+    at = root + pos
+    entry = rd32(at)
+    if wide:
+      entry = rd64(at)
+    if entry != 0:
+      length = 0
+      # The length lives inside the table, so a page has to be mapped before it
+      # can be read; the rest of the table is mapped once the length is known.
+      mapped = map_region(entry, 36)
+      if mapped:
+        length = table_length(entry)
+        if length < 36:
+          mapped = false
+        if length > 65536:
+          mapped = false
+      if mapped:
+        mapped = map_region(entry, length)
+      if not mapped:
+        if bad_ == 0:
+          bad_ = BAD_UNREAD
+      elif not checksum(entry, length):
+        if bad_ == 0:
+          bad_ = rd32(entry)
+      elif rd32(entry) == FACP:
+        read_fadt(entry, length)
+      elif rd32(entry) == APIC:
+        read_madt(entry, length)
+    pos = pos + step
+  return 1
+def read_fadt(at, length):
+  # Nothing here is used yet beyond proving the table is present and readable.
+  # The local APIC address lives in the MADT, not here: FADT offset 36 is
+  # FIRMWARE_CTRL, which is exactly the mistake this comment exists to stop
+  # someone repeating.
+  return 0
+def ioapic_lines(address):
+  # The IOAPIC's version register carries the number of redirection entries in
+  # bits 16-23, which is the number of interrupt lines it can route. Reading it
+  # means writing the register selector (IOSEL) first: that is the only write
+  # this module makes, it arms nothing, and a wrong-but-checksummed IOAPIC
+  # address is the one way it could land somewhere unexpected.
+  if address == 0:
+    return 0
+  if not map_region(address, 32):
+    return 0
+  wr32(address, 1)
+  v = rd32(address + 16)
+  return v >> 16 & 255 + 1
+def read_madt(at, length):
+  global apic_, ioapic_, gsis_, cpus_, lapic_
+  if length < 44:
+    return
+  # MADT: the local APIC address is at offset 36 and the flags at 40 - one
+  # field apart, and the flags are the PCAT-compatibility bit.
+  lapic_ = rd32(at + 36)
+  flags = rd32(at + 40)
+  if flags & 1 != 0:
+    apic_ = 1
+  pos = 44
+  while pos + 2 <= length:
+    kind = rd8(at + pos)
+    elen = rd8(at + pos + 1)
+    if elen < 2 or pos + elen > length:
+      return
+    if kind == 0:
+      # processor local APIC: one per CPU the firmware will hand over
+      if rd32(at + pos + 4) & 1 != 0:
+        cpus_ = cpus_ + 1
+    if kind == 1 and elen >= 12 and ioapic_ == 0:
+      # The first IOAPIC, which is the one the line and the docs name. A
+      # machine with two would otherwise report whichever the firmware listed
+      # last.
+      ioapic_ = rd32(at + pos + 4)
+      gsis_ = ioapic_lines(ioapic_)
+    pos = pos + elen
+def line():
+  if rsdp_ == 0:
+    return "acpi: scan rsdp=0 rev=0 oem=none apic=0 lapic=0 ioapic=0 gsis=0 cpus=0 bad=NONE"
+  return "acpi: scan rsdp=" + str(rsdp_) + " rev=" + str(rev_) + " oem=" + oem_ + " apic=" + str(apic_) + " lapic=" + str(lapic_) + " ioapic=" + str(ioapic_) + " gsis=" + str(gsis_) + " cpus=" + str(cpus_) + " bad=" + hex4(bad_)
+def hex4(value):
+  # a fixed-width hex field keeps the line the same shape whatever the value,
+  # and bad=0 prints as 0000 rather than NONE so a parser has one case
+  digits = "0123456789abcdef"
+  out = ""
+  shift = 28
+  while shift >= 0:
+    out = out + digits[value >> shift & 15]
+    shift = shift - 4
+  return out

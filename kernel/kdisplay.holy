@@ -1,0 +1,154 @@
+# What the firmware offered for output, and what the boot will use (B55).
+#
+# Nothing here raises. A display problem must not cost the boot: the only way to
+# report "this machine's firmware gave me no framebuffer" is a boot that
+# survives it, and on a laptop with no serial port a dead boot is a black
+# screen and no evidence. So every failure is a field in the line and a fallback
+# console instead.
+#
+#   display: scan fb=0|1 width=N height=N bpp=N pitch=N why=TEXT
+#
+# why=ok when a framebuffer was found and understood; otherwise it names the
+# first thing that was wrong, and the console falls back to the serial port.
+# Output goes to both channels: the screen when there is one, and always the
+# serial port, because the machine this exists for has no serial port and the
+# report lines are the evidence.
+import kfbcon
+import kframebuffer
+import kpage
+frame_ = 0
+why_ = "ok"
+width_ = 0
+height_ = 0
+bpp_ = 0
+pitch_ = 0
+def rd8(address):
+  unsafe:
+    return load8(as_ptr(address))
+def rd32(address):
+  unsafe:
+    return load32(as_ptr(address))
+def fail(reason):
+  global why_
+  why_ = reason
+  return 0
+def probe():
+  # What the firmware handed us. probe_at() is separate so a test can feed the
+  # parser a multiboot2 block it built itself - a firmware that offers no
+  # framebuffer, or offers one this kernel cannot draw in, cannot be produced
+  # by a QEMU flag any more than a corrupt ACPI table could.
+  if mb_magic() != 0x36d76289:
+    reset()
+    return fail("no multiboot2")
+  return probe_at(mb_info())
+def reset():
+  global frame_, why_, width_, height_, bpp_, pitch_
+  frame_ = 0
+  why_ = "ok"
+  width_ = 0
+  height_ = 0
+  bpp_ = 0
+  pitch_ = 0
+def probe_at(base):
+  # returns the descriptor kframebuffer wants, or 0 with why_ set. The checks
+  # mirror std.fbinfo.decode, which raises; this does not.
+  global frame_, why_, width_, height_, bpp_, pitch_
+  reset()
+  if base < 8 or base >= 1073676288:
+    return fail("bad multiboot2 info")
+  size = rd32(base)
+  if size < 16 or size > 65536 or base + size > 1073741824:
+    return fail("bad multiboot2 size")
+  offset = 8
+  while offset + 8 <= size:
+    tag = base + offset
+    kind = rd32(tag)
+    length = rd32(tag + 4)
+    if length < 8 or offset + length > size:
+      return fail("bad multiboot2 tag")
+    if kind == 0:
+      break
+    if kind == 8:
+      return decode(tag, length)
+    offset = (offset + length + 7) & -8
+  return fail("no framebuffer tag")
+def decode(tag, length):
+  global frame_, why_, width_, height_, bpp_, pitch_
+  if length < 38:
+    return fail("tag truncated")
+  if rd8(tag + 29) != 1:
+    return fail("not direct RGB")
+  address = rd32(tag + 8)
+  if rd32(tag + 12) != 0:
+    return fail("address unsupported")
+  pitch_ = rd32(tag + 16)
+  width_ = rd32(tag + 20)
+  height_ = rd32(tag + 24)
+  bpp_ = rd8(tag + 28)
+  if width_ < 1 or height_ < 1 or width_ > 4096 or height_ > 4096:
+    return fail("dimensions unsupported")
+  if bpp_ != 16 and bpp_ != 24 and bpp_ != 32:
+    return fail("depth unsupported")
+  per = bpp_ >> 3
+  if pitch_ < width_ * per or pitch_ > 65536 or pitch_ * height_ > 67108864:
+    return fail("pitch unsupported")
+  if address < 1073741824 or address + pitch_ * height_ > 4294967296:
+    return fail("address unsupported")
+  red = rd8(tag + 32)
+  green = rd8(tag + 34)
+  blue = rd8(tag + 36)
+  if bpp_ == 16:
+    # The one 16bpp layout worth supporting: RGB565. Anything else at 16bpp is
+    # refused by name rather than drawn in the wrong colours.
+    if red != 11 or green != 5 or blue != 0:
+      return fail("16bpp layout unsupported")
+    if rd8(tag + 33) != 5 or rd8(tag + 35) != 6 or rd8(tag + 37) != 5:
+      return fail("16bpp layout unsupported")
+    frame_ = [address, pitch_, width_, height_, per, 11, 5, 0]
+    return frame_
+  if rd8(tag + 33) != 8 or rd8(tag + 35) != 8 or rd8(tag + 37) != 8:
+    return fail("RGB masks unsupported")
+  if red % 8 != 0 or green % 8 != 0 or blue % 8 != 0:
+    return fail("RGB positions unsupported")
+  if red >= bpp_ or green >= bpp_ or blue >= bpp_:
+    return fail("RGB positions unsupported")
+  if red == green or red == blue or green == blue:
+    return fail("RGB masks overlap")
+  frame_ = [address, pitch_, width_, height_, per, red >> 3, green >> 3, blue >> 3]
+  return frame_
+def screen():
+  return frame_
+def line():
+  found = 0
+  if frame_ != 0:
+    found = 1
+  return "display: scan fb=" + str(found) + " width=" + str(width_) + " height=" + str(height_) + " bpp=" + str(bpp_) + " pitch=" + str(pitch_) + " why=" + why_
+def put(s):
+  # The user console: the framebuffer when there is one, the serial port
+  # otherwise. It is not the place to add a second channel - user output
+  # already reaches the serial port by its own path, and teeing here printed
+  # every shell line twice in the log (test_shell_sync caught it). The kernel's
+  # own report lines go through say(), which does write to both.
+  if frame_ != 0:
+    kfbcon.put_str(s)
+  else:
+    print s
+def say(s):
+  # A whole line: the framebuffer needs the newline written to it, the serial
+  # port adds one of its own.
+  if frame_ != 0:
+    kfbcon.put_str(s + "\n")
+  print s
+def start():
+  # Map and initialise whatever probe() found. Safe to call with no framebuffer,
+  # and safe to fail: kframebuffer.map() raises, and a raise here is before the
+  # first line prints, which is the black screen with no evidence this unit
+  # exists to prevent. map_ok() is the same mapping without the raise.
+  global frame_
+  if frame_ == 0:
+    return false
+  if not kframebuffer.map_ok(frame_):
+    frame_ = 0
+    return fail("mapping failed")
+  kfbcon.init(frame_)
+  return true

@@ -43,6 +43,13 @@ SCRIPT = [
 ]
 
 
+def expected(script, needle):
+    # How many times this message should appear: one per step that declares it
+    # as its expectation. A hardcoded total turns a legitimate new case into a
+    # red gate (test_ahci.py cost a three-hour run that way), while this still
+    # catches a message that is printed twice or not at all.
+    return sum(1 for _cmd, want in script if want and needle in want)
+
 def run(ir):
     with tempfile.TemporaryDirectory(prefix='shellredir-'+('ir-' if ir else 'ast-')) as t:
         d = Path(t); _, kernel_usb, uush, hi = sb.build(d, ir)
@@ -52,9 +59,9 @@ def run(ir):
         text = sd.boot(d, sb.USB_INPUT + ['-cdrom', str(iso), '-boot', 'd'], steps, 'redirect')
         assert text.count('hello\n') == 2, text[-1500:]            # first cat, then cat after append
         assert text.count('replaced') == 2, text[-1500:]         # two cats, the refusals changed nothing
-        assert text.count('redirect: cannot write') == 3, text[-1500:]
-        assert text.count('redirect: one redirect target only') == 2, text[-1500:]
-        assert text.count('redirect: missing redirect target') == 1, text[-1500:]
+        assert text.count('redirect: cannot write') == expected(SCRIPT, 'redirect: cannot write'), text[-1500:]
+        assert text.count('redirect: one redirect target only') == expected(SCRIPT, 'redirect: one redirect target only'), text[-1500:]
+        assert text.count('redirect: missing redirect target') == expected(SCRIPT, 'redirect: missing redirect target'), text[-1500:]
         ls = text[text.rindex('sh> \n', 0, text.index('plain words')):]
         for name in ('r1', 'new1', 'nn', 'd1'): assert name in ls.split('plain words', 1)[1], (name, text[-800:])
         for bad in ('\n/a\n', '\nb\n', '\nc\n', '\nd\n', 'a>b\n'):

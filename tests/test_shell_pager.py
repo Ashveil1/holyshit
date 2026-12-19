@@ -71,10 +71,15 @@ def run(ir, part):
         lines = [l.strip() for l in text.splitlines() if l.strip()]
         body = [l for l in lines if l.startswith('line') and l[4:].isdigit()]
         if part == 'pager':
+            # The mark is printed once per page and the page size is fixed by
+            # the shell, so two pages is two marks. This number is tied to LINES
+            # above: change the file length or the page size and it must change.
             assert text.count(MARK) == 2, (text.count(MARK), text[-2000:])
             assert 'cat: stopped' not in text, text[-2000:]
             assert body == ['line%02d' % i for i in range(1, LINES+1)], (body[:3], body[-3:], text[-2000:])
         else:
+            # One page shown before the stop, so one mark - same tie to the
+            # page size as above.
             assert text.count(MARK) == 1, (text.count(MARK), text[-2000:])
             assert 'cat: stopped' in text, text[-2000:]
             assert 'line14' in body and 'line15' not in body, (body[-3:], text[-2000:])

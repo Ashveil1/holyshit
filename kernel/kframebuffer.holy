@@ -40,16 +40,24 @@ def descriptor():
       return std.fbinfo.decode(data)
     offset = (offset + length + 7) & -8
   raise "no framebuffer tag"
-def map(frame):
+def map_ok(frame):
+  # The same mapping as map(), without the raise: kpage.map() reports failure
+  # for a page that is already mapped, so ask first, and let the caller decide
+  # what a failure means. A display problem must not cost the boot.
   root = cr3()
   start = frame[0] & -4096
   stop = (frame[0] + frame[1] * frame[3] + 4095) & -4096
   page = start
   while page < stop:
-    # Supervisor writable, cache-disable and write-through device mapping.
-    if not kpage.map(root, page, page, 27):
-      raise "framebuffer mapping failed"
+    if not kpage.is_mapped(root, page):
+      # Supervisor writable, cache-disable and write-through device mapping.
+      if not kpage.map(root, page, page, 27):
+        return false
     page = page + 4096
+  return true
+def map(frame):
+  if not map_ok(frame):
+    raise "framebuffer mapping failed"
 def pixel(frame, x, y, color):
   if x < 0 or y < 0 or x >= frame[2] or y >= frame[3]:
     return
@@ -57,6 +65,21 @@ def pixel(frame, x, y, color):
   red = color >> 16 & 255
   green = color >> 8 & 255
   blue = color & 255
+  if frame[4] == 2:
+    # 16bpp RGB565: one little-endian word, with the components scaled to the
+    # field widths (5/6/5) instead of written as whole bytes. The descriptor's
+    # shifts are 11/5/0 for this depth.
+    # Addition, not `|`: the fields do not overlap, so the two are equal, and
+    # `|` has the same precedence as `<<` and binds left - `a << 11 | b << 5`
+    # groups as `(a << 11 | b) << 5`, which packs the wrong word. The
+    # formatter's canonical form drops the parentheses that would fix that, so
+    # the expression is written in the one shape where the canonical form and
+    # the meaning agree.
+    value = red >> 3 << 11 + green >> 2 << 5 + blue >> 3
+    unsafe:
+      store8(as_ptr(address), value & 255)
+      store8(as_ptr(address + 1), value >> 8 & 255)
+    return
   red_address = address + frame[5]
   green_address = address + frame[6]
   blue_address = address + frame[7]

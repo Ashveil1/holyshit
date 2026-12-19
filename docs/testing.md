@@ -195,6 +195,54 @@ Two traps that cost real time on the shell lane:
   distinct literal messages. Both change whenever a refusal is added, which is
   the point.
 
+## An enumeration assertion is a claim the set will not grow
+
+Two gates went red on 2026-12-18 on runs where nothing was wrong with the code,
+and both were assertions that enumerated cases instead of checking them:
+
+- `opcode_refusals()` in `kernel/kahcicheck.holy` tries all 256 opcodes and
+  requires `issue()` to refuse every one except IDENTIFY and READ DMA EXT.
+  Adding WRITE DMA EXT did not break the driver; it broke the assertion, and
+  the sweep then sent a real write of the payload to LBA 0 because it had no
+  idea the new opcode existed.
+- `tests/test_ahci.py` asserts the exact number of `ok` lines the check program
+  prints - 31, 29 and 31 in three places. Three new expectations made them 34,
+  and a run that ended `AHCI DONE 0` with every line ok failed anyway.
+
+Assert the lines that must be there and the lines that must not. Where a count
+is unavoidable - "every other opcode is refused" has no list to name - put the
+reason next to it and the way to rederive it, as the section above says. And
+when a commit adds an `expect()` to a kernel check program, grep the tests for
+a count of that program's output before pushing: the three above were in the
+same file as the program being edited.
+
+## The runner's QEMU is not your QEMU
+
+CI runs on `ubuntu-latest`, which is Ubuntu 26.04 and QEMU 10.2; a developer
+box on 6.2 is two major versions behind. `-no-acpi` was removed in QEMU 10, so
+`tests/test_acpi_scan.py`'s absent leg - the one that proves a machine with no
+ACPI tables still prints its line - was rejected at launch and had never run
+in CI. It read as a boot failure because the suite discarded QEMU's stderr;
+with the stderr kept, the answer was one line: `-no-acpi: invalid option`.
+
+Two rules follow. A suite that starts QEMU reports QEMU's exit code and the
+tail of its stderr on every failure path, so a launch failure cannot look like
+a boot failure. And a green local run says nothing about a QEMU option that
+exists on one version and not another: prefer the spelling that works on both,
+and when a leg has never been seen green on the runner, treat it as unrun
+rather than as passing.
+
+## An assignment re-scopes every read in the function
+
+The kernel backend decides a name is local if the function assigns it anywhere,
+so adding one `frame_ = 0` to a function that had only ever read the module
+global turned every earlier read of `frame_` into a read of an unassigned local:
+`error: unknown variable 'frame_'`, raised before the boot reached anything. The
+interpreter accepts the same function in silence - it makes the name local and
+the write goes nowhere - so the first sign is three booted tests going red.
+If a function assigns a module global, put a `global` line at the top of it, and
+read the function for that before pushing rather than after.
+
 ## A typed command is a flake surface
 
 The QEMU harness sends a command as individual key events with 0.6 s between

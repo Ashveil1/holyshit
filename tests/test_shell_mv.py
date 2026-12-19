@@ -41,17 +41,24 @@ SCRIPT = [
 ]
 
 
+def expected(script, needle):
+    # How many times this message should appear: one per step that declares it
+    # as its expectation. A hardcoded total turns a legitimate new case into a
+    # red gate (test_ahci.py cost a three-hour run that way), while this still
+    # catches a message that is printed twice or not at all.
+    return sum(1 for _cmd, want in script if want and needle in want)
+
 def run(ir):
     with tempfile.TemporaryDirectory(prefix='shellmv-'+('ir-' if ir else 'ast-')) as t:
         d = Path(t); kernel, _, uush, hi = sb.build(d, ir)
         iso = sb.package_iso(d, kernel, uush, hi)
         steps = [(c, e if e is not None else 'sh> ') for c, e in SCRIPT]
         text = sd.boot(d, ['-cdrom', str(iso), '-boot', 'd'], steps, 'mv')
-        assert text.count('moved /') == 6, text[-1500:]
-        assert text.count('mv: destination exists') == 2, text[-1500:]
-        assert text.count('mv: cannot read') == 1, text[-1500:]
-        assert text.count('mv: cannot write') == 1, text[-1500:]
-        assert text.count('no such file') == 1, text[-1500:]
+        assert text.count('moved /') == expected(SCRIPT, 'moved /'), text[-1500:]
+        assert text.count('mv: destination exists') == expected(SCRIPT, 'mv: destination exists'), text[-1500:]
+        assert text.count('mv: cannot read') == expected(SCRIPT, 'mv: cannot read'), text[-1500:]
+        assert text.count('mv: cannot write') == expected(SCRIPT, 'mv: cannot write'), text[-1500:]
+        assert text.count('no such file') == expected(SCRIPT, 'no such file'), text[-1500:]
         assert text.count('program exit /hi2 0') == 1, text[-1500:]
         lines = [l.strip() for l in text.replace('sh> ', '').splitlines() if l.strip()]
         tail = lines[lines.index('program exit /hi2 0')+1:]

@@ -1,0 +1,65 @@
+# Synthetic ACPI tables fed to the parser (B54's corrupt-table gate).
+#
+# A QEMU flag cannot produce a bad table, so the failure path is exercised the
+# only honest way: build the tables here, parse them, then break one checksum
+# and parse again. Two lines come out, and the gate asserts both.
+import kacpi
+import kkrfs
+def put(base, off, v):
+  kkrfs.put8le(base, off, v)
+def put32(base, off, v):
+  kkrfs.put32le(base, off, v)
+def checksum_fix(base, off, length, sumbyte):
+  # Set the checksum byte so the whole table sums to zero in one byte.
+  total = 0
+  i = 0
+  while i < length:
+    if i != sumbyte:
+      total = total + kkrfs.rd8le(base, off + i)
+    i = i + 1
+  kkrfs.put8le(base, off + sumbyte, (256 - total % 256) % 256)
+# layout: RSDP at 0, RSDT at 64, MADT at 128
+buf = alloc(4096)
+base = kkrfs.addr_of(buf)
+# RSDP, ACPI 1.0: signature, checksum(8), OEM ID(9..14), revision(15), RSDT(16)
+put32(buf, 0, 0x20445352)
+put32(buf, 4, 0x20525450)
+put(buf, 9, 84)
+put(buf, 10, 69)
+put(buf, 11, 83)
+put(buf, 12, 84)
+put(buf, 13, 32)
+put(buf, 14, 32)
+put(buf, 15, 0)
+put32(buf, 16, base + 64)
+checksum_fix(buf, 0, 20, 8)
+# RSDT: signature, length(4), revision(8), checksum(9), one entry at 36
+put32(buf, 64, 0x54445352)
+put32(buf, 64 + 4, 40)
+put(buf, 64 + 8, 1)
+put32(buf, 64 + 36, base + 128)
+checksum_fix(buf, 64, 40, 9)
+# MADT: signature, length, lapic(36), flags(40), then one CPU and one IOAPIC
+put32(buf, 128, 0x43495041)
+put32(buf, 128 + 4, 64)
+put(buf, 128 + 8, 2)
+put32(buf, 128 + 36, 4276092928)
+put32(buf, 128 + 40, 1)
+put(buf, 128 + 44, 0)
+put(buf, 128 + 45, 8)
+put(buf, 128 + 48, 1)
+# IOAPIC entry at 52: type 1, length 12, id, address, GSI base. The address is
+# QEMU's own IOAPIC, so gsis comes back as the 24 lines it really reports.
+put(buf, 128 + 52, 1)
+put(buf, 128 + 53, 12)
+put(buf, 128 + 54, 0)
+put(buf, 128 + 55, 0)
+put32(buf, 128 + 56, 4273995776)
+put32(buf, 128 + 60, 0)
+checksum_fix(buf, 128, 64, 9)
+kacpi.parse(base)
+print "acpitest good", kacpi.line()
+# Break the RSDT's checksum byte: the parser must name it and keep going.
+put(buf, 64 + 9, kkrfs.rd8le(buf, 64 + 9) + 1 & 255)
+kacpi.parse(base)
+print "acpitest bad", kacpi.line()
