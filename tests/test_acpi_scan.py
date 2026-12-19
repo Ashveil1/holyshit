@@ -28,7 +28,7 @@ from test_gui_session import qemu
 LAYOUTS = {
     'present': ([], ['rsdp=1', 'apic=1', 'cpus=1', 'lapic=4276092928',
                      'ioapic=4273995776', 'gsis=24', 'bad=00000000']),
-    'absent': (['-no-acpi'], ['rsdp=0', 'apic=0', 'cpus=0', 'lapic=0',
+    'absent': (['-machine', 'pc,acpi=off'], ['rsdp=0', 'apic=0', 'cpus=0', 'lapic=0',
                               'ioapic=0', 'gsis=0', 'bad=NONE']),
 }
 
