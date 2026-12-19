@@ -1,0 +1,100 @@
+name: trial-image
+
+# The trial image, built where it can be built and handed over as a download.
+#
+# Two entry points, deliberately:
+#
+#   workflow_dispatch  a dry run. Builds both firmware modes, writes the
+#                      hashes, uploads them as run artifacts and publishes
+#                      nothing. This is how the build and the hashes are
+#                      checked before a tag exists.
+#   a tag push matching trial-*   the same build, then a release with both
+#                      images and SHA256SUMS attached.
+#
+# A tag only publishes if the CI gate on the same commit is green: the files
+# and the green run are then the same code, which is the only way the hash in
+# a message means anything.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['trial-*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+
+      - name: toolchain for an ISO
+        run: >
+          sudo apt-get update && sudo apt-get install -y
+          gcc libgc-dev zlib1g-dev
+          grub-pc-bin grub-efi-amd64-bin grub-common
+          xorriso mtools ovmf
+
+      - name: the gate must be green on this commit
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          echo "commit $sha"
+          green=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+                    --commit "$sha" --json conclusion \
+                    --jq '[.[] | select(.conclusion == "success")] | length')
+          echo "green ci runs for this commit: $green"
+          if [ "$green" -lt 1 ]; then
+            echo "refusing to publish: no green ci run on $sha" >&2
+            exit 1
+          fi
+
+      - name: build both firmware modes
+        run: |
+          mkdir -p out
+          scripts/build-gui-iso.sh out/holyshit-trial-bios.iso shell-trial bios
+          scripts/build-gui-iso.sh out/holyshit-trial-uefi.iso shell-trial uefi
+          ls -l out
+          (cd out && sha256sum holyshit-trial-bios.iso holyshit-trial-uefi.iso \
+             > SHA256SUMS && cat SHA256SUMS)
+
+      - name: keep the files and their hashes on the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: trial-image
+          path: out/
+
+      - name: publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=${GITHUB_REF#refs/tags/}
+          cat > body.md <<'BODY'
+          The trial image: one kernel that mounts a KVOL volume, prints every
+          report line, and takes keys from PS/2 or USB, whichever the machine
+          has.
+
+          This is the first hardware trial. The machine it is for has never
+          been tested with it, and neither has any other. Expect it to say
+          what it found rather than to work: every line on the screen is
+          evidence, including the ones that say something is missing.
+
+          Nothing here writes the internal disk. The image was gated with the
+          disk hashed before and after each boot, with the block layer's write
+          counters sampled at the prompt and again after idling, and with a
+          positive control on the same binary that does write when asked.
+
+          Verify after writing the stick:
+
+          BODY
+          sed 's/^/    /' out/SHA256SUMS >> body.md
+          gh release create "$tag" \
+            out/holyshit-trial-bios.iso \
+            out/holyshit-trial-uefi.iso \
+            out/SHA256SUMS \
+            --title "Trial image $tag" \
+            --notes-file body.md

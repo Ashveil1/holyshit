@@ -1,0 +1,69 @@
+# The merge asks both sources and starves neither (B58).
+#
+# QEMU cannot address the PS/2 keyboard while a USB keyboard exists, so the
+# both-keyboards-at-once layout cannot be booted. It is built here instead:
+# two stub sources with a scripted sequence, and the merge is asserted on
+# order, on not starving the second source when the first is quiet, and on
+# saying "no key" when both are empty.
+import kinputmerge
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+  else:
+    print "FAIL", label, got, want
+    fails = fails + 1
+usb_seq = []
+ps2_seq = []
+usb_calls = 0
+ps2_calls = 0
+def usb_stub():
+  global usb_calls, usb_seq
+  usb_calls = usb_calls + 1
+  if len(usb_seq) == 0:
+    return null
+  k = usb_seq[0]
+  rest = []
+  i = 1
+  while i < len(usb_seq):
+    append(rest, usb_seq[i])
+    i = i + 1
+  usb_seq = rest
+  return k
+def ps2_stub():
+  global ps2_calls, ps2_seq
+  ps2_calls = ps2_calls + 1
+  if len(ps2_seq) == 0:
+    return null
+  k = ps2_seq[0]
+  rest = []
+  i = 1
+  while i < len(ps2_seq):
+    append(rest, ps2_seq[i])
+    i = i + 1
+  ps2_seq = rest
+  return k
+kinputmerge.set_sources(usb_stub, ps2_stub)
+# both queues have a key: USB answers first, PS/2 is not consumed
+append(usb_seq, "u")
+append(ps2_seq, "p")
+expect("usb first", kinputmerge.key(), "u")
+expect("ps2 second", kinputmerge.key(), "p")
+# both empty: no key, and both sources were asked
+expect("no key", kinputmerge.key(), null)
+expect("usb asked", usb_calls, 3)
+# PS/2 is asked once less than USB: the first call answered from USB and
+# returned without reaching it. The relationship is the assertion, not a
+# number - a count of polls would change the moment a case is added.
+expect("ps2 asked once less", ps2_calls, usb_calls - 1)
+# only PS/2 has a key: the merge must still return it (no starvation)
+append(ps2_seq, "s")
+expect("ps2 alone", kinputmerge.key(), "s")
+# a source that is absent entirely is skipped, not fatal
+kinputmerge.set_sources(null, ps2_stub)
+append(ps2_seq, "q")
+expect("no usb source", kinputmerge.key(), "q")
+if fails > 0:
+  raise "input merge failures"
+print "input merge ok"

@@ -19,6 +19,22 @@ from x64gen import build_x64, build_xkernel
 KEYMAP = dict(sb.KEYMAP, **{'.': 'dot', '-': 'minus'})
 
 
+def volume_files(text, label):
+    """The count in 'SHELL VOLUME n', asserted as a state, not as a number.
+
+    n is how many files the volume restored, so it moves whenever the ramdisk
+    gains or loses a file - a count pinned to six reddens on a change that is
+    not a fault. What these boots have to show is that a volume was found and
+    its files came back; the cat and ls that follow are what prove they are
+    real. The number is returned so the suite can print it and a change in it
+    stays visible."""
+    lines = [l.strip() for l in text.splitlines() if 'SHELL VOLUME ' in l]
+    assert len(lines) == 1, (label, 'volume line', lines, text[-1500:])
+    n = int(lines[0].split('SHELL VOLUME ')[1].split()[0])
+    assert n > 0, (label, 'a volume was found but restored no files', lines[0])
+    return n
+
+
 def boot(d, args, script, shot, expect_timeout=40, prompt_timeout=120):
     # expect_timeout/prompt_timeout are per-step waits; the defaults suit
     # a normal session, a gate that prints hundreds of lines passes more
@@ -102,7 +118,7 @@ def run(ir):
         sb_save(d, 'blank', ir)
         two = boot(d, a, [('cat /home/a', 'hello disk'), ('ls /bin', 'uush'), ('write /home/b two', 'sh> '),
                           ('sync', 'synced')], 'restored')
-        assert 'SHELL VOLUME 6' in two, two[-1500:]
+        restored = volume_files(two, 'restored')
         assert disk.read_bytes()[:4] == b'KVOL'
         sb_save(d, 'restored', ir)
         three = boot(d, a, [('cat /home/b', 'two')], 'second')
@@ -111,6 +127,7 @@ def run(ir):
         assert 'SHELL VOLUME -1' in none, none[-1500:]
         sb_save(d, 'nodisk', ir)
     print('ok persistent shell', 'ir' if ir else 'ast')
+    print(' files restored from the volume:', restored)
 
 
 def sb_save(d, label, ir):

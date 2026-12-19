@@ -1,0 +1,35 @@
+# Two input sources, one key function (B58).
+#
+# The trial image can have a PS/2 keyboard, a USB keyboard, or both, and it
+# must not starve either: a poll that waits on one path is a keyboard that is
+# dead for as long as the other path is quiet. So key() asks each source once,
+# in a fixed order, and returns as soon as one of them has a key. Neither
+# source is allowed to block - that is the contract this module depends on and
+# the only thing it assumes about its sources.
+#
+# The sources are injected rather than imported so the merge can be tested
+# without hardware: a test kernel seeds one source with a key and the other
+# with nothing and asserts which one answered. The boot cannot produce that
+# layout (QEMU 6.2 routes sendkey to the USB keyboard whenever one exists and
+# cannot address the PS/2 one), so the layout is built here instead.
+usb_ = null
+ps2_ = null
+def set_sources(u, p):
+  global usb_, ps2_
+  usb_ = u
+  ps2_ = p
+def key():
+  # USB first, then PS/2. The order is fixed rather than fair so that a
+  # machine with both keyboards cannot deliver one key twice: each key is in
+  # exactly one queue, and asking the same queue twice would not change that.
+  if usb_ != null:
+    k = usb_()
+    # null means "no key", not "USB had something": the PS/2 poll below still
+    # runs. A USB source that returned a non-key value would starve PS/2 for
+    # that call, which is why kusbin appends only decoded keys to its queue
+    # and usb_key() drops anything outside 1..126.
+    if k != null:
+      return k
+  if ps2_ != null:
+    return ps2_()
+  return null

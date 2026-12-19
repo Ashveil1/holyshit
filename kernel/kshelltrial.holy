@@ -1,0 +1,184 @@
+# The trial image (B58): one shell that mounts the volume, prints every report
+# line, and takes keys from PS/2 or USB, whichever the machine has.
+#
+# Two images existed before this one and neither could carry the trial.
+# kshelldisk mounts a KVOL volume and takes keys over PS/2 only, so on a
+# laptop whose internal keyboard is USB-only it would boot, print, and then
+# ignore the person in front of it. kshellusb takes keys over xHCI and never
+# mounts a disk, so it cannot be the artefact that proves nothing writes the
+# internal disk. The machine we are aiming at needs both at once, and the
+# image that must not write is the image that has the disk.
+#
+# Both input paths are live here. Neither is preferred and neither blocks:
+# readkey_event() services the xHCI queue itself and returns 0 when nothing
+# arrived, readkey() dequeues the PS/2 queue that the IRQ1 handler fills and
+# returns null when it is empty. One call of trial_readkey() asks both once,
+# so whichever path produced a key answers and the other path cannot starve
+# it. The PS/2 controller's own aux bytes are the mouse's: they arrive on
+# IRQ12 through their own stub, never on the keyboard queue, so a mouse byte
+# cannot be read as a keystroke here.
+#
+# A machine with no keyboard on either path still boots, still prints every
+# report line - including the usb scan line with ctrl=-1, so an absent
+# controller is reported rather than silently missing - and says so in a line
+# of its own - the same rule the display
+# probe runs on. A photo of that screen is a diagnosis; a screen that sits
+# there is not.
+import kframebuffer
+import kmb
+import kpmm
+import ksyscall
+import kvfs
+import kramdisk
+import kacpi
+import kdisplay
+import kdisk
+import kvol
+import kkrfs
+import kuser
+import kfbcon
+import kpci
+import kusbin
+import kxhci
+import kinputmerge
+key_strs = null
+def key_base():
+  # boxed helper: an unsafe-block local escapes as a raw word under the AST
+  # reference backend, so the address must leave the block as as_int
+  unsafe:
+    return as_int(alloc(128))
+def key_str(code):
+  # one-char Strs for every byte, built once from raw memory, the same trick
+  # ksyscall uses for the backspace byte
+  global key_strs
+  if key_strs == null:
+    base = key_base()
+    key_strs = []
+    i = 0
+    while i < 128:
+      unsafe:
+        store8(as_ptr(base + i), i)
+      append(key_strs, read_mem(base + i, 1))
+      i = i + 1
+  return key_strs[code]
+def usb_key():
+  # Spell kusbin's codes the way readkey spells keys: printable ASCII and
+  # Enter/Backspace as one-char Strs, null when no USB key is pending.
+  # Navigation codes (128..135) have no line-editing meaning here.
+  code = kusbin.readkey_event()
+  if code <= 0 or code > 126:
+    return null
+  return key_str(code)
+def ps2_key():
+  # readkey() is a builtin, not a value, so the PS/2 side is wrapped before
+  # it can be handed to the merge
+  return readkey()
+if not kmb.usable():
+  raise "multiboot2 boot info missing"
+if kpmm.init() == 0:
+  raise "pmm init failed"
+# B55: the display is probed, never assumed. A machine whose firmware offers
+# no framebuffer still boots and still prints - on the serial port.
+kdisplay.probe()
+kdisplay.start()
+kdisplay.say(kdisplay.line())
+kdisplay.put("holyshit os - shell (trial)\n")
+if not kvfs.vfs_init():
+  raise "vfs init failed"
+# B53b: say which storage the machine has and which one the volume will use,
+# before mounting, so a photo of the screen answers "why is there no volume".
+kdisk.scan()
+kdisk.bind()
+kdisplay.say(kdisk.line())
+# B53a: say what is on the USB controller before binding anything. The ports
+# come from PORTSC, not from where QEMU happens to put the devices.
+usb_nports = 0
+kpci.init()
+ctrli = kpci.find_class_pi(12, 3, 48)
+uline = "usb: scan ctrl=" + str(ctrli) + " count=0 ports="
+if ctrli >= 0 and kxhci.bringup(ctrli):
+  usb_nports = kxhci.scan()
+  uline = "usb: scan ctrl=" + str(ctrli) + " count=" + str(usb_nports) + " ports="
+  ui = 0
+  while ui < usb_nports:
+    if ui > 0:
+      uline = uline + ","
+    uline = uline + str(kxhci.scan_port(ui))
+    ui = ui + 1
+# printed whether or not a controller was found: a machine with no USB has to
+# say so, or the absence of the line reads as a boot that never got there.
+# say() rather than print, because on the trial the photograph of this screen
+# is the evidence: a line that only reached the serial port is a line nobody
+# on that machine can show us.
+kdisplay.say(uline)
+# A machine without USB is a machine we still boot: this is not an error
+# here, it is one fewer input path.
+usb_ok = false
+if usb_nports > 0:
+  usb_ok = kusbin.start_auto(false)
+if usb_ok:
+  kdisplay.say("usb: bind kbd=" + str(kusbin.bound_kbd()) + " mouse=" + str(kusbin.bound_mouse()))
+else:
+  kdisplay.say("usb: bind kbd=0 mouse=0")
+# B54: what the firmware says this machine is, read and printed, never acted on.
+kacpi.scan()
+kdisplay.say(kacpi.line())
+storage = kvol.mount()
+kdisplay.say("SHELL VOLUME " + str(storage))
+if storage > 0:
+  kdisplay.put("volume: restored files\n")
+elif storage == 0:
+  kdisplay.put("volume: blank, sync saves files\n")
+elif storage == -2:
+  kdisplay.put("volume: corrupt, sync refused\n")
+else:
+  kdisplay.put("volume: no disk, files are RAM only\n")
+if kramdisk.load() <= 0:
+  raise "ramdisk module missing"
+ksyscall.set_console(kdisplay.put)
+# What input this machine has, printed whether or not there is any. The PS/2
+# probe is the controller's status port: 0xFF is the bus floating, which is
+# what a machine with no i8042 at all returns. It says the controller is
+# there, not that a keyboard is on it - a controller that answers cannot tell
+# you what is plugged into it, so the line does not claim to.
+ps2_status = ioport_in(0x64, 1)
+ps2 = "present"
+if ps2_status == 255:
+  ps2 = "absent"
+kbd = kusbin.bound_kbd()
+mouse = kusbin.bound_mouse()
+kdisplay.say("input: usb kbd=" + str(kbd) + " mouse=" + str(mouse) + " ps2=" + ps2 + " status=" + str(ps2_status))
+if kbd == 0 and ps2 == "absent":
+  print "input: no input device found"
+  kdisplay.put("input: no keyboard found - this machine cannot be typed on\n")
+# Both paths live at once, neither starves the other: kinputmerge.key() asks
+# the USB queue and then the PS/2 queue, one poll each, and returns the first
+# key either of them has.
+kinputmerge.set_sources(usb_key, ps2_key)
+ksyscall.set_keyboard(kinputmerge.key)
+while true:
+  data = kvfs.read("/bin/uush")
+  if data == null:
+    raise "/bin/uush missing from ramdisk"
+  if kuser.load_image(kuser.payload_addr(data), len(data)) != 1:
+    raise "shell image rejected"
+  if not ksyscall.start():
+    raise "syscall handler failed"
+  if not kuser.enable_exec():
+    raise "exec enable failed"
+  print "shell start"
+  kuser.run()
+  print "shell exit", ksyscall.user_exit_code()
+  if ksyscall.last_exec != "":
+    # the program's own code, or 70 when it died instead of saying it failed.
+    # A program that exits 70 deliberately is indistinguishable from a crash;
+    # docs/shell.md says so, and 70 is reserved for the runtime either way.
+    code = ksyscall.user_exit_code()
+    line = "program exit " + ksyscall.last_exec + " " + str(code)
+    if code == 70:
+      line = line + " (runtime error)"
+    print line
+    kdisplay.put("[" + ksyscall.last_exec + " exited " + str(ksyscall.user_exit_code()) + "]\n")
+    ksyscall.last_exec = ""
+  else:
+    kdisplay.put("[sh exited - restarting]\n")
