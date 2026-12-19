@@ -246,6 +246,10 @@ double hs_ffi_F64(Val v, int line);
 const char *hs_ffi_Str(Val v, int line);
 Val hs_box_Str(const char *s);
 void hs_raise_val(int line, Val v);
+// contract failure (B59): builds the message every backend shares, then raises
+void hs_contract_fail(int line, const char *fn, const char *kind,
+                      const char *text, const char *file, int n,
+                      const char **names, Val *vals);
 void *hs_ffi_lib(const char *lib, int line);   // NULL = main program
 void *hs_ffi_sym(void *h, const char *name, int line);
 

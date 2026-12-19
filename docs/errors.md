@@ -27,16 +27,24 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 | `E010` | `extern handled elsewhere or not in x64 subset` | using `extern:` on the x64 side | see `x64-subset.md` |
 | `E011` | `json_parse not in x64 subset` | using `json_*` on the x64 side | see `x64-subset.md` |
 | `E012` | `cannot find module '<m>'` | `import` cannot find the file | set `HSPATH` to point at the module's directory |
+| `E013` | `contract failed: <fn> <requires|ensures> <clause> (<name>=<value>, ...) in <file>` | a clause was false at the function boundary | the message names the values the clause read: fix the caller, or the clause if it is wrong |
+| `E014` | `<requires|ensures> clause reads '<n>', which is not a parameter of '<fn>'` | a clause reads something the caller cannot see | clauses may read only the function's parameters and, in ensures, `result` |
 
-## interp.py - interpreter + parser (every language error) (260)
+## interp.py - interpreter + parser (every language error) (268)
 
 - `'in <Str>' needs a Str, got {tname(x)}`
 - `'in' needs a Str, List or Dict, got {tname(c)}`
+- `'result' is only available in an ensures clause`
+- `'result' is reserved in a function with a contract (name the parameter something else)`
 - `'{d['name']}' already defined in this scope`
 - `'{s['name']}' already defined in this scope`
 - `'{v}' is reserved for future use`
 - `Int literal {v} is outside the 62-bit range`
 - `a class body holds only def`
+- `a def takes at most one {kind} clause`
+- `a {kind} clause cannot call '{nm}' (contracts hold comparisons and arithmetic only)`
+- `a {kind} clause cannot define a function`
+- `a {kind} clause cannot use {_CLAUSE_NOUN[t]} (contracts hold comparisons and arithmetic only)`
 - `alloc of negative size {n}`
 - `alloc wants alloc(n)`
 - `append wants append(list, x)`
@@ -255,6 +263,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `tcp_recv wants tcp_recv(sock, n)`
 - `tcp_send failed: {e.strerror or e}`
 - `tcp_send wants tcp_send(sock, str|bytes)`
+- `the body assigns 'result', which an ensures clause already uses`
 - `ticks takes no args`
 - `try not allowed in unsafe (wrap the unsafe block instead)`
 - `try without except or finally`
@@ -281,6 +290,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `write_text failed: {e.strerror or e}`
 - `write_text wants write_text(path, str)`
 - `{fn.name} wants {len(fn.params)} args, got {len(args)}`
+- `{kind} clause: {err.msg}`
 - `{name} needs Ptr, got {pt}`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
@@ -291,7 +301,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{what} failed: {last.strerror or last}`
 - `{what} wants an open socket`
 
-## hs.py - native backend via gcc (83)
+## hs.py - native backend via gcc (84)
 
 - `'{n}' already defined in this scope`
 - `'{s['name']}' already defined in this scope`
@@ -372,6 +382,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `unknown struct '{sname}'`
 - `unknown struct '{st}'`
 - `use as_ptr() for addresses (only 0/null allowed here)`
+- `{kind} clause reads '{n}', which is not a parameter of '{s['name']}' (parameters: {', '.join(s['params']) or 'none'})`
 - `{name} needs Ptr, got {pt}`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
@@ -507,7 +518,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `fmt: bad expr {t}`
 - `fmt: bad stmt {t}`
 
-## ir.py - middle IR (build/verify/exec) (119)
+## ir.py - middle IR (build/verify/exec) (125)
 
 - `'{name}' already defined in this scope`
 - `IR: bad binop '{op}'`
@@ -516,6 +527,9 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `IR: bad build_list`
 - `IR: bad call`
 - `IR: bad const value`
+- `IR: bad contract`
+- `IR: bad contract kind`
+- `IR: bad contract values`
 - `IR: bad func header`
 - `IR: bad instruction`
 - `IR: bad label`
@@ -538,6 +552,9 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `IR: code after terminator`
 - `IR: code outside block`
 - `IR: code outside function`
+- `IR: contract values do not match its names`
+- `IR: contract without a function name`
+- `IR: contract without clause text`
 - `IR: duplicate block label in '{fn['dispname']}'`
 - `IR: duplicate function '{key}'`
 - `IR: duplicate function '{name}'`
@@ -686,4 +703,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-640 messages total - duplicates across files are counted once per file
+655 messages total - duplicates across files are counted once per file

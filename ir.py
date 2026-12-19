@@ -53,8 +53,8 @@ def _b_read_mem(args, ln):
     return bytes(_US_MEM[p:p + n]).decode("latin-1")
 
 
-def _n(kind, line, **kw):
-    d = {"op": kind, "line": line}
+def _n(op, line, **kw):
+    d = {"op": op, "line": line}
     d.update(kw)
     return d
 
@@ -255,7 +255,7 @@ class Builder:
             self._finallies(fb, ln)
             if fb.cur is None:
                 return  # a finally already transferred control
-            fb.end(_t("ret", ln, val=v))
+            self._ret(fb, ln, v)
             return
         if t == "break":
             if not fb.loops:
@@ -359,12 +359,14 @@ class Builder:
         qname = f"{self.pfx}{s['name']}$L{ln}"
         child = _FuncBuild(self, qname, s["params"], s["name"],
                            ast=s["body"])
+        child.defnode = s
         entry = child.block("entry")
         child.start(entry)
+        self._contract(child, s, "requires")
         self._body(child, s["body"])
         if child.cur is not None:
             last = s["body"][-1]["line"] if s["body"] else ln
-            child.end(_t("ret", last, val=None))
+            self._ret(child, last, None)
         self.funcs[qname] = {"name": qname, "dispname": s["name"],
                              "params": list(s["params"]),
                              "blocks": child.blocks,
@@ -377,6 +379,45 @@ class Builder:
             fb.emit(_n("stglobal", ln, name=s["name"], src=d))
         else:
             fb.emit(_n("stvar", ln, name=s["name"], src=d))
+
+    # ----- contracts (B61) -----
+
+    def _contract(self, fb, s, kind):
+        """One `contract` op: evaluate the clause, hand the condition and the
+        values it reads to the runtime, which raises on false. The op carries
+        the clause's text and source line, so every backend builds the same
+        message without re-parsing anything."""
+        expr = s.get(kind)
+        if expr is None:
+            return
+        ln = s.get(kind + "_line") or s["line"]
+        cond = self._expr(fb, expr)
+        names = list(s.get(kind + "_names") or [])
+        vals = []
+        for n in names:
+            d = fb.temp()
+            fb.emit(_n("load", ln, dest=d, name=n))
+            vals.append(d)
+        fb.emit(_n("contract", ln, cond=cond, kind=kind,
+                   eid="contract." + kind, fn=s["name"],
+                   text=s.get(kind + "_text") or "",
+                   file=s.get("file"), cline=s.get(kind + "_line") or ln,
+                   names=names, vals=vals))
+
+    def _ret(self, fb, ln, v):
+        """A return: an ensures clause runs on the value first, with
+        `result` bound, so every path out of the function is checked."""
+        node = getattr(fb, "defnode", None)
+        if node is not None and node.get("ensures") is not None \
+                and fb.cur is not None:
+            if v is None:
+                v = fb.temp()
+                fb.emit(_n("const", ln, dest=v, val=None))
+            fb.emit(_n("stvar", ln, name="result", src=v))
+            self._contract(fb, node, "ensures")
+        if fb.cur is None:
+            return
+        fb.end(_t("ret", ln, val=v))
 
     def _if(self, fb, s):
         ln = s["line"]
@@ -1086,6 +1127,21 @@ def _verify_func(fn, funcs):
                     _use(ins[k], b["label"], ln)
             elif op == "iterseq":
                 _use(ins["src"], b["label"], ln)
+            elif op == "contract":
+                # shape: one condition, the values the clause reads (one per
+                # name), the clause text and its source line. Backends that
+                # lower it build the failure message from exactly these.
+                _use(ins["cond"], b["label"], ln)
+                for v in ins["vals"]:
+                    _use(v, b["label"], ln)
+                if ins.get("kind") not in ("requires", "ensures"):
+                    raise HSErr("IR: bad contract kind", ln)
+                if len(ins.get("names") or []) != len(ins["vals"]):
+                    raise HSErr("IR: contract values do not match its names", ln)
+                if not isinstance(ins.get("text"), str) or not ins["text"]:
+                    raise HSErr("IR: contract without clause text", ln)
+                if not isinstance(ins.get("fn"), str):
+                    raise HSErr("IR: contract without a function name", ln)
             elif op == "bin":
                 _use(ins["l"], b["label"], ln)
                 _use(ins["r"], b["label"], ln)
@@ -1100,6 +1156,13 @@ def _verify_func(fn, funcs):
                     _use(a, b["label"], ln)
             else:
                 raise HSErr(f"IR: bad op '{op}'", ln)
+
+
+def contract_message(ins, vals):
+    """One message shape for a failed clause, shared with the interpreter."""
+    return interp.contract_line_msg(
+        ins["fn"], ins["kind"], ins["text"], ins.get("names") or [], vals,
+        ins.get("file"))
 
 
 def _need(by, lab, tm):
@@ -1328,6 +1391,12 @@ def dump_instr(ins):
     if op == "phi":
         arms = " ".join(f"[{a}: {t}]" for a, t in ins["arms"])
         return f"{ins['dest']} = phi {arms}"
+    if op == "contract":
+        vals = ", ".join(f"{n}={t}" for n, t in zip(ins["names"], ins["vals"]))
+        f = _q(ins["file"]) if ins.get("file") else "-"
+        return (f"contract {ins['cond']} {ins['kind']} {ins['fn']} "
+                f"{_q(ins['text'])} {f} {ins['cline']}" +
+                (f" {vals}" if vals else ""))
     return f"<bad {op}>"
 
 
@@ -1487,6 +1556,26 @@ def _parse_code(code, ln):
         args = [] if rest == "" else [_temp(a.strip(), ln)
                                      for a in _split_top(rest)]
         return _n("print", ln, args=args)
+    if code.startswith("contract "):
+        m = _re.match(r'^contract (%\d+) (requires|ensures) (\S+) '
+                      r'("(?:[^"\\]|\\.)*") '
+                      r'("(?:[^"\\]|\\.)*"|-) (\d+)(?: (.*))?$', code)
+        if not m:
+            raise HSErr("IR: bad contract", ln)
+        vals, names = [], []
+        if m.group(7):
+            for part in m.group(7).split(", "):
+                nm, _, tv = part.partition("=")
+                if not nm or not tv:
+                    raise HSErr("IR: bad contract values", ln)
+                names.append(nm)
+                vals.append(_temp(tv, ln))
+        f = m.group(5)
+        return _n("contract", ln, cond=_temp(m.group(1), ln),
+                  kind=m.group(2), eid="contract." + m.group(2),
+                  fn=m.group(3), text=_unq(m.group(4), ln),
+                  file=None if f == "-" else _unq(f, ln),
+                  cline=int(m.group(6)), names=names, vals=vals)
     if code.startswith("import "):
         return _n("import", ln, name=code[7:])
     if code.startswith("setattr "):
@@ -2006,7 +2095,7 @@ def _ir_load(name, path, ln):
         src = f.read()
     try:
         interp.reset_parse_state()
-        prog = interp.parse_program(src)
+        prog = interp.parse_program(src, path=path)
     except HSErr as e:
         raise HSErr(f"in module '{name}': {e.msg}", e.line)
     mod = IRMod(name, None, os.path.dirname(path))
@@ -2436,6 +2525,9 @@ def _step(ins, temps, frame, prev):
                   temps[ins["val"]], ln)
     elif op == "iterseq":
         temps[ins["dest"]] = _iterseq(temps[ins["src"]], ln)
+    elif op == "contract":
+        if not temps[ins["cond"]]:
+            raise HSErr(contract_message(ins, [temps[v] for v in ins["vals"]]), ln)
     elif op == "phi":
         for al, at in ins["arms"]:
             if al == prev:

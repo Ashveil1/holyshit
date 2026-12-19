@@ -21,8 +21,9 @@ def run_case(path, args):
         r = subprocess.run([sys.executable, HS, "run", path] + args,
                            capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired:
-        return None, "timeout"
-    return r.stdout, r.stderr.strip().split("\n")[-1] if r.returncode else ""
+        return None, "timeout", None
+    err = r.stderr.strip().split("\n")[-1] if r.returncode else ""
+    return r.stdout, err, r.returncode
 
 
 def score(tasks, dirpath):
@@ -36,12 +37,20 @@ def score(tasks, dirpath):
             continue
         ok = True
         for i, c in enumerate(t["cases"]):
-            out, err = run_case(path, c["args"])
+            out, err, rc = run_case(path, c["args"])
             item["cases"] += 1
-            if out != c["out"] or err:
+            # a case may expect a failure: "rc" (default 0) and "err_has"
+            # (a fragment the last stderr line must contain). This is how a
+            # task can require a contract: only a clause prints that text.
+            want_rc = c.get("rc", 0)
+            frag = c.get("err_has")
+            bad = out != c["out"] or rc != want_rc or \
+                (frag is not None and frag not in (err or "")) or \
+                (frag is None and err)
+            if bad:
                 ok = False
                 item["failed"].append({"case": i, "args": c["args"], "want": c["out"],
-                                       "got": out, "err": err})
+                                       "got": out, "err": err, "rc": rc})
         item["passed"] = ok
         res.append(item)
     return res

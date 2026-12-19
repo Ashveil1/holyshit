@@ -1392,6 +1392,31 @@ void hs_raise_val(int line, Val v) {
     hs_err(line, "%s", AS_STR(v)->data);
 }
 
+// contract failure: same text shape as interp.contract_line_msg, so a failed
+// clause reads identically on every backend.
+void hs_contract_fail(int line, const char *fn, const char *kind,
+                      const char *text, const char *file, int n,
+                      const char **names, Val *vals) {
+    char buf[2048];
+    size_t k = 0;
+    int i, w;
+    w = snprintf(buf, sizeof buf, "contract failed: %s %s %s", fn, kind, text);
+    if (w > 0) k += (size_t)w;
+    for (i = 0; i < n && k < sizeof buf - 1; i++) {
+        w = snprintf(buf + k, sizeof buf - k, "%s%s=%.80s",
+                     i ? ", " : " (", names[i], v_disp(vals[i]));
+        if (w > 0) k += (size_t)w;
+    }
+    if (n && k < sizeof buf - 1) {
+        w = snprintf(buf + k, sizeof buf - k, ")");
+        if (w > 0) k += (size_t)w;
+    }
+    if (file && k < sizeof buf - 1)
+        snprintf(buf + k, sizeof buf - k, " in %s", file);
+    buf[sizeof buf - 1] = 0;
+    hs_err(line, "%s", buf);
+}
+
 void *hs_ffi_lib(const char *lib, int line) {
     void *h;
     if (!lib) {

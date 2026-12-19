@@ -284,7 +284,12 @@ def fmt_stmt(s, ind):
         for i, e in enumerate(dfl):
             j = len(ps) - len(dfl) + i
             ps[j] = ps[j] + "=" + fmt_expr(e)
-        out = [p + f"def {s['name']}(" + ", ".join(ps) + "):"]
+        cl = ""
+        if s.get("requires") is not None:
+            cl += " requires " + fmt_expr(s["requires"])
+        if s.get("ensures") is not None:
+            cl += " ensures " + fmt_expr(s["ensures"])
+        out = [p + f"def {s['name']}(" + ", ".join(ps) + ")" + cl + ":"]
         out.extend(fmt_block(s["body"], ind + 1))
         return out
     if t == "if" and s.get("asrt"):

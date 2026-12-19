@@ -211,7 +211,7 @@ class Gen:
         with open(p, encoding="utf-8") as f:
             src = f.read()
         try:
-            prog = interp.parse_program(src)
+            prog = interp.parse_program(src, path=p)
         except HSErr as e:
             raise HSErr(f"in module '{name}': {e.msg}", e.line)
         mod = Module(name, p, prog)
@@ -314,11 +314,14 @@ class Gen:
             fs.is_func = True
             fs.params = list(s["params"])
             self._func_stack.append(fs)
+            if s.get("ensures") is not None:
+                fs.assigned.add("result")  # the value the clause reads
             self.scan_body(s["body"], fs)
             self._func_stack.pop()
             fs.caplist = sorted(fs.caps)
             s["_scope"] = fs
             s["_cf"] = f"hsF_{len(self.funcs)}"
+            self.scan_contracts(s, fs)
             self.funcs.append((s["_cf"], s, fs))
             return
         if t == "setindex":
@@ -383,6 +386,29 @@ class Gen:
             self.scan_expr(s["cond"], scope, ux)
             self.scan_body(s["body"], scope, ux)
             return
+
+    def scan_contracts(self, s, fs):
+        """Contract clauses read only the function's own names.
+
+        A clause is checked at the boundary, so a name it reads has to be a
+        parameter (`result` is the returned value, ensures only). Anything
+        else - a global, a builtin, a name from an enclosing scope - would
+        make the check depend on state the caller cannot see, so it is a
+        check error rather than a runtime surprise.
+        """
+        for kind in ("requires", "ensures"):
+            expr = s.get(kind)
+            if expr is None:
+                continue
+            self.scan_expr(expr, fs)
+            allowed = list(s["params"]) + (["result"] if kind == "ensures" else [])
+            for n in s.get(kind + "_names", []):
+                if n not in allowed:
+                    raise HSErr(
+                        f"{kind} clause reads '{n}', which is not a parameter "
+                        f"of '{s['name']}' (parameters: "
+                        f"{', '.join(s['params']) or 'none'})",
+                        interp.clause_line(expr, n))
 
     def scan_expr(self, e, scope, ux=False):
         from interp import UNSAFE_BUILTINS
@@ -1303,14 +1329,18 @@ class Gen:
             self._emit_finallies(out, scope, depth)
             for _ in range(self.try_depth):
                 out.append("hs_try_pop();")
+            node = getattr(self, "_curfn", None)
             if s["val"] is None:
-                out.append("return v_null();")
+                val_c = "v_null()"
             elif ux:
                 st, sc, _ = self.emit_sexpr(s["val"], scope, out)
-                out.append(f"return {self.box_c(st, sc, ln)};")
+                val_c = self.box_c(st, sc, ln)
             else:
-                a = self.emit_expr(s["val"], scope, out)
-                out.append(f"return {a};")
+                val_c = self.emit_expr(s["val"], scope, out)
+            if node is not None:
+                self.emit_contract_return(node, val_c, scope, out, ln)
+            else:
+                out.append(f"return {val_c};")
         elif t == "raise":
             if s["val"] is None:
                 if not self._except_stack:
@@ -1526,10 +1556,42 @@ class Gen:
             out.append(f"{self.vdcl(scope)}Val {cname('hsL_', n)} = v_unbound();")
         for n, typ in sorted(scope.utypes.items()):
             out.append(f"{self.vdcl(scope)}{self.sctype(typ)} {cname('hsU_', n)} = {UZERO.get(typ, '0')};")
+        prev, self._curfn = getattr(self, "_curfn", None), node
+        if node.get("requires") is not None:
+            self.emit_contract(node, "requires", scope, out,
+                               node.get("requires_line") or node["line"])
         self.emit_body(node["body"], scope, out, 1)
-        out.append("return v_null();")
+        self.emit_contract_return(node, "v_null()", scope, out,
+                                  node["line"])
+        self._curfn = prev
         out.append("}")
         return "\n".join(out)
+
+    def emit_contract(self, node, kind, scope, out, ln):
+        """One clause check: build the shared message, raise it on false."""
+        cond = self.emit_expr(node[kind], scope, out)
+        names = node.get(kind + "_names") or []
+        arr = "NULL, NULL" if not names else (
+            "(const char*[]){%s}, (Val[]){%s}" % (
+                ", ".join('"%s"' % n for n in names),
+                ", ".join(self.lref(n, scope) for n in names)))
+        out.append(
+            'if (!v_truthy(%s)) hs_contract_fail(%d, "%s", "%s", "%s", %s, '
+            '%d, %s);' % (
+                cond, ln, c_esc(node["name"]), kind,
+                c_esc(node.get(kind + "_text") or ""),
+                ('"%s"' % c_esc(node["file"])) if node.get("file") else "NULL",
+                len(names), arr))
+
+    def emit_contract_return(self, node, val_c, scope, out, ln):
+        """ensures on a returning value: bind `result`, check, then return."""
+        if node.get("ensures") is None:
+            return
+        out.append("{ Val hsCR = %s;" % val_c)
+        out.append("%s = hsCR;" % self.lref("result", scope))
+        self.emit_contract(node, "ensures", scope, out,
+                           node.get("ensures_line") or ln)
+        out.append("return hsCR; }")
 
     def build(self):
         self.scan()
@@ -1620,7 +1682,7 @@ class Gen:
 
 
 def gen_c(src, main_path="<main>"):
-    prog = interp.parse_program(src)
+    prog = interp.parse_program(src, path=main_path)
     return Gen(prog, main_path).build()
 
 
@@ -1845,7 +1907,7 @@ def build(prog_path, out_path, as_json=False):
     except OSError as e:
         return fail(f"cannot read {prog_path}: {e.strerror or e}", None)
     try:
-        gen = Gen(interp.parse_program(src), prog_path)
+        gen = Gen(interp.parse_program(src, path=prog_path), prog_path)
         code = gen.build()
     except HSErr as e:
         return fail(e.msg, e.line)
@@ -2184,7 +2246,7 @@ def main(argv):
             return 1
         try:
             interp.reset_parse_state()
-            Gen(interp.parse_program(src), argv[2]).scan()
+            Gen(interp.parse_program(src, path=argv[2]), argv[2]).scan()
         except HSErr as e:
             if as_json:
                 _jerr(argv[2], e.msg, e.line)
@@ -2208,7 +2270,7 @@ def main(argv):
             return 1
         try:
             interp.reset_parse_state()
-            m = _ir.build_module(interp.parse_program(src))
+            m = _ir.build_module(interp.parse_program(src, path=argv[2]))
             _ir.verify_module(m)
         except HSErr as e:
             if as_json:
