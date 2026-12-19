@@ -266,6 +266,41 @@ def main(argv):
         except interp.HSErr:
             pass
 
+    # A real program from the tree through the native route. Every case above
+    # is a toy, and a native route that builds a toy proves the toy: when the
+    # interpreter changed under the self-hosted C compiler, every toy still
+    # built and agent/repl.holy came out with its module-level globals lost,
+    # raising "unknown variable 'state'" four lines below the assignment that
+    # defines it. One real program, built and run, is what closes that gap.
+    if not skip_gcc:
+        # The probe decides whether this machine has the native toolchain at
+        # all. A toy that builds means the route works here, and then the real
+        # program below must build and run too.
+        probe = d / 'probe.holy'
+        probe.write_text('print 1\n')
+        if gcc_route(d, probe) is None:
+            print('note: no native toolchain here, tree program skipped')
+        else:
+            repl = ROOT / 'agent' / 'repl.holy'
+            exe = d / 'repl-native'
+            r = subprocess.run([sys.executable, str(ROOT / 'hs.py'), 'build',
+                                str(repl), '-o', str(exe)],
+                               capture_output=True, text=True, timeout=900)
+            if r.returncode != 0 or not exe.exists():
+                fails.append('tree program: the native route builds a toy and '
+                             'fails on agent/repl.holy: '
+                             + r.stderr.strip()[-400:])
+            else:
+                r = subprocess.run([str(exe)], input='quit\n',
+                                   capture_output=True, text=True, timeout=180)
+                if r.returncode != 0:
+                    fails.append('tree program: agent/repl.holy through the '
+                                 'native route exited ' + str(r.returncode)
+                                 + ': ' + r.stderr.strip()[-400:])
+                elif 'holyshit agent' not in r.stdout:
+                    fails.append('tree program: agent/repl.holy printed no '
+                                 'banner: ' + r.stdout.strip()[:200])
+
     # LSP: hover on the def and signature help at the call show the clauses
     lsp = d / 'lsp.holy'
     lsp.write_text('def area(w, h) requires w > 0 ensures result >= w:\n'
