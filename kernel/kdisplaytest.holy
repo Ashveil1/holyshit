@@ -47,6 +47,10 @@ base = kkrfs.addr_of(buf)
 info_block(base, 0, 0, 0, 0, 0)
 kdisplay.probe_at(base)
 print "displaytest notag", kdisplay.line()
+# The no-framebuffer branch of the console: say() must reach the serial port
+# exactly once here, because this is the machine the unit exists for and the
+# report line is the only thing it has. The host counts the occurrences.
+kdisplay.say("sayfb0 one copy")
 # 16bpp in the one layout the kernel draws in: accepted, with the packed
 # shifts the renderer needs.
 info_block(base, 8, 16, 11, 5, 0)

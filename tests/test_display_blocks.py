@@ -58,6 +58,11 @@ def run(ir):
             err.close()
         lines = [l.strip() for l in text.splitlines() if l.startswith('displaytest ')]
         assert len(lines) == 4, lines
+        # The no-framebuffer branch of kdisplay.say(): one copy on the serial
+        # port, not two. Every boot layout GRUB gives us has a framebuffer, so
+        # this is the only place the branch runs - and it is the branch the
+        # machine with no screen takes.
+        assert text.count('sayfb0 one copy') == 1, text[-1200:]
         for prefix, tokens in WANT.items():
             line = [l for l in lines if l.startswith(prefix)]
             assert len(line) == 1, (prefix, lines)
