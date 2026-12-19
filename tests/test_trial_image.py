@@ -14,7 +14,9 @@ So the proof is made from outside the guest, not from a counter inside it:
     has idled, so a lazy write after the prompt cannot pass a single sample
   * a positive control boot writes on purpose and must show non-zero
     wr_operations, non-zero wr_bytes and a changed hash, so the zero above
-    is a zero and not a dead path
+    is a zero and not a dead path. It runs on a copy of the foreign image,
+    not on a blank one: the control and the zero are then the same branch on
+    the same layout, which is the only way the comparison says anything
 
 Four disk states, because the guest treats them differently and one of them
 is the machine's real state: a valid KVOL volume with a file on it (mounted
@@ -140,6 +142,20 @@ def report_lines(text, label):
     assert not missing, ('report lines missing', label, missing, text[-2000:])
 
 
+def volume_files(text, label):
+    """The count in 'SHELL VOLUME n', asserted as a state, not as a number.
+
+    n is how many files the volume restored, so it moves whenever the ramdisk
+    gains or loses a file - a count pinned to six would redden on a change
+    that is not a fault. What this boot has to show is that a volume was found
+    and its files came back; the cat below is what proves the files are real."""
+    lines = [l.strip() for l in text.splitlines() if 'SHELL VOLUME ' in l]
+    assert len(lines) == 1, (label, 'volume line', lines, text[-1500:])
+    n = int(lines[0].split('SHELL VOLUME ')[1].split()[0])
+    assert n > 0, (label, 'a volume was found but restored no files', lines[0])
+    return n
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -152,6 +168,7 @@ def run(ir):
     with tempfile.TemporaryDirectory(prefix='trialimage-'+('ir-' if ir else 'ast-')) as t:
         d = Path(t)
         bios, uefi, kernel_sha = build_artefacts(d)
+        bios_sha = sha(bios)
         note('built both images, one kernel: %s' % kernel_sha[:16])
         boot_cmd = ['-cdrom', str(bios), '-boot', 'd']
         samples = []
@@ -172,7 +189,7 @@ def run(ir):
         note(' kvol: %d writes at prompt, %d after idle (%.1fs)'
              % (samples[-1]['at_prompt'][0], samples[-1]['after_idle'][0], time.monotonic()-t0))
         report_lines(text, 'kvol')
-        assert 'SHELL VOLUME 6' in text, text[-1500:]
+        note(' kvol: volume restored %d files' % volume_files(text, 'kvol'))
         assert sha(vol) == before, 'the measured boot changed a valid volume'
 
         # 2. foreign content: what the laptop's disk actually holds. mount()
@@ -207,7 +224,10 @@ def run(ir):
 
         # 5. the positive control: the same binary, asked to write, must write.
         # Without this the zeros above would prove only that the path is dead.
-        scratch = d/'scratch.img'; scratch.write_bytes(bytes(2*1024*1024))
+        # It boots a copy of the foreign image, because that is the layout the
+        # laptop actually has and the one where a wrong mount could format:
+        # the branch that stayed silent above is shown here to be able to write.
+        scratch = d/'control.img'; scratch.write_bytes(foreign.read_bytes())
         before = sha(scratch)
         text = boot(d, boot_cmd + disk_args(scratch),
                     [('write /control written on purpose', 'sh> '), ('sync', 'synced')],
@@ -225,6 +245,10 @@ def run(ir):
         control = [s for s in samples if s['label'] == 'control'][0]
         assert control['after_idle'][0] > 0 and control['after_idle'][1] > 0, \
             ('the control boot issued no write', control)
+        # The control booted the same file every other boot booted. If anything
+        # had rebuilt the image between them, "the same binary" would be an
+        # assumption rather than the reason the zero means anything.
+        assert sha(bios) == bios_sha, 'an image was rebuilt between the boots'
 
         # 6. UEFI: the two layouts a firmware difference could change
         fw, vars_ = firmware_paths()
@@ -236,7 +260,7 @@ def run(ir):
         text = boot(d, uefi_args + disk_args(vol), [('cat /hello', 'trial artefact')],
                     'uefi-kvol', samples)
         report_lines(text, 'uefi-kvol')
-        assert 'SHELL VOLUME 6' in text, text[-1500:]
+        volume_files(text, 'uefi-kvol')
         assert sha(vol) == before, 'the UEFI boot changed a valid volume'
         before = sha(foreign)
         text = boot(d, uefi_args + disk_args(foreign), [], 'uefi-foreign', samples)

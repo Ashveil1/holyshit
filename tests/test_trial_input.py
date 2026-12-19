@@ -13,12 +13,15 @@ five report lines, and this gate boots it in each shape a machine can present:
                      keyboard when one is present (proven below by booting
                      kshellusb, which never reads PS/2), so a typed line here
                      can only have come over USB
-  3. both present  - the two paths coexist and a typed line still arrives; this
-                     proves coexistence, not that PS/2 delivered in the same
-                     session, and it is not named as if it did
-  4. no USB kbd    - xHCI present, no keyboard on it: the line reports kbd=0
+  3. no USB kbd    - xHCI present, no keyboard on it: the line reports kbd=0
                      and the typed line falls back to PS/2, which is one of the
                      two shapes a laptop can present
+
+There is no separate "both present" boot: the i8042 is part of the machine and
+cannot be removed, so every boot that has a USB keyboard also has PS/2 live.
+Case 2 is therefore both paths at once, with sendkey routed to USB by QEMU,
+and a second boot with the same arguments would only repeat it under a name
+that claims more than it shows.
 
 The split-command layout (PS/2 types "ec", USB types "ho", PS/2 presses Enter)
 is not here because QEMU 6.2 cannot address the two keyboards separately:
@@ -93,9 +96,14 @@ def unit(d, ir):
     text = boot_kernel(image, d)
     fails = [l for l in text.splitlines() if l.startswith('FAIL')]
     assert not fails, ('the merge failed a case', fails, text[-1500:])
-    oks = [l for l in text.splitlines() if l.startswith('ok ')]
+    oks = [l.strip() for l in text.splitlines() if l.startswith('ok ')]
+    # The cases by name, not by count: a count is a claim that the set of
+    # cases will never change, and it goes stale the moment one is added.
+    want = ['ok usb first', 'ok ps2 second', 'ok no key', 'ok usb asked',
+            'ok ps2 asked once less', 'ok ps2 alone', 'ok no usb source']
+    missing = [w for w in want if w not in oks]
+    assert not missing, ('cases that did not run', missing, oks, text[-1500:])
     assert 'input merge ok' in text, text[-1500:]
-    assert len(oks) >= 7, ('too few cases ran', oks)
     return len(oks)
 
 
@@ -138,14 +146,7 @@ def run(ir):
         assert kbd_of(line) > 0, ('the USB keyboard did not bind', line)
         shapes.append(('usbonly', line))
 
-        # 3. both present: the paths coexist and typing still works
-        text = tt.boot(d, base + USB, TYPED, 'both')
-        tt.report_lines(text, 'both')
-        line = input_line(text, 'both')
-        assert kbd_of(line) > 0, line
-        shapes.append(('both', line))
-
-        # 4. xHCI with no keyboard on it: bind says 0 and PS/2 carries the line
+        # 3. xHCI with no keyboard on it: bind says 0 and PS/2 carries the line
         text = tt.boot(d, base + USB_NO_KBD, TYPED, 'nousbkbd')
         tt.report_lines(text, 'nousbkbd')
         assert 'shell start' in text, text[-1500:]
@@ -153,7 +154,7 @@ def run(ir):
         assert kbd_of(line) == 0, ('a keyboard bound on a machine with none', line)
         shapes.append(('nousbkbd', line))
 
-        # 5. the same image as a UEFI artefact, both paths present: the trial
+        # 4. the same image as a UEFI artefact, both paths present: the trial
         #    does not know which firmware mode the laptop is in
         uefi = build(d, 'uefi')
         fw, vars_ = firmware_paths()
