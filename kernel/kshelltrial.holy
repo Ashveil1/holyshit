@@ -106,17 +106,20 @@ if ctrli >= 0 and kxhci.bringup(ctrli):
     uline = uline + str(kxhci.scan_port(ui))
     ui = ui + 1
 # printed whether or not a controller was found: a machine with no USB has to
-# say so, or the absence of the line reads as a boot that never got there
-print uline
+# say so, or the absence of the line reads as a boot that never got there.
+# say() rather than print, because on the trial the photograph of this screen
+# is the evidence: a line that only reached the serial port is a line nobody
+# on that machine can show us.
+kdisplay.say(uline)
 # A machine without USB is a machine we still boot: this is not an error
 # here, it is one fewer input path.
 usb_ok = false
 if usb_nports > 0:
   usb_ok = kusbin.start_auto(false)
 if usb_ok:
-  print "usb: bind kbd=" + str(kusbin.bound_kbd()) + " mouse=" + str(kusbin.bound_mouse())
+  kdisplay.say("usb: bind kbd=" + str(kusbin.bound_kbd()) + " mouse=" + str(kusbin.bound_mouse()))
 else:
-  print "usb: bind kbd=0 mouse=0"
+  kdisplay.say("usb: bind kbd=0 mouse=0")
 # B54: what the firmware says this machine is, read and printed, never acted on.
 kacpi.scan()
 kdisplay.say(kacpi.line())
@@ -144,7 +147,7 @@ if ps2_status == 255:
   ps2 = "absent"
 kbd = kusbin.bound_kbd()
 mouse = kusbin.bound_mouse()
-print "input: usb kbd=" + str(kbd) + " mouse=" + str(mouse) + " ps2=" + ps2 + " status=" + str(ps2_status)
+kdisplay.say("input: usb kbd=" + str(kbd) + " mouse=" + str(mouse) + " ps2=" + ps2 + " status=" + str(ps2_status))
 if kbd == 0 and ps2 == "absent":
   print "input: no input device found"
   kdisplay.put("input: no keyboard found - this machine cannot be typed on\n")
