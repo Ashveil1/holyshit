@@ -40,4 +40,69 @@ draw(6, 768)
 draw(7, 1024)
 draw(8, 7)
 draw(9, 8)
+# The same words, but with the descriptor produced by kdisplay.probe_at()
+# rather than written here: the decoder's output fed to the packer, which is
+# the join neither B55's decode gate nor the cases above cover on their own.
+#
+# decode() refuses a framebuffer address below 1 GiB, and a heap buffer is
+# well below that, so the block names 0xFD000000 - a plausible framebuffer -
+# and the address is then swapped for this buffer's, which is the one thing
+# the test cannot take from the decoder. Everything else in the descriptor
+# (depth, shifts, pitch) comes from decode().
+import kdisplay
+block = alloc(64)
+kb = kkrfs.addr_of(block)
+def put32(off, v):
+  kkrfs.put32le(kb, off, v)
+def put8(off, v):
+  kkrfs.put8le(kb, off, v)
+put32(0, 48)          # total size
+put32(4, 0)           # reserved
+put32(8, 8)           # framebuffer tag
+put32(12, 38)         # tag size
+put32(16, 4278190080) # address: 0xFD000000, what decode() accepts
+put32(20, 0)
+put32(24, W * 2)      # pitch
+put32(28, W)          # width
+put32(32, H)          # height
+put8(36, 16)          # bpp
+put8(37, 1)           # framebuffer type: direct RGB
+put8(38, 0)
+put8(40, 11)          # red position
+put8(41, 5)
+put8(42, 5)           # green position
+put8(43, 6)
+put8(44, 0)           # blue position
+put8(45, 5)
+put32(46, 0)          # end tag
+put32(50, 8)
+kdisplay.probe_at(kb)
+print "disp16p line", kdisplay.line()
+decoded = kdisplay.screen()
+probe = []
+append(probe, base)
+i = 1
+while i < len(decoded):
+  append(probe, decoded[i])
+  i = i + 1
+print "disp16p desc", len(probe), probe[4], probe[5], probe[6], probe[7]
+def drawp(x, color):
+  kframebuffer.pixel(probe, x, 0, color)
+  print "disp16p", x, hex4(rd16(x * 2))
+drawp(0, 0)
+drawp(1, 16777215)
+drawp(2, 16744512)
+drawp(3, 8)
+drawp(4, 524288)
+drawp(5, 1024)
+drawp(6, 7)
+# Why the packer may hardcode 11/5/0: at 16bpp decode() refuses any layout that
+# is not exactly RGB565 at those positions, so a descriptor reaching the packer
+# cannot disagree with its constants. This block proves the refusal rather than
+# assuming it - same masks, positions shifted by one.
+put8(40, 12)
+put8(42, 6)
+put8(44, 1)
+kdisplay.probe_at(kb)
+print "disp16p shifted", kdisplay.line()
 print "disp16 done"
