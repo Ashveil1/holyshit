@@ -49,11 +49,6 @@ PRODUCERS = ('kdisplay.line(', 'kdisk.line(', 'kacpi.line(', 'line(')
 
 # (file, offending text) -> why this one is allowed to reach only the serial log
 ALLOW = {
-    ('kshelltrial.holy', 'input: no input device found'):
-        'the same branch puts a longer sentence on the screen ("input: no '
-        'keyboard found - this machine cannot be typed on"); the print is the '
-        'serial record of the same fact, and the screen line is the one a '
-        'photograph carries',
     # kdisplaytest's subject is the text of the line the parser produced, read
     # from the serial log: it feeds probe_at a block it built itself, which is
     # the no-screen machine, and there is no screen in the gate to say it to.
@@ -61,6 +56,11 @@ ALLOW = {
     ('kdisplaytest.holy', '"displaytest rgb565", kdisplay.line()'): 'asserts the line text',
     ('kdisplaytest.holy', '"displaytest depth", kdisplay.line()'): 'asserts the line text',
     ('kdisplaytest.holy', '"displaytest masks", kdisplay.line()'): 'asserts the line text',
+    # same shape, same reason: kdisp16test's subject is the word the packer
+    # produced and the descriptor the decoder handed it, both read from the
+    # serial log against a synthetic block, which is the path with no screen.
+    ('kdisp16test.holy', '"disp16p line", kdisplay.line()'): 'asserts the line text',
+    ('kdisp16test.holy', '"disp16p shifted", kdisplay.line()'): 'asserts the line text',
 }
 
 LITERAL = re.compile(r'"([^"\\]*(?:\\.[^"\\]*)*)"' r"|'([^'\\]*(?:\\.[^'\\]*)*)'")
