@@ -70,11 +70,11 @@ def pixel(frame, x, y, color):
     # field widths (5/6/5) instead of written as whole bytes. The descriptor's
     # shifts are 11/5/0 for this depth.
     # Addition, not `|`: the fields do not overlap, so the two are equal, and
-    # `|` has the same precedence as `<<` and binds left - `a << 11 | b << 5`
-    # groups as `(a << 11 | b) << 5`, which packs the wrong word. The
-    # formatter's canonical form drops the parentheses that would fix that, so
-    # the expression is written in the one shape where the canonical form and
-    # the meaning agree.
+    # `|` has the same precedence as `<<` and binds left, so
+    # `(a >> 3) << 11 | (b >> 2) << 5 | c` groups as `((a >> 3) << 11 | (b >> 2))
+    # << 5 | c` - the parentheses around the shifts do not group the shifted
+    # results. Written with `+`, which binds looser than the shifts, the
+    # canonical form and the meaning agree.
     value = red >> 3 << 11 + green >> 2 << 5 + blue >> 3
     unsafe:
       store8(as_ptr(address), value & 255)

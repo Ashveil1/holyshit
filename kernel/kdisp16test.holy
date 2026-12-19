@@ -1,0 +1,43 @@
+# The 16bpp path, drawn and read back.
+#
+# kframebuffer.pixel() is the code that actually writes the screen, and at 16bpp
+# it packs one word instead of three bytes. This builds a descriptor over a
+# buffer in the heap, draws each colour through pixel(), and prints the word
+# that landed in memory, so the gate asserts the bytes the screen would get
+# rather than the arithmetic that produced them.
+#
+# The cases are chosen to fail a packer that rounds instead of truncating, and
+# one that shifts a field to the wrong bit: 7/0/0 and 8/0/0 straddle the red
+# field's first step, 0/3/0 and 0/4/0 the green one, 0/0/7 and 0/0/8 the blue
+# one, and 248/252/248 must collide with white because the low bits are dropped.
+import kframebuffer
+import kkrfs
+W = 16
+H = 2
+buf = alloc(W * H * 2)
+base = kkrfs.addr_of(buf)
+frame = [base, W * 2, W, H, 2, 11, 5, 0]
+def rd16(off):
+  return kkrfs.rd8le(base, off) + kkrfs.rd8le(base, off + 1) << 8
+def hex4(v):
+  digits = "0123456789abcdef"
+  out = ""
+  shift = 12
+  while shift >= 0:
+    out = out + digits[v >> shift & 15]
+    shift = shift - 4
+  return out
+def draw(x, color):
+  kframebuffer.pixel(frame, x, 0, color)
+  print "disp16", x, hex4(rd16(x * 2))
+draw(0, 0)
+draw(1, 16777215)
+draw(2, 16744512)
+draw(3, 16317688)
+draw(4, 458752)
+draw(5, 524288)
+draw(6, 768)
+draw(7, 1024)
+draw(8, 7)
+draw(9, 8)
+print "disp16 done"
