@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Separate command console: actual PS/2 commands and complete result pixels."""
 from pathlib import Path
+import qemu_launch as ql
 import os,shutil,socket,subprocess,sys,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
-qemu=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+qemu=ql.binary()
 grub=shutil.which('grub-mkrescue')
-if not qemu or not grub or not shutil.which('xorriso'):
-    if os.environ.get('HS_REQUIRE_GUI') == '1':
-        print('FAIL required framebuffer boot: QEMU/GRUB/xorriso unavailable');sys.exit(1)
-    print('skip framebuffer boot (QEMU/GRUB/xorriso unavailable; optional local dependencies)');sys.exit(0)
+ql.skip_or_fail('framebuffer boot', ('qemu','grub-mkrescue','xorriso'))
 env=dict(os.environ,HSPATH=str(ROOT)+':'+str(ROOT/'kernel'),HSROOT=str(ROOT))
 with tempfile.TemporaryDirectory() as temp:
     d=Path(temp);tree=d/'iso';(tree/'boot/grub').mkdir(parents=True)
@@ -29,13 +27,12 @@ with tempfile.TemporaryDirectory() as temp:
         raise AssertionError('grub-mkrescue failed: '+rescue.stderr.decode(errors='replace')[-4000:])
     serial=d/'serial';monitor=d/'monitor';screen=d/'screen.ppm'
     qerr=d/'qemu.stderr'
-    qerrfile=qerr.open('wb')
-    p=subprocess.Popen([qemu,'-cdrom',str(iso),'-boot','d','-m','256M','-serial','file:'+str(serial),'-display','none','-nic','none','-monitor','unix:'+str(monitor)+',server=on,wait=off'],stdout=subprocess.DEVNULL,stderr=qerrfile)
+    p=ql.launch(['-cdrom',str(iso),'-boot','d','-m','256M','-serial','file:'+str(serial),'-display','none','-nic','none','-monitor','unix:'+str(monitor)+',server=on,wait=off'],serial=serial,stderr=qerr,label=str(d/'command_console'))
     try:
         deadline=time.monotonic()+45
         while time.monotonic()<deadline:
             if serial.exists() and 'COMMAND CONSOLE READY' in serial.read_text(errors='replace'):break
-            if p.poll() is not None:raise AssertionError('QEMU exited before command console ready: '+qerr.read_text(errors='replace'))
+            if p.poll() is not None:p.alive(serial.read_text(errors='replace') if serial.exists() else '')
             time.sleep(.1)
         assert serial.exists() and 'COMMAND CONSOLE READY' in serial.read_text(errors='replace'),'no command ready: '+(serial.read_text(errors='replace') if serial.exists() else '')
         sock=socket.socket(socket.AF_UNIX);sock.settimeout(5);sock.connect(str(monitor));sock.recv(4096)
@@ -110,4 +107,4 @@ with tempfile.TemporaryDirectory() as temp:
             Path(evidence).mkdir(parents=True,exist_ok=True)
             if serial.exists():shutil.copyfile(serial,Path(evidence)/'serial.txt')
             shutil.copyfile(qerr,Path(evidence)/'qemu.stderr')
-        p.kill();p.wait();qerrfile.close()
+        p.stop()

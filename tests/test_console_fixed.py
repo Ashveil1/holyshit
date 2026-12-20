@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Fixed buffer/raw renderer console: real GRUB keyboard, text pixels and native image."""
 from pathlib import Path
+import qemu_launch as ql
 import os,shutil,socket,subprocess,sys,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
-qemu=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+qemu=ql.binary()
 grub=shutil.which('grub-mkrescue')
-if not qemu or not grub or not shutil.which('xorriso'):
-    if os.environ.get('HS_REQUIRE_GUI') == '1':
-        print('FAIL required framebuffer boot: QEMU/GRUB/xorriso unavailable');sys.exit(1)
-    print('skip framebuffer boot (QEMU/GRUB/xorriso unavailable; optional local dependencies)');sys.exit(0)
+ql.skip_or_fail('framebuffer boot', ('qemu','grub-mkrescue','xorriso'))
 env=dict(os.environ,HSPATH=str(ROOT)+':'+str(ROOT/'kernel'),HSROOT=str(ROOT))
 with tempfile.TemporaryDirectory() as temp:
     d=Path(temp);tree=d/'iso';(tree/'boot/grub').mkdir(parents=True)
@@ -53,15 +51,14 @@ with tempfile.TemporaryDirectory() as temp:
         raise AssertionError('grub-mkrescue failed: '+rescue.stderr.decode(errors='replace')[-4000:])
     serial=d/'serial';monitor=d/'monitor';screen=d/'screen.ppm'
     qerr=d/'qemu.stderr'
-    qerrfile=qerr.open('wb')
-    p=subprocess.Popen([qemu,'-cdrom',str(iso),'-boot','d','-m','256M','-serial','file:'+str(serial),'-display','none','-monitor','unix:'+str(monitor)+',server=on,wait=off'],stdout=subprocess.DEVNULL,stderr=qerrfile)
+    p=ql.launch(['-cdrom',str(iso),'-boot','d','-m','256M','-serial','file:'+str(serial),'-display','none','-monitor','unix:'+str(monitor)+',server=on,wait=off'],serial=serial,stderr=qerr,label=str(d/'console_fixed'))
     try:
         # This fixture boots the kernel directly from GRUB config, with no
         # menu or injected boot keys. Keyboard injection starts only in hs.
         deadline=time.monotonic()+45
         while time.monotonic()<deadline:
             if serial.exists() and 'FIXED SESSION READY' in serial.read_text(errors='replace'):break
-            if p.poll() is not None:raise AssertionError('QEMU exited before framebuffer ready')
+            if p.poll() is not None:p.alive(serial.read_text(errors='replace') if serial.exists() else '')
             time.sleep(.1)
         if not serial.exists() or 'FIXED SESSION READY' not in serial.read_text(errors='replace'):
             evidence=os.environ.get('HS_GUI_EVIDENCE')
@@ -320,4 +317,4 @@ with tempfile.TemporaryDirectory() as temp:
         sock.close()
         print('5/5 fixed-buffer console gates (native image, transcript, text pixels, cursor boundaries, ordered mixed input and draft-preserving arrow history)')
     finally:
-        p.kill();p.wait();qerrfile.close()
+        p.stop()
