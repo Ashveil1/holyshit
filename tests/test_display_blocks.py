@@ -45,7 +45,20 @@ def run(ir):
             end = time.monotonic() + 60
             while time.monotonic() < end:
                 text = serial.read_text(errors='replace') if serial.exists() else ''
-                if 'displaytest masks' in text:
+                # Wait for four COMPLETE lines, not for the last line's prefix.
+                # 'displaytest masks' appears as soon as the kernel has written
+                # the first word of the fourth line, so a read that lands
+                # between that word and the rest of it sees a truncated line
+                # with none of the fields the assertions look for. That is a
+                # race in this wait, not in the kernel: it failed a push run on
+                # master as ('displaytest masks', 'fb=0') - a line that was
+                # nothing but the prefix - while the identical tree passed the
+                # same suite on the pull request. 'why=' is the last field of
+                # every line, so a line carrying it is a line that finished.
+                done = {p for p in WANT
+                        if any(l.startswith(p) and 'why=' in l
+                               for l in text.splitlines())}
+                if len(done) == len(WANT):
                     break
                 assert p.poll() is None, ('QEMU exited', text[-1500:])
                 time.sleep(.05)
