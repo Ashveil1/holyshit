@@ -1584,8 +1584,15 @@ class Gen:
                 len(names), arr))
 
     def emit_contract_return(self, node, val_c, scope, out, ln):
-        """ensures on a returning value: bind `result`, check, then return."""
+        """ensures on a returning value: bind `result`, check, then return.
+
+        Every return in a function body goes through here, so the plain return
+        is emitted here too: returning early when there is no ensures clause
+        dropped the return from the generated C, and a function that falls off
+        its end hands the caller whatever the return register held.
+        """
         if node.get("ensures") is None:
+            out.append(f"return {val_c};")
             return
         out.append("{ Val hsCR = %s;" % val_c)
         out.append("%s = hsCR;" % self.lref("result", scope))

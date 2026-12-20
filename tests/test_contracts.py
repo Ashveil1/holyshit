@@ -174,6 +174,57 @@ def gcc_route(d, src_path):
             if r.stderr.strip() else '')
 
 
+def _mask_c_literals(text):
+    """Spaces out the inside of C string and char literals, keeping offsets.
+
+    A C compiler's own source is full of braces inside string literals, so a
+    brace count that reads them as code reports the wrong function end.
+    """
+    out = list(text)
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch in ('"', chr(39)):
+            quote = ch
+            i += 1
+            while i < n:
+                if text[i] == '\\':
+                    out[i] = ' '
+                    if i + 1 < n:
+                        out[i + 1] = ' '
+                    i += 2
+                    continue
+                if text[i] == quote:
+                    break
+                out[i] = ' '
+                i += 1
+        i += 1
+    return ''.join(out)
+
+
+def _functions_without_return(c_text):
+    """Names of emitted functions whose last statement is not a return."""
+    import re
+    code = _mask_c_literals(c_text)
+    missing = []
+    for m in re.finditer(r'^static Val (\w+)\([^)]*\) \{$', code, re.M):
+        i = m.end() - 1
+        depth = 0
+        for j in range(i, len(code)):
+            if code[j] == '{':
+                depth += 1
+            elif code[j] == '}':
+                depth -= 1
+                if depth == 0:
+                    break
+        body = c_text[i + 1:j]
+        tail = [ln.strip() for ln in body.splitlines()
+                if ln.strip() and ln.strip() != '}']
+        if not tail or not tail[-1].startswith('return'):
+            missing.append(m.group(1))
+    return missing
+
+
 def main(argv):
     skip_gcc = '--skip-gcc' in argv
     d = Path(tempfile.mkdtemp(prefix='hscontracts'))
@@ -300,6 +351,21 @@ def main(argv):
                 elif 'holyshit agent' not in r.stdout:
                     fails.append('tree program: agent/repl.holy printed no '
                                  'banner: ' + r.stdout.strip()[:200])
+
+    # The native backend must give every function a return. The contracts unit
+    # routed every return through the ensures path, which returned early when a
+    # function had no ensures clause, so the plain return vanished from the
+    # generated C and the function fell off its end: the caller read whatever
+    # the return register held. That is visible in the emitted C, so this check
+    # needs no gcc and runs everywhere the suite runs.
+    import hs as _hs
+    for src_name in ('agent/repl.holy', 'selfhost/cc.holy'):
+        text = (ROOT / src_name).read_text(encoding='utf-8')
+        c_text = _hs.gen_c(text, src_name)
+        missing = _functions_without_return(c_text)
+        if missing:
+            fails.append(f'{src_name}: {len(missing)} function(s) fall off their '
+                         f'end in the generated C, first: {missing[0]}')
 
     # LSP: hover on the def and signature help at the call show the clauses
     lsp = d / 'lsp.holy'
