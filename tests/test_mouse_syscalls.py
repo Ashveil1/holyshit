@@ -66,7 +66,7 @@ def run(kern, srd, d, seconds=90):
     args = [qemu, '-kernel', str(kern), '-serial', 'file:' + str(serial),
             '-display', 'none', '-m', '256M', '-nic', 'none',
             '-initrd', str(srd), '-qmp', 'unix:' + sock + ',server=on,wait=off']
-    p = ql.launch(args, serial=serial, label=str(d / 'mouse_syscalls'))
+    p = ql.launch(args[1:], serial=serial, label=str(d / 'mouse_syscalls'))
     try:
         out = ''
         injected = False

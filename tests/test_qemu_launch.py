@@ -156,6 +156,16 @@ def main():
                 os.environ['HS_TEST_QEMU'] = str(fake)
             checks += 1
 
+            # 5b. passing the binary twice is named as such, not left to QEMU
+            #     to report as "Permission denied" on its own path
+            try:
+                ql.launch([str(fake), '-m', '64M'], serial=d/'s', label=str(d/'twice'))
+                raise AssertionError('a doubled binary was accepted')
+            except AssertionError as e:
+                assert 'takes the arguments after the binary' in str(e), e
+                assert 'args[1:]' in str(e), e
+            checks += 1
+
             # 6. HS_REQUIRE_* keeps working for the steps that set it
             os.environ['HS_TEST_QEMU'] = str(d/'no-such-qemu')
             try:

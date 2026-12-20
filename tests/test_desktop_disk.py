@@ -17,7 +17,7 @@ def run(d,iso,disk,phase):
     args=[qemu,'-cdrom',str(iso),'-boot','d','-m','256M','-nic','none','-display','none',
           '-serial','file:'+str(serial),'-qmp','unix:'+str(sock)+',server=on,wait=off']
     if disk:args+=['-drive','file='+str(disk)+',if=ide,format=raw']
-    p=ql.launch(args,serial=serial,stderr=d/'qemu.stderr',label=str(d/'desktop_disk'));s=None
+    p=ql.launch(args[1:],serial=serial,stderr=d/'qemu.stderr',label=str(d/'desktop_disk'));s=None
     def out():return serial.read_text(errors='replace') if serial.exists() else ''
     def wait(test,label):
         end=time.monotonic()+45

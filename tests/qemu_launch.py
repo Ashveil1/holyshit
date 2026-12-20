@@ -206,6 +206,12 @@ def launch(args, serial=None, stderr=None, label='qemu', env=None):
     if not exe:
         raise AssertionError('qemu-system-x86_64 is not available: %s'
                              % (', '.join(missing()) or 'unknown'))
+    # Three suites passed their whole argv, binary included, and QEMU then tried
+    # to open itself as a disk: "Could not open '/usr/bin/qemu-system-x86_64':
+    # Permission denied", which reads like a permissions problem and is not.
+    if args and os.path.abspath(str(args[0])) == os.path.abspath(exe):
+        raise AssertionError('launch() takes the arguments after the binary; '
+                             'this call passed %s twice - use args[1:]' % exe)
     argv = [exe] + list(args)
     err_path = Path(stderr) if stderr else Path('%s.stderr' % label)
     err_path.parent.mkdir(parents=True, exist_ok=True)

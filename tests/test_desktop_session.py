@@ -18,7 +18,7 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
                '-drive','if=pflash,format=raw,file='+str(firmware_vars)]
     elif firmware:args+=['-bios',str(firmware)]
     if disk:args+=['-drive','file='+str(disk)+',if=ide,format=raw']
-    p = ql.launch(args, serial=serial, stderr=d/'qemu.stderr', label=str(d/'desktop_session'))
+    p = ql.launch(args[1:], serial=serial, stderr=d/'qemu.stderr', label=str(d/'desktop_session'))
     s = None
     def out(): return serial.read_text(errors='replace') if serial.exists() else ''
     def wait_for(test, label, seconds=15):
