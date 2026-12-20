@@ -6,13 +6,14 @@ sends ASCII/navigation keys into its blocking SYS_WIN_KEY_READ. The exact
 window/key sequence, cleanup, overflow, no-focus and hover rules are pinned.
 """
 import contextlib, io, json, os, shutil, socket, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from x64gen import build_x64, build_xkernel
-qemu = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+qemu = ql.binary()
 if not qemu:
-    print('skip window keys: QEMU unavailable'); sys.exit(0)
+    ql.skip_or_fail('window keys')
 
 
 def build(d, ir_backend):
@@ -62,10 +63,10 @@ def inject(sock, commands):
 def run(kern, srd, d, seconds=45):
     sock = str(d / 'qmp.sock')
     serial = d / 'serial'
-    args = [qemu, '-kernel', str(kern), '-serial', 'file:' + str(serial),
+    args = ['-kernel', str(kern), '-serial', 'file:' + str(serial),
             '-display', 'none', '-m', '256M', '-nic', 'none',
             '-initrd', str(srd), '-qmp', 'unix:' + sock + ',server=on,wait=off']
-    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    p = ql.launch(args, serial=serial, label=str(d / 'winkeys'))
     try:
         stage = 0
         end = time.monotonic() + seconds
@@ -85,17 +86,11 @@ def run(kern, srd, d, seconds=45):
                 inject(sock, ['mouse_move 30 0', 'mouse_button 1',
                               'mouse_button 0', 'sendkey b', 'sendkey down'])
                 stage = 2
-            if p.poll() is not None:
-                break
+            p.alive(out)
             time.sleep(.05)
         return out
     finally:
-        p.terminate()
-        try:
-            p.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            p.kill()
-            p.wait()
+        p.stop()
 
 
 for ir_backend in (True, False):
