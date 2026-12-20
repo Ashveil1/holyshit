@@ -90,6 +90,25 @@ def main():
             for p in (mine, orc):
                 if p.exists():
                     p.unlink()
+    # The port must not refuse anything the oracle accepts. This is the gate
+    # that was missing: the contracts unit used keyword arguments and a lambda
+    # in the codegen, the oracle handled both, the port refused them, and the
+    # disagreement surfaced as five self-hosting suites three hours into a gate
+    # instead of here in seconds. Both translated sources must come out with an
+    # empty diagnostic stream - not "at most one", exactly none, so a new
+    # construct reds immediately and a refusal that disappears is simply gone
+    # rather than leaving a stale exception behind.
+    for t in ("irx64.py", "x64gen.py"):
+        src = ROOT / t
+        out = ROOT / (src.stem + ".diag.tmp")
+        try:
+            r = run_mine(str(src), out)
+            assert r.returncode == 0, (t, r.stdout, r.stderr)
+            assert r.stdout.splitlines() == [], (t, r.stdout.splitlines())
+        finally:
+            if out.exists():
+                out.unlink()
+
     print(f"{total}/{total} pygen corpus + targets byte-exact vs py2hs.py")
 
 
