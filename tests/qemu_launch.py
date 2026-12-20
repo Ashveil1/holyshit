@@ -196,11 +196,12 @@ class Run:
                              % (what, timeout, self.why()))
 
 
-def launch(args, serial=None, stderr=None, label='qemu'):
+def launch(args, serial=None, stderr=None, label='qemu', env=None):
     """Start QEMU with `args` (everything after the binary) and keep its stderr.
 
     The caller passes exactly the arguments it passed before; nothing is added
-    or reordered here, so a conversion cannot change what a suite boots."""
+    or reordered here, so a conversion cannot change what a suite boots. `env`
+    is passed through unchanged for the suites that set HSPATH for the guest."""
     exe = binary()
     if not exe:
         raise AssertionError('qemu-system-x86_64 is not available: %s'
@@ -210,7 +211,7 @@ def launch(args, serial=None, stderr=None, label='qemu'):
     err_path.parent.mkdir(parents=True, exist_ok=True)
     fh = open(err_path, 'wb')
     try:
-        proc = subprocess.Popen(argv, stderr=fh)
+        proc = subprocess.Popen(argv, stderr=fh, env=env)
     finally:
         fh.close()
     return Run(proc, argv, serial, err_path)

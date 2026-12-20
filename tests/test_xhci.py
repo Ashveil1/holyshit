@@ -7,6 +7,7 @@ terminal path, and PCI monitor cross-checks. Both kernel backends with
 native/reference full-ELF identity.
 """
 from pathlib import Path
+import qemu_launch as ql
 import contextlib, hashlib, io, json, os, re, shutil, socket
 import subprocess, sys, tempfile, time
 ROOT=Path(__file__).resolve().parent.parent
@@ -61,7 +62,7 @@ def boot(d,image,args,want_pci=False,actions=(),firmware=None,allow_stderr=None,
     else:cmd+=['-kernel',str(image)]
     cmd+=args[1:]
     with err.open('wb') as errors:
-        p=subprocess.Popen(cmd,stdout=subprocess.DEVNULL,stderr=errors,env=ENV)
+        p=ql.launch(cmd[1:],serial=serial,stderr=err,label=str(d/'xhci'),env=ENV)
         try:
             sock=None;replies=None
             def call(name,arguments=None):
@@ -76,7 +77,7 @@ def boot(d,image,args,want_pci=False,actions=(),firmware=None,allow_stderr=None,
                 while time.monotonic()<deadline:
                     out=serial.read_text(errors='replace') if serial.exists() else ''
                     if token in out:break
-                    if p.poll() is not None:raise AssertionError(f'QEMU exited: {err.read_text()}\n{out}')
+                    p.alive(out)
                     time.sleep(.05)
                 else:raise AssertionError(f'XHCI timeout waiting {token}: {err.read_text()}\n{out}')
                 return out
@@ -115,7 +116,7 @@ def boot(d,image,args,want_pci=False,actions=(),firmware=None,allow_stderr=None,
                 assert want_vid[1] in pci,pci
             return out
         finally:
-            p.kill();p.wait(timeout=10)
+            p.stop()
             if EVIDENCE:
                 target=EVIDENCE/(d.parent.name+'-'+d.name);target.mkdir(parents=True,exist_ok=True)
                 for name in ('serial','stderr','pci.txt'):
