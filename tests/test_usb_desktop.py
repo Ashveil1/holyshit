@@ -10,6 +10,7 @@ proof: typing in a note and dragging a window, checked in screendump
 pixels. BIOS and UEFI, IR and AST backends, native packaging identity.
 """
 import contextlib, hashlib, io, json, os, re, shutil, socket, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_gui_session import qemu, BG, INK, WHITE, CARET, FORMS
@@ -54,20 +55,19 @@ def boot(d, ir_backend, uefi=False):
 
 def run(d, iso, firmware=None, firmware_vars=None):
     serial = d/'serial'; qmp = d/'qmp'; serial.unlink(missing_ok=True); qmp.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
-    args = [qemu, '-cdrom', str(iso), '-boot', 'd', '-m', '256M', '-nic', 'none',
+    args = ['-cdrom', str(iso), '-boot', 'd', '-m', '256M', '-nic', 'none',
             '-display', 'none', '-serial', 'file:'+str(serial), '-qmp', 'unix:'+str(qmp)+',server=on,wait=off'] + USB
     if firmware_vars:
         args += ['-drive', 'if=pflash,format=raw,readonly=on,file='+str(firmware),
                  '-drive', 'if=pflash,format=raw,file='+str(firmware_vars)]
-    p = subprocess.Popen(args, stderr=err)
+    p = ql.launch(args, serial=serial, stderr=d/'qemu.stderr', label=str(d/'usb_desktop'))
     s = None
     def out(): return serial.read_text(errors='replace') if serial.exists() else ''
     def wait_for(test, label, seconds=15):
         end = time.monotonic()+seconds
         while time.monotonic() < end:
             if test(): return
-            assert p.poll() is None, out()
+            p.alive(out())
             time.sleep(.03)
         raise AssertionError((label, out()[-3000:]))
     try:
@@ -166,10 +166,7 @@ def run(d, iso, firmware=None, firmware_vars=None):
         wait_for(lambda: re.search(r'GUI SESSION STOPPED\s+0\s+0\s+0\s+0', out()), 'complete session exit')
     finally:
         if s: s.close()
-        p.terminate()
-        try: p.wait(timeout=5)
-        except subprocess.TimeoutExpired: p.kill(); p.wait()
-        err.close()
+        p.stop()
         if os.environ.get('HS_GUI_EVIDENCE'):
             dest = Path(os.environ['HS_GUI_EVIDENCE'])/d.name; dest.mkdir(parents=True, exist_ok=True)
             for path in d.iterdir():
