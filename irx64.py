@@ -64,7 +64,7 @@ class GenIR(Gen):
         gcrt.emit_gc_malloc(self)
 
     def __init__(self, irmod, prog_dir, freestanding=False):
-        Gen.__init__(self, [], freestanding=freestanding)
+        Gen.__init__(self, [], "<main>", freestanding)
         self.irmod = irmod
         self.prog_dir = prog_dir
         self.flabel = {}  # ir func key -> code label
@@ -223,7 +223,7 @@ class GenIR(Gen):
                     try:
                         if not self.freestanding:
                             interp.reset_parse_state()
-                        prog = interp.parse_program(src, path=path)
+                        prog = interp.parse_program(src, False, path)
                     except HSErr as e:
                         raise HSErr(f"in module '{dotted}': {e.msg}",
                                     e.line)
@@ -1953,9 +1953,13 @@ class GenIR(Gen):
         a.test_rr("rax", "rax")
         lab_ok = self.new_tmp("ct")
         a.jcc("ne", lab_ok)
-        self.emit_contract_raise(self.contract_parts(ins), ln,
-                                 load=lambda t: self._load(fr, t, ln))
+        self.emit_contract_raise(self.contract_parts(ins), ln, (fr, ln))
         a.label(lab_ok)
+
+    def load_contract_value(self, ref, ctx):
+        """IR refs load out of the current frame; see Gen.load_contract_value."""
+        fr, ln = ctx
+        self._load(fr, ref, ln)
 
     def _print_str(self, s):
         b = s.encode()

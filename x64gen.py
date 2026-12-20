@@ -83,7 +83,7 @@ class Gen:
         with open(p, encoding="utf-8") as f:
             src = f.read()
         try:
-            prog = interp.parse_program(src, path=p)
+            prog = interp.parse_program(src, False, p)
         except HSErr as e:
             raise HSErr(f"in module '{name}': {e.msg}", e.line)
         mod = {"name": name, "prog": prog, "dir": _os.path.dirname(p),
@@ -4516,11 +4516,11 @@ class Gen:
         else:
             a.lea_rip("rax", self.sstr(text))
 
-    def emit_contract_raise(self, parts, ln, load):
+    def emit_contract_raise(self, parts, ln, ctx=None):
         """Raise the contract message built from `parts`; never returns.
 
-        parts: [("lit", str) | ("val", ref)]; load(ref) puts the tagged value
-        in rax. The text is the same shape interp.contract_line_msg builds,
+        parts: [("lit", str) | ("val", ref)]; load_contract_value(ref, ctx)
+        puts the tagged value in rax. The text is the same shape interp.contract_line_msg builds,
         so a failure reads identically on every route.
         """
         a = self.a
@@ -4531,7 +4531,7 @@ class Gen:
                     continue
                 self.emit_lit_str(x)
             else:
-                load(x)
+                self.load_contract_value(x, ctx)
                 a.mov_rr("rdi", "rax")
                 a.call("x_str")
                 # Cut at 80 like every other route: interp._short and the
@@ -4556,6 +4556,16 @@ class Gen:
         a.pop_r("rdi")
         a.mov_ri32("rsi", ln)
         a.jmp("hs_raise_msg")
+
+    def load_contract_value(self, ref, ctx):
+        """Put the tagged value for `ref` in rax; GenIR overrides this.
+
+        A method rather than a callback: the self-hosted pygen port cannot
+        translate a lambda, and the whole backend has to stay inside the
+        subset that port handles.
+        """
+        sc, mod, ln = ctx
+        self.ev({"t": "var", "name": ref, "line": ln}, sc, mod)
 
     def contract_parts(self, ins):
         """The message for one `contract` IR op, as lit/val parts."""
@@ -4701,9 +4711,7 @@ class Gen:
         lab_ok = self.new_tmp("ct")
         a.jcc("ne", lab_ok)
         self.emit_contract_raise(self.contract_parts_ast(node, kind), ln,
-                                 load=lambda n: self.ev(
-                                     {"t": "var", "name": n, "line": ln},
-                                     sc, mod))
+                                 (sc, mod, ln))
         a.label(lab_ok)
 
     def contract_return(self, node, sc, mod, ln):
@@ -12739,7 +12747,7 @@ def build_x64(prog_path, out_path):
         print(f"error: cannot read {prog_path}: {e.strerror or e}", file=sys.stderr)
         return 1
     try:
-        prog = interp.parse_program(src, path=prog_path)
+        prog = interp.parse_program(src, False, prog_path)
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
@@ -12778,7 +12786,7 @@ def build_x64_ast(prog_path, out_path):
         print(f"error: cannot read {prog_path}: {e.strerror or e}", file=sys.stderr)
         return 1
     try:
-        prog = interp.parse_program(src, path=prog_path)
+        prog = interp.parse_program(src, False, prog_path)
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
@@ -12839,7 +12847,7 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
         print(f"error: cannot read {prog_path}: {e.strerror or e}", file=sys.stderr)
         return 1
     try:
-        prog = interp.parse_program(src, path=prog_path)
+        prog = interp.parse_program(src, False, prog_path)
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
