@@ -33,6 +33,60 @@ WANT = {
 }
 
 
+def complete_lines(text):
+    """The expected lines that are fully written, i.e. carry their last field."""
+    return {p for p in WANT
+            if any(l.startswith(p) and 'why=' in l for l in text.splitlines())}
+
+
+def wait_for_lines(read, alive, limit=60.0, clock=time.monotonic,
+                   sleep=time.sleep):
+    """Read until all four lines are complete, then return the text.
+
+    The first version of this broke as soon as the substring 'displaytest
+    masks' appeared, which is the first word of the fourth line - so a read
+    that landed inside that line's write window saw a line with no fields in
+    it and the token assertions failed on it. It cost a red push run on master
+    as ('displaytest masks', 'fb=0'). Waiting for the last field of every line
+    means there is no state in which a partial line satisfies the wait.
+    """
+    end = clock() + limit
+    text = ''
+    while clock() < end:
+        text = read()
+        if len(complete_lines(text)) == len(WANT):
+            return text
+        assert alive(), ('QEMU exited', text[-1500:])
+        sleep(.05)
+    raise AssertionError(('no displaytest lines', text[-1500:]))
+
+
+def self_check():
+    """Reproduce the truncation window without QEMU, in milliseconds."""
+    partial = ('displaytest notag fb=0 why=no framebuffer tag\n'
+               'displaytest rgb565 fb=1 bpp=16 why=ok\n'
+               'displaytest depth fb=0 bpp=8 why=depth unsupported\n'
+               'displaytest masks')
+    full = partial + ' fb=0 bpp=32 why=RGB masks overlap\n'
+    # the fixture has to keep exercising the window: the old condition, which
+    # was `if 'displaytest masks' in text: break`, stops on this partial text
+    assert 'displaytest masks' in partial
+    reads = []
+
+    def read():
+        reads.append(len(reads))
+        return partial if len(reads) == 1 else full
+
+    class Clock:
+        def __init__(self): self.t = 0.0
+        def __call__(self): self.t += 1.0; return self.t
+
+    got = wait_for_lines(read, lambda: True, clock=Clock(), sleep=lambda s: None)
+    assert got == full, 'the wait stopped before the last line was complete'
+    assert len(reads) == 2, reads
+    print('ok display wait self-check')
+
+
 def run(ir):
     with tempfile.TemporaryDirectory(prefix='dispblocks-'+('ir-' if ir else 'ast-')) as t:
         d = Path(t); image = d/'kdisplaytest.elf'
@@ -42,15 +96,9 @@ def run(ir):
         p = subprocess.Popen([QEMU, '-m', '256M', '-nic', 'none', '-display', 'none',
                               '-serial', 'file:'+str(serial), '-kernel', str(image)], stderr=err)
         try:
-            end = time.monotonic() + 60
-            while time.monotonic() < end:
-                text = serial.read_text(errors='replace') if serial.exists() else ''
-                if 'displaytest masks' in text:
-                    break
-                assert p.poll() is None, ('QEMU exited', text[-1500:])
-                time.sleep(.05)
-            else:
-                raise AssertionError(('no displaytest lines', text[-1500:]))
+            text = wait_for_lines(
+                lambda: serial.read_text(errors='replace') if serial.exists() else '',
+                lambda: p.poll() is None)
         finally:
             p.terminate()
             try: p.wait(timeout=10)
@@ -73,6 +121,7 @@ def run(ir):
 
 
 if __name__ == '__main__':
+    self_check()
     if not QEMU:
         if os.environ.get('HS_REQUIRE_DISPLAY') == '1':
             raise SystemExit('FAIL required display block gate: QEMU missing')
