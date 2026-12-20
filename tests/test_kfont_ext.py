@@ -14,6 +14,8 @@ from pathlib import Path
 import contextlib, io, json, os, shutil, subprocess, sys, tempfile, time
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0,str(ROOT/'tests'))
+import qemu_launch as ql
 from x64gen import build_xkernel
 qemu = shutil.which('qemu-system-x86_64')
 if not qemu: print('skip kernel font ext: QEMU unavailable'); sys.exit(0)
@@ -58,15 +60,16 @@ with tempfile.TemporaryDirectory() as temp:
     with contextlib.redirect_stdout(io.StringIO()): rc = build_xkernel(str(source), str(image))
     assert not rc
     serial = d/'serial'
-    p = subprocess.Popen([qemu, '-kernel', str(image), '-serial', 'file:'+str(serial), '-display', 'none', '-monitor', 'none', '-nic', 'none'],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p = ql.launch(['-kernel', str(image), '-serial', 'file:'+str(serial), '-display', 'none', '-monitor', 'none', '-nic', 'none'],
+                  serial=serial, label=str(d/'kfont_ext'))
     try:
         end = time.monotonic() + 30; out = ''
         while time.monotonic() < end:
             out = serial.read_text(errors='replace') if serial.exists() else ''
             if 'KFONT DONE\n' in out: break
+            if p.poll() is not None: p.alive(out)
             time.sleep(.1)
-    finally: p.kill(); p.wait()
+    finally: p.stop()
     got = json.loads(out.splitlines()[0])
     bad = [(i, got[i], want[i]) for i in range(size) if got[i] != want[i]]
     assert not bad and out == str(want) + '\nKFONT DONE\n', (len(bad), bad[:8], out[-80:])

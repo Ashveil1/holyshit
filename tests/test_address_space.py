@@ -3,10 +3,10 @@
 from pathlib import Path
 import os,shutil,subprocess,sys,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
-qemu=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
-if not qemu:
- if os.environ.get('HS_REQUIRE_KSPACE')=='1':raise SystemExit('QEMU required')
- print('skip address space: QEMU unavailable');sys.exit(0)
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import qemu_launch as ql
+qemu=ql.binary()
+ql.skip_or_fail('address space')
 env=dict(os.environ,HSPATH=f'{ROOT}:{ROOT}/kernel:{ROOT}/selfhost:{ROOT}/selfhost/be',HSROOT=str(ROOT))
 with tempfile.TemporaryDirectory() as temp:
  d=Path(temp);s=d/'space.holy';s.write_text('''import kspace
@@ -106,13 +106,14 @@ print "ADDRESS SPACE DONE"
  for cmd in [[sys.executable,str(ROOT/'hs.py'),'xkernel',str(s),'-o',str(image)], [str(ROOT/'bootstrap/hs-hosted-x86_64'),str(ROOT/'selfhost/be/kernel_ir.holy'),str(driver)], [str(driver),str(s),str(native)]]:
   subprocess.run(cmd,env=env,capture_output=True,check=True,timeout=240)
  assert image.read_bytes()==native.read_bytes(),'native/reference image mismatch'
- serial=d/'serial';p=subprocess.Popen([qemu,'-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ serial=d/'serial';p=ql.launch(['-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],serial=serial,label=str(d/'address_space'))
  try:
   end=time.monotonic()+30;out=b''
   while time.monotonic()<end:
    out=serial.read_bytes() if serial.exists() else b''
    if b'ADDRESS SPACE DONE' in out or b'error:' in out:break
+   if p.poll() is not None:p.alive(out.decode(errors='replace'))
    time.sleep(.1)
   assert out==b'ADDRESS SPACE DONE\n',out
- finally:p.kill();p.wait()
+ finally:p.stop()
 print('address-space gates passed: private low mappings, ring3CS/marker/syscall checks in two roots, zero frames, two-root CR3 roundtrip, original table untouched, native whole image')

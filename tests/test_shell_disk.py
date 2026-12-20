@@ -16,6 +16,7 @@ from test_gui_session import qemu
 import test_shell_boot as sb
 ROOT = sb.ROOT
 from x64gen import build_x64, build_xkernel
+import qemu_launch as ql
 KEYMAP = dict(sb.KEYMAP, **{'.': 'dot', '-': 'minus'})
 
 
@@ -39,15 +40,15 @@ def boot(d, args, script, shot, expect_timeout=40, prompt_timeout=120):
     # expect_timeout/prompt_timeout are per-step waits; the defaults suit
     # a normal session, a gate that prints hundreds of lines passes more
     serial = d/'serial'; qmp = d/'qmp'; serial.unlink(missing_ok=True); qmp.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
-    p = subprocess.Popen([qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
-        '-serial', 'file:'+str(serial), '-qmp', 'unix:'+str(qmp)+',server=on,wait=off'] + args, stderr=err)
+    p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
+        '-serial', 'file:'+str(serial), '-qmp', 'unix:'+str(qmp)+',server=on,wait=off'] + args,
+        serial=serial, label=str(d/'shell_disk'))
     def out(): return serial.read_text(errors='replace') if serial.exists() else ''
     def wait_for(test, label, seconds=60):
         end = time.monotonic()+seconds
         while time.monotonic() < end:
             if test(): return
-            assert p.poll() is None, ('QEMU exited', out()[-2000:])
+            p.alive(out())
             time.sleep(.05)
         raise AssertionError((label, out()[-2000:]))
     try:
@@ -80,10 +81,7 @@ def boot(d, args, script, shot, expect_timeout=40, prompt_timeout=120):
         h('screendump '+str(d/(shot+'.ppm')))
         return text
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def build(d, ir):

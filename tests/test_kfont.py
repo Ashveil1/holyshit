@@ -5,8 +5,9 @@ import contextlib,io,json,os,random,shutil,subprocess,sys,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 from x64gen import build_x64,build_xkernel
-qemu=shutil.which('qemu-system-x86_64')
-if not qemu:print('skip direct framebuffer font: QEMU unavailable');sys.exit(0)
+import qemu_launch as ql
+ql.skip_or_fail('direct framebuffer font')
+qemu=ql.binary()
 env=dict(os.environ,HSPATH=str(ROOT)+':'+str(ROOT/'kernel')+':'+str(ROOT/'selfhost')+':'+str(ROOT/'selfhost/be'),HSROOT=str(ROOT))
 os.environ['HSPATH']=env['HSPATH']
 forms={'H':[17,17,17,31,17,17,17],'I':[31,4,4,4,4,4,31],
@@ -48,14 +49,15 @@ with tempfile.TemporaryDirectory()as temp:
         r=subprocess.run([str(driver),str(source),str(d/'native')],env=env,capture_output=True,timeout=90)
         assert not r.returncode and (d/'native').read_bytes()==image.read_bytes(),r.stderr[-250:];passed+=1
         serial=d/'serial';serial.unlink(missing_ok=True)
-        p=subprocess.Popen([qemu,'-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        p=ql.launch(['-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],serial=serial,label=str(d/'kfont'))
         try:
             end=time.monotonic()+20;out=''
             while time.monotonic()<end:
                 out=serial.read_text(errors='replace')if serial.exists()else ''
                 if 'KFONT DONE\n'in out:break
+                if p.poll() is not None:p.alive(out)
                 time.sleep(.1)
-        finally:p.kill();p.wait()
+        finally:p.stop()
         expected='rejected\n'*len(invalid)+str(want)+'\nKFONT DONE\n'
         assert out==expected,(bpp,out[-100:],expected[-100:]);passed+=1
 print(f'{passed}/{passed} direct font guarded RGB24/32 native-image/QEMU pixel gates')

@@ -3,6 +3,8 @@
 from pathlib import Path
 import os,random,shutil,subprocess,sys,tempfile
 ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/'tests'))
+import qemu_launch as ql
 passed=failed=0
 def check(ok,label):
     global passed,failed
@@ -41,13 +43,12 @@ with tempfile.TemporaryDirectory() as temp:
     image=d/'kernel.elf'
     r=subprocess.run([sys.executable,str(ROOT/'hs.py'),'xkernel',str(kernel),'-o',str(image)],env=env,capture_output=True,text=True,timeout=60)
     check(r.returncode==0,'freestanding compile '+r.stderr[-200:])
-    qemu=shutil.which('qemu-system-x86_64')
-    if qemu:
-        serial=d/'serial.log'
-        p=subprocess.Popen([qemu,'-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-m','256M'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        try:p.wait(timeout=8)
-        except subprocess.TimeoutExpired:p.kill();p.wait()
-        check(serial.exists() and 'GFX 105 7' in serial.read_text(errors='replace'),'QEMU surface execution')
-    else: print('skip QEMU software surface execution (unavailable; full CI requires QEMU)')
+    if not ql.skip_gate('software surface QEMU boot'):
+     serial=d/'serial.log'
+     p=ql.launch(['-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-m','256M'],serial=serial,label=str(d/'gfx'))
+     try:p.wait(timeout=8)
+     except subprocess.TimeoutExpired:p.kill();p.wait()
+     text=serial.read_text(errors='replace') if serial.exists() else ''
+     check('GFX 105 7' in text,'QEMU surface execution\n  '+p.why())
 print(f'{passed}/{passed+failed} software surface gates')
 sys.exit(bool(failed))

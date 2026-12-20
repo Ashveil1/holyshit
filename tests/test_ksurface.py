@@ -4,11 +4,11 @@ flushes: the base scene, then a small dirty rect after a key press. The
 second screendump proves the partial flush changed only the dirty region."""
 from pathlib import Path
 import os,shutil,socket,subprocess,sys,tempfile,time
+import qemu_launch as ql
 ROOT=Path(__file__).resolve().parent.parent
-qemu=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+qemu=ql.binary()
 grub=shutil.which('grub-mkrescue')
-if not qemu or not grub or not shutil.which('xorriso'):
-    print('skip ksurface boot (QEMU/GRUB/xorriso unavailable; full CI installs all)');sys.exit(0)
+ql.skip_or_fail('ksurface boot', ('qemu','grub-mkrescue','xorriso'))
 env=dict(os.environ,HSPATH=str(ROOT)+':'+str(ROOT/'kernel'),HSROOT=str(ROOT))
 def monitor_command(monitor,line):
     sock=socket.socket(socket.AF_UNIX);sock.settimeout(5);sock.connect(str(monitor))
@@ -42,12 +42,12 @@ with tempfile.TemporaryDirectory() as temp:
     if os.environ.get('HS_TEST_GRUB_DIR'):command+=['-d',os.environ.get('HS_TEST_GRUB_DIR')]
     subprocess.run(command+['-o',str(iso),str(tree)],check=True,capture_output=True,timeout=60)
     serial=d/'serial';monitor=d/'monitor'
-    p=subprocess.Popen([qemu,'-cdrom',str(iso),'-boot','d','-m','256M','-serial','file:'+str(serial),'-display','none','-monitor','unix:'+str(monitor)+',server=on,wait=off'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    p=ql.launch(['-cdrom',str(iso),'-boot','d','-m','256M','-serial','file:'+str(serial),'-display','none','-monitor','unix:'+str(monitor)+',server=on,wait=off'],serial=serial,label=str(d/'ksurface'))
     try:
         deadline=time.monotonic()+45
         while time.monotonic()<deadline:
             if serial.exists() and 'SURFACE READY 640 480 4 307200' in serial.read_text(errors='replace'):break
-            if p.poll() is not None:raise AssertionError('QEMU exited before surface ready')
+            if p.poll() is not None:p.alive(serial.read_text(errors='replace') if serial.exists() else '')
             time.sleep(.1)
         text=serial.read_text(errors='replace') if serial.exists() else ''
         assert 'SURFACE READY 640 480 4 307200' in text,'no surface ready serial marker: '+text[-400:]
@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory() as temp:
         deadline=time.monotonic()+10
         while time.monotonic()<deadline:
             if 'SURFACE UPDATED 3072' in serial.read_text(errors='replace'):break
-            if p.poll() is not None:raise AssertionError('QEMU exited before surface update')
+            if p.poll() is not None:p.alive(serial.read_text(errors='replace') if serial.exists() else '')
             time.sleep(.1)
         assert 'SURFACE UPDATED 3072' in serial.read_text(errors='replace'),'no partial flush serial marker'
         second=screendump(monitor,d/'two.ppm')
@@ -72,4 +72,4 @@ with tempfile.TemporaryDirectory() as temp:
             shutil.copyfile(d/'two.ppm',os.environ['HS_TEST_SCREENSHOT'])
         print('4/4 ksurface gates (native image, GRUB boot, full flush pixels, partial flush pixels)')
     finally:
-        p.kill();p.wait()
+        p.stop()

@@ -21,6 +21,7 @@ import test_shell_boot as sb
 import test_shell_disk as sd
 import test_shell_shift  # noqa: F401  (sendkey map with shifted keys, for '>')
 from test_gui_session import qemu
+import qemu_launch as ql
 
 LAYOUTS = {
     'ata': (['-drive', 'file=DISK,if=ide,format=raw'],
@@ -35,24 +36,21 @@ LAYOUTS = {
 
 def boot_lines(d, iso, extra):
     serial = d/'serial'; serial.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
     args = ['-m', '256M', '-nic', 'none', '-display', 'none',
             '-serial', 'file:'+str(serial), '-cdrom', str(iso), '-boot', 'd'] + extra
-    p = subprocess.Popen([qemu] + args, stderr=err)
+    p = ql.launch(args, serial=serial, label=str(d/'disk_scan'))
     try:
         end = time.monotonic() + 120
         while time.monotonic() < end:
-            text = serial.read_text(errors='replace') if serial.exists() else ''
+            text = p.text()
             if 'shell start' in text:
                 return [l.strip() for l in text.splitlines()], text
-            assert p.poll() is None, ('QEMU exited', text[-1500:])
+            p.alive(text)
             time.sleep(.05)
-        raise AssertionError(('no shell start', (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
+        raise AssertionError('no shell start\n  %s\n  serial tail:\n%s'
+                             % (p.why(), '\n'.join(p.text().splitlines()[-20:])))
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def run(ir, layout='ata', iso=None):

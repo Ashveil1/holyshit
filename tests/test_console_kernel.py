@@ -3,10 +3,11 @@
 from pathlib import Path
 import os,shutil,socket,subprocess,sys,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
-qemu=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import qemu_launch as ql
+qemu=ql.binary()
 grub=shutil.which('grub-mkrescue')
-if not qemu or not grub or not shutil.which('xorriso'):
-    print('skip framebuffer boot (QEMU/GRUB/xorriso unavailable; optional local dependencies)');sys.exit(0)
+ql.skip_or_fail('framebuffer console boot', ('qemu','grub-mkrescue','xorriso'))
 env=dict(os.environ,HSPATH=str(ROOT)+':'+str(ROOT/'kernel'),HSROOT=str(ROOT))
 with tempfile.TemporaryDirectory() as temp:
     d=Path(temp);tree=d/'iso';(tree/'boot/grub').mkdir(parents=True)
@@ -23,12 +24,12 @@ with tempfile.TemporaryDirectory() as temp:
     if os.environ.get('HS_TEST_GRUB_DIR'):command+=['-d',os.environ['HS_TEST_GRUB_DIR']]
     subprocess.run(command+['-o',str(iso),str(tree)],check=True,capture_output=True,timeout=60)
     serial=d/'serial';monitor=d/'monitor';screen=d/'screen.ppm'
-    p=subprocess.Popen([qemu,'-cdrom',str(iso),'-boot','d','-m','256M','-serial','file:'+str(serial),'-display','none','-monitor','unix:'+str(monitor)+',server=on,wait=off'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    p=ql.launch(['-cdrom',str(iso),'-boot','d','-m','256M','-serial','file:'+str(serial),'-display','none','-monitor','unix:'+str(monitor)+',server=on,wait=off'],serial=serial,label=str(d/'console_kernel'))
     try:
         deadline=time.monotonic()+45
         while time.monotonic()<deadline:
             if serial.exists() and 'CONSOLE READY' in serial.read_text(errors='replace'):break
-            if p.poll() is not None:raise AssertionError('QEMU exited before framebuffer ready')
+            if p.poll() is not None:p.alive(serial.read_text(errors='replace') if serial.exists() else '')
             time.sleep(.1)
         assert serial.exists() and 'CONSOLE READY' in serial.read_text(errors='replace'),'no framebuffer ready serial marker'
         sock=socket.socket(socket.AF_UNIX);sock.settimeout(5);sock.connect(str(monitor));sock.recv(4096)
@@ -67,4 +68,4 @@ with tempfile.TemporaryDirectory() as temp:
             shutil.copyfile(screen,os.environ['HS_TEST_SCREENSHOT'])
         print('4/4 console kernel gates (native image, GRUB boot, keyboard edits, actual text pixels)')
     finally:
-        p.kill();p.wait()
+        p.stop()

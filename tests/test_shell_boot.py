@@ -23,6 +23,7 @@ from test_usb_boot import esp_offset, mcopy_out, GRUB_CFG
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from x64gen import build_x64, build_xkernel
+import qemu_launch as ql
 ENV = dict(os.environ, HSPATH=':'.join(str(ROOT/p) for p in ('', 'kernel', 'selfhost', 'selfhost/be')), HSROOT=str(ROOT))
 EVIDENCE = Path(os.environ['HS_SHELL_BOOT_EVIDENCE']) if os.environ.get('HS_SHELL_BOOT_EVIDENCE') else None
 
@@ -126,16 +127,15 @@ USB_INPUT = ['-machine', 'q35', '-device', 'qemu-xhci,id=xhci',
 
 def session(d, args):
     serial = d/'serial'; qmp = d/'qmp'; serial.unlink(missing_ok=True); qmp.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
-    p = subprocess.Popen([qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
+    p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
         '-serial', 'file:'+str(serial), '-qmp', 'unix:'+str(qmp)+',server=on,wait=off'] + args,
-        stderr=err)
+        serial=serial, stderr=d/'qemu.stderr', label=str(d/'shell_boot'))
     def out(): return serial.read_text(errors='replace') if serial.exists() else ''
     def wait_for(test, label, seconds=60):
         end = time.monotonic()+seconds
         while time.monotonic() < end:
             if test(): return
-            assert p.poll() is None, ('QEMU exited', out()[-2000:])
+            p.alive(out())
             time.sleep(.05)
         raise AssertionError((label, out()[-2000:]))
     try:
@@ -199,10 +199,7 @@ def session(d, args):
 
         return text, non_bg
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def save_evidence(d, label):

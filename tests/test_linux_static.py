@@ -2,11 +2,12 @@
 """Same static ELF on host Linux and native kernel, bounded experimental ABI."""
 from pathlib import Path
 import os, platform, shutil, subprocess, sys, tempfile, time
+import qemu_launch as ql
 ROOT=Path(__file__).resolve().parent.parent
-qemu=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
-if not qemu or not shutil.which('as') or not shutil.which('ld') or platform.machine()!='x86_64':
-    if os.environ.get('HS_REQUIRE_LINUX_STATIC')=='1':raise SystemExit('required Linux static prerequisites unavailable')
-    print('skip Linux static personality: x64 host/as/ld/QEMU required');sys.exit(0)
+qemu=ql.binary()
+ql.skip_or_fail('Linux static personality', ('qemu','as','ld'))
+if platform.machine()!='x86_64':
+    raise SystemExit('FAIL Linux static personality: x86_64 host required (this is %s)' % platform.machine())
 env=dict(os.environ,HSPATH=f'{ROOT}:{ROOT}/kernel:{ROOT}/selfhost:{ROOT}/selfhost/be',HSROOT=str(ROOT))
 ASM='''
 .global _start
@@ -177,14 +178,15 @@ print "LINUX DONE"
  subprocess.run([str(ROOT/'bootstrap/hs-hosted-x86_64'),str(ROOT/'selfhost/be/kernel_ir.holy'),str(driver)],env=env,capture_output=True,check=True,timeout=240)
  subprocess.run([str(driver),str(source),str(native)],env=env,capture_output=True,check=True,timeout=90)
  assert kernel.read_bytes()==native.read_bytes(),'native/reference whole kernel mismatch'
- serial=d/'serial';p=subprocess.Popen([qemu,'-kernel',str(kernel),'-initrd',str(elf),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ serial=d/'serial';p=ql.launch(['-kernel',str(kernel),'-initrd',str(elf),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],serial=serial,label=str(d/'linux_static'))
  try:
   deadline=time.monotonic()+30;out=b''
   while time.monotonic()<deadline:
    out=serial.read_bytes() if serial.exists() else b''
    if b'LINUX DONE' in out or b'error:' in out:break
+   if p.poll() is not None:p.alive(out.decode(errors='replace'))
    time.sleep(.1)
   assert out==b'LINUX BEGIN\nlinux-ok!LINUX END 5 5\nLINUX DONE\n',out
- finally:p.kill();p.wait()
+ finally:p.stop()
  assert elf.read_bytes()==before,'fixture modified between host and guest'
 print('Linux static startup gates passed: argc/argv/envp/auxv/alignment/bounds, same ELF host/guest, byte-exact write, raw exit5, errno, BSS, whole native kernel equality')
