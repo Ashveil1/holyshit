@@ -64,7 +64,7 @@ class GenIR(Gen):
         gcrt.emit_gc_malloc(self)
 
     def __init__(self, irmod, prog_dir, freestanding=False):
-        Gen.__init__(self, [], freestanding=freestanding)
+        Gen.__init__(self, [], "<main>", freestanding)
         self.irmod = irmod
         self.prog_dir = prog_dir
         self.flabel = {}  # ir func key -> code label
@@ -223,7 +223,7 @@ class GenIR(Gen):
                     try:
                         if not self.freestanding:
                             interp.reset_parse_state()
-                        prog = interp.parse_program(src)
+                        prog = interp.parse_program(src, False, path)
                     except HSErr as e:
                         raise HSErr(f"in module '{dotted}': {e.msg}",
                                     e.line)
@@ -475,6 +475,10 @@ class GenIR(Gen):
                         _use(ins[k], ("setindex", k))
                 elif ins["op"] == "iterseq":
                     _use(ins["src"], ("iterseq", "src"))
+                elif ins["op"] == "contract":
+                    _use(ins["cond"], ("contract", "cond"))
+                    for x in ins["vals"]:
+                        _use(x, ("contract", "val"))
                 elif ins["op"] in ("stvar", "stglobal"):
                     _use(ins["src"], (ins["op"], "src"))
                 elif ins["op"] == "build_list":
@@ -1939,6 +1943,23 @@ class GenIR(Gen):
         a.lea_rip("rdi", "nl_")
         a.mov_ri32("rsi", 1)
         self.rt_out()
+
+    def _contract(self, fr, ins, ln):
+        """if not truthy(cond): raise the clause message (B61)."""
+        a = self.a
+        self._load(fr, ins["cond"], ln)
+        a.mov_rr("rdi", "rax")
+        a.call("x_truth")
+        a.test_rr("rax", "rax")
+        lab_ok = self.new_tmp("ct")
+        a.jcc("ne", lab_ok)
+        self.emit_contract_raise(self.contract_parts(ins), ln, (fr, ln))
+        a.label(lab_ok)
+
+    def load_contract_value(self, ref, ctx):
+        """IR refs load out of the current frame; see Gen.load_contract_value."""
+        fr, ln = ctx
+        self._load(fr, ref, ln)
 
     def _print_str(self, s):
         b = s.encode()
@@ -3709,6 +3730,8 @@ class GenIR(Gen):
                 self._call(fr, ins["dest"], ins["fn"], ins["args"], ln)
             elif op == "print":
                 self._print(fr, ins["args"], ln)
+            elif op == "contract":
+                self._contract(fr, ins, ln)
             elif op == "try_push":
                 a.call("hs_try_push0")
                 a.test_rr("rax", "rax")

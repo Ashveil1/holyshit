@@ -12,6 +12,13 @@ A program that exits 70 on purpose is indistinguishable from one that crashed. T
 
 The rest of the numbers belong to the driver rather than the program: 1 when it cannot read or use the source at all (a missing file, a corrupt bundle, a tool like `hs check` or `hs test` reporting its own outcome), 2 for usage. Nothing else is reserved.
 
+## Contract failures
+
+A failed `requires` or `ensures` clause ([contracts.md](contracts.md)) exits
+70. It is an error the language reports, so it falls under the rule above and
+gets no number of its own: the program ran and the language stopped it, and
+the message on stderr says which clause failed and with which values.
+
 ## `exit(code)`
 
 ```holy

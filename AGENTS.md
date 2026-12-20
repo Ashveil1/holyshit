@@ -108,6 +108,29 @@ def fib(n):
   reassignments of the outer var. No mutual recursion between nested funcs.
 - Call with wrong arity, or call a non-function → runtime error with line number.
 
+## Contracts (optional, runtime checks)
+
+```
+def mean(total, n) requires n > 0 ensures result >= 0:
+  return total / n
+```
+
+- One expression each, in the normal expression language, written after `)`
+  and before `:`. `requires` sees the parameters; `ensures` also sees
+  `result` (the returned value, on every return path, `Null` if the body
+  falls off the end).
+- No calls, indexing, slicing or attributes inside a clause: comparisons,
+  arithmetic, `and`/`or`/`not`, `in`, literals, params, `result`. A clause
+  may read only the function's parameters (that rule is `hs check`'s).
+- A false clause stops the program with exit 70 and one line that names the
+  function, the clause, the values it read, the file and the line:
+  `error: contract failed: mean requires n > 0 (n=0) in prog.holy at line 1`.
+  Fix the caller from that line; you do not need to open the callee.
+- Cost: one comparison per call. Use a contract where a wrong call would
+  otherwise fail far from its cause (a divisor, an index base, a range).
+- `hs explain E013` describes the failure, `E014` a name a clause cannot read.
+  Full rules: `docs/contracts.md`.
+
 ## Control flow and errors
 
 `if/elif/else`, `while`, `for x in LIST|range()|dict-keys`, `break`/`continue`.
