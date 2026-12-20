@@ -38,6 +38,7 @@ boot still prints its input line in every layout, so a photo of the screen
 says what the machine has.
 """
 import os, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -67,23 +68,20 @@ def build(d, mode):
 def boot_kernel(image, d, want='input merge ok'):
     """Run a bare kernel under QEMU and return its serial log."""
     serial = d/'unit.serial'; serial.unlink(missing_ok=True)
-    err = (d/'unit.stderr').open('wb')
-    p = subprocess.Popen([tt.qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
-                          '-serial', 'file:'+str(serial), '-kernel', str(image)], stderr=err)
+    p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
+                   '-serial', 'file:'+str(serial), '-kernel', str(image)],
+                  serial=serial, stderr=d/'unit.stderr', label=str(d/'trial_input_unit'))
     try:
         end = time.monotonic() + 60
         while time.monotonic() < end:
             text = serial.read_text(errors='replace') if serial.exists() else ''
             if want in text or 'error:' in text:
                 return text
-            assert p.poll() is None, ('QEMU exited', text[-1500:])
+            p.alive(text)
             time.sleep(.05)
         raise AssertionError(('no unit output', (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def unit(d, ir):

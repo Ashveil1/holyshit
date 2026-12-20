@@ -16,6 +16,7 @@ than truncates fails, and so does one that shifts a field to the wrong bit:
 one, 0/0/7 and 0/0/8 the blue one, and 248/252/248 must collide with white.
 """
 import os, shutil, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -54,24 +55,21 @@ def run(ir):
         d = Path(t); image = d/'kdisp16test.elf'
         assert build_xkernel(str(ROOT/'kernel/kdisp16test.holy'), str(image), ir_backend=ir) == 0
         serial = d/'serial'
-        err = (d/'qemu.stderr').open('wb')
-        p = subprocess.Popen([QEMU, '-m', '256M', '-nic', 'none', '-display', 'none',
-                              '-serial', 'file:'+str(serial), '-kernel', str(image)], stderr=err)
+        p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
+                       '-serial', 'file:'+str(serial), '-kernel', str(image)],
+                      serial=serial, stderr=d/'qemu.stderr', label=str(d/'display_pixels'))
         try:
             end = time.monotonic() + 60
             while time.monotonic() < end:
                 text = serial.read_text(errors='replace') if serial.exists() else ''
                 if 'disp16 done' in text:
                     break
-                assert p.poll() is None, ('QEMU exited', text[-1500:])
+                p.alive(text)
                 time.sleep(.05)
             else:
                 raise AssertionError(('no disp16 lines', text[-1500:]))
         finally:
-            p.terminate()
-            try: p.wait(timeout=10)
-            except subprocess.TimeoutExpired: p.kill()
-            err.close()
+            p.stop()
         got = {}
         probed = {}
         for line in text.splitlines():
@@ -99,11 +97,7 @@ def run(ir):
 
 
 if __name__ == '__main__':
-    if not QEMU:
-        if os.environ.get('HS_REQUIRE_GUI') == '1':
-            raise SystemExit('FAIL required display pixel gate: QEMU missing')
-        print('skip display pixels: QEMU unavailable')
-        sys.exit(0)
+    ql.skip_or_fail('display pixels')
     backends = (True, False)
     if '--backend' in sys.argv: backends = (sys.argv[sys.argv.index('--backend')+1] == 'ir',)
     for ir in backends: run(ir)

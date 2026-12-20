@@ -17,6 +17,7 @@ to update the note in the trial instructions that tells Ash the screen will be
 in capitals.
 """
 import ast, os, re, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_shell_boot as sb
@@ -66,18 +67,18 @@ def screenshot(d, iso, label):
     """Boot, wait for the prompt, and return the framebuffer as raw RGB."""
     serial = d/(label+'.serial'); shot = d/(label+'.ppm')
     serial.unlink(missing_ok=True); shot.unlink(missing_ok=True)
-    err = (d/(label+'.stderr')).open('wb')
-    p = subprocess.Popen([tt.qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
-                          '-serial', 'file:'+str(serial),
-                          '-qmp', 'unix:'+str(d/'qmp')+',server=on,wait=off',
-                          '-cdrom', str(iso), '-boot', 'd'], stderr=err)
+    p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
+                   '-serial', 'file:'+str(serial),
+                   '-qmp', 'unix:'+str(d/'qmp')+',server=on,wait=off',
+                   '-cdrom', str(iso), '-boot', 'd'],
+                  serial=serial, stderr=d/(label+'.stderr'), label=str(d/label))
     try:
         end = time.monotonic()+120
         while time.monotonic() < end:
             text = serial.read_text(errors='replace') if serial.exists() else ''
             if 'sh> ' in text:
                 break
-            assert p.poll() is None, ('QEMU exited', label, text[-1500:])
+            p.alive(text)
             time.sleep(.05)
         else:
             raise AssertionError(('no prompt', label))
@@ -106,10 +107,7 @@ def screenshot(d, iso, label):
         assert len(rgb) == 640*480*3, len(rgb)
         return rgb
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def run(ir):
@@ -144,11 +142,7 @@ def run(ir):
 
 
 if __name__ == '__main__':
-    if not tt.qemu:
-        if os.environ.get('HS_REQUIRE_GUI') == '1':
-            raise SystemExit('FAIL required trial pixel gate: QEMU missing')
-        print('skip trial pixels: QEMU unavailable')
-        sys.exit(0)
+    ql.skip_or_fail('trial pixels')
     backends = (True, False)
     if '--backend' in sys.argv: backends = (sys.argv[sys.argv.index('--backend')+1] == 'ir',)
     for ir in backends: run(ir)

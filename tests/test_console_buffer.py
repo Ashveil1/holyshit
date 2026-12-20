@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fixed raw edit/history storage vs independent model and native kernel stress."""
 from pathlib import Path
+import qemu_launch as ql
 import json,os,random,shutil,subprocess,sys,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
 env=dict(os.environ,HSPATH=str(ROOT)+':'+str(ROOT/'kernel')+':'+str(ROOT/'selfhost')+':'+str(ROOT/'selfhost/be'),HSROOT=str(ROOT))
@@ -76,16 +77,16 @@ with tempfile.TemporaryDirectory()as temp:
     build=([sys.executable,str(ROOT/'hs.py'),'xbuild',str(ROOT/'selfhost/be/kernel_ir.holy'),'-o',str(driver)]if '--python-bootstrap'in sys.argv else [str(ROOT/'bootstrap/hs-hosted-x86_64'),str(ROOT/'selfhost/be/kernel_ir.holy'),str(driver)])
     r=subprocess.run(build,env=env,capture_output=True,timeout=240);assert not r.returncode,r.stderr[-400:]
     r=subprocess.run([str(driver),str(source),str(native)],env=env,capture_output=True,timeout=90);assert not r.returncode and native.read_bytes()==image.read_bytes(),r.stderr[-400:];passed+=1
-    qemu=os.environ.get('HS_TEST_QEMU')or shutil.which('qemu-system-x86_64')
-    if qemu:
-        serial=d/'serial';p=subprocess.Popen([qemu,'-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    qemu=ql.binary()
+    if not ql.skip_gate('fixed console QEMU stress'):
+        serial=d/'serial';p=ql.launch(['-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],serial=serial,label=str(d/'console_buffer'))
         try:
             end=time.monotonic()+40;out=''
             while time.monotonic()<end:
                 out=serial.read_text(errors='replace')if serial.exists()else ''
                 if 'FIXED CONSOLE DONE\n'in out:break
+                if p.poll() is not None:p.alive(out)
                 time.sleep(.1)
-        finally:p.kill();p.wait()
+        finally:p.stop()
         assert out=='16\ntrue 0 4 100000\nac\nac\nac\nac\nFIXED CONSOLE DONE\n',out[-400:];passed+=1
-    else:print('skip fixed console QEMU stress: QEMU unavailable')
 print(f'{passed}/{passed} fixed console gates (400 modeled transitions, kernel100000 submissions when QEMU available)')
