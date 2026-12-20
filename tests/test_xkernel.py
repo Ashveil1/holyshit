@@ -3,6 +3,7 @@
 Builds kernel/*.holy with zero gcc/as/ld, boots on QEMU, checks serial.
 """
 import os
+import qemu_launch as ql
 import re
 import shutil
 import socket
@@ -19,7 +20,7 @@ from x64gen import build_xkernel, build_x64
 # kernel modules import std.*, so the repo root has to be on HSPATH
 os.environ["HSPATH"] = ROOT + os.pathsep + os.environ.get("HSPATH", "")
 
-QEMU = shutil.which("qemu-system-x86_64")
+QEMU = ql.binary()
 
 fails = 0
 total = 0
@@ -49,8 +50,8 @@ def boot(elf, timeout=30, sendkeys=(), mem="256M", initrd=None, disk=None,
     if disk is not None:
         # raw disk on the primary IDE channel: the ATA driver reads it
         cmd += ["-drive", f"file={disk},if=ide,format=raw,index=0,media=disk"]
-    p = subprocess.Popen(cmd,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p = ql.launch(cmd[1:], serial=slog, stderr=os.path.join(d, "qemu.stderr"),
+                  label=os.path.join(d, "boot"))
     try:
         for delay, key in sendkeys:
             time.sleep(delay)
@@ -87,11 +88,7 @@ def boot(elf, timeout=30, sendkeys=(), mem="256M", initrd=None, disk=None,
             last = size
             time.sleep(2)
     finally:
-        p.terminate()
-        try:
-            p.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            p.kill()
+        p.stop()
     with open(slog, encoding="utf-8", errors="replace") as f:
         return f.read()
 
@@ -575,8 +572,8 @@ with tempfile.TemporaryDirectory() as d:
                "-initrd", srd]
         if disk is not None:
             cmd += ["-drive", f"file={disk},if=ide,format=raw,index=0,media=disk"]
-        p = subprocess.Popen(cmd,
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p = ql.launch(cmd[1:], serial=slog, stderr=os.path.join(d, "qemu.stderr"),
+                      label=os.path.join(d, "session"))
         try:
             booted = False
             nret = 1
@@ -628,11 +625,7 @@ with tempfile.TemporaryDirectory() as d:
                 last = size
                 time.sleep(2)
         finally:
-            p.terminate()
-            try:
-                p.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                p.kill()
+            p.stop()
         with open(slog, encoding="utf-8", errors="replace") as f:
             return f.read()
 
@@ -741,7 +734,10 @@ with tempfile.TemporaryDirectory() as d:
             check("raisehalt (ast) did not fault", "EXC " not in out,
                   out[-800:])
     if QEMU is None:
-        print("skip boot tests (qemu-system-x86_64 not installed)")
+        print("skip boot tests: missing qemu-system-x86_64")
+        if ql.required():
+            raise SystemExit("FAIL xkernel: the boot tests did not run, "
+                             "qemu-system-x86_64 is missing")
 
 print(f"{total - fails}/{total} passed")
 sys.exit(1 if fails else 0)
