@@ -6,17 +6,15 @@ native hs compilation, including all linked bytes. The packaged ISO script
 is exercised separately by the IR case. No real disk or network is attached.
 """
 import contextlib, io, json, os, re, shutil, socket, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 # Python build helpers also resolve std.* when the caller is outside ROOT.
 os.environ['HSPATH'] = str(ROOT) + os.pathsep + os.environ.get('HSPATH', '')
 from x64gen import build_x64, build_xkernel
-qemu = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
-if not qemu or not shutil.which('grub-mkrescue') or not shutil.which('xorriso'):
-    if os.environ.get('HS_REQUIRE_GUI') == '1':
-        raise SystemExit('FAIL required GUI session: QEMU/GRUB/xorriso unavailable')
-    print('skip GUI session: optional QEMU/GRUB/xorriso unavailable'); sys.exit(0)
+qemu = ql.binary()
+ql.skip_or_fail('GUI session', ('qemu','grub-mkrescue','xorriso'))
 env = dict(os.environ, HSROOT=str(ROOT), HSPATH=':'.join(map(str,
     [ROOT, ROOT/'kernel', ROOT/'selfhost', ROOT/'selfhost/be'])))
 EVIDENCE = os.environ.get('HS_GUI_EVIDENCE')
@@ -76,17 +74,17 @@ def boot(d, ir_backend, desktop=False, disk=False, uefi=False):
 def run(d, iso):
     serial = d/'serial'; qmp = d/'qmp'
     serial.unlink(missing_ok=True); qmp.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
-    p = subprocess.Popen([qemu, '-cdrom', str(iso), '-boot', 'd', '-m', '256M',
+    p = ql.launch(['-cdrom', str(iso), '-boot', 'd', '-m', '256M',
         '-nic', 'none', '-display', 'none', '-serial', 'file:'+str(serial),
-        '-qmp', 'unix:'+str(qmp)+',server=on,wait=off'], stdout=subprocess.DEVNULL, stderr=err)
+        '-qmp', 'unix:'+str(qmp)+',server=on,wait=off'],
+        serial=serial, stderr=d/'qemu.stderr', label=str(d/'gui_session'))
     s = None
     def output(): return serial.read_text(errors='replace') if serial.exists() else ''
     def wait_for(predicate, label, seconds=45):
         end = time.monotonic()+seconds
         while time.monotonic() < end:
             if predicate(): return
-            assert p.poll() is None, ('QEMU exited', output())
+            p.alive(output())
             time.sleep(.03)
         raise AssertionError((label, output()[-2500:]))
     try:
@@ -186,10 +184,7 @@ def run(d, iso):
         print('GUI max edit-to-present seconds', round(max(latencies),3))
     finally:
         if s: s.close()
-        p.terminate()
-        try: p.wait(timeout=5)
-        except subprocess.TimeoutExpired: p.kill(); p.wait()
-        err.close()
+        p.stop()
         if EVIDENCE:
             dest = Path(EVIDENCE)/d.name; dest.mkdir(parents=True,exist_ok=True)
             for path in d.iterdir():
