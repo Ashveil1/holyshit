@@ -277,3 +277,23 @@ anyway. Keep a typed command short, and put anything with real content in a
 script on the ramdisk (`sh /q2.txt`), where it is read from the disk image and
 no keystroke can reach it. A typed line longer than a command name and one
 argument is a flake waiting for a busy runner.
+
+## A mechanical conversion needs a mechanical check of its own invariant
+
+B62 moved 58 suites onto one launch helper. The diff looked uniform - each
+suite lost its `Popen`, its wait loop and its teardown, and gained a `launch()`
+and an `alive()` - and reading it file by file was the wrong instrument: three
+suites built their argv starting with the QEMU binary and then handed the whole
+list to `launch()`, which prepends the binary again. QEMU's answer was
+`Could not open '/usr/bin/qemu-system-x86_64': Permission denied`, which reads
+like a permissions problem on a path nobody meant to open. The first gate found
+it, not the review.
+
+Two things follow. When a change is mechanical, state the invariant it has to
+satisfy and check it mechanically across the whole set - here, "every call
+passes the arguments after the binary", which is one grep over every call site
+and its assignment. A uniform-looking diff is exactly where the non-uniform
+files hide, because the eye stops checking what it has already agreed with.
+And put the invariant in the code rather than in the review: `launch()` now
+refuses a doubled binary with a message naming the mistake and the fix, so the
+next conversion cannot be written that way and pass.
