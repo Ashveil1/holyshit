@@ -202,6 +202,13 @@ def _mask_c_literals(text):
     return ''.join(out)
 
 
+def _function_count(c_text):
+    """How many functions the native backend emitted."""
+    import re
+    return len(re.findall(r'^static Val \w+\([^)]*\) \{$',
+                          _mask_c_literals(c_text), re.M))
+
+
 def _functions_without_return(c_text):
     """Names of emitted functions whose last statement is not a return."""
     import re
@@ -358,10 +365,22 @@ def main(argv):
     # generated C and the function fell off its end: the caller read whatever
     # the return register held. That is visible in the emitted C, so this check
     # needs no gcc and runs everywhere the suite runs.
+    # The floors are not a claim about the corpus, they stop the invariant above
+    # from passing over an empty set: a generator that emitted nothing would
+    # satisfy "every function ends in a return" vacuously. 422 and 253 are what
+    # these two programs emitted when the case was written; the floor sits below
+    # that so ordinary codegen growth and shrinkage stay free, and the count is
+    # printed every run so a real change is visible.
     import hs as _hs
-    for src_name in ('agent/repl.holy', 'selfhost/cc.holy'):
+    for src_name, floor in (('agent/repl.holy', 400), ('selfhost/cc.holy', 240)):
         text = (ROOT / src_name).read_text(encoding='utf-8')
         c_text = _hs.gen_c(text, src_name)
+        emitted = _function_count(c_text)
+        print(f'  {src_name}: {emitted} functions emitted (floor {floor})')
+        if emitted < floor:
+            fails.append(f'{src_name}: only {emitted} functions emitted, floor '
+                         f'{floor}: the return invariant would be green over '
+                         f'nothing')
         missing = _functions_without_return(c_text)
         if missing:
             fails.append(f'{src_name}: {len(missing)} function(s) fall off their '
