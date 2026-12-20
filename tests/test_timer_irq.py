@@ -4,6 +4,7 @@ A software int 0x20 exercises the real IDT handler instead of relying on
 random PIT timing to catch register corruption.
 """
 import contextlib
+import qemu_launch as ql
 import io
 import os
 from pathlib import Path
@@ -14,9 +15,9 @@ import tempfile
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 from x64gen import Gen, build_xkernel
-qemu=shutil.which('qemu-system-x86_64')
+qemu=ql.binary()
 if not qemu:
-    print('skip timer IRQ: QEMU unavailable');sys.exit(0)
+    ql.skip_or_fail('timer IRQ')
 original=Gen.emit_longmode_tail
 sentinel=0x123456789abc
 
@@ -52,7 +53,7 @@ with tempfile.TemporaryDirectory() as d:
     finally:
         Gen.emit_longmode_tail=original
     if rc:raise SystemExit('FAIL timer probe build')
-    p=subprocess.Popen([qemu,'-kernel',str(d/'kernel'),'-serial','file:'+str(d/'serial'),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+    p=ql.launch(['-kernel',str(d/'kernel'),'-serial','file:'+str(d/'serial'),'-display','none','-monitor','none','-nic','none'],serial=d/'serial',label=str(d/'timer_irq'))
     try:
         import time
         end=time.monotonic()+15
@@ -62,7 +63,7 @@ with tempfile.TemporaryDirectory() as d:
             if '\n' in output:break
             time.sleep(.1)
     finally:
-        p.terminate();p.wait(timeout=10)
+        p.stop()
     expected='1'*(len(Gen.GPREGS)-1)+'\n'
     if output!=expected:raise SystemExit('FAIL timer GPR preservation '+repr(output))
 print('1/1 deterministic timer IRQ register-preservation gate')
