@@ -19,12 +19,13 @@ three are asserted:
   wrong.
 """
 import os, shutil, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from x64gen import build_xkernel
 
-QEMU = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+QEMU = ql.binary()
 WANT = {
     'displaytest notag': ['fb=0', 'why=no framebuffer tag'],
     'displaytest rgb565': ['fb=1', 'bpp=16', 'why=ok'],
@@ -92,18 +93,15 @@ def run(ir):
         d = Path(t); image = d/'kdisplaytest.elf'
         assert build_xkernel(str(ROOT/'kernel/kdisplaytest.holy'), str(image), ir_backend=ir) == 0
         serial = d/'serial'
-        err = (d/'qemu.stderr').open('wb')
-        p = subprocess.Popen([QEMU, '-m', '256M', '-nic', 'none', '-display', 'none',
-                              '-serial', 'file:'+str(serial), '-kernel', str(image)], stderr=err)
+        p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
+                       '-serial', 'file:'+str(serial), '-kernel', str(image)],
+                      serial=serial, stderr=d/'qemu.stderr', label=str(d/'display_blocks'))
         try:
             text = wait_for_lines(
                 lambda: serial.read_text(errors='replace') if serial.exists() else '',
                 lambda: p.poll() is None)
         finally:
-            p.terminate()
-            try: p.wait(timeout=10)
-            except subprocess.TimeoutExpired: p.kill()
-            err.close()
+            p.stop()
         lines = [l.strip() for l in text.splitlines() if l.startswith('displaytest ')]
         assert len(lines) == 4, lines
         # The no-framebuffer branch of kdisplay.say(): one copy on the serial
@@ -122,11 +120,7 @@ def run(ir):
 
 if __name__ == '__main__':
     self_check()
-    if not QEMU:
-        if os.environ.get('HS_REQUIRE_DISPLAY') == '1':
-            raise SystemExit('FAIL required display block gate: QEMU missing')
-        print('skip display blocks: QEMU unavailable')
-        sys.exit(0)
+    ql.skip_or_fail('display blocks')
     backends = (True, False)
     if '--backend' in sys.argv: backends = (sys.argv[sys.argv.index('--backend')+1] == 'ir',)
     for ir in backends: run(ir)
