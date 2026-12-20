@@ -56,6 +56,14 @@ def run_case(d, mode, fn):
 
 def main():
     checks = 0
+    # The cases below are about behaviour *given* an environment, so they set
+    # that environment instead of inheriting one. full and full-suites run with
+    # HS_CI=1, and the first gate of this unit went red there because the
+    # "outside CI it skips" case inherited it and saw a failure instead.
+    saved = {k: v for k, v in os.environ.items()
+             if k == 'HS_CI' or k.startswith('HS_REQUIRE_')}
+    for k in saved:
+        os.environ.pop(k, None)
     with tempfile.TemporaryDirectory(prefix='qemulaunch-') as t:
         d = Path(t)
         fake = d/'fake-qemu'
@@ -229,6 +237,7 @@ def main():
             checks += 1
         finally:
             os.environ.pop('HS_TEST_QEMU', None)
+            os.environ.update(saved)
     print(f'{checks}/{checks} launch helper gates')
     return 0
 
