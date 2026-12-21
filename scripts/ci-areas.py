@@ -38,6 +38,10 @@ KERNEL_PREFIXES = ("kernel/", "scripts/", "selfhost/", "bootstrap/", "std/", "ru
 KERNEL_FILES = ("interp.py", "ir.py", "iropt.py", "irprofile.py", "irx64.py", "x64.py",
                 "x64gen.py", "hs.py", "gcrt.py")
 KERNEL_TEST_PREFIXES = (
+    # The launch helper every QEMU suite now starts QEMU through, and the gate on
+    # the helper itself: a change to either can only be shown safe by the QEMU
+    # suites, so it has to run them.
+    "tests/qemu_launch", "tests/test_qemu_launch",
     "tests/test_shell_", "tests/test_xkernel", "tests/test_kernel_ir", "tests/test_kush",
     "tests/test_vol", "tests/test_kvol", "tests/test_ahci", "tests/test_nvme",
     "tests/test_xhci", "tests/test_usb_", "tests/test_uefi", "tests/test_gui_",
