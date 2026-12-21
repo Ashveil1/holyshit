@@ -2014,8 +2014,11 @@ def build(prog_path, out_path, as_json=False):
             dep_objs.append(o)
             cleanup.append(o)
         r = subprocess.run(
-            ["gcc", "-O2", "-I", RT_DIR, os.path.join(RT_DIR, "rt.c"),
-             c_path] + dep_objs +
+            # -Werror=return-type only: a function that can reach its closing
+            # brace without returning is a compiler bug, and a build should
+            # refuse to emit a program it cannot vouch for. Nothing wider.
+            ["gcc", "-O2", "-Werror=return-type", "-I", RT_DIR,
+             os.path.join(RT_DIR, "rt.c"), c_path] + dep_objs +
             ["-lgc", "-lm", "-ldl", "-rdynamic", "-o", out_path] + dep_flags,
             capture_output=True, text=True)
         if r.returncode != 0:

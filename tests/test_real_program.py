@@ -136,21 +136,20 @@ with tempfile.TemporaryDirectory(prefix="realprog-") as d:
     c_path = d / "repl.holy.c"
     c_path.write_text(repl_c)
     exe = d / "repl"
-    # the runtime is compiled without the flag: native/rt.c has two functions
-    # that reach their closing brace (b_system and one other), which is a
-    # separate question from what the compiler emits. The generated file is
-    # held to it.
     rt_o = d / "rt.o"
     gen_o = d / "gen.o"
-    cc_rt = subprocess.run(["gcc", "-O2", "-c", "-I", hs.RT_DIR,
-                            os.path.join(hs.RT_DIR, "rt.c"), "-o", str(rt_o)],
+    # the runtime is held to the same rule as the generated C: a function that
+    # can reach its closing brace without returning is an error here too. What
+    # makes that pass is hs_err being declared noreturn - sixteen functions in
+    # rt.c end in a call to it, and without the declaration the compiler cannot
+    # see that the call never returns.
+    cc_rt = subprocess.run(["gcc", "-O2", "-Werror=return-type", "-c", "-I",
+                            hs.RT_DIR, os.path.join(hs.RT_DIR, "rt.c"),
+                            "-o", str(rt_o)],
                            capture_output=True, text=True, timeout=300)
-    # Exit 0, not empty stderr: rt.c has two functions that reach their closing
-    # brace (b_system and one other), and gcc warns "control reaches end of
-    # non-void function" for them by default. That is the runtime's own
-    # question, not what the compiler emits, so this case asks only that the
-    # runtime builds.
-    check("the runtime compiles", cc_rt.returncode, 0)
+    # exit code, not empty stderr: this case is about falling off the end, and
+    # any other diagnostic gcc has about rt.c is a separate question.
+    check("the runtime compiles with -Werror=return-type", cc_rt.returncode, 0)
     cc = subprocess.run(["gcc", "-O2", "-Werror=return-type", "-I", hs.RT_DIR,
                          "-c", str(c_path), "-o", str(gen_o)],
                         capture_output=True, text=True, timeout=300)
