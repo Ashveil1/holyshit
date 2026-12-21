@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_shell_boot as sb
 import test_shell_disk as sd
 from test_gui_session import qemu
+import qemu_launch as ql
 
 LAYOUTS = {
     'present': ([], ['rsdp=1', 'apic=1', 'cpus=1', 'lapic=4276092928',
@@ -35,31 +36,24 @@ LAYOUTS = {
 
 def boot_lines(d, iso, extra):
     serial = d/'serial'; serial.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
     disk = d/'disk.img'; disk.write_bytes(b'\0' * (1 << 20))
     args = ['-m', '256M', '-nic', 'none', '-display', 'none',
             '-serial', 'file:'+str(serial)] + extra + \
            ['-drive', 'file='+str(disk)+',if=ide,format=raw',
             '-cdrom', str(iso), '-boot', 'd']
-    p = subprocess.Popen([qemu] + args, stderr=err)
+    p = ql.launch(args, serial=serial, label=str(d/'acpi_scan'))
     try:
         end = time.monotonic() + 120
         while time.monotonic() < end:
-            text = serial.read_text(errors='replace') if serial.exists() else ''
+            text = p.text()
             if 'shell start' in text:
                 return [l.strip() for l in text.splitlines()], text
-            assert p.poll() is None, ('QEMU exited', p.returncode,
-                                      (d/'qemu.stderr').read_text(errors='replace')[-1500:],
-                                      text[-1500:])
+            p.alive(text)
             time.sleep(.05)
-        raise AssertionError(('no shell start',
-                              (d/'qemu.stderr').read_text(errors='replace')[-1500:],
-                              (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
+        raise AssertionError('no shell start\n  %s\n  serial tail:\n%s'
+                             % (p.why(), '\n'.join(p.text().splitlines()[-20:])))
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def run(ir, layout='present', iso=None):

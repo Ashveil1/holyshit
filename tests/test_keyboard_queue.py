@@ -3,13 +3,13 @@
 PS/2 translation/IRQ delivery is separately exercised by kernel/console tests.
 """
 import contextlib,io,os,shutil,subprocess,sys,tempfile,time
+import qemu_launch as ql
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 from x64gen import Gen,build_xkernel
-qemu=shutil.which('qemu-system-x86_64')
-if not qemu:
-    print('skip keyboard FIFO: QEMU unavailable');sys.exit(0)
+qemu=ql.binary()
+ql.skip_or_fail('keyboard FIFO')
 original=Gen.emit_longmode_tail
 expected=[]
 def probe(g,mod):
@@ -122,14 +122,15 @@ for ir_backend,code_mode in [(True,False),(False,False),(True,True),(False,True)
             with contextlib.redirect_stdout(io.StringIO()):rc=build_xkernel(str(source),str(d/'kernel'),ir_backend=ir_backend)
         finally:Gen.emit_longmode_tail=original
         assert not rc,'queue kernel build failed'
-        p=subprocess.Popen([qemu,'-kernel',str(d/'kernel'),'-serial','file:'+str(d/'serial'),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+        p=ql.launch(['-kernel',str(d/'kernel'),'-serial','file:'+str(d/'serial'),'-display','none','-monitor','none','-nic','none'],serial=d/'serial',label=str(d/'keyboard_queue'))
         try:
             end=time.monotonic()+20;out=''
             while time.monotonic()<end:
                 out=(d/'serial').read_text(errors='replace') if (d/'serial').exists() else ''
                 if 'queue-done\n'in out:break
+                if p.poll() is not None:p.alive(out)
                 time.sleep(.1)
-        finally:p.terminate();p.wait(timeout=10)
+        finally:p.stop()
         want=''.join(expected)+('16\ntrue null\nqueue-done\n'if code_mode else'a\nb\nnull\nqueue-done\n')
         assert out==want,(out,want)
 print('4/4 deterministic FIFO burst/wrap/drop-newest/IF/readkey+code and ordered mixed-event gates (IR and AST)')

@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from x64gen import build_x64, build_xkernel
-qemu = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+import qemu_launch as ql
+qemu = ql.binary()
 if not qemu:
-    print('skip window events: QEMU unavailable'); sys.exit(0)
+    ql.skip_or_fail('window events')
 
 # QMP deltas are screen-negated in y (+dy is up); cursor targets below are
 # in screen coords. Window starts at (20,10,40,30), title rows 10..15.
@@ -69,10 +70,10 @@ def inject(sock):
 def run(kern, srd, d, seconds=90):
     sock = str(d / 'qmp.sock')
     serial = d / 'serial'
-    args = [qemu, '-kernel', str(kern), '-serial', 'file:' + str(serial),
+    args = ['-kernel', str(kern), '-serial', 'file:' + str(serial),
             '-display', 'none', '-m', '256M', '-nic', 'none',
             '-initrd', str(srd), '-qmp', 'unix:' + sock + ',server=on,wait=off']
-    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p = ql.launch(args, serial=serial, label=str(d / 'winevents'))
     try:
         out = ''
         injected = False
@@ -87,11 +88,7 @@ def run(kern, srd, d, seconds=90):
             time.sleep(.1)
         return out
     finally:
-        p.terminate()
-        try:
-            p.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            p.kill()
+        p.stop()
 
 
 for ir_backend in (True, False):

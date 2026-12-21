@@ -5,10 +5,11 @@ import contextlib, io, json, os, shutil, socket, subprocess, sys, tempfile, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0,str(ROOT/'tests'))
+import qemu_launch as ql
 from x64gen import Gen, build_xkernel
-qemu = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
-if not qemu:
-    print('skip mouse packet: QEMU unavailable'); sys.exit(0)
+ql.skip_or_fail('test_mouse_packet.py')
+qemu=ql.binary()
 original = Gen.emit_longmode_tail
 expected = []
 
@@ -33,11 +34,11 @@ def build(d, probe, ir_backend):
 
 def run_serial(kernel, d, seconds, ready=None, inject=None):
     sock = str(d / 'qmp.sock')
-    args = [qemu, '-kernel', str(kernel), '-serial', 'file:' + str(d / 'serial'),
+    args = ['-kernel', str(kernel), '-serial', 'file:' + str(d / 'serial'),
             '-display', 'none', '-monitor', 'none', '-nic', 'none']
     if inject:
         args += ['-qmp', 'unix:' + sock + ',server=on,wait=off']
-    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    p = ql.launch(args, serial=d / 'serial', label=str(d / 'mouse_packet'))
     try:
         end = time.monotonic() + seconds
         out = ''
@@ -55,7 +56,7 @@ def run_serial(kernel, d, seconds, ready=None, inject=None):
                     break
             time.sleep(.05)
     finally:
-        p.terminate(); p.wait(timeout=10)
+        p.stop()
     return out
 
 

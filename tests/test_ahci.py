@@ -6,6 +6,7 @@ error and throttled timeout. Both kernel backends, native complete ELF parity,
 PCI monitor cross-check and before/after allocated-extent disk verification.
 """
 from pathlib import Path
+import qemu_launch as ql
 import contextlib, errno, hashlib, io, json, os, re, shutil, socket
 import subprocess, sys, tempfile, time
 ROOT=Path(__file__).resolve().parent.parent
@@ -102,14 +103,14 @@ def boot(d,image,args,want_pci=False,firmware=None):
     else:cmd+=['-kernel',str(image)]
     cmd+=args[1:]
     with err.open('wb') as errors:
-        p=subprocess.Popen(cmd,stdout=subprocess.DEVNULL,stderr=errors,env=ENV)
+        p=ql.launch(cmd[1:],serial=serial,stderr=err,label=str(d/'ahci'),env=ENV)
         try:
             end=time.monotonic()+60
             while time.monotonic()<end:
                 out=serial.read_text(errors='replace') if serial.exists() else ''
                 # The complete footer avoids partial serial-token races.
                 if re.search(r'AHCI DONE [0-9]+\r?\n',out):break
-                if p.poll() is not None:raise AssertionError(f'QEMU exited: {err.read_text()}\n{out}')
+                p.alive(out)
                 time.sleep(.05)
             else:raise AssertionError(f'AHCI timeout: {err.read_text()}\n{out}')
             assert 'FAIL' not in out and re.search(r'AHCI DONE 0\r?\n',out),out
@@ -135,7 +136,7 @@ def boot(d,image,args,want_pci=False,firmware=None):
                         assert '8086:2922' in pci,pci
             return out
         finally:
-            p.kill();p.wait(timeout=10)
+            p.stop()
             if EVIDENCE:
                 target=EVIDENCE/(d.parent.name+'-'+d.name);target.mkdir(parents=True,exist_ok=True)
                 for name in ('serial','stderr','pci.txt'):

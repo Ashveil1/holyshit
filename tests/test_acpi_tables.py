@@ -14,33 +14,31 @@ again. Two lines come out and both are asserted:
   the failure this case exists to catch.
 """
 import os, shutil, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from x64gen import build_xkernel
 
-QEMU = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+QEMU = ql.binary()
 
 
 def boot(image, d):
     serial = d/'serial'; serial.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
-    p = subprocess.Popen([QEMU, '-m', '256M', '-nic', 'none', '-display', 'none',
-                          '-serial', 'file:'+str(serial), '-kernel', str(image)], stderr=err)
+    p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
+                   '-serial', 'file:'+str(serial), '-kernel', str(image)],
+                  serial=serial, stderr=d/'qemu.stderr', label=str(d/'acpi_tables'))
     try:
         end = time.monotonic() + 60
         while time.monotonic() < end:
             text = serial.read_text(errors='replace') if serial.exists() else ''
             if 'acpitest bad' in text:
                 return text
-            assert p.poll() is None, ('QEMU exited', text[-1500:])
+            p.alive(text)
             time.sleep(.05)
         raise AssertionError(('no acpitest lines', (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def run(ir):
@@ -62,11 +60,7 @@ def run(ir):
 
 
 if __name__ == '__main__':
-    if not QEMU:
-        if os.environ.get('HS_REQUIRE_ACPI') == '1':
-            raise SystemExit('FAIL required ACPI table gate: QEMU missing')
-        print('skip ACPI tables: QEMU unavailable')
-        sys.exit(0)
+    ql.skip_or_fail('ACPI tables')
     backends = (True, False)
     if '--backend' in sys.argv: backends = (sys.argv[sys.argv.index('--backend')+1] == 'ir',)
     for ir in backends: run(ir)

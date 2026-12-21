@@ -3,10 +3,11 @@
 from pathlib import Path
 import os, shutil, subprocess, sys, tempfile, time
 ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/'tests'))
+import qemu_launch as ql
 env=dict(os.environ,HSPATH=f'{ROOT}:{ROOT}/kernel:{ROOT}/selfhost:{ROOT}/selfhost/be',HSROOT=str(ROOT))
-qemu=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
-if not qemu:
-    print('skip command kernel: QEMU unavailable');sys.exit(0)
+ql.skip_or_fail('test_kcommand.py')
+qemu=ql.binary()
 with tempfile.TemporaryDirectory() as temp:
     d=Path(temp);source=d/'commands.holy'
     source.write_text('''import kcommand
@@ -90,13 +91,14 @@ print "COMMAND API DONE"
     subprocess.run([str(ROOT/'bootstrap/hs-hosted-x86_64'),str(ROOT/'selfhost/be/kernel_ir.holy'),str(driver)],env=env,capture_output=True,check=True,timeout=240)
     subprocess.run([str(driver),str(source),str(native)],env=env,capture_output=True,check=True,timeout=90)
     assert image.read_bytes()==native.read_bytes(),'native/reference complete image mismatch'
-    serial=d/'serial';p=subprocess.Popen([qemu,'-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    serial=d/'serial';p=ql.launch(['-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],serial=serial,label=str(d/'kcommand'))
     try:
         deadline=time.monotonic()+30;out=''
         while time.monotonic()<deadline:
             out=serial.read_text(errors='replace') if serial.exists() else ''
             if 'COMMAND API DONE\n' in out or 'error:' in out:break
+            if p.poll() is not None:p.alive(out)
             time.sleep(.1)
         assert out=='COMMAND API DONE\n',out
-    finally:p.kill();p.wait()
+    finally:p.stop()
 print('command API kernel gates passed (bounded cases, fixed input integration, native image equality)')

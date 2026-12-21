@@ -12,6 +12,7 @@ firmware ROM and variables template must be byte-identical after the boot.
 This is firmware-emulated USB boot, not real HP controller support.
 """
 import contextlib, hashlib, io, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_gui_session import qemu, BG
@@ -82,24 +83,24 @@ def boot(d, ir_backend):
 
 def run(d, image, firmware, variables):
     serial = d/'serial'; qmp = d/'qmp'; serial.unlink(missing_ok=True); qmp.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
     template = variables.read_bytes(); scratch = d/'OVMF_VARS.fd'; scratch.write_bytes(template)
     before = hashlib.sha256(Path(image).read_bytes()).digest()
     rom_before = hashlib.sha256(firmware.read_bytes()).digest()
-    p = subprocess.Popen([qemu, '-machine', 'q35', '-m', '256M', '-nic', 'none',
+    p = ql.launch(['-machine', 'q35', '-m', '256M', '-nic', 'none',
         '-display', 'none', '-serial', 'file:'+str(serial),
         '-qmp', 'unix:'+str(qmp)+',server=on,wait=off',
         '-device', 'qemu-xhci,id=xhci', '-device', 'usb-storage,drive=usbdisk',
         '-drive', 'id=usbdisk,if=none,format=raw,file='+str(image),
         '-drive', 'if=pflash,format=raw,readonly=on,file='+str(firmware),
-        '-drive', 'if=pflash,format=raw,file='+str(scratch)], stderr=err)
+        '-drive', 'if=pflash,format=raw,file='+str(scratch)],
+        serial=serial, stderr=d/'qemu.stderr', label=str(d/'usb_boot'))
     s = None
     def out(): return serial.read_text(errors='replace') if serial.exists() else ''
     def wait_for(test, label, seconds=60):
         end = time.monotonic()+seconds
         while time.monotonic() < end:
             if test(): return
-            assert p.poll() is None, ('QEMU exited', out())
+            p.alive(out())
             time.sleep(.03)
         raise AssertionError((label, out()[-3000:]))
     try:
@@ -140,8 +141,7 @@ def run(d, image, firmware, variables):
         print('ok USB image boot: OVMF -> ESP -> GRUB -> desktop over usb-storage')
     finally:
         if s: s.close()
-        p.kill(); p.wait(timeout=10)
-        err.close()
+        p.stop()
         if EVIDENCE:
             target_dir = EVIDENCE/d.name; target_dir.mkdir(parents=True, exist_ok=True)
             for name in ('serial', 'qemu.stderr', 'launcher.ppm'):
@@ -164,10 +164,7 @@ if __name__ == '__main__':
     if '--only' in sys.argv:
         only = sys.argv[sys.argv.index('--only')+1]
         assert only in ('ir', 'ast'), only
-    if not qemu or not shutil.which('grub-mkimage') or not shutil.which('mformat'):
-        if os.environ.get('HS_REQUIRE_GUI') == '1':
-            raise SystemExit('FAIL required USB boot: QEMU/GRUB/mtools unavailable')
-        print('skip USB boot: optional QEMU/GRUB/mtools unavailable'); sys.exit(0)
+    ql.skip_or_fail('USB boot', ('qemu','grub-mkimage','mformat'))
     firmware, variables = firmware_paths()
     if only in (None, 'ir'): one(True, firmware, variables)
     if only in (None, 'ast'): one(False, firmware, variables)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Real GRUB multi-window session: independent edits, raise, drag, reopen, exit."""
 import json, os, re, shutil, socket, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_gui_session import boot, qemu, BG, INK, WHITE, CARET, FORMS
@@ -10,7 +11,6 @@ FORMS['B'] = [30,17,17,30,17,17,30]
 
 def run(d, disk=None, firmware=None, firmware_vars=None):
     serial = d/'serial'; qmp = d/'qmp'; serial.unlink(missing_ok=True); qmp.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
     args = [qemu,'-cdrom',str(d/'gui.iso'),'-boot','d','-m','256M','-nic','none',
         '-display','none','-serial','file:'+str(serial),'-qmp','unix:'+str(qmp)+',server=on,wait=off']
     if firmware_vars:
@@ -18,14 +18,14 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
                '-drive','if=pflash,format=raw,file='+str(firmware_vars)]
     elif firmware:args+=['-bios',str(firmware)]
     if disk:args+=['-drive','file='+str(disk)+',if=ide,format=raw']
-    p = subprocess.Popen(args,stderr=err)
+    p = ql.launch(args[1:], serial=serial, stderr=d/'qemu.stderr', label=str(d/'desktop_session'))
     s = None
     def out(): return serial.read_text(errors='replace') if serial.exists() else ''
     def wait_for(test, label, seconds=15):
         end = time.monotonic()+seconds
         while time.monotonic() < end:
             if test(): return
-            assert p.poll() is None, out()
+            p.alive(out())
             time.sleep(.03)
         raise AssertionError((label,out()[-3000:]))
     try:
@@ -101,7 +101,7 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
                 im=snap(name)
                 try:check(im);return im
                 except AssertionError as e:last=e
-                assert p.poll() is None, out()
+                p.alive(out())
                 time.sleep(.05)
             raise AssertionError((label,last,out()[-3000:]))
         def moved_frame(im):
@@ -166,10 +166,7 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
                 assert pixel(closed,x,y)==BG,('stale exit pixel',x,y)
     finally:
         if s:s.close()
-        p.terminate()
-        try:p.wait(timeout=5)
-        except subprocess.TimeoutExpired:p.kill();p.wait()
-        err.close()
+        p.stop()
         if os.environ.get('HS_GUI_EVIDENCE'):
             dest=Path(os.environ['HS_GUI_EVIDENCE'])/d.name;dest.mkdir(parents=True,exist_ok=True)
             for path in d.iterdir():

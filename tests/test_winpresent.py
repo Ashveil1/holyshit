@@ -5,13 +5,13 @@ Checks padded RGB24 guards and three complete RGB32 snapshots after real
 ring-3 present, close, and normal exit. Observer only reads target bytes.
 """
 import contextlib, io, os, shutil, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from x64gen import build_x64, build_xkernel
-qemu = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
-if not qemu:
-    print('skip window paint: QEMU unavailable'); sys.exit(0)
+qemu = ql.binary()
+ql.skip_or_fail('window present')
 
 
 def expected(stage):
@@ -72,17 +72,18 @@ for ir_backend in (True, False):
         d = Path(temp)
         kern, ramdisk = build(d, ir_backend)
         serial = d / 'serial'
-        p = subprocess.Popen([qemu, '-kernel', str(kern), '-initrd', str(ramdisk),
-                              '-serial', 'file:' + str(serial), '-m', '256M',
-                              '-display', 'none', '-nic', 'none'],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        p = ql.launch(['-kernel', str(kern), '-initrd', str(ramdisk),
+                       '-serial', 'file:' + str(serial), '-m', '256M',
+                       '-display', 'none', '-nic', 'none'],
+                      serial=serial, label=str(d/'winpresent'))
         try:
             deadline = time.monotonic() + 45
             out = ''
             while time.monotonic() < deadline:
                 out = serial.read_text(errors='replace') if serial.exists() else ''
-                if 'winpresent-done\n' in out or p.poll() is not None:
+                if 'winpresent-done\n' in out:
                     break
+                p.alive(out)
                 time.sleep(.05)
             assert 'winpresent-done\n' in out, (backend, out[-1500:])
             assert '\nfails 0\n' in out, (backend, out[:4500], out[-1500:])
@@ -105,7 +106,6 @@ for ir_backend in (True, False):
                     Path(os.environ['HS_TEST_PRESENT_IMAGES'] + str(stage) + '.ppm').write_bytes(b'P6\n64 48\n255\n' + rgb)
             assert out.count('\nok ') + out.startswith('ok ') == 46, out[-1500:]
         finally:
-            p.kill()
-            p.wait()
+            p.stop()
     print(f'ok winpresent RGB24/32 policy pins + 9216 present/close/exit pixels ({backend})')
 print('2/2 window-present gates (IR and AST)')

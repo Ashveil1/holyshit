@@ -98,6 +98,10 @@ jobs:
   full-suites:
     env:
       HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
+      # The gate. Same rule as `full`: a missing tool fails the shard and names
+      # itself. Deliberately not set on `quick`, which installs qemu-user but
+      # not qemu-system-x86, so the QEMU suites there are expected to skip.
+      HS_CI: '1'
     needs: changes
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
     runs-on: ubuntu-latest
@@ -167,6 +171,11 @@ jobs:
     env:
       # Test BIOS GRUB only, independent of preinstalled EFI modules/tools.
       HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
+      # A suite that cannot find a tool must fail here, not print "skip" and
+      # exit 0. This job installs the whole QEMU toolchain, so nothing should
+      # be missing; if the image ever drops a package, the run says which one
+      # instead of quietly testing nothing.
+      HS_CI: '1'
     needs: changes
     # a push to master, the nightly, a manual dispatch, or a pull request whose
     # changed paths can reach the kernel. Same steps in every case, so a green

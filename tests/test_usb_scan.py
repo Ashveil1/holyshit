@@ -14,6 +14,7 @@ layout goes on to start the shell, and the rearranged one raises "USB input
 unavailable" afterwards, which is expected until B53b binds by kind.
 """
 import os, shutil, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_shell_boot as sb
@@ -35,12 +36,12 @@ def scan_line(d, ir, extra, wait_for=None, drive=None):
     kernel, kernel_usb, uush, hi = sb.build(d, ir)
     iso = sb.package_iso(d, kernel_usb, uush, hi)
     serial = d/'serial'; serial.unlink(missing_ok=True)
-    err = (d/'qemu.stderr').open('wb')
     args = ['-machine', 'q35', '-device', 'qemu-xhci,id=xhci'] + extra + ['-cdrom', str(iso), '-boot', 'd']
     if drive is not None:
         args = ['-drive', 'if=none,id=usbdisk,file='+str(drive)+',format=raw'] + args
-    p = subprocess.Popen([qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
-        '-serial', 'file:'+str(serial)] + args, stderr=err)
+    p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
+        '-serial', 'file:'+str(serial)] + args, serial=serial,
+        stderr=d/'qemu.stderr', label=str(d/'usb_scan'))
     try:
         end = time.monotonic() + 90
         while time.monotonic() < end:
@@ -55,14 +56,11 @@ def scan_line(d, ir, extra, wait_for=None, drive=None):
                             time.sleep(.05)
                             text = serial.read_text(errors='replace')
                     return line.strip(), text
-            assert p.poll() is None, ('QEMU exited', text[-1500:])
+            p.alive(text)
             time.sleep(.05)
         raise AssertionError(('no usb: scan line', (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def run(ir, layout='default'):

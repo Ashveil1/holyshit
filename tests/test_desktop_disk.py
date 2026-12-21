@@ -5,6 +5,7 @@ Only a disposable raw image created by this test is ever attached. The default
 RAM-only GUI is tested separately. Normal reboot persistence is not crash safety.
 """
 import json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from test_gui_session import boot, qemu, WHITE, INK, CARET, FORMS
@@ -16,13 +17,13 @@ def run(d,iso,disk,phase):
     args=[qemu,'-cdrom',str(iso),'-boot','d','-m','256M','-nic','none','-display','none',
           '-serial','file:'+str(serial),'-qmp','unix:'+str(sock)+',server=on,wait=off']
     if disk:args+=['-drive','file='+str(disk)+',if=ide,format=raw']
-    err=(d/'qemu.stderr').open('wb');p=subprocess.Popen(args,stderr=err);s=None
+    p=ql.launch(args[1:],serial=serial,stderr=d/'qemu.stderr',label=str(d/'desktop_disk'));s=None
     def out():return serial.read_text(errors='replace') if serial.exists() else ''
     def wait(test,label):
         end=time.monotonic()+45
         while time.monotonic()<end:
             if test():return
-            assert p.poll() is None,out()
+            p.alive(out())
             time.sleep(.03)
         raise AssertionError((phase,label,out()[-2500:]))
     try:
@@ -94,10 +95,7 @@ def run(d,iso,disk,phase):
         assert re.search(r'GUI SESSION STOPPED\s+0\s+0\s+0\s+0',out()),out()
     finally:
         if s:s.close()
-        p.terminate()
-        try:p.wait(timeout=5)
-        except subprocess.TimeoutExpired:p.kill();p.wait()
-        err.close()
+        p.stop()
         if os.environ.get('HS_GUI_EVIDENCE'):
             dest=Path(os.environ['HS_GUI_EVIDENCE'])/(d.name+'-'+str(phase));dest.mkdir(parents=True,exist_ok=True)
             for path in d.iterdir():

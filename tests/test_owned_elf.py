@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Owned ELF lifecycle: same static ELF on host Linux and 100 owned load/run/exit cycles on QEMU."""
 from pathlib import Path
+import qemu_launch as ql
 import os, platform, shutil, subprocess, sys, tempfile, time
 ROOT=Path(__file__).resolve().parent.parent
 qemu=os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
 if not qemu or not shutil.which('as') or not shutil.which('ld') or platform.machine()!='x86_64':
     if os.environ.get('HS_REQUIRE_OWNEDELF')=='1':raise SystemExit('required Linux static prerequisites unavailable')
-    print('skip owned ELF lifecycle: x64 host/as/ld/QEMU required');sys.exit(0)
+    ql.skip_or_fail('owned ELF lifecycle', ('qemu','as','ld'))
 env=dict(os.environ,HSPATH=f'{ROOT}:{ROOT}/kernel:{ROOT}/selfhost:{ROOT}/selfhost/be',HSROOT=str(ROOT))
 ASM='''
 .global _start
@@ -247,7 +248,7 @@ print "OWNED ELF DONE"
  subprocess.run([str(ROOT/'bootstrap/hs-hosted-x86_64'),str(ROOT/'selfhost/be/kernel_ir.holy'),str(driver)],env=env,capture_output=True,check=True,timeout=240)
  subprocess.run([str(driver),str(source),str(native)],env=env,capture_output=True,check=True,timeout=90)
  assert kernel.read_bytes()==native.read_bytes(),'native/reference whole kernel mismatch'
- serial=d/'serial';p=subprocess.Popen([qemu,'-kernel',str(kernel),'-initrd','{},{},{},{}'.format(elf,pfe,dee,gpe),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ serial=d/'serial';p=ql.launch(['-kernel',str(kernel),'-initrd','{},{},{},{}'.format(elf,pfe,dee,gpe),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],serial=serial,label=str(d/'owned_elf'))
  try:
   deadline=time.monotonic()+60;out=b''
   want=b'OWNED ELF BEGIN\n'+b'ownedelf!'*100+b'OWNED ELF END\n'
@@ -264,6 +265,6 @@ print "OWNED ELF DONE"
    assert i>=0,(piece,out[-400:])
    rest=rest[i+len(piece):]
   assert rest==b'',out[-400:]
- finally:p.kill();p.wait()
+ finally:p.stop()
  assert elf.read_bytes()==before,'fixture modified between host and guest'
 print('owned ELF lifecycle gates passed:100 load/run/exit cycles reclaimed, allocation-budget unwind, malformed/discard/stale rejection, perms, native image, 3 contained ring-3 fault kills (#PF/#DE/#GP) reclaimed with the kernel alive')

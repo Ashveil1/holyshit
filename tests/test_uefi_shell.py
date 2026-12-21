@@ -19,6 +19,7 @@ import test_shell_boot as sb
 import test_shell_disk as sd
 from test_gui_session import qemu
 from test_uefi_desktop import firmware_paths
+import qemu_launch as ql
 
 # fields that must match between firmware modes, because they describe the
 # machine rather than the firmware's choice of table revision
@@ -43,12 +44,11 @@ def clean(lines):
 def boot(d, iso, extra, label):
     serial = d/(label+'.serial'); serial.unlink(missing_ok=True)
     disk = d/(label+'.img'); disk.write_bytes(b'\0' * (1 << 20))
-    err = (d/(label+'.stderr')).open('wb')
     args = ['-m', '256M', '-nic', 'none', '-display', 'none',
             '-serial', 'file:'+str(serial),
             '-drive', 'file='+str(disk)+',if=ide,format=raw'] + extra + \
            ['-cdrom', str(iso), '-boot', 'd']
-    p = subprocess.Popen([qemu] + args, stderr=err)
+    p = ql.launch(args, serial=serial, stderr=d/(label+'.stderr'), label=str(d/label))
     try:
         end = time.monotonic() + 120
         while time.monotonic() < end:
@@ -57,14 +57,11 @@ def boot(d, iso, extra, label):
                 raw = text.splitlines()
                 # recorded, never required: how many lines the firmware escaped
                 return clean(raw), text, sum(1 for l in raw if ESC.search(l))
-            assert p.poll() is None, ('QEMU exited', label, text[-1500:])
+            p.alive(text)
             time.sleep(.05)
         raise AssertionError(('no shell start', label, (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def lines_with(lines, prefix):

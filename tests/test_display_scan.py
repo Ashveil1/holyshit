@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_shell_boot as sb
 from test_gui_session import qemu
 from x64gen import build_x64, build_xkernel
+import qemu_launch as ql
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -64,26 +65,22 @@ def run(ir, layout='rgb32'):
         finally:
             sb.GRUB_CFG = sb.GRUB_CFG_ORIG
         serial = d/'serial'
-        err = (d/'qemu.stderr').open('wb')
-        p = subprocess.Popen([qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
-                              '-serial', 'file:'+str(serial)] + EXTRA_VGA.get(layout, []) +
-                             ['-cdrom', str(iso), '-boot', 'd'],
-                             stderr=err)
+        p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
+                       '-serial', 'file:'+str(serial)] + EXTRA_VGA.get(layout, []) +
+                      ['-cdrom', str(iso), '-boot', 'd'],
+                      serial=serial, label=str(d/'display_scan'))
         try:
             end = time.monotonic() + 90
             while time.monotonic() < end:
-                text = serial.read_text(errors='replace') if serial.exists() else ''
+                text = p.text()
                 if 'shell start' in text:
                     break
-                assert p.poll() is None, ('QEMU exited', text[-1500:])
+                p.alive(text)
                 time.sleep(.05)
             else:
                 raise AssertionError(('no shell start', text[-1500:]))
         finally:
-            p.terminate()
-            try: p.wait(timeout=10)
-            except subprocess.TimeoutExpired: p.kill()
-            err.close()
+            p.stop()
         line = [l.strip() for l in text.splitlines() if l.startswith('display: scan ')]
         assert len(line) == 1, (line, text[-1500:])
         for token in want:

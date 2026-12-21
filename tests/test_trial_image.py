@@ -32,6 +32,7 @@ BIOS covers all four layouts; UEFI covers the two a firmware difference could
 change, and the two images are proven to carry byte-identical kernels.
 """
 import hashlib, json, os, shutil, socket, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_shell_boot as sb
@@ -79,17 +80,16 @@ def boot(d, args, script, label, samples=None, idle=4.0,
     """Boot, type `script` at the shell, and sample blockstats twice."""
     serial = d/(label+'.serial'); qmp = d/(label+'.qmp')
     serial.unlink(missing_ok=True); qmp.unlink(missing_ok=True)
-    err = (d/(label+'.stderr')).open('wb')
-    p = subprocess.Popen([qemu, '-m', '256M', '-nic', 'none', '-display', 'none',
+    p = ql.launch(['-m', '256M', '-nic', 'none', '-display', 'none',
         '-serial', 'file:'+str(serial), '-qmp', 'unix:'+str(qmp)+',server=on,wait=off'] + args,
-        stderr=err)
+        serial=serial, stderr=d/(label+'.stderr'), label=str(d/label))
     def out():
         return serial.read_text(errors='replace') if serial.exists() else ''
     def wait_for(test, what, seconds=60):
         end = time.monotonic()+seconds
         while time.monotonic() < end:
             if test(): return
-            assert p.poll() is None, ('QEMU exited', label, what, out()[-2000:])
+            p.alive(out())
             time.sleep(.05)
         raise AssertionError((label, what, out()[-2000:]))
     try:
@@ -125,10 +125,7 @@ def boot(d, args, script, label, samples=None, idle=4.0,
             samples.append({'label': label, 'at_prompt': at_prompt, 'after_idle': after_idle})
         return text
     finally:
-        p.terminate()
-        try: p.wait(timeout=10)
-        except subprocess.TimeoutExpired: p.kill()
-        err.close()
+        p.stop()
 
 
 def note(msg):

@@ -8,9 +8,9 @@ import contextlib, io, os, shutil, subprocess, sys, tempfile, time
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from x64gen import build_xkernel
-qemu = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
-if not qemu:
-    print('skip pci enumeration: QEMU unavailable'); sys.exit(0)
+import qemu_launch as ql
+qemu = ql.binary()
+ql.skip_or_fail('pci enumeration')
 os.environ.setdefault('HSPATH', f'{ROOT}:{ROOT}/kernel')
 total = 0
 for ir_backend in (True, False):
@@ -22,16 +22,17 @@ for ir_backend in (True, False):
             rc = build_xkernel(str(ROOT / 'kernel/kpcitest.holy'), str(image), ir_backend=ir_backend)
         assert not rc, f'pci test kernel build failed ({backend})'
         serial = d / 'serial'
-        p = subprocess.Popen([qemu, '-kernel', str(image), '-serial', f'file:{serial}',
-                              '-display', 'none', '-nic', 'none'],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p = ql.launch(['-kernel', str(image), '-serial', f'file:{serial}',
+                       '-display', 'none', '-nic', 'none'],
+                      serial=serial, label=str(d / 'pci'))
         try:
             deadline = time.monotonic() + 60
             while time.monotonic() < deadline:
                 if serial.exists() and 'PCI TEST DONE' in serial.read_text(errors='replace'):
                     break
                 if p.poll() is not None:
-                    raise AssertionError(f'QEMU exited before PCI TEST DONE ({backend})')
+                    raise AssertionError(f'QEMU exited before PCI TEST DONE ({backend})\n  %s'
+                                         % p.why())
                 time.sleep(0.1)
             else:
                 raise AssertionError(f'timeout waiting for PCI TEST DONE ({backend})')
@@ -43,5 +44,5 @@ for ir_backend in (True, False):
             total += 1
             print(f'ok pci enumeration 35/35 pinned functions/fields ({backend})')
         finally:
-            p.kill()
+            p.stop()
 print(f'{total}/2 pci enumeration gates (IR and AST)')

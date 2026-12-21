@@ -6,13 +6,14 @@ uumouse.elf runs in ring 3 on the staged ramdisk and must decode exactly the
 injected sequence through the syscall surface; the ring-0 harness
 (kmousetest.holy) pins kinput.decode and the empty-FIFO contract."""
 import contextlib, io, json, os, shutil, socket, subprocess, sys, tempfile, time
+import qemu_launch as ql
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from x64gen import build_x64, build_xkernel
-qemu = os.environ.get('HS_TEST_QEMU') or shutil.which('qemu-system-x86_64')
+qemu = ql.binary()
 if not qemu:
-    print('skip mouse syscalls: QEMU unavailable'); sys.exit(0)
+    ql.skip_or_fail('mouse syscalls')
 
 EVENTS = [((10, 5), None), ((-7, -3), None), (None, 1), ((2, 0), None), (None, 0)]
 # decoded (buttons, dx, dy) the guest must print, PS/2 dy screen-negated
@@ -65,7 +66,7 @@ def run(kern, srd, d, seconds=90):
     args = [qemu, '-kernel', str(kern), '-serial', 'file:' + str(serial),
             '-display', 'none', '-m', '256M', '-nic', 'none',
             '-initrd', str(srd), '-qmp', 'unix:' + sock + ',server=on,wait=off']
-    p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    p = ql.launch(args[1:], serial=serial, label=str(d / 'mouse_syscalls'))
     try:
         out = ''
         injected = False
@@ -80,11 +81,7 @@ def run(kern, srd, d, seconds=90):
             time.sleep(.1)
         return out
     finally:
-        p.terminate()
-        try:
-            p.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            p.kill()
+        p.stop()
 
 
 for ir_backend in (True, False):

@@ -2,6 +2,7 @@
 """Bounded line edits against independent state model + actual QEMU keyboard."""
 from pathlib import Path
 import json,os,random,shutil,socket,subprocess,sys,tempfile,time
+import qemu_launch as ql
 ROOT=Path(__file__).resolve().parent.parent
 def literal(s):
     return 'null' if s is None else json.dumps(s).replace('\\b','\x08').replace('\\u0000','\\0')
@@ -34,14 +35,14 @@ with tempfile.TemporaryDirectory() as temp:
     image=d/'line.elf';r=subprocess.run([sys.executable,str(ROOT/'hs.py'),'xkernel',str(source),'-o',str(image)],env=env,capture_output=True,text=True,timeout=60)
     ok=not r.returncode;passed+=ok;failed+=not ok
     if not ok:print('FAIL kernel compile',r.stderr[-300:])
-    qemu=shutil.which('qemu-system-x86_64')
-    if qemu and ok:
-        serial=d/'serial';monitor=d/'monitor';p=subprocess.Popen([qemu,'-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','unix:'+str(monitor)+',server=on,wait=off','-m','256M'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    qemu=ql.binary()
+    if ok and not ql.skip_gate('actual QEMU keyboard edits'):
+        serial=d/'serial';monitor=d/'monitor';p=ql.launch(['-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','unix:'+str(monitor)+',server=on,wait=off','-m','256M'],serial=serial,label=str(d/'lineedit'))
         try:
             deadline=time.monotonic()+30
             while time.monotonic()<deadline:
                 if serial.exists() and 'LINE READY' in serial.read_text(errors='replace'):break
-                if p.poll() is not None:raise AssertionError('QEMU exited')
+                if p.poll() is not None:p.alive(serial.read_text(errors='replace') if serial.exists() else '')
                 time.sleep(.1)
             assert serial.exists() and 'LINE READY' in serial.read_text(errors='replace'),'keyboard demo not ready'
             sock=socket.socket(socket.AF_UNIX);sock.settimeout(5);sock.connect(str(monitor));sock.recv(4096)
@@ -51,7 +52,6 @@ with tempfile.TemporaryDirectory() as temp:
             while time.monotonic()<deadline and 'LINE RESULT ac' not in serial.read_text(errors='replace'):time.sleep(.1)
             ok='LINE RESULT ac' in serial.read_text(errors='replace');passed+=ok;failed+=not ok
             if not ok:print('FAIL QEMU edits',serial.read_text(errors='replace')[-300:])
-        finally:p.kill();p.wait()
-    elif not qemu:print('skip actual QEMU keyboard edits (unavailable)')
+        finally:p.stop()
 print(f'{passed}/{passed+failed} line editor gates (240 independent state transitions)')
 sys.exit(bool(failed))

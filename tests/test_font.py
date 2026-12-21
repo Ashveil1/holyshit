@@ -3,6 +3,8 @@
 from pathlib import Path
 import os,random,shutil,subprocess,sys,tempfile
 ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import qemu_launch as ql
 # Hand-drawn reference rows, independent of the module's packed table.
 forms={'H':['#...#']*3+['#####']+['#...#']*3,
 'I':['#####']+['..#..']*5+['#####'],
@@ -49,13 +51,12 @@ with tempfile.TemporaryDirectory() as temp:
     image=d/'kernel.elf';r=subprocess.run([sys.executable,str(ROOT/'hs.py'),'xkernel',str(source),'-o',str(image)],env=env,capture_output=True,text=True,timeout=60)
     ok=not r.returncode;passed+=ok;failed+=not ok
     if not ok:print('FAIL freestanding compile',r.stderr[-300:])
-    qemu=shutil.which('qemu-system-x86_64')
-    if qemu and ok:
-        serial=d/'serial';p=subprocess.Popen([qemu,'-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-m','256M'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    qemu=ql.binary()
+    if ok and not ql.skip_gate('QEMU font execution'):
+        serial=d/'serial';p=ql.launch(['-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-m','256M'],serial=serial,label=str(d/'font'))
         try:p.wait(timeout=8)
         except subprocess.TimeoutExpired:p.kill();p.wait()
         ok=serial.exists() and 'FONT 32' in serial.read_text(errors='replace');passed+=ok;failed+=not ok
         if not ok:print('FAIL QEMU font sum')
-    elif not qemu:print('skip QEMU font execution (unavailable)')
 print(f'{passed}/{passed+failed} bitmap font gates (22 independent clipped/scaled labels)')
 sys.exit(bool(failed))

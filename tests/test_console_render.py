@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Finite fixed edit/history + raw font allocation proof with guarded RAM frame."""
 from pathlib import Path
+import qemu_launch as ql
 import os,shutil,subprocess,sys,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
 env=dict(os.environ,HSPATH=str(ROOT)+':'+str(ROOT/'kernel')+':'+str(ROOT/'selfhost')+':'+str(ROOT/'selfhost/be'),HSROOT=str(ROOT))
-qemu=os.environ.get('HS_TEST_QEMU')or shutil.which('qemu-system-x86_64')
-if not qemu:print('skip console render kernel: QEMU unavailable');sys.exit(0)
+qemu=ql.binary()
+ql.skip_or_fail('console render kernel')
 with tempfile.TemporaryDirectory()as temp:
     d=Path(temp);source=d/'proof.holy';source.write_text('''import kfont
 import kconsole_buffer
@@ -70,14 +71,15 @@ print "CONSOLE RENDER DONE"
     subprocess.run(build,env=env,capture_output=True,check=True,timeout=240)
     subprocess.run([str(driver),str(source),str(native)],env=env,capture_output=True,check=True,timeout=90)
     assert image.read_bytes()==native.read_bytes(),'native/Python image mismatch'
-    serial=d/'serial';p=subprocess.Popen([qemu,'-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    serial=d/'serial';p=ql.launch(['-kernel',str(image),'-serial','file:'+str(serial),'-display','none','-monitor','none','-nic','none'],serial=serial,label=str(d/'console_render'))
     try:
         end=time.monotonic()+60;out=''
         while time.monotonic()<end:
             out=serial.read_text(errors='replace')if serial.exists()else ''
             if 'CONSOLE RENDER DONE\n'in out:break
+            if p.poll() is not None:p.alive(out)
             time.sleep(.1)
-    finally:p.kill();p.wait()
+    finally:p.stop()
     import json
     rows=out.splitlines();assert len(rows)==4 and rows[:2]==['16','0 4 1000'] and rows[-1]=='CONSOLE RENDER DONE',out[-400:]
     actual=json.loads(rows[2]);want=[90]*30784
