@@ -2147,9 +2147,10 @@ def _cc_selfhost_elf():
     elf = _cc_cache_path(here)
     if elf is None:
         # A key that cannot cover every input is not a key: build every time
-        # rather than reuse a binary this tree would not have produced.
-        tmp = os.path.join(sh, ".cc-uncached.%d" % os.getpid())
-        elf = tmp
+        # rather than reuse a binary this tree would not have produced. The
+        # build lands in a temp directory, like the JIT driver's, so a run
+        # never leaves a file behind in the checkout.
+        elf = os.path.join(tempfile.mkdtemp(prefix="hs-cc-"), "cc-uncached")
     if not os.path.exists(elf):
         tmp = elf + f".tmp{os.getpid()}"
         r = subprocess.run([sys.executable, os.path.join(here, "hs.py"), "run",
