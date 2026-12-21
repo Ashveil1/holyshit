@@ -166,5 +166,36 @@ with tempfile.TemporaryDirectory(prefix="cachekeys-") as d:
     check("the compiler built after the removal runs", run.stdout.strip(),
           "cache-refusal-ok")
 
+    # 7. the refusal end to end. A tree with one listed compiler input gone has
+    # no key at all, so the compiler builds into a temp directory - not into the
+    # checkout - and stores nothing. iropt.py is the one listed input `hs cc`
+    # does not need to run, which is what makes this reachable.
+    nokey = Path(d) / "nokey"
+    for rel in COMPILER:
+        if rel == "iropt.py":
+            continue
+        (nokey / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, nokey / rel)
+    shutil.copytree(ROOT / "selfhost", nokey / "selfhost")
+    shutil.copytree(ROOT / "std", nokey / "std")
+    check("a missing listed input means no key", hs._cc_key(str(nokey)), None)
+    nk_cache = Path(d) / "nokey-cache"
+    nk_out = Path(d) / "nokey.bin"
+    nk_env = dict(os.environ, HS_CC_CACHE=str(nk_cache), HSPATH=str(nokey))
+    r = subprocess.run([sys.executable, str(nokey / "hs.py"), "cc", str(prog),
+                        "-o", str(nk_out)],
+                       capture_output=True, text=True, env=nk_env, timeout=300)
+    check("cc still compiles with no key", r.returncode, 0)
+    check("nothing was cached under a refused key",
+          sorted(os.listdir(nk_cache)) if nk_cache.is_dir() else [], [])
+    # The old path wrote selfhost/.cc-uncached.<pid>, so this has to walk the
+    # tree: a check of the top level alone passes over the file it is looking for.
+    check("nothing was left behind in the checkout",
+          [str(p.relative_to(nokey)) for p in nokey.rglob(".cc-uncached*")], [])
+    nk_run = subprocess.run([str(nk_out)], capture_output=True, text=True,
+                            timeout=60)
+    check("the compiler built with no key runs", nk_run.stdout.strip(),
+          "cache-refusal-ok")
+
 print("%d/%d cache key gates" % (total - fails, total))
 sys.exit(1 if fails else 0)
