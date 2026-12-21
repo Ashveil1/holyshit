@@ -1717,6 +1717,51 @@ def _jerr(path, msg, line):
 
 
 
+COMPILER_INPUTS = ("hs.py", "interp.py", "ir.py", "iropt.py", "irx64.py",
+                   "x64gen.py", "x64.py", "gcrt.py")
+
+
+def _compiler_inputs():
+    """The compiler sources a built binary depends on, relative to the root."""
+    return COMPILER_INPUTS
+
+
+def _selfhost_inputs(here):
+    """Every selfhost source, discovered rather than listed.
+
+    A hand-kept list is what went stale: cc.holy imports modules beyond the four
+    the old key named, and nothing would have noticed a new one."""
+    out = []
+    for sub in ("selfhost", os.path.join("selfhost", "be")):
+        try:
+            names = sorted(os.listdir(os.path.join(here, sub)))
+        except OSError:
+            continue
+        for nm in names:
+            if nm.endswith(".holy"):
+                out.append(os.path.join(sub, nm))
+    return out
+
+
+def _content_key(here, relpaths):
+    """sha256 over (relative name, bytes) for each input, or None if one is missing.
+
+    None means the key cannot cover every input, so the caller must not cache:
+    it builds uncached rather than reusing a binary it cannot vouch for. Only a
+    listed input can be refused - a discovered set that loses a file simply has
+    a different key, which is why the two callers that discover their inputs
+    still rebuild instead of serving the old binary."""
+    import hashlib
+    h = hashlib.sha256()
+    for rel in relpaths:
+        try:
+            with open(os.path.join(here, rel), "rb") as f:
+                h.update(rel.encode("utf-8") + b"\0" + f.read())
+        except OSError:
+            return None
+    return h.hexdigest()
+
+
 def _run_cache_path(src):
     """Cache file for the x64 binary of a single-file program, or None when
     caching is unsafe (imports and extern sources read other files). The key
@@ -1730,8 +1775,7 @@ def _run_cache_path(src):
         return None
     here = os.path.dirname(os.path.abspath(__file__))
     h = hashlib.sha256()
-    for fn in ("hs.py", "interp.py", "ir.py", "iropt.py", "irx64.py", "x64gen.py",
-               "x64.py", "gcrt.py"):
+    for fn in _compiler_inputs():
         try:
             with open(os.path.join(here, fn), "rb") as f:
                 h.update(fn.encode() + b"\0" + f.read())
@@ -1773,6 +1817,28 @@ def _jit_env(sha, fallback):
     return env
 
 
+def _jit_key(here):
+    """Key of the cached JIT driver for the tree rooted at `here`.
+
+    The driver is compiled from selfhost/be/jit_run.holy by the bootstrap seed,
+    so the key covers those sources and the seed's content. The seed used to be
+    identified by mtime and size, which a checkout that preserves both cannot
+    distinguish from a different seed."""
+    return _content_key(here, _selfhost_inputs(here)
+                        + [os.path.join("bootstrap", "hs-hosted-x86_64")])
+
+
+def _jit_cache_path(here, key=None):
+    """Where the JIT driver is cached, or None to build it uncached."""
+    key = _jit_key(here) if key is None else key
+    if key is None:
+        return None
+    root = os.environ.get("HS_RUN_CACHE_DIR") or os.path.join(
+        os.environ.get("XDG_CACHE_HOME") or
+        os.path.join(os.path.expanduser("~"), ".cache"), "hs", "jit")
+    return os.path.join(root, "hs-jit-" + key)
+
+
 def _jit_driver():
     """Cached native binary of the eager JIT driver, built with the verified
     bootstrap seed on first use (about a minute, once). None when
@@ -1781,18 +1847,21 @@ def _jit_driver():
         return None
     if os.environ.get("HS_RUN_CACHE") == "off":
         return None
-    seed, sha = _jit_seed()
+    seed, _stamp = _jit_seed()
     if seed is None:
         return None
     here = os.path.dirname(os.path.abspath(__file__))
-    root = os.environ.get("HS_RUN_CACHE_DIR") or os.path.join(
-        os.environ.get("XDG_CACHE_HOME") or
-        os.path.join(os.path.expanduser("~"), ".cache"), "hs", "jit")
-    path = os.path.join(root, "hs-jit-" + sha)
+    sha = _jit_key(here)
+    path = _jit_cache_path(here, sha)
+    if path is None:
+        # A key that cannot cover every input is not a key: build the driver
+        # every run rather than reuse one this tree would not have produced.
+        path = os.path.join(tempfile.mkdtemp(prefix="hs-jit-"), "hs-jit-uncached")
+        sha = "uncached"
     if os.path.isfile(path):
         return path, sha
     try:
-        os.makedirs(root, exist_ok=True)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + ".%d.tmp" % os.getpid()
         print("hs: building the JIT driver (one-time, about a minute)...",
               file=sys.stderr)
@@ -2050,20 +2119,37 @@ def cmd_test(paths, as_json):
     return 1 if failed or not results else 0
 
 
-def _cc_selfhost_elf():
-    """Path of the self-hosted compiler ELF (selfhost/cc.holy compiled by itself
-    through the interpreter once, then cached by source hash)."""
-    import hashlib
-    here = os.path.dirname(os.path.abspath(__file__))
-    sh = os.path.join(here, "selfhost")
-    h = hashlib.sha1()
-    for nm in ("cc.holy", "asm.holy", "parselib.holy", "lexlib.holy"):
-        with open(os.path.join(sh, nm), "rb") as f:
-            h.update(f.read())
+def _cc_key(here):
+    """Key of the self-hosted compiler ELF for the tree rooted at `here`.
+
+    cc.holy is built by the interpreter, so the ELF depends on the compiler
+    sources as well as on every selfhost module - not on the four the old key
+    named."""
+    return _content_key(here, list(_compiler_inputs()) + _selfhost_inputs(here))
+
+
+def _cc_cache_path(here):
+    """Where the self-hosted compiler ELF is cached, or None to build uncached."""
+    key = _cc_key(here)
+    if key is None:
+        return None
     root = os.environ.get("HS_CC_CACHE") or os.path.join(
         os.path.expanduser("~"), ".cache", "hs")
     os.makedirs(root, exist_ok=True)
-    elf = os.path.join(root, "cc-" + h.hexdigest()[:16])
+    return os.path.join(root, "cc-" + key[:16])
+
+
+def _cc_selfhost_elf():
+    """Path of the self-hosted compiler ELF (selfhost/cc.holy compiled by itself
+    through the interpreter once, then cached by source hash)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    sh = os.path.join(here, "selfhost")
+    elf = _cc_cache_path(here)
+    if elf is None:
+        # A key that cannot cover every input is not a key: build every time
+        # rather than reuse a binary this tree would not have produced.
+        tmp = os.path.join(sh, ".cc-uncached.%d" % os.getpid())
+        elf = tmp
     if not os.path.exists(elf):
         tmp = elf + f".tmp{os.getpid()}"
         r = subprocess.run([sys.executable, os.path.join(here, "hs.py"), "run",
