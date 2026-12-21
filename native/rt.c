@@ -76,6 +76,11 @@ static void hs_init(void) {
 
 __attribute__((constructor)) static void hs_ctor(void) { hs_init(); }
 
+// hs_err never returns to its caller: it longjmps to an enclosing try frame
+// when there is one, and exits otherwise. Saying so is what lets the compiler
+// see that the sixteen functions in this file whose last statement is a call to
+// it cannot fall through to their closing brace.
+__attribute__((noreturn))
 void hs_err(int line, const char *fmt, ...) {
     char buf[1024];
     va_list ap;
