@@ -220,4 +220,17 @@ at scale; it never touches accepted facts.
 
 ## License
 
-Apache License 2.0 - see `LICENSE`. Copyright 2026 Ashveil1.
+holyshit is free software under the GNU General Public License, version 3 - see
+`LICENSE`. Copyright 2026 Ashveil1.
+
+Programs you write and compile with holyshit are **not** covered by that
+licence. Every holyshit program links `native/rt.c`, and that file carries the
+holyshit Runtime Exception in `LICENSE.RUNTIME`: linking it does not make your
+program subject to GPLv3, so you can publish your programs under whatever terms
+you like, or not at all.
+
+hsml, the learning subsystem under `ai/wnn/`, is licensed separately under
+AGPL-3.0.
+
+Versions published before this change remain available under Apache License
+2.0. A licence change binds going forward; it does not retract.

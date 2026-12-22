@@ -79,7 +79,7 @@ and green full CI before normal merge.
 | `bench/` .holy/.py pairs + `bench/run.py` + `docs/bench.md` baseline | done |
 | Sync version/test counts in README/AGENTS/run_all | done |
 | tag `v0.6.30` | done at the baseline commit |
-| LICENSE | done (Apache License 2.0, copyright 2026 Ashveil1) |
+| LICENSE | done (GPL-3.0 with the holyshit Runtime Exception, copyright 2026 Ashveil1) |
 
 ## Phase 1 - speed/memory dead spots (in progress)  [goals 1, 5]
 
@@ -213,7 +213,7 @@ phase 0 (CI/base) -> phase 1 (bench+eval start) -> phase 2 (kernel->IR)
 ## Assumptions to confirm
 
 - Speed targets (how many times CPython, on which workloads) - the owner has not given numbers
-- Preferred license (currently Apache License 2.0)
+- Preferred license (currently GPL-3.0 with the holyshit Runtime Exception)
 - Whether the OS should run on real hardware or QEMU only
 - Whether Python may remain the permanent stage0 of the bootstrap (first time only) or not
 - Priority order among phase 4 (JIT), phase 5 (self-host) and phase 7 (OS)

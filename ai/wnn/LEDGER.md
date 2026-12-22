@@ -1799,6 +1799,9 @@ character-complete). ai/wnn/NOTICE scopes AGPL-3.0-only to the hsml source,
 excludes third-party data (MNIST, Cook 2019 wormwiring-derived connectome -
 reuse license not established, SNIPS CC0), keeps the rest of the repo
 Apache-2.0, and states prior Apache releases remain valid/irrevocable.
+Superseded 2026-12-22: the root licence moved to GPL-3.0 with the holyshit
+Runtime Exception, so the "rest of the repo Apache-2.0" scope above was
+corrected in that change. The Apache grant for prior releases stands.
 Rights check: git authors of ai/wnn are all the requester's own identities; provenance
 grep found no copyright headers or vendored-source markers (residual: cannot
 prove a negative - a headerless copied file would not be caught). No "or

@@ -167,7 +167,7 @@ a single measurement, not a hardware guarantee).
 - Teaching search can be expensive; there is no guarantee a target is found.
 - Single-user, local, no concurrency, no access control.
 ---
-License: hsml source in this directory is AGPL-3.0-only (see LICENSE and NOTICE). The rest of the repository remains Apache-2.0. Prior Apache-2.0 releases remain valid.
+License: hsml source in this directory is AGPL-3.0-only (see LICENSE and NOTICE). The rest of the repository is GPL-3.0 with the holyshit Runtime Exception (see the root LICENSE and LICENSE.RUNTIME). Prior Apache-2.0 releases remain valid.
 
 ## Bounded learning repair candidate
 New example-driven add/sub expression predictions are conditional on the declared finite grammar, not proof of unrestricted intent or general language understanding. An ambiguous query can ask for another input; reply with `ตอบ <number>`. Fresh procedures outside the fast grammar can use the original recursive program-search and confirmation path after five examples. Search has a finite time budget; a budget reply keeps examples and the old confirmed method. This is not an LLM or new arithmetic discovery.
