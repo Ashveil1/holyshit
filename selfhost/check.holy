@@ -10,7 +10,8 @@ UNSAFE_BUILTINS = {"alloc": true, "as_int": true, "as_ptr": true, "asm": true, "
 UNSAFE_SORTED = "alloc, as_int, as_ptr, asm, call0, load32, load64, load8, store32, store64, store8"
 BUILTINS = {"alloc": true, "append": true, "append_bytes": true, "append_text": true, "argv": true, "as_int": true, "as_ptr": true, "byte_at": true, "byte_find": true, "byte_len": true, "close": true, "contains": true, "env": true, "exists": true, "find": true, "float": true, "has": true, "http_get": true, "input": true, "int": true, "join": true, "json_load": true, "json_parse": true, "json_save": true, "json_str": true, "keys": true, "len": true, "load32": true, "load64": true, "load8": true, "ls": true, "meminfo": true, "mkdir": true, "open": true, "pmm_alloc": true, "print": true, "range": true, "read": true, "read_bytes": true, "read_mem": true, "read_text": true, "readkey": true, "split": true, "store32": true, "store64": true, "store8": true, "str": true, "system": true, "tcp_accept": true, "tcp_close": true, "tcp_connect": true, "tcp_listen": true, "tcp_recv": true, "tcp_send": true, "ticks": true, "utf8_decode": true, "values": true, "write": true, "write_bytes": true, "write_text": true}
 IDC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_0123456789"
-CHK = {"modules": [], "by_path": {}, "scanning": {}, "shells": {}, "file_dir": "", "mod": null, "fstack": [], "hspath": null, "uid": 0}
+KERNEL_BUILTINS = {"ticks": true, "readkey": true, "readkey_code": true, "readkey_nav": true, "readkey_event": true, "mouse_event": true, "pmm_alloc": true, "pmm_total": true, "pmm_free": true, "mb_info": true, "mb_magic": true, "image_end": true, "cr2": true, "cr3": true, "set_cr3": true, "invlpg": true, "tlb_flush": true, "ctx_swap": true, "task_run": true, "task_init": true, "irq_off": true, "irq_on": true, "sched_on_tick": true, "sched_tick_clear": true, "syscall_register": true, "user_stop": true, "enter_user": true, "exec_enter": true, "user_fault_arm": true, "user_fault_take": true, "ioport_in": true, "ioport_out": true, "scall": true}
+CHK = {"modules": [], "by_path": {}, "scanning": {}, "shells": {}, "file_dir": "", "mod": null, "fstack": [], "hspath": null, "uid": 0, "unresolved": []}
 def fail(msg, line):
   raise pyrt.py_err(msg, line)
 def ck_eline(e):
@@ -304,7 +305,35 @@ def resolve(name, scope, line):
     return ["MOD", mod["scope"]["imported"][name]]
   if has(BUILTINS, name):
     return ["B"]
+  # Not known here. It may still be assigned later at module level, so the
+  # reference is recorded and settled once the whole program has been scanned
+  # (B70), exactly as the Python oracle does it.
+  append(CHK["unresolved"], [name, scope, line])
   return ["G"]
+def known(name, scope):
+  mod = mod_of(scope)
+  s = scope
+  while s != null:
+    if name in s["params"] or has(s["assigned"], name) or has(s["externs"], name) or has(s["utypes"], name) or has(s["imported"], name) or has(s["globals"], name):
+      return true
+    if s["top"]:
+      break
+    s = s["parent"]
+  if has(BUILTINS, name) or has(KERNEL_BUILTINS, name):
+    return true
+  m = mod["scope"]
+  return name in m["params"] or has(m["assigned"], name) or has(m["externs"], name) or has(m["utypes"], name) or has(m["imported"], name) or has(m["globals"], name)
+def settle_unresolved():
+  for u in CHK["unresolved"]:
+    if known(u[0], u[1]):
+      continue
+    m = mod_of(u[1])
+    where = m["name"]
+    if len(CHK["modules"]) > 0 and m["uid"] == CHK["modules"][0]["uid"]:
+      where = m["path"]
+      if where == null or len(where) == 0:
+        where = "<main>"
+    fail("unknown name '" + u[0] + "' in " + where + ": not a local, a module-level name, an import or a builtin", u[2])
 def scan_body(body, scope, ux):
   for s in body:
     scan_stmt(s, scope, ux)
@@ -540,14 +569,16 @@ def scan_program(prog, path):
   CHK["hspath"] = null
   CHK["file_dir"] = ""
   CHK["mod"] = null
-  m = new_module("<main>", "<main>", prog)
+  m = new_module("<main>", path, prog)
   append(CHK["modules"], m)
   CHK["mod"] = m["scope"]
   ap = path
   if len(ap) == 0 or ap[0] != "/":
     ap = "./" + ap
   CHK["file_dir"] = path_dirname(normpath(ap))
+  CHK["unresolved"] = []
   scan_body(prog, m["scope"], false)
+  settle_unresolved()
 def check_source(src, path):
   parselib.P["kernel_wide"] = true
   prog = normalize.parse(src)

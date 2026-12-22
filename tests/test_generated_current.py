@@ -35,6 +35,12 @@ GENERATORS = [
     # scripts/mkirbuild.py and nothing regenerated it, so a change to ir.py
     # could have left the committed builder stale with every suite green
     ("scripts/mkirbuild.py", ["selfhost/be/irbuild.holy"]),
+    # found by B70's name check: iropt.holy is generated from iropt.py and
+    # nothing regenerated it, so the dead line the generator produced there was
+    # edited out of the generated file by hand and came straight back on the
+    # next regeneration. The generator now drops it, and this pair makes the
+    # next staleness visible instead of silent.
+    ("scripts/mkiropt.py", ["selfhost/be/iropt.holy"]),
 ]
 
 fails = 0

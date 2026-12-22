@@ -301,7 +301,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{what} failed: {last.strerror or last}`
 - `{what} wants an open socket`
 
-## hs.py - native backend via gcc (84)
+## hs.py - native backend via gcc (85)
 
 - `'{n}' already defined in this scope`
 - `'{s['name']}' already defined in this scope`
@@ -378,6 +378,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `strings not allowed in unsafe (use alloc + store8)`
 - `struct '{xs}' has no field '{e['name']}'`
 - `try not allowed in unsafe (wrap the unsafe block instead)`
+- `unknown name '{name}' in {where}: not a local, a module-level name, an import or a builtin`
 - `unknown struct '{e['stype']}'`
 - `unknown struct '{sname}'`
 - `unknown struct '{st}'`
@@ -703,4 +704,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-655 messages total - duplicates across files are counted once per file
+656 messages total - duplicates across files are counted once per file

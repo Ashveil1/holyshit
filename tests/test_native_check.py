@@ -18,7 +18,8 @@ def case(name, files, main, hspath=(), effects=False):
 
 # Accepted by Python check, including its documented baseline quirks.
 case('ok_simple', {'m.holy': 'print "hi"\n'}, 'm.holy')
-case('ok_unknown_name', {'m.holy': 'print missing_name\n'}, 'm.holy')
+case('ok_kernel_builtin', {'m.holy': 'unsafe:\n  print mb_info()\n'}, 'm.holy')
+case('ok_name_assigned_later', {'m.holy': 'print later\nlater = 3\n'}, 'm.holy')
 case('ok_http_get', {'m.holy': 'print http_get("https://example.com")\n'}, 'm.holy')
 case('ok_bare_raise', {'m.holy': 'raise\n'}, 'm.holy')
 case('ok_def_after_use', {'m.holy': 'print f()\ndef f():\n  return 1\n'}, 'm.holy')
@@ -42,6 +43,8 @@ case('ok_self_check', {}, str(ROOT / 'selfhost/check.holy'),
      hspath=(str(ROOT / 'selfhost'), str(ROOT / 'selfhost/be'), str(ROOT / 'std')))
 
 # Rejected by Python check: rc 1 and identical file/line/message.
+case('err_unknown_name', {'m.holy': 'print missing_name\n'}, 'm.holy')
+case('err_unknown_name_in_module', {'m.holy': 'import mod\nprint mod.x\n', 'mod.holy': 'x = nope\n'}, 'm.holy')
 case('err_parse_root', {'m.holy': 'def broken(:\n'}, 'm.holy')
 case('err_missing_import', {'m.holy': 'import no_such_module_zz\nprint "x"\n'}, 'm.holy')
 case('err_parse_in_module', {'m.holy': 'import badmod\nprint "x"\n', 'badmod.holy': 'def broken(:\n'}, 'm.holy')
