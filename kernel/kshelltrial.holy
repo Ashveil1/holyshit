@@ -123,6 +123,19 @@ else:
 # B54: what the firmware says this machine is, read and printed, never acted on.
 kacpi.scan()
 kdisplay.say(kacpi.line())
+# B75: what the allocator holds, and what it does not. total is the largest
+# single usable region of the bootloader's map, not the machine's RAM, and the
+# pool excludes the image, low memory, the bitmap and the modules - so those are
+# printed beside it rather than folded in. The sentence under the line is for
+# the screen: a photograph of a number that looks like "your RAM" would be a
+# worse answer than no number.
+mod_bytes = 0
+mi = 0
+while mi < kmb.mods_count():
+  mod_bytes = mod_bytes + (kmb.mod_end(mi) - kmb.mod_start(mi))
+  mi = mi + 1
+kdisplay.say("pmm: total=" + str(kpmm.total()) + " used=" + str(kpmm.used()) + " avail=" + str(kpmm.available()) + " regions=" + str(kpmm.regions()) + " base=" + str(kpmm.base()) + " image=" + str(image_end() - kmb.KERNEL_BASE) + " module=" + str(mod_bytes))
+kdisplay.put("pmm: total is the largest single usable region, not all of RAM; image and module are bytes the pool excludes\n")
 storage = kvol.mount()
 kdisplay.say("SHELL VOLUME " + str(storage))
 if storage > 0:

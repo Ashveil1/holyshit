@@ -18,6 +18,7 @@ SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
 SYS_LASTEXIT = 101
+SYS_MEM = 103
 SYS_QUIET = 102
 # a copy or removal walks at most this many directory levels below its
 # start, so the recursion stays shallow (the runtime stack is 16 KiB, no
@@ -421,6 +422,26 @@ def df(target, app):
     line = line + " (read-only: corrupt volume)"
   rows = []
   append(rows, line)
+  emit(rows, target, app)
+def mem(target, app):
+  # what the kernel allocator holds, asked one selector at a time (SYS_MEM), so
+  # no struct crosses the boundary. The numbers are the pool's, not the
+  # machine's, and the second line says so: total is the largest single usable
+  # region of the bootloader's map, and it excludes the image, low memory, the
+  # bitmap and the modules, which are printed beside it.
+  total = sc(SYS_MEM, 0, 0, 0, 0, 0, 0)
+  used = sc(SYS_MEM, 1, 0, 0, 0, 0, 0)
+  avail = sc(SYS_MEM, 2, 0, 0, 0, 0, 0)
+  regions = sc(SYS_MEM, 3, 0, 0, 0, 0, 0)
+  base = sc(SYS_MEM, 4, 0, 0, 0, 0, 0)
+  image = sc(SYS_MEM, 5, 0, 0, 0, 0, 0)
+  modb = sc(SYS_MEM, 6, 0, 0, 0, 0, 0)
+  if total < 0 or used < 0 or avail < 0:
+    bad("mem: no allocator")
+    return
+  rows = []
+  append(rows, "pmm: total=" + str(total) + " used=" + str(used) + " avail=" + str(avail) + " regions=" + str(regions) + " base=" + str(base) + " image=" + str(image) + " module=" + str(modb))
+  append(rows, "pmm: total is the largest single usable region, not all of RAM; image and module are bytes the pool excludes")
   emit(rows, target, app)
 def writefile(path, text):
   fd = sc(SYS_OPEN, saddr(path), len(path), 1, 0, 0, 0)
@@ -993,7 +1014,7 @@ def runline(line, depth, at):
   if cmd == "help":
     if len(parts) == 1:
       rows = []
-      append(rows, "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df head tail grep sh exit")
+      append(rows, "commands: help echo cat ls cd pwd mkdir rm write append cp mv edit run sync df mem head tail grep sh exit")
       append(rows, "NAME=value sets a variable; $NAME and $1..$9 expand in a line")
       append(rows, "variables live in this shell only: exit and run both lose them")
       emit(rows, redtarget, app)
@@ -1214,6 +1235,9 @@ def runline(line, depth, at):
     return status()
   if cmd == "df":
     df(redtarget, app)
+    return status()
+  if cmd == "mem":
+    mem(redtarget, app)
     return status()
   if cmd == "head" or cmd == "tail":
     words = parts[1:]

@@ -31,7 +31,7 @@ not be the artefact we would ship, so the control boot uses the same binary.
 BIOS covers all four layouts; UEFI covers the two a firmware difference could
 change, and the two images are proven to carry byte-identical kernels.
 """
-import hashlib, json, os, shutil, socket, subprocess, sys, tempfile, time
+import hashlib, json, os, re, shutil, socket, subprocess, sys, tempfile, time
 import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,7 +42,8 @@ from test_uefi_desktop import firmware_paths
 
 ROOT = sb.ROOT
 KEYMAP = sd.KEYMAP
-REPORT = ('usb: scan ', 'usb: bind ', 'disk: scan ', 'acpi: scan ', 'display: scan ')
+REPORT = ('usb: scan ', 'usb: bind ', 'disk: scan ', 'acpi: scan ',
+          'display: scan ', 'pmm: total=')
 
 
 def build_artefacts(d):
@@ -134,9 +135,35 @@ def note(msg):
     print(msg, flush=True)
 
 
+# not anchored to the line: the serial log carries the shell's prompt and echo
+# around the command's own output, and the fields are what is being read
+PMM_RE = re.compile(r'pmm: total=(\d+) used=(\d+) avail=(\d+) regions=(\d+) '
+                    r'base=(\d+) image=(\d+) module=(\d+)')
+
+
+def pmm_facts(text, label):
+    """The allocator's own numbers, and the two things that must hold of them.
+
+    total is the largest single usable region, so it is not the machine's RAM;
+    what the line claims is internal consistency (total - used == avail, which
+    available() is defined as) and coverage (the used frames hold at least the
+    image and the module the pool excludes). A line whose arithmetic does not
+    close is worse than no line: it reads as a measurement."""
+    m = PMM_RE.search(text)
+    assert m, ('no pmm line', label, text[-2000:])
+    total, used, avail, regions, base, image, module = (int(x) for x in m.groups())
+    assert total - used == avail, ('pmm arithmetic does not close', label, m.group(0))
+    assert used * 4096 >= image + module, \
+        ('the used frames do not cover the image and module', label, m.group(0))
+    assert regions > 0, ('no usable region counted', label, m.group(0))
+    return dict(total=total, used=used, avail=avail, regions=regions,
+                base=base, image=image, module=module)
+
+
 def report_lines(text, label):
     missing = [p for p in REPORT if p not in text]
     assert not missing, ('report lines missing', label, missing, text[-2000:])
+    return pmm_facts(text, label)
 
 
 # the same helper test_shell_disk uses, so one definition covers both suites
@@ -204,10 +231,21 @@ def run(ir):
         assert sha(empty) == before, 'the boot wrote to an empty disk'
 
         # 4. no disk at all
-        text = boot(d, boot_cmd, [], 'nodisk', samples)
+        text = boot(d, boot_cmd, [('mem', 'pmm: total=')], 'nodisk', samples)
         note(' nodisk: reached the prompt, volume line printed')
-        report_lines(text, 'nodisk')
+        facts = report_lines(text, 'nodisk')
         assert 'SHELL VOLUME -1' in text, text[-1500:]
+        # the command must answer the same question the boot line answered: the
+        # pool it names is the same pool, and it cannot report less than the
+        # boot already used
+        cmd = PMM_RE.findall(text)
+        assert len(cmd) >= 2, ('the mem command printed no pmm line', text[-1500:])
+        booted = tuple(int(x) for x in cmd[0])
+        asked = tuple(int(x) for x in cmd[1])
+        assert booted[0] == asked[0] and booted[3] == asked[3], \
+            ('the command and the boot line describe different pools', booted, asked)
+        assert asked[1] >= booted[1], \
+            ('the command reports less used memory than the boot did', booted, asked)
 
         # 5. the positive control: the same binary, asked to write, must write.
         # Without this the zeros above would prove only that the path is dead.
