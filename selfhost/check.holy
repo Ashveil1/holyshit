@@ -163,6 +163,13 @@ def find_module_file(name, basedir, line):
       if exists(p):
         return p
   fail("cannot find module '" + name + "'", line)
+def parent_module(name, from_dir, line):
+  try:
+    return load_module(name, from_dir, line)
+  except as e:
+    if find(e, pyrt.EMARK) >= 0 and pyrt.py_emsg(e) == "cannot find module '" + name + "'":
+      return shell_module(name)
+    raise e
 def load_module(name, from_dir, line):
   if not valid_modname(name):
     fail("bad module name '" + name + "'", line)
@@ -170,14 +177,18 @@ def load_module(name, from_dir, line):
     parts = split(name, ".")
     leaf = parts[len(parts) - 1]
     parent = join(".", parts[0:len(parts) - 1])
-    pmod = null
-    try:
-      pmod = load_module(parent, from_dir, line)
-    except as e:
-      if find(e, pyrt.EMARK) >= 0 and pyrt.py_emsg(e) == "cannot find module '" + parent + "'":
-        pmod = shell_module(parent)
-      else:
-        raise e
+    # A module assigned inside an except block does not reach the enclosing
+    # scope, so the fallback cannot be `pmod = shell_module(...)` there: the
+    # outer pmod stays null and the submodule index below dies as "cannot index
+    # Null" on a program that only imported a namespace module like std. The
+    # resolution returns from a function instead, where the value is the result.
+    pmod = parent_module(parent, from_dir, line)
+    if pmod == null:
+      # A parent module that resolves to nothing used to reach the submodule
+      # index below and die as "cannot index Null", which names neither the
+      # module nor the program. Refuse it by name instead: a scanner that skips
+      # a module it cannot load passes over exactly what it is here to refuse.
+      fail("cannot find module '" + parent + "'", line)
     p = find_module_file(name, from_dir, line)
     leafmod = load_mod_path(name, p, line)
     pmod["scope"]["submods"][leaf] = leafmod

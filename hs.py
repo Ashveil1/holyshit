@@ -2438,7 +2438,13 @@ def main(argv):
             return 1
         try:
             interp.reset_parse_state()
-            m = _ir.build_module(interp.parse_program(src, path=argv[2]))
+            _prog = interp.parse_program(src, path=argv[2])
+            # B72b put the scan in ir.py's main, but this subcommand builds the
+            # module itself and never goes through that main, so the IR route
+            # still accepted a name nothing defines. Same scan, same place in
+            # the pipeline: after the parse, before anything is built.
+            scan_program(_prog, argv[2])
+            m = _ir.build_module(_prog)
             _ir.verify_module(m)
         except HSErr as e:
             if as_json:

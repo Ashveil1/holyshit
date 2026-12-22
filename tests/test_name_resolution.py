@@ -174,6 +174,16 @@ for p in tree:
 check("every program already in the tree still passes the check", bad, [])
 check("the sweep actually looked at the tree", len(tree) >= 55, True)
 
+# 6b. the CLI's IR subcommand is its own dispatch: it builds the module itself
+#     instead of going through ir.py's main, so it needs its own case or the
+#     gap reopens the moment that dispatch is reordered.
+bad_ir = run([sys.executable, str(ROOT / "hs.py"), "ir", str(ROOT / "tests" / "err_undef.holy")])
+check("hs.py ir refuses a name nothing defines", bad_ir.returncode, 1)
+check("hs.py ir says which name and where",
+      "unknown name 'nosuchvar'" in (bad_ir.stdout + bad_ir.stderr), True)
+good_ir = run([sys.executable, str(ROOT / "hs.py"), "ir", str(ROOT / "tests" / "fib.holy")])
+check("hs.py ir still emits IR for a program that resolves", good_ir.returncode, 0)
+
 # 7. and the biggest real program still builds end to end
 # B69's sweep treats a test that names the repl as one that starts it, so this
 # build says where state would go, the way the repl's own tests do.

@@ -17,7 +17,7 @@ except as e:
   if pair[1] != null:
     msg = msg + " at line " + str(pair[1])
   print msg
-  scall(60, 1, 0, 0, 0, 0, 0)
+  exit(1)
 m = irbuild.build_module(prog, "")
 verify.verify_module(m)
 g = be.GenIR(m, pyrt.py_os_path_dirname(srcpath), false)
