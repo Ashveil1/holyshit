@@ -166,13 +166,16 @@ with tempfile.TemporaryDirectory(prefix="realprog-") as d:
                           capture_output=True, text=True, timeout=300)
     check("the program links", (link.returncode, link.stderr[-300:]), (0, ""))
 
-    # 5. and the program runs: a real session, in a scratch directory because
-    # the repl persists agent-memory.json next to itself
+    # 5. and the program runs: a real session, in a scratch directory with its
+    # state directory inside it, so the run cannot touch the tree it was built
+    # from (B69: the state no longer goes next to the program or the cwd)
     def session():
         run_dir = Path(tempfile.mkdtemp(prefix="realprog-run-", dir=str(d)))
         r = subprocess.run([str(exe)], input="remember the sky is blue\n"
                                              "what is the sky\nquit\n",
                            capture_output=True, text=True, cwd=str(run_dir),
+                           env=dict(os.environ,
+                                    HS_AGENT_STATE_DIR=str(run_dir / "state")),
                            timeout=120)
         return r.returncode, r.stdout.splitlines(), r.stderr[-300:]
 

@@ -18,6 +18,14 @@ def file_hash(path):
   return out
 # Files covered by the manifest: the learned-pattern state only. The
 # reader's own agent-memory.json is never part of it.
+# B69: the manifest keys a state file by its name, not by the path it was
+# reached through. The state directory is configurable now, and a manifest
+# written in one directory must still describe the same files when the
+# directory is copied or moved; a full-path key turns every copy into
+# "not in the manifest" and silently stops the learned patterns from loading.
+def name_of(path):
+  parts = split(path, "/")
+  return parts[len(parts) - 1]
 def present(files):
   out = []
   for f in files:
@@ -27,7 +35,7 @@ def present(files):
 def seal(mpath, files):
   h = {}
   for f in present(files):
-    h[f] = file_hash(f)
+    h[name_of(f)] = file_hash(f)
   if len(keys(h)) == 0:
     return 0
   json_save(mpath, {"version": 1, "algo": ALGO, "note": "change detection only", "files": h})
@@ -45,14 +53,18 @@ def verify(mpath, files):
     if m["algo"] != ALGO:
       return ["manifest hash algorithm " + m["algo"] + " is not the current " + ALGO]
     out = []
+    here = {}
     for f in pr:
-      if not has(m["files"], f):
-        append(out, f + " is not in the manifest")
-      elif m["files"][f] != file_hash(f):
-        append(out, f + " changed outside the repl")
-    for f in keys(m["files"]):
-      if not exists(f):
-        append(out, f + " is missing")
+      here[name_of(f)] = f
+    for f in pr:
+      nm = name_of(f)
+      if not has(m["files"], nm):
+        append(out, nm + " is not in the manifest")
+      elif m["files"][nm] != file_hash(f):
+        append(out, nm + " changed outside the repl")
+    for nm in keys(m["files"]):
+      if not has(here, nm):
+        append(out, nm + " is missing")
     return out
   except:
     return ["manifest unreadable"]

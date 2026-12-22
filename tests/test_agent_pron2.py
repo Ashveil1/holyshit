@@ -37,6 +37,7 @@ Oracle = _ns['Oracle']
 def session(lines, flag, binary=None):
     d = tempfile.mkdtemp(dir=tmp)
     env = dict(os.environ)
+    env['HS_AGENT_STATE_DIR'] = str(d)
     env.pop('HS_AGENT_PRON2', None)
     if flag:
         env['HS_AGENT_PRON2'] = '1'

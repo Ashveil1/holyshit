@@ -4,6 +4,7 @@ repl and the Python Oracle. AI-authored fixtures, NOT human validation. Oracle p
 TH_BASE_BIN names a repl built from the base commit.
 Run: python3 tests/test_agent_thaiq.py"""
 import json, os, subprocess, sys, tempfile
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,7 +31,7 @@ Oracle = _ns['Oracle']
 
 def session(lines, binary=None):
     d = tempfile.mkdtemp(dir=tmp)
-    p = subprocess.run([binary or exe], input='\n'.join(lines + ['quit']) + '\n', cwd=d, capture_output=True,
+    p = subprocess.run([binary or exe], input='\n'.join(lines + ['quit']) + '\n', cwd=d, env=dict(os.environ, HS_AGENT_STATE_DIR=str(d)), capture_output=True,
                        text=True, timeout=120)
     mem = Path(d, 'agent-memory.json')
     return p.stdout.split('\n')[1:1 + len(lines)], (mem.read_bytes() if mem.exists() else b'')

@@ -3,6 +3,7 @@ extracted as a POSITIVE fact whose subject ends in ไม่ (e.g. เขาจ�
 (เขาจะไม่, is-a, หมอ, pos)). The ไม่เป็น reading still works when the checks pass; otherwise abstain.
 Checks Oracle thai_unspaced and the hosted interpreter. AI-authored / not human-validated."""
 import subprocess, sys, tempfile
+import os
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 src = (ROOT / 'tests' / 'test_agent_core.py').read_text(encoding='utf-8')
@@ -31,7 +32,7 @@ def repl(sent):
             if (ROOT / n).exists():
                 (Path(d) / n).symlink_to(ROOT / n)
         r = subprocess.run([sys.executable, str(ROOT / 'interp.py'), str(ROOT / 'agent' / 'repl.holy')],
-                           input='read %s\nreadings\nquit\n' % sent, capture_output=True, text=True, cwd=d, timeout=120)
+                           input='read %s\nreadings\nquit\n' % sent, capture_output=True, text=True, cwd=d, env=dict(os.environ, HS_AGENT_STATE_DIR=str(d)), timeout=120)
     assert r.returncode == 0 and 'read-1' in r.stdout, (r.stdout[-300:], r.stderr[-300:])
     return r.stdout
 for s in ABSTAIN:

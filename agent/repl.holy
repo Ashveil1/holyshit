@@ -3,8 +3,10 @@
 # Run from the repo root:  hs run agent/repl.holy
 # (or: python3 interp.py agent/repl.holy)
 #
-# Memory persists to agent-memory.json in the current directory when the
-# chat ends (type `quit`, or ctrl-d). Type `help` inside for commands.
+# Memory persists to a state directory when the chat ends (type `quit`, or
+# ctrl-d): $HS_AGENT_STATE_DIR, else $XDG_STATE_HOME/holyshit/agent, else
+# $HOME/.local/state/holyshit/agent. Nothing is written to the directory the
+# repl is started from. Type `help` inside for commands.
 # This is a thin IO shell: every reply comes from agent.core.respond.
 import agent.core
 import agent.store
@@ -20,7 +22,31 @@ import agent.tripwire
 import agent.reviewers
 import agent.selfeval
 import agent.wikiqa
-path = "agent-memory.json"
+# B69: the agent's state lives in a state directory, not in whatever directory
+# the repl was started from. A run inside a checkout used to leave fourteen
+# files in the repo root for `git add -A` to sweep into a commit.
+# HS_AGENT_STATE_DIR overrides, then the XDG state directory, then ~/.local/state.
+# There is deliberately no fallback to the current directory: a fallback is how
+# the files get committed again.
+sdir = env("HS_AGENT_STATE_DIR")
+if sdir == null or sdir == "":
+  xdg = env("XDG_STATE_HOME")
+  if xdg != null and xdg != "":
+    sdir = xdg + "/holyshit/agent"
+  else:
+    hmdir = env("HOME")
+    if hmdir == null or hmdir == "":
+      print "holyshit agent: cannot place its state directory: set HS_AGENT_STATE_DIR, XDG_STATE_HOME or HOME"
+      # Deliberate loud death, not a leftover: mkdir("") fails, and a failing
+      # mkdir exits 70. Without a base there is nowhere to put the state, and
+      # writing it into the current directory is the hazard this whole change
+      # exists to remove, so dying is the correct outcome. A native build cannot
+      # use exit() - it exists only in the interpreter - which is why the death
+      # is spelled as a failing mkdir.
+      mkdir("")
+    sdir = hmdir + "/.local/state/holyshit/agent"
+mkdir(sdir)
+path = sdir + "/agent-memory.json"
 state = agent.store.load(path)
 # A18 EXPERIMENTAL: the fetch test harness is reachable only by
 # starting the repl with HS_AGENT_TEST_FETCH=1 in the environment.
@@ -28,7 +54,7 @@ state = agent.store.load(path)
 # have no env builtin), so no ordinary command can set this flag.
 tfv = env("HS_AGENT_TEST_FETCH")
 state["test_fetch"] = tfv != null and tfv == "1"
-wpath = "wiki-memory.json"
+wpath = sdir + "/wiki-memory.json"
 wiki = agent.wikiqa.load(wpath)
 # PRON2 EXPERIMENTAL: opt-in only through HS_AGENT_PRON2=1 in the
 # environment. The key is ABSENT otherwise (never set to false) and is
@@ -37,14 +63,14 @@ p2v = env("HS_AGENT_PRON2")
 if p2v != null and p2v == "1":
   state["pron2"] = true
 print "holyshit agent v0.17 - type 'help' for commands, 'quit' to leave"
-ppath = "agent-patterns.json"
-apath = "agent-attestations.json"
-dpath = "agent-delegation.json"
-lpath = "agent-learned-log.json"
-mpath = "agent-manifest.json"
-rpath = "agent-registry.json"
-tpath = "agent-tripwire.json"
-rvpath = "agent-reviewers.json"
+ppath = sdir + "/agent-patterns.json"
+apath = sdir + "/agent-attestations.json"
+dpath = sdir + "/agent-delegation.json"
+lpath = sdir + "/agent-learned-log.json"
+mpath = sdir + "/agent-manifest.json"
+rpath = sdir + "/agent-registry.json"
+tpath = sdir + "/agent-tripwire.json"
+rvpath = sdir + "/agent-reviewers.json"
 mfiles = [ppath, apath, dpath, lpath, rpath, tpath, rvpath]
 integ = {"bad": false, "noted": false}
 def a22_status(st, cid):
@@ -67,10 +93,10 @@ def a22_status(st, cid):
   else:
     out = out + "\n  tripwire CLEAR: no recorded matches"
   return out
-sepath = "agent-selfeval-report.json"
-seledger = "agent-selfeval-ledger.json"
-sefrozen = "agent-selfeval-baseline-frozen.json"
-serolling = "agent-selfeval-baseline-rolling.json"
+sepath = sdir + "/agent-selfeval-report.json"
+seledger = sdir + "/agent-selfeval-ledger.json"
+sefrozen = sdir + "/agent-selfeval-baseline-frozen.json"
+serolling = sdir + "/agent-selfeval-baseline-rolling.json"
 def contam_texts():
   out = []
   if exists(ppath):

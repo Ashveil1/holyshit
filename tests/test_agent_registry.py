@@ -31,6 +31,9 @@ AUDIT = TEACH + [
 
 
 def run(argv, lines, cwd, env):
+    # B69: the repl's state goes to the directory this run uses, not to the
+    # current directory of the test process.
+    env = dict(env, HS_AGENT_STATE_DIR=str(cwd))
     r = subprocess.run(argv, input='\n'.join(lines) + '\n', cwd=str(cwd),
                        capture_output=True, text=True, env=env, timeout=300)
     assert r.returncode == 0, (argv, r.stderr[-600:])

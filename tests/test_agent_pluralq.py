@@ -29,7 +29,7 @@ Oracle = _ns['Oracle']
 
 def session(lines):
     d = tempfile.mkdtemp(dir=tmp)
-    p = subprocess.run([exe], input='\n'.join(lines + ['quit']) + '\n', cwd=d, capture_output=True,
+    p = subprocess.run([exe], input='\n'.join(lines + ['quit']) + '\n', cwd=d, env=dict(os.environ, HS_AGENT_STATE_DIR=str(d)), capture_output=True,
                        text=True, timeout=120)
     return p.stdout.split('\n')[1:1 + len(lines)]
 

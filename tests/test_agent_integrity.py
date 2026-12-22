@@ -68,6 +68,8 @@ def audit(log, cwd):
 
 
 def traced(img, cwd, lines, env, tag):
+    # B69: this run's state goes to this run's directory.
+    env = dict(env, HS_AGENT_STATE_DIR=str(cwd))
     logf = Path(cwd).parent / ('strace-%s.log' % tag)
     argv = ['unshare', '-rn', 'strace', '-f', '-qq', '-e', 'trace=' + TRACE,
             '-o', str(logf), str(img)]

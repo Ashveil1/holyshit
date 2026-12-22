@@ -13,3 +13,21 @@ blackhole_*.html
 blackhole_*.png
 *.hsc
 tests/l2/cache/
+
+# B69: the repl's state files used to be written into the current directory.
+# They live in the agent state directory now, but an older checkout can still
+# produce them here, and they must never be committed.
+agent-memory.json
+wiki-memory.json
+agent-patterns.json
+agent-attestations.json
+agent-delegation.json
+agent-learned-log.json
+agent-manifest.json
+agent-registry.json
+agent-tripwire.json
+agent-reviewers.json
+agent-selfeval-report.json
+agent-selfeval-ledger.json
+agent-selfeval-baseline-frozen.json
+agent-selfeval-baseline-rolling.json
