@@ -8,6 +8,30 @@ UTYPES = ["I64", "U64", "Ptr"]
 # names a struct may not take (keep in sync with interp.BUILTINS)
 BUILTINS = ["alloc", "append", "append_bytes", "append_text", "argv", "as_int", "as_ptr", "byte_at", "byte_find", "byte_len", "close", "contains", "env", "exists", "exit", "find", "float", "has", "http_get", "input", "int", "join", "json_load", "json_parse", "json_save", "json_str", "keys", "len", "load32", "load64", "load8", "ls", "meminfo", "mkdir", "open", "pmm_alloc", "print", "range", "read", "read_bytes", "read_mem", "read_text", "readkey", "split", "store32", "store64", "store8", "str", "system", "tcp_accept", "tcp_close", "tcp_connect", "tcp_listen", "tcp_recv", "tcp_send", "ticks", "utf8_decode", "values", "write", "write_bytes", "write_text"]
 P = {"unsafe": 0, "structs": {}, "t": [], "i": 0, "mods": {}, "hoist": [], "nlam": 0, "classes": {}}
+# Statement kinds that must end their line (keep in sync with interp._ENDS_LINE).
+ENDS_LINE = ["expr", "set", "fstore", "print", "raise", "return", "break", "continue", "pass", "global"]
+
+def starts_stmt(t, unsafe):
+  # Whether a token could begin a statement here. A token that cannot - a
+  # binary operator with no left side, a closer - is a broken first statement,
+  # not a second one, so it keeps the parser's own error. Same rule as
+  # interp._starts_stmt.
+  if contains(["ID", "NUM", "STR"], t[0]):
+    return true
+  if t[0] == "OP":
+    if contains(["(", "[", "{", "-"], t[1]):
+      return true
+    if unsafe and contains(["*", "&"], t[1]):
+      return true
+  return false
+
+def tok_text(t):
+  # A token's text as it was written: numbers bare, everything else quoted,
+  # decided by the kind because this lexer keeps a number's text not its value.
+  # Same words as interp._tok_text.
+  if t[0] == "NUM":
+    return str(t[1])
+  return "'" + str(t[1]) + "'"
 
 def N(t, line, d):
   d["t"] = t
@@ -58,6 +82,7 @@ def parse_body(top):
     outer = P["hoist"]
     P["hoist"] = []
     st = null
+    head = peek()
     if P["unsafe"] > 0:
       st = parse_ustmt()
     else:
@@ -66,6 +91,13 @@ def parse_body(top):
       append(body, h)
     P["hoist"] = outer
     append(body, st)
+    # A simple statement ends its line: `exit 3` is two discarded expressions,
+    # the call is never made, and the program reports success. Compound
+    # statements are exempt - their blocks require a newline already, and a
+    # DEDENT token carries the next line's number.
+    if contains(ENDS_LINE, st["t"]) and not (at("NEWLINE") or at("EOF") or at("DEDENT")) and starts_stmt(peek(), P["unsafe"] > 0):
+      q = peek()
+      raise "two statements on one line: " + tok_text(head) + " and " + tok_text(q) + " at line " + str(q[2])
     skip_nl()
   if not top:
     if at("DEDENT"):

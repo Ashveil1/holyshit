@@ -1,0 +1,2 @@
+# `exit 3` without parentheses is not a call: two statements share the line.
+exit 3

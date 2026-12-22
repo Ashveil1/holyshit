@@ -1,0 +1,6 @@
+HSGOLD1
+rc=70
+stdout=0
+stderr=53
+
+error: two statements on one line: 1 and 2 at line 2
