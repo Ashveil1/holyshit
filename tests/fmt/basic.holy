@@ -18,7 +18,7 @@ else:
 for i in range( 3 ):
  print i
 try:
-  print nosuch
+  print 1 / 0
 except as e:
  print e
 finally:

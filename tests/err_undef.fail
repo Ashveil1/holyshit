@@ -1,1 +1,1 @@
-error: unknown variable 'nosuchvar' at line 1
+not a local, a module-level name, an import or a builtin at line 1

@@ -21,7 +21,7 @@ import interp
 from interp import HSErr
 
 RT_DIR = os.path.join(HERE, "native")
-BUILTINS = {"print", "len", "range", "str", "int", "float",
+BUILTINS = {"print", "len", "range", "str", "int", "float", "exit",
             "input", "open", "read", "write", "close",
             "alloc", "load8", "load32", "load64", "store8", "store32",
             "store64", "as_ptr", "as_int",
@@ -2491,6 +2491,24 @@ def main(argv):
             for ln in err:
                 print(ln, file=sys.stderr)
         return r.returncode
+    # B70: a name nothing defines is a static error on every route, so it is
+    # refused before a backend is chosen - the JIT driver and the x64 emitter
+    # compile the same source the native build does, and a program refused at
+    # build time should not run because it happened to be handed to a different
+    # backend. The interpreter refuses it too, from its own file driver.
+    try:
+        with open(prog, encoding="utf-8") as _f:
+            _src = _f.read()
+        interp.reset_parse_state()
+        Gen(interp.parse_program(_src, path=prog), prog).scan()
+    except HSErr as _e:
+        if as_json:
+            _jerr(prog, _e.msg, _e.line)
+        else:
+            print(str(_e), file=sys.stderr)
+        return 1
+    except OSError:
+        pass  # an unreadable file is the backend's error to report
     backend = os.environ.get("HS_BACKEND", "auto")
     rest = argv[3:]
     if len(argv) > 3 and argv[3] == "--backend" and len(argv) > 4:

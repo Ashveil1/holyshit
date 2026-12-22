@@ -12,6 +12,14 @@ A program that exits 70 on purpose is indistinguishable from one that crashed. T
 
 The rest of the numbers belong to the driver rather than the program: 1 when it cannot read or use the source at all (a missing file, a corrupt bundle, a tool like `hs check` or `hs test` reporting its own outcome), 2 for usage. Nothing else is reserved.
 
+## A name nothing defines
+
+An undefined name is a static error, on every route. `hs check` and `hs build` refuse it, and so do `hs run` (before it picks a backend) and the reference interpreter (before it executes anything): the driver prints the same message, naming the file, the line, the name and what was looked at, and exits 1 - the source was refused, so the program never started and the language never reported anything.
+
+That is one rule rather than a per-backend one on purpose. A try block does not make a name exist; it only says the program is prepared to handle a failure there, so carving out try bodies would put the hole exactly where error handling lives. The run-time `unknown variable` message still exists and still exits 70, for the two cases it really covers: a name that is defined in the file but was never assigned on the path taken, and a repl session, where a name may legitimately arrive on a later line.
+
+The JIT and x64 backends have their own drivers, so invoking the bootstrap seed directly bypasses the check. Everything the `hs` CLI offers is covered.
+
 ## Contract failures
 
 A failed `requires` or `ensures` clause ([contracts.md](contracts.md)) exits

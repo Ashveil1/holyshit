@@ -1,6 +1,6 @@
 ok1
 cannot add Int and Str at line 10
-unknown variable 'nosuchvar' at line 2
+division by zero at line 2
 index out of range at line 22
 inner-done
 0

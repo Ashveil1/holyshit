@@ -1,5 +1,5 @@
 def failer():
-  return nosuchvar
+  return 1 / 0
 
 try:
   print "ok1"

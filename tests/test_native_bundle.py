@@ -223,7 +223,7 @@ with tempfile.TemporaryDirectory(prefix='hs bundle space ') as temp:
     checker=moved/'bin/hs-check'
     checker_bytes=checker.read_bytes();checker_mtime=checker.stat().st_mtime_ns
     print('METRIC installed_checker_bytes',len(checker_bytes),flush=True)
-    source.write_text('import support\nprint support.value\nprint missing_name\n')
+    source.write_text('import support\nprint support.value\nprint 7\n')
     r=subprocess.run(['/bin/sh',str(launcher),'check',source.name],cwd=d,env=env,capture_output=True,text=True,timeout=30)
     check(r.returncode==0 and not r.stderr and r.stdout=='ok: '+source.name+'\n','relocated check accepts valid source, echoing the path as given like the Python CLI '+repr((r.returncode,r.stdout,r.stderr[-150:])))
     check(checker.read_bytes()==checker_bytes and checker.stat().st_mtime_ns==checker_mtime,'check does not rebuild installed driver')
