@@ -31,3 +31,5 @@ agent-selfeval-report.json
 agent-selfeval-ledger.json
 agent-selfeval-baseline-frozen.json
 agent-selfeval-baseline-rolling.json
+# a state write leaves its temp file behind; it must not be committable either
+agent-*.json.tmp

@@ -76,3 +76,116 @@ def load(path):
     return agent.core.new_state()
 def save(state, path):
   json_save(path, {"facts": state["facts"], "order": state["order"], "aliases": state["aliases"], "rels": state["rels"], "forgotten": state["forgotten"], "claims": state["claims"], "claim_order": state["claim_order"], "fmeta": state["fmeta"], "gens": state["gens"], "gen_next": state["gen_next"]})
+
+# B71: the fourteen files a repl before B69 kept in the directory it was run
+# from. Used only by the one-time import below.
+def legacy_names():
+  out = []
+  append(out, "agent-memory.json")
+  append(out, "wiki-memory.json")
+  append(out, "agent-patterns.json")
+  append(out, "agent-attestations.json")
+  append(out, "agent-delegation.json")
+  append(out, "agent-learned-log.json")
+  append(out, "agent-manifest.json")
+  append(out, "agent-registry.json")
+  append(out, "agent-tripwire.json")
+  append(out, "agent-reviewers.json")
+  append(out, "agent-selfeval-report.json")
+  append(out, "agent-selfeval-ledger.json")
+  append(out, "agent-selfeval-baseline-frozen.json")
+  append(out, "agent-selfeval-baseline-rolling.json")
+  return out
+
+# B71: the name a state file is keyed by in the manifest (agent/integrity.holy
+# keys by name, not by the path it was reached through).
+def base_name(path):
+  parts = split(path, "/")
+  return parts[len(parts) - 1]
+
+# B71: a manifest whose keys carry a path is rewritten to keys that carry the
+# name. Released code never wrote one - the pre-B69 repl sealed bare names, and
+# tests/test_agent_state_import.py records the run that shows it - but a state
+# directory that travelled between machines or checkouts can hold one, and
+# verify() looks its files up by name, so a path-keyed manifest reports every
+# file missing and the learned patterns stop loading. The hashes are content
+# hashes, so they do not change with the key.
+def manifest_names(m):
+  files = {}
+  for k in keys(m["files"]):
+    files[base_name(k)] = m["files"][k]
+  m["files"] = files
+  return m
+
+def manifest_of(path):
+  try:
+    return manifest_names(json_load(path))
+  except:
+    return null
+
+# Is the destination already what this import would write for that file?
+def same_state(dest_path, name):
+  if name == "agent-manifest.json":
+    m = manifest_of(name)
+    if m != null:
+      try:
+        return json_str(json_load(dest_path)) == json_str(m)
+      except:
+        return false
+  return read_bytes(dest_path) == read_bytes(name)
+
+def write_state(dest_path, name):
+  if name == "agent-manifest.json":
+    m = manifest_of(name)
+    if m != null:
+      json_save(dest_path, m)
+      return
+  write_bytes(dest_path, read_bytes(name))
+
+# One-time import of the pre-B69 layout: move what the old repl left in this
+# directory into the state directory, and say nothing if there is nothing to do.
+#
+# Copy-then-delete loses the last good copy when a run is interrupted, so the
+# whole set is written and read back before anything is deleted, and a run that
+# stops early leaves every source where it was and can simply be repeated: a
+# file already at the destination with the same content counts as done.
+#
+# A destination file we did not write still wins outright - a live state file
+# that differs is not ours to overwrite, and half a merged store is worse than
+# an empty one that is honest about being empty. A destination file that does
+# not even parse is the tail of our own interrupted write, and is rewritten.
+# Returns the names that were moved.
+def import_legacy(dest, names):
+  moved = []
+  todo = []
+  for n in names:
+    if not exists(n):
+      continue
+    if exists(dest + "/" + n):
+      if same_state(dest + "/" + n, n):
+        append(todo, n)
+        continue
+      readable = true
+      try:
+        json_load(dest + "/" + n)
+      except:
+        readable = false
+      if readable:
+        return []
+    append(todo, n)
+  if len(todo) == 0:
+    return moved
+  for n in todo:
+    if not exists(dest + "/" + n) or not same_state(dest + "/" + n, n):
+      write_state(dest + "/" + n, n)
+  for n in todo:
+    if not same_state(dest + "/" + n, n):
+      return moved
+  # Every file is on disk and reads back equal, so the sources can go. The
+  # language has no unlink or rename builtin yet (that is its own unit), so the
+  # old copy goes with a shell command built from a literal name out of this
+  # fixed list. Nothing here comes from the environment or the user.
+  for n in todo:
+    system("rm -f -- '" + n + "'")
+    append(moved, n)
+  return moved
