@@ -1561,8 +1561,10 @@
    try:
 -    prog = interp.parse_program(src)
 +    prog = normalize.parse(src)
-     irm = IR.build_module(prog)
-     IR.verify_module(irm)
+-    irm = IR.build_module(prog)
++    irm = irbuild.build_module(prog, "")
+-    IR.verify_module(irm)
++    verify.verify_module(irm)
    except as e:
      pyrt.py_print([str(e)])
      return 1

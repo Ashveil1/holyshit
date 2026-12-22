@@ -15511,8 +15511,8 @@ def build_irx64(prog_path, out_path):
     return 1
   try:
     prog = normalize.parse(src)
-    irm = IR.build_module(prog)
-    IR.verify_module(irm)
+    irm = irbuild.build_module(prog, "")
+    verify.verify_module(irm)
   except as e:
     pyrt.py_print([str(e)])
     return 1
