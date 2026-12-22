@@ -1,4 +1,9 @@
 // holyshit native runtime (phase 3a). Build: gcc rt.c prog.c -lgc
+//
+// This file is the Runtime Library of the holyshit Runtime Exception.
+// It is governed by GPLv3 together with that exception, which is in
+// LICENSE.RUNTIME at the root of this repository: linking this file
+// does not make the program that links it subject to GPLv3.
 #define _GNU_SOURCE
 #include <signal.h>
 #include <ucontext.h>
