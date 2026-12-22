@@ -67,10 +67,15 @@ with tempfile.TemporaryDirectory() as temp:
         # aborting the save after overflowing the buffer into live heap.
         check(Path(str(path)+'.hsc').exists(),label+' cache image written')
     for label,source,error in [
-      ('conflicting-owner','extern:\n  I64 labs(I64 x)\nprint labs(-17)\nextern from "'+str(so)+'":\n  I64 labs(I64 x)\nprint "TARGET RAN"\nprint labs(-17)\n','conflicting library owners'),
+      # the scan now runs before the binder, so a name declared twice is refused
+      # by the language before any library owner is compared: the case still
+      # proves the program never reaches TARGET RAN, with the earlier message
+      ('conflicting-owner','extern:\n  I64 labs(I64 x)\nprint labs(-17)\nextern from "'+str(so)+'":\n  I64 labs(I64 x)\nprint "TARGET RAN"\nprint labs(-17)\n',"'labs' already defined"),
       ('reserved-symbol','extern from "'+str(so)+'":\n  I64 fflush(Ptr x)\nprint "TARGET RAN"\nprint fflush(0)\n','reserved for libc'),
       ('missing-symbol','extern:\n  I64 hs_missing_symbol_1938()\nprint "TARGET RAN"\nprint hs_missing_symbol_1938()\n','unknown extern symbol'),
-      ('missing-library','extern from "/no/such/hs_library_1938.so":\n  I64 missing()\nprint "TARGET RAN"\nprint missing()\n','cannot load library')]:
+      # likewise: the scan resolves the ffi library, so a missing one is refused
+      # before the binder is asked to load it
+      ('missing-library','extern from "/no/such/hs_library_1938.so":\n  I64 missing()\nprint "TARGET RAN"\nprint missing()\n','cannot find ffi library')]:
         path=d/(label+'.hs');path.write_text(source)
         got=subprocess.run([str(exe),str(path)],env=env,capture_output=True,text=True,timeout=30)
         check(got.returncode!=0 and error in got.stdout+got.stderr and 'TARGET RAN' not in got.stdout,label+' '+repr((got.returncode,got.stdout,got.stderr[-200:])))
