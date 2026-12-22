@@ -1639,7 +1639,7 @@ Val b_exit(Val *args, int nargs, int line) {
         hs_err(line, "exit wants exit(code) with an Int in 0..255");
     int64_t code = args[0].u.i;
     if (code < 0 || code > 255)
-        hs_err(line, "exit wants exit(code) with an Int in 0..255");
+        hs_err(line, "exit code %lld outside 0..255", (long long)code);
     fflush(NULL);
     _exit((int)code);
     return v_int(0); /* not reached */
