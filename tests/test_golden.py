@@ -120,6 +120,11 @@ with tempfile.TemporaryDirectory(prefix="hs-golden.") as d:
             print(f"FAIL {name}: JIT timeout")
             fails += 1
             continue
+        # the refusal names the program; the golden holds a placeholder, so the
+        # comparison must normalise the path the same way mkgolden.py does
+        got = (got[0], got[1],
+               got[2].replace(os.path.abspath(prog).encode(), b"<prog>")
+                     .replace(os.path.relpath(prog, ROOT).encode(), b"<prog>"))
         same = ref == got
         if name in DIVERGENCE:
             if same:

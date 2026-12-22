@@ -39,13 +39,6 @@ ARM64 = bool(OPTIONS.arm64_qemu) or platform.machine() in ("aarch64", "arm64")
 REFUSED = set(['t_byteops', 't_krfs', 'err_fficall', 'err_ffitype', 't_ffi', 't_ffimod', 't_ffistruct', 't_ffivariadic', 't_readmem', 't_sock', 'uasm'])
 DIVERGENCE = {
     "t_load64": "hosted Int is 62-bit; interp.py is 64-bit (roadmap 3.4)",
-    # B70's refusal holds on check, build, run and interp.py. The irinterp
-    # driver does not scan yet, so this fixture still reaches its undefined name
-    # there and dies with the runtime's code (70) where the interpreter now
-    # refuses before running (1). Remove this entry, and the matching pin in
-    # tests/test_x64.py, in the follow-up unit that puts the scan inside the
-    # drivers; the case then agrees without it.
-    "err_undef": "drivers do not scan yet: refusal exit 1 vs runtime exit 70",
 }
 
 def _start_www():

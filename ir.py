@@ -2737,6 +2737,14 @@ def main(argv):
     try:
         interp.reset_parse_state()
         prog = interp.parse_program(src)
+        # B72b: the same static scan every other route runs, so this driver
+        # refuses an undefined name before running instead of dying on it.
+        try:
+            import hs as _hs
+            _hs.scan_program(prog, argv[1])
+        except HSErr as e:
+            print(str(e), file=sys.stderr)
+            return 1        # the driver refused the program
         run_module(build_module(prog),
                    os.path.dirname(os.path.abspath(argv[1])))
     except interp.HSExit as e:

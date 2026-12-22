@@ -51,14 +51,13 @@ names = sys.argv[1:] or [os.path.splitext(os.path.basename(p))[0]
                          for p in sorted(glob.glob(os.path.join(HERE, "*.holy")))]
 ok = refused = bad = 0
 FAILED = []
-# B70's refusal holds on check, build, run and the interpreter, and not yet in
-# the arm64 builder (a64build -> irx64.build_irx64), which does not scan. So
-# err_undef is refused by the reference interpreter at build time and still runs
-# and dies on the arm64 route: pinned here, not exempt. The follow-up unit that
-# puts the scan inside the builders must delete this entry and put EXPECT_FAIL
-# back to 0; the case then agrees without it.
-PIN_FAIL = {"err_undef"}
-EXPECT_FAIL, EXPECT_REFUSED = 1, 15
+# Every route refuses now, so this corpus has no divergence left to pin: the
+# scan reaches a64build through irx64.build_irx64, which is what this suite
+# drives, so err_undef is refused at build time and counted as a refusal rather
+# than a comparison failure. Measured: `a64build.py tests/err_undef.holy` exits
+# 1 with the same message interp.py gives. B73 covers the port itself.
+PIN_FAIL = set()   # unified 62-bit Int: no known corpus divergences
+EXPECT_FAIL, EXPECT_REFUSED = 0, 16
 with tempfile.TemporaryDirectory(prefix="hs-a64.") as d:
     for name in names:
         if name.startswith("mod_") or os.path.exists(os.path.join(HERE, name + ".nativeonly")):

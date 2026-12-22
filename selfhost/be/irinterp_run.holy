@@ -1,5 +1,6 @@
 # Experimental self-hosted full IR interpreter driver: irinterp_run.holy SOURCE
 import normalize
+import check
 import irbuild
 import irinterp
 import pyrt
@@ -34,6 +35,16 @@ except as e:
   elif once[1] != null and irinterp.trailing_line(once[0])[1] != null:
     msg = once[0]
   die(msg, 70)
+# B73: the interpreter refuses a name nothing defines before it runs anything,
+# which is what interp.py does; the driver used to reach the runtime instead.
+try:
+  check.scan_program(tree, args[0])
+except as e:
+  pair = check.src_err(e)
+  msg = pair[0]
+  if pair[1] != null:
+    msg = msg + " at line " + str(pair[1])
+  die(msg, 1)
 try:
   irmod = irbuild.build_module(tree, "")
   irinterp.merge_structs()

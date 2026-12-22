@@ -194,22 +194,6 @@ _CORPUS_FIXTURE = {"t_sock"}
 _CORPUS_KNOWN = {
     "err_umix": "unsafe is type-blind on x64 (no I64/U64 mix check)",
     "t_bits": "62-bit Int: `1 << 61` is the sign bit on x64",
-    # B70's refusal holds on check, build, run and the interpreter, and NOT yet
-    # in build_x64 - the builder this suite drives directly. So these two are
-    # refused by the interpreter at build time and still run (and die) on the
-    # IR/x64 route. They are pinned, not exempt: the follow-up unit that puts the
-    # same scan inside build_x64 must delete both entries, and both cases then
-    # flip to the refusal the other routes already produce. Until then a
-    # divergence here is expected and counted; anything else still fails.
-    "err_undef": "build_x64 does not run the name scan yet: the interpreter "
-                 "refuses this at build time, the IR/x64 builder still runs it "
-                 "and dies at run time. Delete this entry when build_x64 scans "
-                 "(B70 follow-up), and this case becomes a refusal on both.",
-    "err_fficall": "build_x64 does not run the name scan yet: the same whole "
-                   "scan that refuses an undefined name also refuses an ffi "
-                   "arity error, which the interpreter now reports at build "
-                   "time while the IR/x64 builder reports it at run time. "
-                   "Delete this entry when build_x64 scans (B70 follow-up).",
 }
 
 

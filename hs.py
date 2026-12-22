@@ -2028,6 +2028,17 @@ def _run_auto(prog, rest):
         return code
 
 
+def scan_program(prog, path):
+    """The language's static scan over an already-parsed program (B70, B72b).
+
+    One entry point, called by every front end, so the rules cannot differ
+    between routes: the CLI's check and build, the interpreter, and the x64 and
+    IR builders. The name resolution lives inside this scan; a route that skips
+    it accepts programs the others refuse.
+    """
+    Gen(prog, path).scan()
+
+
 def build(prog_path, out_path, as_json=False):
     interp.reset_parse_state()
     def fail(msg, line):
