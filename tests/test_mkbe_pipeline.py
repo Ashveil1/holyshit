@@ -14,6 +14,7 @@ command the arm64-port job runs, so a broken backend now fails here first.
 """
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -42,6 +43,26 @@ def compiles():
             exe.stat().st_size)
 
 
+def checks():
+    """The committed backend must satisfy the language's own rules (B72).
+
+    This is the case that would have caught the lost `import ir as IR` at the
+    source: the translation kept `IR.build_module` and `IR.verify_module` in
+    build_irx64, which no one noticed because nothing in be.holy calls it, and
+    because the only gate on this file compared bytes. Once names are resolved
+    at build time (B70), a generated file that does not check is a generator
+    defect - the fix belongs here, in the pipeline, not in the generated text.
+    """
+    env = dict(os.environ)
+    env["HSROOT"] = str(ROOT)
+    env["HSPATH"] = ":".join(str(ROOT / p) if p else str(ROOT)
+                             for p in ("", "kernel", "selfhost", "selfhost/be"))
+    r = subprocess.run([sys.executable, str(ROOT / "hs.py"), "check", str(BE)],
+                       capture_output=True, text=True, errors="replace", env=env)
+    assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
+    assert r.stdout.startswith("ok:"), r.stdout[:400]
+
+
 def main():
     before = BE.read_bytes()
     try:
@@ -54,9 +75,11 @@ def main():
         BE.write_bytes(before)
         if REJ.exists():
             REJ.unlink()
-    print("1/2 mkbe.sh regenerates be.holy byte-identically (Python-free)")
+    print("1/3 mkbe.sh regenerates be.holy byte-identically (Python-free)")
     compiles()
-    print("2/2 the regenerated backend compiles into the seed-built compiler")
+    print("2/3 the regenerated backend compiles into the seed-built compiler")
+    checks()
+    print("3/3 the regenerated backend passes the language's own name check")
 
 
 if __name__ == "__main__":
