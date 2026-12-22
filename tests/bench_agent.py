@@ -384,7 +384,7 @@ def read_hwm(pid):
     return 0
 
 
-def run_proc(argv, stdin_text, cwd, limit_bytes=None):
+def run_proc(argv, stdin_text, cwd, limit_bytes=None, state_dir=None):
     """Run argv; return (wall_s, peak_rss_kB, stdout, returncode, stderr).
 
     Peak RSS is the child's own kernel-reported maximum resident set
@@ -394,6 +394,8 @@ def run_proc(argv, stdin_text, cwd, limit_bytes=None):
     """
     env = dict(os.environ)
     env['HSPATH'] = str(ROOT)
+    if state_dir is not None:   # B69: the repl's state goes where the run does
+        env['HS_AGENT_STATE_DIR'] = str(state_dir)
     in_r, in_w = os.pipe()
     out_r, out_w = os.pipe()
     err_r, err_w = os.pipe()
@@ -473,7 +475,8 @@ def bench_session(argv, cwd, store, script, label, rows, limit_bytes=None):
     (cwd / 'agent-memory.json').write_text(json.dumps(store, ensure_ascii=False),
                                            encoding='utf-8')
     stdin = '\n'.join(script + ['quit']) + '\n'
-    wall, peak, out, rc, err = run_proc(argv, stdin, cwd, limit_bytes)
+    wall, peak, out, rc, err = run_proc(argv, stdin, cwd, limit_bytes,
+                                        state_dir=cwd)
     assert rc == 0, (label, rc, err[-800:])
     return wall, peak, out
 

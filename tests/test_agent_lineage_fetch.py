@@ -60,6 +60,8 @@ def start_server():
 
 
 def run(argv, inp, env, cwd):
+    # B69: the repl's state goes to the directory this run uses.
+    env = dict(env, HS_AGENT_STATE_DIR=str(cwd))
     return subprocess.run(argv, input=inp, capture_output=True, text=True,
                           env=env, cwd=cwd, timeout=180)
 

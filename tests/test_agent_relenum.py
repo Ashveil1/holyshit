@@ -32,7 +32,7 @@ Oracle = _ns['Oracle']
 
 def session(lines, binary=None):
     d = tempfile.mkdtemp(dir=tmp)
-    p = subprocess.run([binary or exe], input='\n'.join(lines + ['quit']) + '\n', cwd=d, capture_output=True,
+    p = subprocess.run([binary or exe], input='\n'.join(lines + ['quit']) + '\n', cwd=d, env=dict(os.environ, HS_AGENT_STATE_DIR=str(d)), capture_output=True,
                        text=True, timeout=120)
     mem = Path(d, 'agent-memory.json')
     return p.stdout.split('\n')[1:1 + len(lines)], (mem.read_bytes() if mem.exists() else b'')

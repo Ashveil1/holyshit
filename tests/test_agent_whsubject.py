@@ -5,6 +5,7 @@ written. Oracle and hosted interpreter route (agent/repl.holy) must agree.
 Expectations match current R8 behavior. AI-authored / not human-validated.
 Fresh inputs, separate from the frozen eval corpus."""
 import subprocess, sys, tempfile
+import os
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -38,7 +39,7 @@ def repl_run():
                 (Path(d) / name).symlink_to(ROOT / name)
         r = subprocess.run([sys.executable, str(ROOT / 'interp.py'), str(ROOT / 'agent' / 'repl.holy')],
                            input='\n'.join(TEACH + CASES + ['quit']) + '\n',
-                           capture_output=True, text=True, cwd=d, timeout=120)
+                           capture_output=True, text=True, cwd=d, env=dict(os.environ, HS_AGENT_STATE_DIR=str(d)), timeout=120)
     assert r.returncode == 0, r.stderr[-500:]
     out = r.stdout.split('\n')[1:][len(TEACH):len(TEACH) + len(CASES)]
     assert len(out) == len(CASES), ('repl produced no replies', r.stdout[-300:], r.stderr[-300:])

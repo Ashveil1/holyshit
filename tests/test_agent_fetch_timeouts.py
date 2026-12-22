@@ -37,7 +37,10 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MEMFILE = os.path.join(ROOT, "agent-memory.json")
+# B69: the repl keeps its state in a state directory, so the memory file these
+# legs inspect lives there rather than in the repository root.
+STATE_DIR = tempfile.mkdtemp(prefix="hs-fetch-state-")
+MEMFILE = os.path.join(STATE_DIR, "agent-memory.json")
 
 # (label, fixture paths, expected failure line, min seconds, max seconds)
 LEGS = [
@@ -75,7 +78,8 @@ def run_leg(argv, port, paths, env):
         os.remove(MEMFILE)
     t0 = time.monotonic()
     r = subprocess.run(argv, input=cmds, capture_output=True, text=True,
-                       env=env, cwd=ROOT, timeout=90)
+                       env=dict(env, HS_AGENT_STATE_DIR=STATE_DIR), cwd=ROOT,
+                       timeout=90)
     dt = time.monotonic() - t0
     if os.path.exists(MEMFILE):
         os.remove(MEMFILE)

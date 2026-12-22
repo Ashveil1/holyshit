@@ -111,15 +111,18 @@ CHECK_ONLY = [
 
 def run_routes(d, src_path, text):
     """One program on every hosted route -> {label: (rc, stdout, last line)}."""
+    # B69: a route that runs the agent repl keeps its state in a state
+    # directory; give it one inside this case's scratch directory.
+    renv = dict(env, HS_AGENT_STATE_DIR=str(Path(tempfile.mkdtemp(dir=str(d)))))
     res = {}
     r = subprocess.run([sys.executable, str(ROOT / 'interp.py'), str(src_path)],
-                       env=env, capture_output=True, timeout=300)
+                       env=renv, capture_output=True, timeout=300)
     res['reference'] = (r.returncode, r.stdout.decode(),
                         r.stderr.decode('utf8', 'replace').strip().splitlines()[-1]
                         if r.stderr.strip() else '')
 
     old = os.environ.get('HSPATH')
-    os.environ['HSPATH'] = env['HSPATH']
+    os.environ['HSPATH'] = renv['HSPATH']
     try:
         out = io.StringIO()
         try:
@@ -143,7 +146,7 @@ def run_routes(d, src_path, text):
             with contextlib.redirect_stdout(io.StringIO()):
                 rc = build(str(src_path), str(image))
             assert rc == 0 and image.exists(), label
-            r = subprocess.run(runner + [str(image)], env=env,
+            r = subprocess.run(runner + [str(image)], env=renv,
                                capture_output=True, timeout=300)
             res[label] = (r.returncode, r.stdout.decode(),
                           r.stderr.decode('utf8', 'replace').strip().splitlines()[-1]
