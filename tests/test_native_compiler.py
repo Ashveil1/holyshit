@@ -77,7 +77,14 @@ with tempfile.TemporaryDirectory() as d:
         passed += int(ok)
         failed += int(not ok)
         if not ok:
-            print('FAIL fixed point stage',generation,errpath.read_text()[-200:])
+            # the return code comes first: a kill and a byte mismatch are
+            # different failures, and reporting a killed run as "stage 2 failed"
+            # costs the next person an hour of looking for a parity bug.
+            print('FAIL fixed point stage',generation,
+                  'rc',result.returncode,
+                  'image bytes',len(image) if image else 0,
+                  'expected',len(previous),
+                  errpath.read_text()[-200:])
             break
         exe = str(Path(d)/f'stage{generation}')
         Path(exe).write_bytes(image)
