@@ -16,7 +16,12 @@ except as e:
   msg = "error: " + pair[0]
   if pair[1] != null:
     msg = msg + " at line " + str(pair[1])
-  print msg
+  # stderr, the way the interpreter reports a refusal: a caller that reads only
+  # stderr must see it, and a caller that reads only the exit code must not
+  # mistake the message for program output.
+  f = open("/dev/stderr", "w")
+  write(f, msg + "\n")
+  close(f)
   exit(1)
 m = irbuild.build_module(prog, "")
 verify.verify_module(m)
