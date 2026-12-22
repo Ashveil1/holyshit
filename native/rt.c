@@ -1630,6 +1630,21 @@ Val b_system(Val *args, int nargs, int line) {
     hs_err(line, "system: child did not exit normally");
 }
 
+// exit(code) is a language builtin: the interpreter has it, the JIT has it and
+// the self-hosted backend lowers it, but the C emitter had no runtime function
+// to call, so a program that compiled everywhere else failed here with
+// "b_exit undeclared". Same range check as the other routes.
+Val b_exit(Val *args, int nargs, int line) {
+    if (nargs != 1 || args[0].tag != T_INT)
+        hs_err(line, "exit wants exit(code) with an Int in 0..255");
+    int64_t code = args[0].u.i;
+    if (code < 0 || code > 255)
+        hs_err(line, "exit wants exit(code) with an Int in 0..255");
+    fflush(NULL);
+    _exit((int)code);
+    return v_int(0); /* not reached */
+}
+
 // ---------- sockets ----------
 #define HSock_OF(v) ((HSock *)((v).u.p))
 
