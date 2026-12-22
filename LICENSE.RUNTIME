@@ -8,16 +8,23 @@ Everyone is permitted to copy and distribute verbatim copies of this
 document, but changing it is not allowed.
 
 This exception is an additional permission under section 7 of the GNU
-General Public License, version 3 ("GPLv3"). It applies to the file
-native/rt.c in this repository (the "Runtime Library"), which carries a
-notice saying that it is governed by GPLv3 together with this exception.
+General Public License, version 3 ("GPLv3"). It applies to the Runtime
+Library of holyshit, which is the runtime code that ends up inside a
+program the compiler builds: native/rt.c and its header native/rt.h, which
+the C route links, and the runtime code the compiler emits into a program:
+the allocator and collector emitted from gcrt.py and selfhost/gcrt.holy
+and the builtin bodies emitted by the backends (x64gen.py, irx64.py and
+selfhost/be/be.holy). native/rt.c carries a notice saying that it is
+governed by GPLv3 together with this exception.
 
 In plain words: the compiler and the operating system in this repository
 are copyleft. The programs you write and compile with holyshit are not.
-Every holyshit program links the Runtime Library, and linking it does not
-make your program subject to GPLv3. You do not have to publish your
-programs, and you do not have to license them under GPLv3; you may
-distribute them under any terms you choose.
+Every holyshit program carries the Runtime Library - the C route links
+native/rt.c into it, and the x64, JIT and self-hosted routes have the
+allocator, the collector and the builtin bodies emitted into it - and
+carrying it does not make your program subject to GPLv3. You do not have
+to publish your programs, and you do not have to license them under
+GPLv3; you may distribute them under any terms you choose.
 
 0. Definitions.
 
@@ -50,6 +57,7 @@ not cover.
 
 3. If you modify the Runtime Library.
 
-If you modify native/rt.c and convey the modified file, you may extend this
-exception to your version, but you are not obliged to do so. If you do not,
-your version carries this exception as it stands.
+If you modify a file that the Runtime Library is made of - native/rt.c, or a
+source that the compiler emits runtime code from - and convey the modified
+file, you may extend this exception to your version, but you are not obliged
+to do so. If you do not, your version carries this exception as it stands.
