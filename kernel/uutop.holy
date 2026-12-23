@@ -28,7 +28,7 @@ def address(body):
 
 def label(wid, x, y, body, color):
   # Scale 2 is packed into the style argument: RGB24 plus 1 << 24.
-  return sc(SYS_WIN_TEXT, wid, x, y, address(body), byte_len(body), color + (1 << 24) * UI)
+  return sc(SYS_WIN_TEXT, wid, x, y, address(body), byte_len(body), color + 1 << (24 * UI))
 
 def title(wid, body):
   return sc(SYS_WIN_TITLE, wid, address(body), byte_len(body), 0, 0, 0)
@@ -141,7 +141,7 @@ def main():
     # on the CPU until input or the tick budget, so an idle desktop costs
     # nothing between clicks.
     ev = sc(SYS_WIN_WAIT, 20, 0, 0, 0, 0, 0)
-    if ev != 0 and (ev & 255) == ESC:
+    if ev != 0 and ev & 255 == ESC:
       return 0
   return 0
 

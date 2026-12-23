@@ -193,7 +193,7 @@ expect("off the dock", kchrome.tile_at(screen, 320, 300), -1)
 # that chain, which is how one shipped.
 import kwinroute
 def pointer(buttons, dx, dy):
-  return buttons + ((dx + 512) << 3) + ((dy + 512) << 13)
+  return buttons + (dx + 512) << 3 + (dy + 512) << 13
 c3 = kcomp.create(ksurface.create(64, 48))
 rc = kwinroute.create(c3)
 wr = kcomp.win_add(c3, 10, 0, 30, 30, 0x112233)

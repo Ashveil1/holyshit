@@ -10,7 +10,7 @@ frame = kframebuffer.descriptor()
 kframebuffer.map(frame)
 # The heap has to hold a full-screen surface, so it follows the mode instead
 # of a fixed page count: a 640x480 demo's 1.5 MB is not enough at 800x600.
-kheap.init(int((frame[2] * frame[3] * 4) / 4096) + 512)
+kheap.init(int(frame[2] * frame[3] * 4 / 4096) + 512)
 s = ksurface.create(frame[2], frame[3])
 ksurface.rect(s, 0, 0, frame[2], frame[3], 0x16324f)
 ksurface.rect(s, 50, 50, 530, 370, 0xe8edf2)

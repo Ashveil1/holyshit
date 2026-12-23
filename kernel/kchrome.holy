@@ -74,7 +74,7 @@ def mix(a, b, num, den):
   bl = int((channel(a, 0) * (den - num) + channel(b, 0) * num) / den)
   # Every bitwise operator shares one precedence level and is left
   # associative here, so the shifts need their own parentheses.
-  return (r << 16) | (g << 8) | bl
+  return r << 16 | (g << 8) | bl
 
 def shade(color, num, den):
   # Darken toward black; used for the window shadow, which has no alpha.
@@ -177,7 +177,7 @@ def glyph_row(s, x, y, mask, color, scale):
   unsafe:
     I64 col = 0
     while col < 5:
-      if (mask & (1 << (4 - col))) != 0:
+      if mask & (1 << (4 - col)) != 0:
         I64 dx = 0
         while dx < scale:
           I64 px = x + col * scale + dx
