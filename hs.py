@@ -246,11 +246,12 @@ class Gen:
     def check_bin(self, e, scope):
         """Refuse an operand the runtime refuses, when both types are known.
 
-        Not inside a try body. Catching a type error and printing it is a
-        supported shape here - tests/t_try.holy, kernel/ktry.holy and
+        Not inside a try that has an except. Catching a type error and printing
+        it is a supported shape here - tests/t_try.holy, kernel/ktry.holy and
         examples/05_errors.holy are exactly that, and eight files in the tree
         are written that way - so a program that means to catch one must still
-        check clean. The caller keeps the depth count.
+        check clean. The exclusion is as narrow as the syntax allows: a
+        try/finally has no handler to catch anything, so it stays checked.
 
         The messages are the runtime's, word for word (interp.ev_bin), so a
         program that checks clean and one that runs do not disagree about what
@@ -410,7 +411,11 @@ class Gen:
         if t == "try":
             self.try_used = True
             scope.has_try = True
-            self.try_depth += 1
+            # Only a try that can catch gets the exclusion. try/finally cannot
+            # catch anything, so a type error in one is still a build error.
+            catches = s.get("ebody") is not None
+            if catches:
+                self.try_depth += 1
             before = dict(scope.types)
             self.scan_body(s["body"], scope, ux)
             if s["ename"] is not None:
@@ -421,7 +426,8 @@ class Gen:
             if s.get("fbody") is not None:
                 self.scan_body(s["fbody"], scope, ux)
             self.forget_after_body(before, scope)
-            self.try_depth -= 1
+            if catches:
+                self.try_depth -= 1
             return
         if t == "raise":
             if s["val"] is not None:
