@@ -312,8 +312,17 @@ HS_STRUCTS = {}  # name -> {"fields": {fname: (ftype, offset, count)}, "size": b
 
 
 def reset_parse_state():
-    """Call once per top-level build: struct layouts live for one program only."""
+    """Call once per top-level build: struct layouts and the FFI permission live
+    for one program only.
+
+    FFI_USED decides whether a program may touch addresses outside the simulated
+    memory (us_check -> us_foreign), and it is set when an extern binds. Left
+    set, one program's extern would relax the pointer check for every program
+    after it in the same process, which is the one decision that must belong to
+    the program being run."""
+    global FFI_USED
     HS_STRUCTS.clear()
+    FFI_USED = False
 
 
 def struct_field(sname, fname, line):
