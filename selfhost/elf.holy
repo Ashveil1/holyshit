@@ -17,10 +17,16 @@ def pack(code, data, entry_off, lo):
   img = img + u16(64) + u16(56) + u16(2) + u16(0) + u16(0) + u16(0)
   img = img + u32(1) + u32(5) + u64(lo["text_off"]) + u64(lo["text_vaddr"]) + u64(lo["text_vaddr"]) + u64(len(code)) + u64(len(code)) + u64(4096)
   img = img + u32(1) + u32(6) + u64(lo["data_off"]) + u64(lo["data_vaddr"]) + u64(lo["data_vaddr"]) + u64(len(data)) + u64(len(data)) + u64(4096)
-  img = img + code
+  # append rather than concatenate: `img + code` and `img + data` each build a
+  # new full-size list, and on the self-hosted compiler's own image (10.9MB)
+  # two extra copies of that size are what takes the build over the box's RAM
+  for b in code:
+    append(img, b)
   while len(img) < lo["data_off"]:
     append(img, 0)
-  return img + data
+  for b in data:
+    append(img, b)
+  return img
 def layout_dyn(text_len, data_len):
   text_off = 64 + 5 * 56
   data_off = (text_off + text_len + 4095) & (0 - 4096)
