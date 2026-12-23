@@ -93,8 +93,17 @@ jobs:
   # a failure, so it cannot gate a merge. Round-robin over the discovered order
   # spreads the slow pinned QEMU suites instead of piling them into the last
   # shard; tests/test_run_all_suites.py asserts the partition, so a green pair
-  # means every suite ran exactly once, none missing and none doubled. A merge
-  # gate is "every shard green", not "the full job green".
+  # means every suite ran exactly once, none missing and none doubled.
+  #
+  # It runs on a push to master, on the nightly and on a manual dispatch, and
+  # not on every pull request. The reason is cost, not coverage: the shards take
+  # one and a half to two and a half hours each, a repo with a dozen open pull
+  # requests cannot give every one of them that, and when they queue the whole
+  # Actions queue stalls behind them and every other pull request looks like it
+  # never started. A pull request is gated by `quick` and `full`; master is
+  # gated by this on the merge commit, which is the thing that matters for what
+  # actually ships. A dispatch on a pull request's branch asks for the full
+  # gate on that head when a change warrants it.
   full-suites:
     env:
       HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
@@ -103,7 +112,7 @@ jobs:
       # not qemu-system-x86, so the QEMU suites there are expected to skip.
       HS_CI: '1'
     needs: changes
-    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -183,7 +192,7 @@ jobs:
     # because two pull requests that are each green on their own head are not a
     # statement about what is on master. The suites themselves run in
     # full-suites below, in two shards; this job is the QEMU pre-steps.
-    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.changes.outputs.run_qemu != 'false')) }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
