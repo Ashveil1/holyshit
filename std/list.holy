@@ -47,6 +47,17 @@ def enumerate(xs):
     i = i + 1
   return out
 
+# Position of the first occurrence of v, or -1 when v is not in xs.
+# Uses the builtin ==, which is false between different kinds and compares
+# Int/Float numerically, like sort.
+def index_of(xs, v):
+  i = 0
+  while i < len(xs):
+    if xs[i] == v:
+      return i
+    i = i + 1
+  return -1
+
 def zip(a, b):
   out = []
   n = len(a)
