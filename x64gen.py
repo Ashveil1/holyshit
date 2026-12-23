@@ -2453,7 +2453,7 @@ class Gen:
                 "pmm_free", "meminfo", "mb_info", "mb_magic",
                 "image_end", "cr2", "cr3", "set_cr3", "invlpg", "tlb_flush",
                 "ctx_swap", "task_run", "task_init",
-                "irq_off", "irq_on",
+                "irq_off", "irq_on", "halt_once",
                 "sched_on_tick", "sched_tick_clear",
                 "syscall_register", "user_stop", "enter_user", "exec_enter",
                 "user_fault_arm", "user_fault_take",
@@ -2466,7 +2466,7 @@ class Gen:
                     "mb_info", "mb_magic", "image_end", "cr2", "cr3",
                     "set_cr3", "invlpg", "tlb_flush",
                     "ctx_swap", "task_run", "task_init",
-                    "irq_off", "irq_on",
+                    "irq_off", "irq_on", "halt_once",
                     "sched_on_tick", "sched_tick_clear",
                     "syscall_register", "user_stop", "enter_user",
                     "exec_enter", "user_fault_arm", "user_fault_take"):
@@ -3061,6 +3061,21 @@ class Gen:
             if args:
                 raise HSErr("irq_on takes no args", ln)
             a.sti()
+            a.mov_ri64("rax", Gen.HS_NULL)
+            return
+        if name == "halt_once":
+            # Sleep until the next interrupt, then return with interrupts
+            # off again, which is the state a kernel call site runs in.
+            # sti and hlt are adjacent on purpose: an interrupt serviced
+            # between them would otherwise be the lost wakeup that makes
+            # the hlt sleep through it. The caller re-checks its condition
+            # after this returns, so a wakeup that lands early costs one
+            # extra loop, not a missed one.
+            if args:
+                raise HSErr("halt_once takes no args", ln)
+            a.sti()
+            a.hlt()
+            a.cli()
             a.mov_ri64("rax", Gen.HS_NULL)
             return
         if name == "sched_on_tick":

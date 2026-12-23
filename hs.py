@@ -42,7 +42,7 @@ BUILTINS = {"print", "len", "range", "str", "int", "float", "exit",
 KERNEL_BUILTINS = {
     "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event",
     "mouse_event", "pmm_alloc", "pmm_total", "pmm_free", "mb_info", "mb_magic",
-    "image_end", "cr2", "cr3", "set_cr3", "invlpg", "tlb_flush", "ctx_swap",
+    "image_end", "halt_once", "cr2", "cr3", "set_cr3", "invlpg", "tlb_flush", "ctx_swap",
     "task_run", "task_init", "irq_off", "irq_on", "sched_on_tick",
     "sched_tick_clear", "syscall_register", "user_stop", "enter_user",
     "exec_enter", "user_fault_arm", "user_fault_take", "ioport_in",

@@ -25,6 +25,7 @@ RAW_KERNEL_BUILTINS = {"alloc", "load8", "load32", "load64", "store8", "store32"
 KERNEL_BUILTINS = {"ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event", "mouse_event", "pmm_alloc", "pmm_total", "pmm_free",
     "mb_info", "mb_magic", "image_end", "cr2", "cr3", "set_cr3", "invlpg",
     "tlb_flush", "ctx_swap", "task_run", "task_init", "irq_off", "irq_on",
+    "halt_once",
     "sched_on_tick", "sched_tick_clear", "syscall_register", "user_stop",
     "enter_user", "exec_enter", "ioport_in", "ioport_out",
     "user_fault_arm", "user_fault_take"}
