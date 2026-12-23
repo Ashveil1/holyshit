@@ -228,7 +228,13 @@ with tempfile.TemporaryDirectory() as td:
 
     r = repl([str(exe)], "quit\n", co3, state3)
     check("a retried import exits 0", r.returncode, 0)
-    check("the retry finishes the move", legacy_files(co3), [])
+    # B71b: only a copy this run created may take its source with it, so the
+    # files the killed run had already copied stay in the checkout. They are
+    # inert - the state is at the destination and the repl reads it there - and
+    # the alternative was a comparison of two paths, one of which comes from the
+    # environment, before deleting a file.
+    check("the retry leaves the sources the killed run had copied",
+          sorted(legacy_files(co3)), sorted(landed))
     check("every file is at the destination",
           sorted(p.name for p in state3.glob("*.json")), sorted(originals))
 

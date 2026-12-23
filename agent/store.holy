@@ -208,24 +208,37 @@ def import_legacy(dest, names):
     append(todo, n)
   if len(todo) == 0:
     return moved
+  created = []
   for n in todo:
     if not exists(dest + "/" + n) or not same_state(dest + "/" + n, n):
+      existed = exists(dest + "/" + n)
       write_state(dest + "/" + n, n)
+      if not existed:
+        append(created, n)
   for n in todo:
     if not same_state(dest + "/" + n, n):
       return moved
-  # Every file is on disk and reads back equal, so the sources can go. The
-  # language has no unlink or rename builtin yet (that is its own unit), so the
-  # old copy goes with a shell command built from a literal name out of this
-  # fixed list. Nothing here comes from the environment or the user.
+  # Every file is on disk and reads back equal, so the copies we made can take
+  # the sources with them. The language has no unlink or rename builtin yet
+  # (that is its own unit), so the old copy goes with a shell command built from
+  # a literal name out of this fixed list, and from nothing else.
+  #
+  # B71b: only a source whose copy this run created is deleted. The import
+  # deletes files, so every comparison it makes before deleting has to be exact
+  # rather than best-effort, and the destination path must never go into a shell
+  # string: it comes from HS_AGENT_STATE_DIR, which any program or user can set,
+  # so a directory named with a quote or a semicolon would turn the comparison
+  # into whatever follows it. Tracking what we created needs no path comparison
+  # at all: a destination that did not exist before this run is not the source,
+  # so the source is a separate file and may go. When the state directory is the
+  # directory the repl runs in - every agent suite drives it that way, and a
+  # user can point HS_AGENT_STATE_DIR at their checkout - every destination
+  # already exists, nothing is created, nothing is deleted, and the import is
+  # the no-op it should be. The cost of that rule: a run that copied and then
+  # died before deleting leaves its sources in place, and a later run sees the
+  # copies equal and leaves them too. They are inert, and the state is imported.
   for n in todo:
-    # B71b: never delete a source that is the same file as its destination. The
-    # state directory can be the directory the repl runs in - every agent suite
-    # drives it that way, and a user can point HS_AGENT_STATE_DIR at their
-    # checkout - and there the "move" is a no-op that would otherwise delete the
-    # state it had just confirmed was in place. `test -ef` compares device and
-    # inode, so a symlinked or relative path is caught too.
-    if system("test '" + dest + "/" + n + "' -ef '" + n + "'") == 0:
+    if not contains(created, n):
       continue
     system("rm -f -- '" + n + "'")
     append(moved, n)
