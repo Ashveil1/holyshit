@@ -124,6 +124,22 @@ def manifest_of(path):
     return null
 
 # Is the destination already what this import would write for that file?
+# B71b: a whole file as text, through open/read/write/close, which every route
+# has. The state files are JSON, so a text round-trip is exact for them, and
+# read_bytes/write_bytes are not in every backend's builtin set: the ast-x64
+# route refuses them, which is how this was found (test_claim_view_0b_wire_routes,
+# "builtin 'write_bytes' not in x64 subset" at this file's copy line).
+def read_text(path):
+  f = open(path, "r")
+  s = read(f)
+  close(f)
+  return s
+
+def write_text(path, s):
+  f = open(path, "w")
+  write(f, s)
+  close(f)
+
 def same_state(dest_path, name):
   if name == "agent-manifest.json":
     m = manifest_of(name)
@@ -132,7 +148,7 @@ def same_state(dest_path, name):
         return json_str(json_load(dest_path)) == json_str(m)
       except:
         return false
-  return read_bytes(dest_path) == read_bytes(name)
+  return read_text(dest_path) == read_text(name)
 
 def write_state(dest_path, name):
   if name == "agent-manifest.json":
@@ -140,7 +156,7 @@ def write_state(dest_path, name):
     if m != null:
       json_save(dest_path, m)
       return
-  write_bytes(dest_path, read_bytes(name))
+  write_text(dest_path, read_text(name))
 
 # One-time import of the pre-B69 layout: move what the old repl left in this
 # directory into the state directory, and say nothing if there is nothing to do.
@@ -156,6 +172,23 @@ def write_state(dest_path, name):
 # not even parse is the tail of our own interrupted write, and is rewritten.
 # Returns the names that were moved.
 def import_legacy(dest, names):
+  # B71b: only a directory that holds the pre-B69 manifest is old state worth
+  # importing. The old repl wrote agent-manifest.json when a manifest was
+  # accepted, and a directory that merely has agent-*.json in it is what a test
+  # checkout looks like after another suite ran there: importing that moved four
+  # files out of a CI checkout and broke ten agent suites. The manifest is the
+  # only structural difference between the two, so it is the guard.
+  #
+  # It is a discriminator, not a file list: the old manifest only ever covered
+  # pattern files, so importing just what it lists would drop agent-memory.json
+  # and the rest. Everything the old repl could have written is imported, and
+  # the manifest is evidence about the directory, not about which files matter.
+  if not exists("agent-manifest.json"):
+    return []
+  try:
+    json_load("agent-manifest.json")
+  except:
+    return []
   moved = []
   todo = []
   for n in names:
@@ -186,6 +219,14 @@ def import_legacy(dest, names):
   # old copy goes with a shell command built from a literal name out of this
   # fixed list. Nothing here comes from the environment or the user.
   for n in todo:
+    # B71b: never delete a source that is the same file as its destination. The
+    # state directory can be the directory the repl runs in - every agent suite
+    # drives it that way, and a user can point HS_AGENT_STATE_DIR at their
+    # checkout - and there the "move" is a no-op that would otherwise delete the
+    # state it had just confirmed was in place. `test -ef` compares device and
+    # inode, so a symlinked or relative path is caught too.
+    if system("test '" + dest + "/" + n + "' -ef '" + n + "'") == 0:
+      continue
     system("rm -f -- '" + n + "'")
     append(moved, n)
   return moved
