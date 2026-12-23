@@ -8,6 +8,7 @@ import kpmm
 import kheap
 import ksurface
 import kcomp
+import kchrome
 
 fails = 0
 
@@ -156,7 +157,51 @@ expect("unfocused body red", peek8(base + 2), 0x11)
 
 expect("remove focused clears focus", kcomp.win_remove(c2, 2), true)
 expect("focus cleared", c2[5], -1)
-expect("short window all title", kcomp.title_h([9, 50, 0, 8, 4, 0]), 4)
-expect("short window title hit", kcomp.in_title([9, 50, 0, 8, 4, 0], 54, 3), true)
+short = [9, 50, 0, 8, 4, 0]
+expect("short window all title", kcomp.title_h(c2, short), 4)
+expect("short window title hit", kcomp.in_title(c2, short, 54, 3), true)
+# A title is stored bounded: past TITLE_MAX bytes it is cut, and the store
+# reports the length it kept, so a caller cannot overrun the bar or the
+# compositor's copy.
+t = kcomp.win_add(c2, 0, 0, 40, 30, 0xffffff)
+long = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+expect("title longer than the limit is cut", kcomp.win_title(c2, t, long), 48)
+expect("stored title length", byte_len(c2[1][kcomp.win_find(c2, t)][7]), 48)
+expect("stored title is a prefix", c2[1][kcomp.win_find(c2, t)][7][:4], "ABCD")
+expect("short title stored whole", kcomp.win_title(c2, t, "NOTES"), 5)
+expect("stored short title", c2[1][kcomp.win_find(c2, t)][7], "NOTES")
+expect("empty title clears", kcomp.win_title(c2, t, ""), 0)
+expect("cleared title", c2[1][kcomp.win_find(c2, t)][7], "")
+expect("title on a missing window", kcomp.win_title(c2, 9999, "X"), -1)
+# The dock owns its tiles: the compositor asks for the tile under a point
+# instead of repeating the geometry. Tile centres on a 640x480 scene.
+screen = [640, 480, 0, 0, []]
+expect("dock tile 0", kchrome.tile_at(screen, 220, 444), 0)
+expect("dock tile 2", kchrome.tile_at(screen, 320, 444), 2)
+expect("dock tile 4", kchrome.tile_at(screen, 408, 444), 4)
+expect("dock gap between tiles", kchrome.tile_at(screen, 254, 444), -1)
+expect("dock margin above tiles", kchrome.tile_at(screen, 320, 420), -1)
+expect("off the dock", kchrome.tile_at(screen, 320, 300), -1)
+
+# The routing layer, not the compositor: a pointer press and a drag have to
+# travel kwinroute.handle -> kcomp.handle_event -> in_title -> win_move. A
+# test that calls win_move directly would miss a signature error in exactly
+# that chain, which is how one shipped.
+import kwinroute
+def pointer(buttons, dx, dy):
+  return buttons + ((dx + 512) << 3) + ((dy + 512) << 13)
+c3 = kcomp.create(ksurface.create(64, 48))
+rc = kwinroute.create(c3)
+wr = kcomp.win_add(c3, 10, 0, 30, 30, 0x112233)
+# walk the cursor right onto the title bar, which starts at the top edge
+kwinroute.handle(rc, pointer(0, 20, 0))
+expect("router moved the cursor", c3[2], 20)
+expect("router left the cursor at the top", c3[3], 0)
+kwinroute.handle(rc, pointer(1, 0, 0))
+expect("press focuses the window under the pointer", c3[5], wr)
+kwinroute.handle(rc, pointer(1, 5, 0))
+expect("held press drags the window right", c3[1][0][1], 15)
+kwinroute.handle(rc, pointer(0, 0, 0))
+expect("release ends the drag", c3[6], -1)
 
 print "KCOMP TEST DONE", fails

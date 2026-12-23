@@ -64,12 +64,36 @@ def bind_frame(r, frame, background):
 def present(r):
   if r[6] == null:
     return -19
-  s = r[0][4]
-  # Full repaint deliberately clears old window and cursor locations.
-  # This is correct but not an incremental damage compositor yet.
-  ksurface.rect(s, 0, 0, s[0], s[1], r[7])
-  kcomp.compose(r[0])
-  return ksurface.flush(s, r[6])
+  c = r[0]
+  s = c[4]
+  d = c[13]
+  if len(d) == 0:
+    # Nothing moved: no compose, no flush, no pixels.
+    return 0
+  if len(d) > 32:
+    # Too much has changed to be worth tracking: repaint the whole scene.
+    ksurface.clip_full(s)
+    ksurface.rect(s, 0, 0, s[0], s[1], r[7])
+    kcomp.compose(c)
+    written = ksurface.flush(s, r[6])
+    c[13] = []
+    return written
+  written = 0
+  i = 0
+  while i < len(d):
+    x0 = d[i]
+    y0 = d[i + 1]
+    x1 = d[i + 2]
+    y1 = d[i + 3]
+    # Clip, repaint the region from the background up, and flush only it.
+    ksurface.set_clip(s, x0, y0, x1, y1)
+    ksurface.rect(s, x0, y0, x1 - x0, y1 - y0, r[7])
+    kcomp.compose(c)
+    written = written + ksurface.flush(s, r[6])
+    i = i + 4
+  ksurface.clip_full(s)
+  c[13] = []
+  return written
 
 def qfind(r, wid):
   i = 0
@@ -129,7 +153,7 @@ def handle(r, ev):
       chrome = true
     else:
       i = kcomp.win_find(c, h)
-      if kcomp.in_title(c[1][i], px, py):
+      if kcomp.in_title(c, c[1][i], px, py):
         chrome = true
   out = kcomp.handle_event(c, ev)
   if not chrome and not was_drag:
@@ -191,6 +215,15 @@ def sys_text_scaled(wid, x, y, text, color, scale):
   if sys_router == null:
     return -22
   return kcomp.win_text_scaled(sys_router[0], wid, x, y, text, color, scale)
+
+def sys_title(wid, body):
+  # SYS_WIN_TITLE: the compositor keeps its own copy of the text.
+  if sys_router == null:
+    return -22
+  kept = kcomp.win_title(sys_router[0], wid, body)
+  if kept < 0:
+    return -22
+  return kept
 
 def sys_close(wid):
   # SYS_WIN_CLOSE: remove the window and drop its queue; 0 ok, -22 bad id.
@@ -382,6 +415,49 @@ def sys_present():
   irq_on()
   pump(sys_router)
   return present(sys_router)
+
+def sys_tick():
+  # SYS_WIN_TICK: pump, present, and hand back one queued key without
+  # waiting. A frame loop calls this and gets input latency of one frame
+  # instead of one blocking wait.
+  if sys_router == null:
+    return -19
+  if sys_router[6] == null:
+    return -19
+  irq_on()
+  pump(sys_router)
+  present(sys_router)
+  return key_any(sys_router)
+
+def sys_wait(limit):
+  # SYS_WIN_WAIT: sleep until input arrives or the tick budget runs out.
+  # Each pass re-checks the conditions after waking, so an interrupt that
+  # lands early costs one more loop rather than a missed one.
+  if sys_router == null:
+    return -19
+  if sys_router[6] == null:
+    return -19
+  if limit < 1:
+    limit = 1
+  if limit > 200:
+    limit = 200
+  irq_on()
+  t0 = ticks()
+  while true:
+    moved = pump(sys_router)
+    key = key_any(sys_router)
+    if key != 0:
+      present(sys_router)
+      return key
+    if moved > 0:
+      present(sys_router)
+      return 0
+    if len(sys_router[0][13]) > 0:
+      present(sys_router)
+      return 0
+    if ticks() >= t0 + limit:
+      return 0
+    halt_once()
 
 def sys_key_any():
   # SYS_WIN_KEY_ANY: 0 on timeout/no router; else wid*256 + key code.

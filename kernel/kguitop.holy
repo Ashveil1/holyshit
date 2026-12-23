@@ -1,0 +1,3 @@
+# Desktop session: the shell layer over the same single-app GUI kernel.
+import kguisession
+kguisession.run_shell(false)

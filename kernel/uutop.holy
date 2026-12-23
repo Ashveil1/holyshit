@@ -1,0 +1,110 @@
+# Two windows on the drawn desktop shell. Nothing here is a toolkit call:
+# the frames, wallpaper, menu bar and dock are painted by the kernel's
+# compositor, and this app only fills its own bodies and draws its text.
+# Body text is wrapped to the window's inner width and the last line keeps
+# one clear line of inset above the frame, so nothing is cut by the edge.
+SYS_EXIT = 60
+SYS_WIN_CREATE = 93
+SYS_WIN_FILL = 96
+SYS_WIN_PRESENT = 97
+SYS_WIN_TEXT = 100
+SYS_WIN_KEY_ANY = 99
+SYS_WIN_TICK = 104
+SYS_WIN_WAIT = 105
+SYS_WIN_TITLE = 103
+ESC = 135
+COL = 12
+LINE = 16
+
+def sc(nr, a1, a2, a3, a4, a5, a6):
+  return scall(nr, a1, a2, a3, a4, a5, a6)
+
+def address(body):
+  unsafe:
+    return as_int(as_ptr(body)) + 16
+
+def label(wid, x, y, body, color):
+  # Scale 2 is packed into the style argument: RGB24 plus 1 << 24.
+  return sc(SYS_WIN_TEXT, wid, x, y, address(body), byte_len(body), color + 16777216)
+
+def title(wid, body):
+  return sc(SYS_WIN_TITLE, wid, address(body), byte_len(body), 0, 0, 0)
+
+def present():
+  return sc(SYS_WIN_PRESENT, 0, 0, 0, 0, 0, 0)
+
+def open_window(x, y, width, height, color):
+  return sc(SYS_WIN_CREATE, x, y, width, height, color, 0)
+
+def fill(wid, x, y, width, height, color):
+  return sc(SYS_WIN_FILL, wid, x, y, width, height, color)
+
+def card(wid, x, y, width, height, color):
+  # A raised panel inside a window body: fill, then a bright top edge.
+  fill(wid, x, y, width, height, color)
+  fill(wid, x, y, width, 2, 0xffffff)
+
+def para(wid, x, y, body, color, inner):
+  # Wrap on spaces to the inner width in pixels, one line at a time.
+  columns = int(inner / COL)
+  words = split(body, " ")
+  line = ""
+  row = y
+  for word in words:
+    trial = word
+    if byte_len(line) > 0:
+      trial = line + " " + word
+    if byte_len(trial) > columns:
+      if byte_len(line) > 0:
+        label(wid, x, row, line, color)
+        row = row + LINE
+      line = word
+    else:
+      line = trial
+  if byte_len(line) > 0:
+    label(wid, x, row, line, color)
+    row = row + LINE
+  return row
+
+def notes(wid):
+  fill(wid, 0, 0, 300, 240, 0xf4f6fa)
+  label(wid, 18, 14, "HOLYSHIT DESKTOP", 0x1b2333)
+  y = para(wid, 18, 40, "DRAWN BY THE PROJECT ITSELF. NO TOOLKIT.", 0x5b6675, 264)
+  card(wid, 18, 78, 264, 58, 0xe8edf5)
+  y = para(wid, 28, 86, "EVERY PIXEL HERE IS OUR OWN CODE.", 0x2a3444, 244)
+  card(wid, 18, 148, 264, 58, 0xe8edf5)
+  y = para(wid, 28, 156, "MENU BAR, DOCK, FRAMES AND SHADOWS.", 0x2a3444, 244)
+
+def panel(wid):
+  fill(wid, 0, 0, 292, 220, 0xffffff)
+  label(wid, 18, 12, "SYSTEM", 0x1b2333)
+  fill(wid, 18, 34, 256, 1, 0xd7dde6)
+  label(wid, 18, 44, "FRAMEBUFFER 640X480", 0x3a4453)
+  label(wid, 18, 64, "RENDER   SOFTWARE", 0x3a4453)
+  label(wid, 18, 84, "SCENE    FULL REPAINT", 0x3a4453)
+  label(wid, 18, 104, "INPUT    PS/2 MOUSE", 0x3a4453)
+  card(wid, 18, 130, 256, 56, 0xeef1f6)
+  y = para(wid, 28, 138, "ESC CLOSES. DRAG A TITLE BAR TO MOVE.", 0x2a3444, 236)
+
+def main():
+  a = open_window(20, 44, 300, 260, 0xf4f6fa)
+  if a < 0:
+    return 1
+  b = open_window(330, 178, 292, 232, 0xffffff)
+  if b < 0:
+    return 1
+  title(a, "NOTES")
+  title(b, "SYSTEM")
+  notes(a)
+  panel(b)
+  while true:
+    # One frame per call: input is pumped and the scene presented, and a
+    # queued key comes back in the same call. The wait that follows sleeps
+    # on the CPU until input or the tick budget, so an idle desktop costs
+    # nothing between clicks.
+    ev = sc(SYS_WIN_WAIT, 20, 0, 0, 0, 0, 0)
+    if ev != 0 and (ev & 255) == ESC:
+      return 0
+  return 0
+
+main()

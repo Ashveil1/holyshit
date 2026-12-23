@@ -7,6 +7,7 @@
 import ksurface
 import kinput
 import kfont
+import kchrome
 
 # 7x7 NW-pointing cursor: per-row bitmasks, column 0 is bit 6.
 CURSOR_OUT = [96, 80, 72, 68, 66, 92, 96]
@@ -22,7 +23,74 @@ TITLE_DIM = 0x555a66
 # focus_wid, drag_wid, grab_dx, grab_dy, prev_buttons].
 # Window: [id, x, y, width, height, color, optional body surface].
 def create(surface):
-  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0]
+  # c[10] is the shell flag and c[11] the title-bar height. A flat scene
+  # keeps the original six-pixel strip; the shell sets its own bar.
+  # c[13] is the damage list: flat x0 y0 x1 y1 rects the compositor has
+  # itself invalidated. It starts as the whole surface so the first present
+  # draws everything, and present() clears it after flushing.
+  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, [0, 0, surface[0], surface[1]]]
+
+def damage(c, x0, y0, x1, y1):
+  # The compositor owns this, not the app: every state change that moves
+  # pixels records its own region. When the list gets long it collapses to
+  # the whole surface, because a wrong full repaint is slow and a missed
+  # region is a stale pixel nobody can explain.
+  d = c[13]
+  if x0 < 0:
+    x0 = 0
+  if y0 < 0:
+    y0 = 0
+  if x1 > c[4][0]:
+    x1 = c[4][0]
+  if y1 > c[4][1]:
+    y1 = c[4][1]
+  if x1 <= x0 or y1 <= y0:
+    return
+  if len(d) >= 32:
+    c[13] = [0, 0, c[4][0], c[4][1]]
+    return
+  append(d, x0)
+  append(d, y0)
+  append(d, x1)
+  append(d, y1)
+
+def damage_window(c, w):
+  # Frames are drawn with a shadow that reaches a few pixels past the
+  # window, and rounded corners paint outside the body, so the damaged
+  # region is the window grown by the margin.
+  damage(c, w[1] - 6, w[2] - 6, w[1] + w[3] + 6, w[2] + w[4] + 6)
+
+def damage_all(c):
+  c[13] = [0, 0, c[4][0], c[4][1]]
+
+def shell(c, on):
+  # Opt in to the desktop layer drawn by kshell: wallpaper, menu bar, dock,
+  # rounded frames with shadow. Off, compose() draws exactly what it drew
+  # before this existed.
+  if on:
+    c[10] = 1
+    c[11] = 20
+  else:
+    c[10] = 0
+    c[11] = TITLE_H
+  return c[10]
+
+TITLE_MAX = 48
+
+def win_title(c, wid, body):
+  # A title is the first thing a caller hands over without measuring it, so
+  # the store is bounded here as well as at the syscall: anything past
+  # TITLE_MAX bytes is cut, and the length that was kept is returned.
+  i = win_find(c, wid)
+  if i < 0:
+    return -1
+  kept = body
+  if byte_len(body) > TITLE_MAX:
+    kept = body[:TITLE_MAX]
+  c[1][i][7] = kept
+  w = c[1][i]
+  damage(c, w[1], w[2], w[1] + w[3], w[2] + title_h(c, w))
+  return byte_len(kept)
 
 def win_find(c, wid):
   i = 0
@@ -37,13 +105,15 @@ def win_add(c, x, y, width, height, color):
     raise "window needs positive size"
   wid = c[0]
   c[0] = wid + 1
-  append(c[1], [wid, x, y, width, height, color, null])
+  append(c[1], [wid, x, y, width, height, color, null, ""])
+  damage(c, x - 6, y - 6, x + width + 6, y + height + 6)
   return wid
 
 def win_remove(c, wid):
   i = win_find(c, wid)
   if i < 0:
     return false
+  damage_window(c, c[1][i])
   if c[1][i][6] != null:
     ksurface.destroy(c[1][i][6])
   out = []
@@ -74,14 +144,17 @@ def win_raise(c, wid):
     j = j + 1
   c[1] = out
   append(c[1], w)
+  damage_window(c, w)
   return true
 
 def win_move(c, wid, nx, ny):
   i = win_find(c, wid)
   if i < 0:
     return false
+  damage_window(c, c[1][i])
   c[1][i][1] = nx
   c[1][i][2] = ny
+  damage_window(c, c[1][i])
   return true
 
 def hit_test(c, x, y):
@@ -95,14 +168,21 @@ def hit_test(c, x, y):
     i = i - 1
   return -1
 
-def title_h(w):
-  th = TITLE_H
+def damage_tile(c, tile):
+  # The dock tile the press state changed on, from the chrome's own
+  # geometry so the two cannot drift apart.
+  x = kchrome.dock_left(c[4]) + 12 + tile * (kchrome.TILE + kchrome.TILE_GAP)
+  y = kchrome.dock_top(c[4][1]) + 6
+  damage(c, x - 2, y - 2, x + kchrome.TILE + 2, y + kchrome.TILE + 6)
+
+def title_h(c, w):
+  th = c[11]
   if w[4] < th:
     th = w[4]
   return th
 
-def in_title(w, x, y):
-  return x >= w[1] and x < w[1] + w[3] and y >= w[2] and y < w[2] + title_h(w)
+def in_title(c, w, x, y):
+  return x >= w[1] and x < w[1] + w[3] and y >= w[2] and y < w[2] + title_h(c, w)
 
 def handle_event(c, ev):
   # One packed kinput event: move the cursor by the deltas, then apply
@@ -116,15 +196,32 @@ def handle_event(c, ev):
   down = b & 1 == 1
   cursor_move(c, c[2] + dx, c[3] + dy)
   if down and not was_down:
+    if c[10] == 1:
+      # A press on a dock tile is the dock's, not the desktop's: the tile
+      # shows pressed and the focused window keeps focus.
+      tile = kchrome.tile_at(c[4], c[2], c[3])
+      if tile >= 0:
+        c[12] = tile
+        damage_tile(c, tile)
+        c[9] = b
+        return c[5]
     hit = hit_test(c, c[2], c[3])
     if hit < 0:
+      if c[5] >= 0:
+        i = win_find(c, c[5])
+        if i >= 0:
+          damage_window(c, c[1][i])
       c[5] = -1
     else:
       win_raise(c, hit)
+      if c[5] != hit:
+        i = win_find(c, hit)
+        if i >= 0:
+          damage_window(c, c[1][i])
       c[5] = hit
       i = win_find(c, hit)
       w = c[1][i]
-      if in_title(w, c[2], c[3]):
+      if in_title(c, w, c[2], c[3]):
         c[6] = hit
         c[7] = c[2] - w[1]
         c[8] = c[3] - w[2]
@@ -153,6 +250,9 @@ def handle_event(c, ev):
       w[2] = ny
   if not down and was_down:
     c[6] = -1
+    if c[12] >= 0:
+      damage_tile(c, c[12])
+    c[12] = -1
   c[9] = b
   return c[5]
 
@@ -167,6 +267,9 @@ def cursor_move(c, nx, ny):
   if ny >= s[1]:
     ny = s[1] - 1
   moved = nx != c[2] or ny != c[3]
+  if moved:
+    damage(c, c[2] - 1, c[3] - 1, c[2] + 8, c[3] + 8)
+    damage(c, nx - 1, ny - 1, nx + 8, ny + 8)
   c[2] = nx
   c[3] = ny
   return moved
@@ -184,7 +287,7 @@ def win_fill(c, wid, x, y, width, height, color):
   if color < 0 or color > 16777215:
     return -22
   w = c[1][i]
-  bh = w[4] - title_h(w)
+  bh = w[4] - title_h(c, w)
   if width <= 0 or height <= 0 or bh <= 0:
     return 0
   if x >= w[3] or y >= bh or x + width <= 0 or y + height <= 0:
@@ -235,7 +338,7 @@ def win_text_scaled(c, wid, x, y, text, color, scale):
   if color < 0 or color > 16777215 or byte_len(text) > 256 or scale < 1 or scale > 4:
     return -22
   w = c[1][i]
-  bh = w[4] - title_h(w)
+  bh = w[4] - title_h(c, w)
   if byte_len(text) == 0 or bh <= 0:
     return 0
   if w[6] == null:
@@ -267,22 +370,34 @@ def win_text(c, wid, x, y, text, color):
 def compose(c):
   # Redraw the whole scene bottom-to-top, cursor last. Each window is a
   # title bar (bright when focused) over its body. ksurface records the
-  # damage; flush() after compose writes exactly the dirty union.
+  # damage; flush() after compose writes exactly the dirty union. With the
+  # shell on, the scene is wallpaper, then windows with drawn frames, then
+  # the menu bar and dock over them.
   s = c[4]
+  if c[10] == 1:
+    kchrome.background(s, s[1])
   i = 0
   while i < len(c[1]):
     w = c[1][i]
-    th = title_h(w)
-    tcol = TITLE_DIM
-    if w[0] == c[5]:
-      tcol = TITLE_FOCUS
-    ksurface.rect(s, w[1], w[2], w[3], th, tcol)
+    th = title_h(c, w)
+    if c[10] == 1:
+      kchrome.window_frame(s, c, w, th, s[1])
+    else:
+      tcol = TITLE_DIM
+      if w[0] == c[5]:
+        tcol = TITLE_FOCUS
+      ksurface.rect(s, w[1], w[2], w[3], th, tcol)
     if w[4] > th:
       if w[6] == null:
         ksurface.rect(s, w[1], w[2] + th, w[3], w[4] - th, w[5])
       else:
         ksurface.blit(s, w[6], w[1], w[2] + th)
+    if c[10] == 1:
+      kchrome.window_edges(s, w, th)
     i = i + 1
+  if c[10] == 1:
+    kchrome.menu_bar(s, s[1])
+    kchrome.dock(s, s[1], c[12])
   dy = 0
   while dy < 7:
     bits = CURSOR_OUT[dy]

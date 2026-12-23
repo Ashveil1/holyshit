@@ -11,6 +11,15 @@ import kramdisk
 import kuser
 import ksyscall
 import kvol
+top = false
+
+def run_shell(disk):
+  # Same session with the desktop layer on: wallpaper, menu bar, dock and
+  # drawn window frames instead of a flat background.
+  global top
+  top = true
+  return run(disk)
+
 def run(disk):
   if kpmm.init() <= 0:
     raise "GUI PMM init failed"
@@ -27,6 +36,8 @@ def run(disk):
     raise "GUI needs at least 640x480"
   scene = ksurface.create(frame[2], frame[3])
   c = kcomp.create(scene)
+  if top:
+    kcomp.shell(c, true)
   r = kwinroute.create(c)
   kwinroute.bind(r)
   if not kwinroute.bind_frame(r, frame, 0x16324f):
@@ -54,5 +65,9 @@ def run(disk):
   print "GUI KERNEL READY", frame[2], frame[3]
   kuser.run()
   print "GUI SESSION STOPPED", ksyscall.user_exit_code(), len(c[1]), len(r[4]), len(r[1])
+  # Nothing left to run: sleep on the CPU instead of spinning a core. Every
+  # interrupt wakes it, and the work above is already done, so waking costs
+  # one loop and sleeps again.
+  irq_on()
   while true:
-    pass
+    halt_once()
