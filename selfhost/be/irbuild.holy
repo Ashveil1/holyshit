@@ -414,7 +414,7 @@ class Builder:
       d = fb.temp()
       fb.emit(_n("build_dict", ln, {"dest": d, "pairs": pairs}))
       return d
-    if t == "index" and pyrt.py_get(e, "tern", false):
+    if t == "index" and pyrt.py_get(e, "tern", null):
       return self._tern(fb, e)
     if t == "index":
       obj = self._expr(fb, e["obj"])
@@ -574,11 +574,6 @@ class Builder:
       fb.emit(_n("sraw", cond["line"], {"dest": d, "src": v}))
       return d
     return self._expr(fb, cond)
-  # `a if c else b` is parsed as ((c and [a]) or [b])[0] so every consumer
-  # sees one shape. Building that list on every evaluation is what ran a
-  # kernel's bump arena out: the collector reclaims it on the hosted routes,
-  # the kernel cannot reclaim anything. The branch is emitted from the parts
-  # the parser kept instead, and no list is built. Same rule as ir.py's _tern.
   def _tern(self, fb, e):
     ln = e["line"]
     cond = self._expr(fb, e["c"])
