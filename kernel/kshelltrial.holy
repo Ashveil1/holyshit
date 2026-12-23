@@ -132,7 +132,8 @@ kdisplay.say(kacpi.line())
 mod_bytes = 0
 mi = 0
 while mi < kmb.mods_count():
-  mod_bytes = mod_bytes + (kmb.mod_end(mi) - kmb.mod_start(mi))
+  size = kmb.mod_end(mi) - kmb.mod_start(mi)
+  mod_bytes = mod_bytes + size
   mi = mi + 1
 kdisplay.say("pmm: total=" + str(kpmm.total()) + " used=" + str(kpmm.used()) + " avail=" + str(kpmm.available()) + " regions=" + str(kpmm.regions()) + " base=" + str(kpmm.base()) + " image=" + str(image_end() - kmb.KERNEL_BASE) + " module=" + str(mod_bytes))
 kdisplay.put("pmm: total is the largest single usable region, not all of RAM; image and module are bytes the pool excludes\n")

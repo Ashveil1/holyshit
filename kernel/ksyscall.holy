@@ -484,7 +484,8 @@ def module_bytes():
   total = 0
   i = 0
   while i < kmb.mods_count():
-    total = total + (kmb.mod_end(i) - kmb.mod_start(i))
+    size = kmb.mod_end(i) - kmb.mod_start(i)
+    total = total + size
     i = i + 1
   return total
 
