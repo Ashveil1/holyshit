@@ -55,7 +55,16 @@ def scan_line(d, ir, extra, wait_for=None, drive=None):
                         while wait_for not in text and time.monotonic() < mark:
                             time.sleep(.05)
                             text = serial.read_text(errors='replace')
-                    return line.strip(), text
+                    # The capture that matched can be one write behind: the
+                    # serial file was read while the guest was still writing the
+                    # line, so `line` is a prefix of it ('... ports') and the
+                    # rest arrived by the time the wait above returned. Take the
+                    # line from the final text instead. This is one pass, not a
+                    # retry loop: a line that is really absent is not in the
+                    # final text either, and the caller's assertion still fails.
+                    scan = [l.strip() for l in text.splitlines()
+                            if l.startswith('usb: scan ')]
+                    return (scan[0] if scan else line.strip()), text
             p.alive(text)
             time.sleep(.05)
         raise AssertionError(('no usb: scan line', (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
