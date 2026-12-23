@@ -201,6 +201,7 @@ Val b_join(Val *args, int nargs, int line);
 Val b_argv(Val *args, int nargs, int line);
 Val b_env(Val *args, int nargs, int line);
 Val b_system(Val *args, int nargs, int line);
+Val b_exit(Val *args, int nargs, int line);
 Val b_tcp_connect(Val *args, int nargs, int line);
 Val b_tcp_send(Val *args, int nargs, int line);
 Val b_tcp_recv(Val *args, int nargs, int line);
