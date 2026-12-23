@@ -10,12 +10,20 @@ ones), `full` (the required QEMU pre-steps), and `full-suites`, which is the
 whole gate in two shards. A merge gate is **every shard green**, not "the full
 job green".
 
-The shards run on a push to master as well as on a pull request that can reach
-the kernel. Two pull requests that are each green on their own head are not a
+`quick` gates every pull request; the shards run on a push to master and on the
+nightly, and a manual dispatch can ask for them on a pull request whose change
+warrants it. Two pull requests that are each green on their own head are not a
 statement about what is on master, so "master is green" means the post-merge
 shards on the current head. They do not block the merge they follow; a red
 post-merge shard is simply the top of the queue, and the fix is the gate or the
 code, never switching the run off.
+
+Because master is linear, a green post-merge run covers every merge beneath it:
+the newest green run on master is the evidence for all of them, and a run that
+a later merge has superseded is cancelled rather than kept to prove one merge on
+its own. A red run on master stops the queue where it is, because the newest run
+then no longer covers what is under it, and nothing in a red run says which
+merge did it.
 
 The split exists because one job outgrew what a hosted runner allows. GitHub
 cancels a job at 6 hours; run 49639151013 on 2026-12-16 was cancelled at 6h00m
