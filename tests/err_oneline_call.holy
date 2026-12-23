@@ -1,0 +1,4 @@
+# a call needs parentheses; `f x` is two expressions on one line
+def f(a):
+  return a
+f 3

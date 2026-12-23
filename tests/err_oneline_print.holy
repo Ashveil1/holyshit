@@ -1,0 +1,3 @@
+# print takes its arguments after one print; a second bare string is a second
+# statement, which print's statement form makes easy to write by accident
+print "a" "b"

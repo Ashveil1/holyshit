@@ -842,6 +842,35 @@ def _apply_defaults(body):
     strip(body)
 
 
+# Statement kinds that must end their line: a simple statement followed by
+# another token on the same line is two statements sharing one line.
+_ENDS_LINE = frozenset(("expr", "set", "fstore", "print", "raise", "return",
+                        "break", "continue", "pass", "global"))
+
+
+def _starts_stmt(t, unsafe):
+    """Whether a token could begin a statement here. A token that cannot - a
+    binary operator with no left side, a closer - is not a second statement but
+    a broken first one, so it keeps the parser's own error ("expression
+    expected, got '*'") rather than being reported as two statements."""
+    if t.k in ("ID", "NUM", "STR"):
+        return True
+    if t.k == "OP":
+        if t.v in ("(", "[", "{", "-"):
+            return True
+        if unsafe and t.v in ("*", "&"):
+            return True
+    return False
+
+
+def _tok_text(t):
+    """A token's text as it was written, for a message a person reads. Numbers
+    are shown bare and everything else quoted, decided by the token kind so
+    selfhost/parselib.holy - whose lexer keeps a number's text rather than its
+    value - can build the same string with tok_text and say the same words."""
+    return str(t.v) if t.k == "NUM" else "'%s'" % (t.v,)
+
+
 def parse_body(p, top=False):
     body = []
     p.skip_nl()
@@ -851,10 +880,23 @@ def parse_body(p, top=False):
             raise HSErr("unexpected indent", t.line)
         # nested blocks inside unsafe: keep static statement parsing
         outer, p.hoist = p.hoist, []
+        head = p.peek()
         st = parse_ustmt(p) if p.unsafe > 0 else parse_stmt(p)
         body.extend(p.hoist)   # lambda defs go right before their statement
         p.hoist = outer
         body.append(st)
+        # A simple statement ends its line. Without this, `exit 3` is two
+        # discarded expressions - the call is never made - and the program
+        # reports success, which is the one failure mode that cannot be seen
+        # from the outside. Compound statements are exempt: their blocks
+        # already require a newline, and a DEDENT token carries the next
+        # line's number.
+        if (st.get("t") in _ENDS_LINE and not (p.at("NEWLINE") or p.at("EOF")
+                                               or p.at("DEDENT"))
+                and _starts_stmt(p.peek(), p.unsafe > 0)):
+            q = p.peek()
+            a, b = _tok_text(head), _tok_text(q)
+            raise HSErr(f"two statements on one line: {a} and {b}", q.line)
         p.skip_nl()
     if not top:
         if p.at("DEDENT"):

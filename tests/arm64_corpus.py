@@ -61,7 +61,7 @@ FAILED = []
 # every route. Adding or removing a corpus fixture changes this number, and the
 # gate says so rather than drifting.
 PIN_FAIL = set()   # unified 62-bit Int: no known corpus divergences
-EXPECT_FAIL, EXPECT_REFUSED = 0, 17
+EXPECT_FAIL, EXPECT_REFUSED = 0, 22
 with tempfile.TemporaryDirectory(prefix="hs-a64.") as d:
     for name in names:
         if name.startswith("mod_") or os.path.exists(os.path.join(HERE, name + ".nativeonly")):

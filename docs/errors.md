@@ -30,7 +30,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 | `E013` | `contract failed: <fn> <requires|ensures> <clause> (<name>=<value>, ...) in <file>` | a clause was false at the function boundary | the message names the values the clause read: fix the caller, or the clause if it is wrong |
 | `E014` | `<requires|ensures> clause reads '<n>', which is not a parameter of '<fn>'` | a clause reads something the caller cannot see | clauses may read only the function's parameters and, in ensures, `result` |
 
-## interp.py - interpreter + parser (every language error) (268)
+## interp.py - interpreter + parser (every language error) (269)
 
 - `'in <Str>' needs a Str, got {tname(x)}`
 - `'in' needs a Str, List or Dict, got {tname(c)}`
@@ -267,6 +267,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `ticks takes no args`
 - `try not allowed in unsafe (wrap the unsafe block instead)`
 - `try without except or finally`
+- `two statements on one line: {a} and {b}`
 - `unclosed '{' in f-string`
 - `unexpected indent`
 - `unknown base class '{base}' (define it first)`
@@ -704,4 +705,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-656 messages total - duplicates across files are counted once per file
+657 messages total - duplicates across files are counted once per file
