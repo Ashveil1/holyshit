@@ -1568,6 +1568,17 @@ def parse_print(p):
                     continue
                 break
         p.expect("OP", ")")
+        # The parenthesized form takes the whole argument list. It used to
+        # return here and leave the rest of the line to be parsed as the next
+        # statement, which is only an error when the leftover cannot start an
+        # expression: `print (1+2)*3` chokes on `*`, but `print (1+2)-3` parsed
+        # `-3` as a second statement and printed 3, and `print (a) - f()` ran
+        # f() and dropped the subtraction. AGENTS.md gotcha 11.
+        if not (p.at("NEWLINE") or p.at("EOF") or p.at("DEDENT")):
+            x = p.peek()
+            raise HSErr(f"unexpected {x.v!r} after print (...): the "
+                        f"parentheses take the whole argument list, so put "
+                        f"the rest inside them", x.line)
         return N("print", t.line, args=args)
     while True:
         args.append(parse_expr(p))

@@ -1,0 +1,5 @@
+# AGENTS.md gotcha 11, the silent half: `print (1+2)-3` used to parse `-3` as a
+# second statement, print 3 and drop the subtraction. A leftover that can start
+# an expression was the dangerous case, because nothing about the output looked
+# wrong. Both parsers now require the statement to end after the `)`.
+print (1+2)-3

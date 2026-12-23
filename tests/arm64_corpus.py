@@ -67,7 +67,7 @@ FAILED = []
 # fixture is not edited - a corpus fixture that exists to be refused should be
 # refused earlier.
 PIN_FAIL = set()   # unified 62-bit Int: no known corpus divergences
-EXPECT_FAIL, EXPECT_REFUSED = 0, 22
+EXPECT_FAIL, EXPECT_REFUSED = 0, 23
 with tempfile.TemporaryDirectory(prefix="hs-a64.") as d:
     for name in names:
         if name.startswith("mod_") or os.path.exists(os.path.join(HERE, name + ".nativeonly")):
