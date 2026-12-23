@@ -84,7 +84,7 @@ ERRS = {
     'for_int': 'for v in 5:\n  print v\n',
     'append_int': 'append(3, 4)\n',
     'range_type': 'for i in range("a"):\n  print i\n',
-    "str_plus_int": "print 1\nprint \"a\" + 1\n",
+    "str_plus_int": "def add(a, b):\n  return a + b\nprint 1\nprint add(\"a\", 1)\n",
     "str_cmp_int": "print 2\nprint \"a\" < 1\n",
     "str_idx_oob": "s = \"abc\"\nprint 3\nprint s[3]\n",
     "str_idx_neg_oob": "s = \"abc\"\nprint s[-3]\nprint s[-4]\n",

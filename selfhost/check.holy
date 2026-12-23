@@ -393,14 +393,14 @@ def type_of(e, scope):
     if inner == "Int" or inner == "Float":
       return inner
     return null
-  if t == "not":
-    return "Bool"
+  # `not` is not typed either: see hs.py type_of.
   if t == "bin":
     op = e["op"]
     lt = type_of(e["l"], scope)
     rt = type_of(e["r"], scope)
-    if op == "==" or op == "!=" or op == "<" or op == ">" or op == "<=" or op == ">=" or op == "in":
-      return "Bool"
+    # no Bool from a comparison: see hs.py type_of. A program that adds a
+    # comparison means to catch that at run time, and the try is usually at
+    # the call site, which this pass cannot see.
     if lt == null or rt == null:
       return null
     if op == "<<" or op == ">>" or op == "&" or op == "|" or op == "^":

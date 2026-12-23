@@ -43,6 +43,10 @@ case('ok_self_check', {}, str(ROOT / 'selfhost/check.holy'),
      hspath=(str(ROOT / 'selfhost'), str(ROOT / 'selfhost/be'), str(ROOT / 'std')))
 
 # Rejected by Python check: rc 1 and identical file/line/message.
+# the type rules: a literal Int and a literal Str are refused at check time,
+# which is the contract change this suite exists to pin on both checkers
+case('err_type_literal_add', {'m.holy': 'x = 1\ny = x + "a"\nprint y\n'}, 'm.holy')
+case('err_type_literal_bool_add', {'m.holy': 'x = true\ny = x + "a"\nprint y\n'}, 'm.holy')
 case('err_unknown_name', {'m.holy': 'print missing_name\n'}, 'm.holy')
 case('err_unknown_name_in_module', {'m.holy': 'import mod\nprint mod.x\n', 'mod.holy': 'x = nope\n'}, 'm.holy')
 case('err_parse_root', {'m.holy': 'def broken(:\n'}, 'm.holy')

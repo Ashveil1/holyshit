@@ -190,14 +190,18 @@ class Gen:
         if t == "neg":
             inner = self.type_of(e["val"], scope)
             return inner if inner in ("Int", "Float") else None
-        if t == "not":
-            return "Bool"
+        # `not` is not typed either: same reason as the comparisons above.
         if t == "bin":
             op = e["op"]
             lt = self.type_of(e["l"], scope)
             rt = self.type_of(e["r"], scope)
-            if op in ("==", "!=", "<", ">", "<=", ">=", "in"):
-                return "Bool"
+            # A comparison is not typed. Its result is Bool, but a program
+            # that adds one means to catch the error at run time, and the
+            # call that reaches it is often the only thing inside the try:
+            # `def f(n): return (n < 3) + 1` called under a try/except is a
+            # supported shape (tests/test_hotleaf.py), and this pass cannot
+            # see the call site. Typing literals and simple assignments is
+            # the whole of what it knows; anything built out of them is not.
             if lt is None or rt is None:
                 return None
             if op in ("<<", ">>", "&", "|", "^"):
