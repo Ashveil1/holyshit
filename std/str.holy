@@ -147,6 +147,48 @@ def rfind(s, sub):
     i = i - 1
   return -1
 
+# rfind_between: index of the LAST occurrence of `sub` inside s[start:end],
+# or -1 when absent. The bounds follow Python's slice rules: a negative
+# start or end counts from the end of `s` and is clamped to the string,
+# start greater than end matches nothing. An empty `sub` returns the
+# clamped end, the boundary Python's str.rfind reports. Like the builtin
+# find, the returned index counts characters on the reference interpreter
+# and bytes on the compiled x64 backends; the models agree on plain ASCII
+# text (the bounds are clamped the same way under both models).
+def rfind_between(s, sub, start, end):
+  n = len(s)
+  if start < 0:
+    start = n + start
+    if start < 0:
+      start = 0
+  if end < 0:
+    end = n + end
+    if end < 0:
+      end = 0
+  if end > n:
+    end = n
+  if start > end:
+    return -1
+  m = len(sub)
+  if m == 0:
+    return end
+  i = end - m
+  while i >= start:
+    if s[i:i + m] == sub:
+      return i
+    i = i - 1
+  return -1
+
+# rfind_from: index of the LAST occurrence of `sub` at or after `start`, or
+# -1 when absent (the bounded form of `rfind`, mirroring `find_from`). A
+# negative start counts from the end like Python; a start past the end of
+# the string matches nothing. An empty `sub` returns len(s), like `rfind`.
+# Index semantics are the same as for `find_from` and `rfind`: characters
+# on the reference interpreter, bytes on the compiled x64 backends, with
+# both models agreeing on plain ASCII text.
+def rfind_from(s, sub, start):
+  return rfind_between(s, sub, start, len(s))
+
 # split with a split limit like Python's maxsplit: negative splits
 # everywhere, 0 returns [s], otherwise at most maxsplit splits. An empty
 # separator raises (Python raises ValueError).

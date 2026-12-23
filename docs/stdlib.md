@@ -39,6 +39,8 @@ print std.str.starts_with("holyshit", "holy")
 | `count(s, sub)` | non-overlapping occurrences; an empty `sub` raises |
 | `find_from(s, sub, start)` | `find` with a start index; a negative start counts from the end; -1 when absent |
 | `rfind(s, sub)` | index of the last occurrence; `len(s)` for an empty `sub`, -1 when absent |
+| `rfind_from(s, sub, start)` | `rfind` with a start index; a negative start counts from the end; -1 when absent |
+| `rfind_between(s, sub, start, end)` | `rfind` inside `s[start:end]`; the bounds follow Python's slice clamping, an empty `sub` returns the clamped end |
 | `split_n(s, sep, maxsplit)` | `split` with a split limit (negative = no limit, 0 returns `[s]`); an empty separator raises |
 | `strip(s, chars)` / `lstrip(s, chars)` / `rstrip(s, chars)` | strip any character in `chars` (printable ASCII plus `\t` `\n` `\r`); an empty `chars` strips nothing |
 
@@ -53,9 +55,9 @@ appear inside multi-byte UTF-8 sequences, and `replace`, `count`,
 slices. Inputs whose answer would depend on the indexing model raise
 instead of silently diverging: an empty `old` in `replace`, an empty
 `sub` in `count`, and non-ASCII `chars` in the `strip` family. Like the
-builtin `find`, the index returned by `find_from` and by `rfind` counts
-characters on the reference interpreter and bytes on compiled x64; the models
-agree on plain ASCII text.
+builtin `find`, the index returned by `find_from` and by the `rfind` family
+counts characters on the reference interpreter and bytes on compiled x64; the
+models agree on plain ASCII text.
 
 ```hs
 import std.str
