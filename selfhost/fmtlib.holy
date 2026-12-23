@@ -115,10 +115,17 @@ def atom(e, level):
   return s
 
 def side(e, parent, sd, op):
+  # A right operand at equal precedence keeps its parentheses unless the
+  # operator is both associative and trap-free, which here is only &, | and ^.
+  # `+` and `*` are not: this language traps on tagged-Int overflow, so
+  # a + (b - c) and a + b - c can differ in whether they trap at all (a=-1,
+  # b=MAX, c=-1 traps in the first and not the second). Dropping those
+  # parentheses changes which programs die, so it is never a formatting
+  # decision. Same rule as fmt.py's _side, which this mirrors.
   c = prec(e)
   if c < parent:
     return "(" + fmt_expr(e) + ")"
-  if c == parent and sd == "r" and op != "+" and op != "*":
+  if c == parent and sd == "r" and not (op == e["op"] and contains(["&", "|", "^"], op)):
     return "(" + fmt_expr(e) + ")"
   return fmt_expr(e)
 
