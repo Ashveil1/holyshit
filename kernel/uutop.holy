@@ -12,9 +12,12 @@ SYS_WIN_KEY_ANY = 99
 SYS_WIN_TICK = 104
 SYS_WIN_WAIT = 105
 SYS_WIN_TITLE = 103
+SYS_SCREEN = 106
+SYS_WRITE = 1
 ESC = 135
 COL = 12
 LINE = 16
+UI = 1
 
 def sc(nr, a1, a2, a3, a4, a5, a6):
   return scall(nr, a1, a2, a3, a4, a5, a6)
@@ -25,10 +28,14 @@ def address(body):
 
 def label(wid, x, y, body, color):
   # Scale 2 is packed into the style argument: RGB24 plus 1 << 24.
-  return sc(SYS_WIN_TEXT, wid, x, y, address(body), byte_len(body), color + 16777216)
+  return sc(SYS_WIN_TEXT, wid, x, y, address(body), byte_len(body), color + (1 << 24) * UI)
 
 def title(wid, body):
   return sc(SYS_WIN_TITLE, wid, address(body), byte_len(body), 0, 0, 0)
+
+def say(body):
+  # user-mode console write: the app's own timeline, not the kernel's
+  return sc(SYS_WRITE, 1, address(body), byte_len(body), 0, 0, 0)
 
 def present():
   return sc(SYS_WIN_PRESENT, 0, 0, 0, 0, 0, 0)
@@ -46,7 +53,7 @@ def card(wid, x, y, width, height, color):
 
 def para(wid, x, y, body, color, inner):
   # Wrap on spaces to the inner width in pixels, one line at a time.
-  columns = int(inner / COL)
+  columns = int(inner / (COL * UI))
   words = split(body, " ")
   line = ""
   row = y
@@ -57,7 +64,7 @@ def para(wid, x, y, body, color, inner):
     if byte_len(trial) > columns:
       if byte_len(line) > 0:
         label(wid, x, row, line, color)
-        row = row + LINE
+        row = row + LINE * UI
       line = word
     else:
       line = trial
@@ -67,36 +74,67 @@ def para(wid, x, y, body, color, inner):
   return row
 
 def notes(wid):
-  fill(wid, 0, 0, 300, 240, 0xf4f6fa)
-  label(wid, 18, 14, "HOLYSHIT DESKTOP", 0x1b2333)
-  y = para(wid, 18, 40, "DRAWN BY THE PROJECT ITSELF. NO TOOLKIT.", 0x5b6675, 264)
-  card(wid, 18, 78, 264, 58, 0xe8edf5)
-  y = para(wid, 28, 86, "EVERY PIXEL HERE IS OUR OWN CODE.", 0x2a3444, 244)
-  card(wid, 18, 148, 264, 58, 0xe8edf5)
-  y = para(wid, 28, 156, "MENU BAR, DOCK, FRAMES AND SHADOWS.", 0x2a3444, 244)
+  fill(wid, 0, 0, 300 * UI, 240 * UI, 0xf4f6fa)
+  label(wid, 18 * UI, 14 * UI, "HOLYSHIT DESKTOP", 0x1b2333)
+  y = para(wid, 18 * UI, 40 * UI, "DRAWN BY THE PROJECT ITSELF. NO TOOLKIT.", 0x5b6675, 264 * UI)
+  card(wid, 18 * UI, 78 * UI, 264 * UI, 58 * UI, 0xe8edf5)
+  y = para(wid, 28 * UI, 86 * UI, "EVERY PIXEL HERE IS OUR OWN CODE.", 0x2a3444, 244 * UI)
+  card(wid, 18 * UI, 148 * UI, 264 * UI, 58 * UI, 0xe8edf5)
+  y = para(wid, 28 * UI, 156 * UI, "MENU BAR, DOCK, FRAMES AND SHADOWS.", 0x2a3444, 244 * UI)
 
 def panel(wid):
-  fill(wid, 0, 0, 292, 220, 0xffffff)
-  label(wid, 18, 12, "SYSTEM", 0x1b2333)
-  fill(wid, 18, 34, 256, 1, 0xd7dde6)
-  label(wid, 18, 44, "FRAMEBUFFER 640X480", 0x3a4453)
-  label(wid, 18, 64, "RENDER   SOFTWARE", 0x3a4453)
-  label(wid, 18, 84, "SCENE    FULL REPAINT", 0x3a4453)
-  label(wid, 18, 104, "INPUT    PS/2 MOUSE", 0x3a4453)
-  card(wid, 18, 130, 256, 56, 0xeef1f6)
-  y = para(wid, 28, 138, "ESC CLOSES. DRAG A TITLE BAR TO MOVE.", 0x2a3444, 236)
+  fill(wid, 0, 0, 292 * UI, 220 * UI, 0xffffff)
+  label(wid, 18 * UI, 12 * UI, "SYSTEM", 0x1b2333)
+  fill(wid, 18 * UI, 34 * UI, 256 * UI, 1 * UI, 0xd7dde6)
+  label(wid, 18 * UI, 44 * UI, "RENDER   SOFTWARE", 0x3a4453)
+  label(wid, 18 * UI, 64 * UI, "SCENE    FULL REPAINT", 0x3a4453)
+  label(wid, 18 * UI, 84 * UI, "INPUT    PS/2 MOUSE", 0x3a4453)
+  card(wid, 18 * UI, 116 * UI, 256 * UI, 56 * UI, 0xeef1f6)
+  y = para(wid, 28 * UI, 124 * UI, "ESC CLOSES. DRAG A TITLE BAR TO MOVE.", 0x2a3444, 236 * UI)
 
 def main():
-  a = open_window(20, 44, 300, 260, 0xf4f6fa)
+  say("APP start\n")
+  # Lay out for the screen we actually got: on a 1080p panel a 300 px window
+  # is a postcard, and the chrome around it has already scaled up.
+  global UI
+  dim = sc(SYS_SCREEN, 0, 0, 0, 0, 0, 0)
+  sw = int(dim / 65536)
+  sh = dim - sw * 65536
+  if sh < 480:
+    sh = 480
+  UI = int(sh / 480)
+  if UI < 1:
+    UI = 1
+  if UI > 3:
+    UI = 3
+  say("APP screen\n")
+  w1 = 300 * UI
+  h1 = 260 * UI
+  w2 = 292 * UI
+  h2 = 232 * UI
+  say("APP winA\n")
+  a = open_window(20 * UI, 44 * UI, w1, h1, 0xf4f6fa)
   if a < 0:
     return 1
-  b = open_window(330, 178, 292, 232, 0xffffff)
+  bx = sw - w2 - 20 * UI
+  if bx < 20 * UI:
+    bx = 20 * UI
+  by = 178 * UI
+  if by + h2 > sh - 40 * UI:
+    by = sh - 40 * UI - h2
+  if by < 44 * UI:
+    by = 44 * UI
+  b = open_window(bx, by, w2, h2, 0xffffff)
   if b < 0:
     return 1
   title(a, "NOTES")
   title(b, "SYSTEM")
+  say("APP notes\n")
   notes(a)
+  say("APP notes done\n")
+  say("APP panel\n")
   panel(b)
+  say("APP panel done\n")
   while true:
     # One frame per call: input is pumped and the scene presented, and a
     # queued key comes back in the same call. The wait that follows sleeps

@@ -69,7 +69,9 @@ def shell(c, on):
   # before this existed.
   if on:
     c[10] = 1
-    c[11] = 20
+    # Title bar follows the chrome scale, so the bar is not a hairline on a
+    # 1080p panel and the frame is not a slab on a small one.
+    c[11] = 20 * kchrome.set_scale(kchrome.ui_scale(c[4][1]))
   else:
     c[10] = 0
     c[11] = TITLE_H
@@ -90,6 +92,7 @@ def win_title(c, wid, body):
   c[1][i][7] = kept
   w = c[1][i]
   damage(c, w[1], w[2], w[1] + w[3], w[2] + title_h(c, w))
+  damage_dock(c)
   return byte_len(kept)
 
 def win_find(c, wid):
@@ -107,7 +110,21 @@ def win_add(c, x, y, width, height, color):
   c[0] = wid + 1
   append(c[1], [wid, x, y, width, height, color, null, ""])
   damage(c, x - 6, y - 6, x + width + 6, y + height + 6)
+  damage_dock(c)
   return wid
+
+def damage_dock(c):
+  # A dock tile draws live or dimmed by whether the window it names is open,
+  # so any change to the window set or to a title has to repaint the dock
+  # too. Without this the tile keeps the brightness it had before the window
+  # closed, which is a stale pixel that says a window is still open.
+  if c[10] != 1:
+    return false
+  s = c[4]
+  x = kchrome.dock_left(s)
+  y = kchrome.dock_top(s[1])
+  damage(c, x - 2, y - 2, x + kchrome.dock_width() + 2, y + kchrome.DOCK_H * kchrome.SCALE + 2)
+  return true
 
 def win_remove(c, wid):
   i = win_find(c, wid)
@@ -127,6 +144,7 @@ def win_remove(c, wid):
     c[5] = -1
   if c[6] == wid:
     c[6] = -1
+  damage_dock(c)
   return true
 
 def win_raise(c, wid):
@@ -171,9 +189,9 @@ def hit_test(c, x, y):
 def damage_tile(c, tile):
   # The dock tile the press state changed on, from the chrome's own
   # geometry so the two cannot drift apart.
-  x = kchrome.dock_left(c[4]) + 12 + tile * (kchrome.TILE + kchrome.TILE_GAP)
-  y = kchrome.dock_top(c[4][1]) + 6
-  damage(c, x - 2, y - 2, x + kchrome.TILE + 2, y + kchrome.TILE + 6)
+  x = kchrome.dock_left(c[4]) + (12 + tile * (kchrome.TILE + kchrome.TILE_GAP)) * kchrome.SCALE
+  y = kchrome.dock_top(c[4][1]) + 6 * kchrome.SCALE
+  damage(c, x - 2 * kchrome.SCALE, y - 2 * kchrome.SCALE, x + (kchrome.TILE + 2) * kchrome.SCALE, y + (kchrome.TILE + 6) * kchrome.SCALE)
 
 def title_h(c, w):
   th = c[11]
@@ -194,7 +212,9 @@ def handle_event(c, ev):
   dy = kinput.dy(ev)
   was_down = c[9] & 1 == 1
   down = b & 1 == 1
-  cursor_move(c, c[2] + dx, c[3] + dy)
+  # PS/2 dy is positive up; screen y grows down. Same sign as kwinroute,
+  # one rule for both paths or the pointer disagrees with its own hit test.
+  cursor_move(c, c[2] + dx, c[3] - dy)
   if down and not was_down:
     if c[10] == 1:
       # A press on a dock tile is the dock's, not the desktop's: the tile
@@ -203,9 +223,33 @@ def handle_event(c, ev):
       if tile >= 0:
         c[12] = tile
         damage_tile(c, tile)
+        # A tile focuses the window it names. A tile whose window is not open
+        # changes nothing, and neither does one whose window already has
+        # focus: there is no second behaviour to guess at.
+        target = kchrome.tile_target(c[1], tile)
+        if target >= 0 and target != c[5]:
+          if c[5] >= 0:
+            old = win_find(c, c[5])
+            if old >= 0:
+              damage_window(c, c[1][old])
+          win_raise(c, target)
+          i = win_find(c, target)
+          if i >= 0:
+            damage_window(c, c[1][i])
+          c[5] = target
         c[9] = b
         return c[5]
     hit = hit_test(c, c[2], c[3])
+    if hit >= 0 and c[10] == 1:
+      i = win_find(c, hit)
+      if i >= 0:
+        if kchrome.dot_at(c[1][i], title_h(c, c[1][i]), c[2], c[3]) == 0:
+          # The red light closes the window: the same outcome as the app's
+          # own ESC path, done by the compositor, so the app's next present
+          # finds no window to draw into instead of drawing a dead one.
+          win_remove(c, hit)
+          c[9] = b
+          return -1
     if hit < 0:
       if c[5] >= 0:
         i = win_find(c, c[5])
@@ -256,6 +300,25 @@ def handle_event(c, ev):
   c[9] = b
   return c[5]
 
+def draw_cursor(s, x, y):
+  # Outline then fill, both scaled with the chrome so the pointer stays
+  # visible on a 1080p panel. Two passes give contrast on light windows and
+  # on the dark wallpaper without an alpha channel.
+  sc = kchrome.SCALE
+  row = 0
+  while row < 7:
+    out = CURSOR_OUT[row]
+    fill = CURSOR_FILL[row]
+    col = 0
+    while col < 7:
+      bit = 64 >> col
+      if out & bit != 0:
+        ksurface.rect(s, x + col * sc, y + row * sc, sc, sc, 0x0b0e14)
+      if fill & bit != 0:
+        ksurface.rect(s, x + col * sc, y + row * sc, sc, sc, 0xf2f5fb)
+      col = col + 1
+    row = row + 1
+
 def cursor_move(c, nx, ny):
   s = c[4]
   if nx < 0:
@@ -268,8 +331,9 @@ def cursor_move(c, nx, ny):
     ny = s[1] - 1
   moved = nx != c[2] or ny != c[3]
   if moved:
-    damage(c, c[2] - 1, c[3] - 1, c[2] + 8, c[3] + 8)
-    damage(c, nx - 1, ny - 1, nx + 8, ny + 8)
+    pad = 7 * kchrome.SCALE + 2
+    damage(c, c[2] - 2, c[3] - 2, c[2] + pad, c[3] + pad)
+    damage(c, nx - 2, ny - 2, nx + pad, ny + pad)
   c[2] = nx
   c[3] = ny
   return moved
@@ -397,7 +461,12 @@ def compose(c):
     i = i + 1
   if c[10] == 1:
     kchrome.menu_bar(s, s[1])
-    kchrome.dock(s, s[1], c[12])
+    kchrome.dock(s, s[1], c[12], c[1])
+  # The pointer is part of the scene, drawn last and every frame. It used to
+  # be missing entirely: the damage bookkeeping moved the cursor and marked
+  # the right pixels, but compose never drew it, so a mouse move changed
+  # nothing on screen and the desktop felt dead.
+  draw_cursor(s, c[2], c[3])
   dy = 0
   while dy < 7:
     bits = CURSOR_OUT[dy]

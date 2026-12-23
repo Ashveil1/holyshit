@@ -64,6 +64,9 @@ SYS_WIN_TICK = 104
 # spinning, so an idle desktop stops burning a core. The limit is what makes
 # it safe: a caller with nothing to wait for still gets its frame back.
 SYS_WIN_WAIT = 105
+# additive, 106: the framebuffer size as w*65536 + h, so an app can lay
+# itself out for the screen it actually got instead of a constant.
+SYS_SCREEN = 106
 quiet = 0
 # user pages live in PML4 slot 1 and up, so a user address space can be built
 # without ever touching the kernel half (PML4[0])
@@ -562,6 +565,8 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return sys_win_tick()
   if nr == SYS_WIN_WAIT:
     return sys_win_wait(a1)
+  if nr == SYS_SCREEN:
+    return kwinroute.sys_screen()
   if nr == SYS_WIN_KEY_ANY:
     return kwinroute.sys_key_any()
   if nr == SYS_LASTEXIT:

@@ -70,7 +70,12 @@ def present(r):
   if len(d) == 0:
     # Nothing moved: no compose, no flush, no pixels.
     return 0
-  if len(d) > 32:
+  # Each damaged rect costs a full scene compose, so a long list is slower
+  # than one repaint. The threshold used to be 32, which made a first frame
+  # with a couple of dozen small rects take twelve seconds; 8 keeps the
+  # cursor-move case (two rects) on the cheap path and sends anything bulkier
+  # straight to a single full repaint.
+  if len(d) > 8:
     # Too much has changed to be worth tracking: repaint the whole scene.
     ksurface.clip_full(s)
     ksurface.rect(s, 0, 0, s[0], s[1], r[7])
@@ -137,7 +142,10 @@ def handle(r, ev):
   was_drag = c[6] >= 0
   s = c[4]
   px = c[2] + kinput.dx(ev)
-  py = c[3] + kinput.dy(ev)
+  # PS/2 counts positive dy as up; screen y grows down. Adding the delta
+  # moved the pointer the wrong way on real hardware, so subtract it. The
+  # same delta is used for hit-testing below, so there is one sign, not two.
+  py = c[3] - kinput.dy(ev)
   if px < 0:
     px = 0
   if py < 0:
@@ -251,7 +259,19 @@ def sys_close_all():
   if sys_router == null:
     return true
   while len(sys_router[3]) > 0:
-    sys_close(sys_router[3][0])
+    wid = sys_router[3][0]
+    if kcomp.win_find(sys_router[0], wid) < 0:
+      # The compositor already dropped this window (its red light closed
+      # it), so only the router's record is left; closing it again returns
+      # -22 forever and the loop would never end.
+      cs = []
+      j = 1
+      while j < len(sys_router[3]):
+        append(cs, sys_router[3][j])
+        j = j + 1
+      sys_router[3] = cs
+    else:
+      sys_close(wid)
   return true
 
 def key_find(r, wid):
@@ -458,6 +478,15 @@ def sys_wait(limit):
     if ticks() >= t0 + limit:
       return 0
     halt_once()
+
+def sys_screen():
+  # SYS_SCREEN: framebuffer width in the high 16 bits, height in the low 16.
+  # 0 when nothing is bound, so a caller can fall back instead of drawing off
+  # the edge of a screen it guessed.
+  if sys_router == null:
+    return 0
+  s = sys_router[0][4]
+  return s[0] * 65536 + s[1]
 
 def sys_key_any():
   # SYS_WIN_KEY_ANY: 0 on timeout/no router; else wid*256 + key code.
