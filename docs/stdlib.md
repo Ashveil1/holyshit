@@ -142,6 +142,7 @@ control characters and long paths across reference, IR and native routes.
 | `sort(xs)` | new List, stable mergesort over `<`; homogeneous Int/Float/Str (mixed Int/Float compares numerically) |
 | `zip(a, b)` | List of `[a[i], b[i]]` pairs, stopping at the shorter input |
 | `enumerate(xs)` | List of `[index, element]` pairs from 0 |
+| `index_of(xs, v)` | position of the first `v`, or -1 when absent; `==` compares Int/Float numerically and is false between different kinds |
 | `sum(xs)` | `0 + xs[0] + ...`; Int stays Int, Float promotes like `+` |
 | `min(xs)` / `max(xs)` | smallest/largest element over `<`; an empty list raises |
 
