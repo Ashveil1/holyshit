@@ -705,4 +705,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-656 messages total - duplicates across files are counted once per file
+657 messages total - duplicates across files are counted once per file
