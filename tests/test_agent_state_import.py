@@ -325,5 +325,22 @@ with tempfile.TemporaryDirectory() as td:
     check("the state was not left behind in the checkout",
           legacy_files(co5), [])
 
+    # ---- a destination that is not valid text at all, which is what a killed
+    #      run can leave behind mid-write. Comparing it must not be able to take
+    #      the repl down: in CI this exited 70 on the retry, because reading a
+    #      half-written file as text raised before the readable check ran.
+    co6 = seed(tmp, "checkout6")
+    repl([str(exe)], FIXTURE_SESSION, co6, co6)
+    state6 = tmp / "state6"
+    state6.mkdir()
+    (state6 / "agent-memory.json").write_bytes(b'\xff\xfe\x00not text')
+    r = repl([str(exe)], "quit\n", co6, state6)
+    check("a destination that is not text does not take the repl down",
+          r.returncode, 0)
+    check("the rest of the set still arrived",
+          [n for n in ("agent-manifest.json", "agent-patterns.json")
+           if (state6 / n).exists()],
+          ["agent-manifest.json", "agent-patterns.json"])
+
 print("%d/%d state-import gates" % (total - fails, total))
 sys.exit(1 if fails else 0)

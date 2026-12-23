@@ -127,8 +127,8 @@ def manifest_of(path):
 # B71b: a whole file as text, through open/read/write/close, which every route
 # has. The state files are JSON, so a text round-trip is exact for them, and
 # read_bytes/write_bytes are not in every backend's builtin set: the ast-x64
-# route refuses them, which is how this was found (test_claim_view_0b_wire_routes,
-# "builtin 'write_bytes' not in x64 subset" at this file's copy line).
+# route refuses them, which is how this was found (the claim view wire-route
+# suite, "builtin 'write_bytes' not in x64 subset" at this file's copy line).
 def read_text(path):
   f = open(path, "r")
   s = read(f)
@@ -141,14 +141,21 @@ def write_text(path, s):
   close(f)
 
 def same_state(dest_path, name):
-  if name == "agent-manifest.json":
-    m = manifest_of(name)
-    if m != null:
-      try:
-        return json_str(json_load(dest_path)) == json_str(m)
-      except:
-        return false
-  return read_text(dest_path) == read_text(name)
+  # B71b: a destination a killed run left half-written can fail to read as text
+  # at all, so a comparison that raises would take the whole repl down (exit 70)
+  # instead of falling through to the readable check below, which is what
+  # decides whether the file is ours to rewrite.
+  try:
+    if name == "agent-manifest.json":
+      m = manifest_of(name)
+      if m != null:
+        try:
+          return json_str(json_load(dest_path)) == json_str(m)
+        except:
+          return false
+    return read_text(dest_path) == read_text(name)
+  except:
+    return false
 
 def write_state(dest_path, name):
   if name == "agent-manifest.json":
