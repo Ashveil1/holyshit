@@ -25,6 +25,31 @@
 # without "forgotten" (pre-v5) load fine: the list defaults to empty.
 # The session log is never written: it is session-only by design.
 import agent.core
+
+# B71b: where an unreadable state file was kept, so the repl can say so. Empty
+# when the load found nothing wrong.
+LOAD = {"unreadable": ""}
+
+def load_unreadable():
+  return LOAD["unreadable"]
+
+# B71b: a state file that does not parse is copied aside before the chat
+# carries on. Loading still starts from an empty state - a corrupt file must not
+# crash the chat - but the next save writes over that path, and the damaged file
+# may still hold recoverable facts. Copying it first is what makes "unreadable
+# loads as empty" lossless instead of destructive.
+def keep_unreadable(path):
+  keep = path + ".unreadable"
+  n = 0
+  while exists(keep):
+    n = n + 1
+    keep = path + ".unreadable." + str(n)
+  try:
+    write_bytes(keep, read_bytes(path))
+    return keep
+  except:
+    return ""
+
 def load(path):
   state = agent.core.new_state()
   if not exists(path):
@@ -73,6 +98,7 @@ def load(path):
       state["gen_next"] = data["gen_next"]
     return state
   except:
+    LOAD["unreadable"] = keep_unreadable(path)
     return agent.core.new_state()
 def save(state, path):
   json_save(path, {"facts": state["facts"], "order": state["order"], "aliases": state["aliases"], "rels": state["rels"], "forgotten": state["forgotten"], "claims": state["claims"], "claim_order": state["claim_order"], "fmeta": state["fmeta"], "gens": state["gens"], "gen_next": state["gen_next"]})
@@ -142,6 +168,39 @@ def write_state(dest_path, name):
       return
   write_bytes(dest_path, read_bytes(name))
 
+# B71b: why an import did nothing, so the repl can say it instead of printing
+# nothing at all. Set by import_legacy, read by the caller.
+IMPORT = {"blocked": "", "why": ""}
+
+def import_blocked():
+  return IMPORT["blocked"]
+
+def import_blocked_why():
+  return IMPORT["why"]
+
+# B71b: proof that this import began writing a destination file. It is written
+# before the copy, so a run killed between the two leaves a marker a later run
+# can read. An entry means "this import began writing that name", never "that
+# copy completed": the only decision it feeds is whether an unparseable
+# destination may be rewritten, and completion is decided by the read-back
+# below, which the marker cannot short-circuit.
+def provenance(dest):
+  try:
+    m = json_load(dest + "/agent-import-provenance.json")
+    if m["files"] != null:
+      return m["files"]
+  except:
+    pass
+  return {}
+
+def mark_writing(dest, name):
+  prov = provenance(dest)
+  prov[name] = true
+  try:
+    json_save(dest + "/agent-import-provenance.json", {"version": 1, "by": "B71 one-time import", "files": prov})
+  except:
+    pass
+
 # One-time import of the pre-B69 layout: move what the old repl left in this
 # directory into the state directory, and say nothing if there is nothing to do.
 #
@@ -156,8 +215,11 @@ def write_state(dest_path, name):
 # not even parse is the tail of our own interrupted write, and is rewritten.
 # Returns the names that were moved.
 def import_legacy(dest, names):
+  IMPORT["blocked"] = ""
+  IMPORT["why"] = ""
   moved = []
   todo = []
+  prov = provenance(dest)
   for n in names:
     if not exists(n):
       continue
@@ -171,12 +233,25 @@ def import_legacy(dest, names):
       except:
         readable = false
       if readable:
+        IMPORT["blocked"] = n
+        IMPORT["why"] = "it already holds a different state file"
+        return []
+      if not has(prov, n):
+        # A destination that does not parse and that this import never began
+        # writing is somebody else's damaged file, possibly the only copy of it.
+        # Rewriting it with whatever is in this directory would destroy it, so
+        # the whole import stops here and says which file stopped it: a state
+        # directory whose manifest describes files it does not hold is worse
+        # than one that imported nothing.
+        IMPORT["blocked"] = n
+        IMPORT["why"] = "it does not parse, and this import did not write it"
         return []
     append(todo, n)
   if len(todo) == 0:
     return moved
   for n in todo:
     if not exists(dest + "/" + n) or not same_state(dest + "/" + n, n):
+      mark_writing(dest, n)
       write_state(dest + "/" + n, n)
   for n in todo:
     if not same_state(dest + "/" + n, n):
