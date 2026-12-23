@@ -60,6 +60,32 @@ case('err_ffi_arity', {'m.holy': 'extern:\n  I64 f(I64 a, I64 b)\nf(1)\n'}, 'm.h
 case('err_slice_unsafe', {'m.holy': 'unsafe:\n  Ptr p = alloc(8)\n  x = p[0:1]\n'}, 'm.holy')
 case('err_attr_unsafe', {'m.holy': 'unsafe:\n  Ptr p = alloc(8)\n  y = p.foo\n'}, 'm.holy')
 case('err_unknown_struct', {'m.holy': 'x = sizeof(Nope)\n'}, 'm.holy')
+# B76: an operand the runtime refuses is refused at check time, on both
+# checkers, with the runtime's own words. One case per operator/operand pair.
+case('err_shift_float_literal', {'m.holy': 'w = 1.5\nprint w << 1\n'}, 'm.holy')
+case('err_shift_by_float_literal', {'m.holy': 'print 4 << 1.5\n'}, 'm.holy')
+case('err_shift_division_result', {'m.holy': 'w = 800 / 2\nprint w << 1\n'}, 'm.holy')
+case('err_and_str_int', {'m.holy': 'print "a" & 1\n'}, 'm.holy')
+case('err_and_int_str', {'m.holy': 'print 1 & "a"\n'}, 'm.holy')
+case('err_or_list_int', {'m.holy': 'print [1, 2] | 1\n'}, 'm.holy')
+case('err_sub_str_int', {'m.holy': 'print "a" - 1\n'}, 'm.holy')
+case('err_mul_str_int', {'m.holy': 'print "a" * 3\n'}, 'm.holy')
+case('err_add_int_str', {'m.holy': 'print 1 + "a"\n'}, 'm.holy')
+case('err_add_str_int', {'m.holy': 'print "a" + 1\n'}, 'm.holy')
+case('err_add_list_int', {'m.holy': 'print [1] + 1\n'}, 'm.holy')
+case('err_shift_str_int', {'m.holy': 'print "a" << 1\n'}, 'm.holy')
+case('err_and_float_var', {'m.holy': 'x = 2.5\nprint x & 3\n'}, 'm.holy')
+# Its own case, because docs/precedence-findings.md leans on `&` refusing a
+# Bool: if the checker and the runtime ever disagree about this one, that
+# argument stops holding.
+case('err_and_bool_int', {'m.holy': 'print true & 1\n'}, 'm.holy')
+case('err_and_int_bool', {'m.holy': 'print 1 & true\n'}, 'm.holy')
+# The control. `%` takes numbers, so a Float modulo is legal and must stay
+# legal: a fix that reds this is a wrong fix.
+case('ok_mod_float', {'m.holy': 'print 5.5 % 2\n'}, 'm.holy')
+# The exclusion is a try that can catch, and only that.
+case('ok_type_error_caught', {'m.holy': 'try:\n  x = 1 + "a"\nexcept as e:\n  print e\n'}, 'm.holy')
+case('err_type_error_finally_only', {'m.holy': 'try:\n  x = 1 + "a"\nfinally:\n  print "done"\n'}, 'm.holy')
 case('err_ucapture', {'m.holy': 'def f():\n  unsafe:\n    I64 q = 0\n  def g():\n    return q\n'}, 'm.holy')
 case('err_global_unsafe', {'m.holy': 'unsafe:\n  I64 q = 0\ndef f():\n  global q\n  q = 1\n'}, 'm.holy')
 case('err_set_imported', {'m.holy': 'import mod\nmod = 3\n', 'mod.holy': 'x = 3\n'}, 'm.holy')
