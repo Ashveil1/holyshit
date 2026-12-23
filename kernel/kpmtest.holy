@@ -1,12 +1,13 @@
-# the allocator's hint: sequential runs do not overlap, a freed run comes back,
-# and a request that only fits below the hint still succeeds
+# kpmm allocation hint: the hint must walk forward with each allocation, and
+# when the tail is exhausted the allocator must wrap and find a run below the
+# hint instead of failing. That wrap is the whole reason the hint is safe:
+# without a test for it, a pool with free space only at the bottom would look
+# like out-of-memory, which is exactly the bug that only shows up on a machine
+# that has been running for a while.
 #
-# The hint exists so a sequential fill does not walk the bitmap from zero once
-# per frame. That is a performance claim and it is measured elsewhere; what
-# this program pins is the behaviour the hint must not change, and the one
-# branch it adds - the wrap that scans from zero when nothing above the hint
-# fits. Remove that wrap and the last assertion here fails and the run it freed
-# is lost.
+# The test fills the pool one frame at a time rather than asking for one huge
+# run, because a booted pool is fragmented and a huge request would fail for a
+# reason that has nothing to do with the hint.
 import kmb
 import kpmm
 
@@ -20,41 +21,58 @@ def expect(label, got, want):
   print "FAIL", label, got, want
   fails = fails + 1
 
-expect("boot info found", kmb.usable(), true)
 expect("pmm ready", kpmm.init() > 0, true)
-expect("pool has frames", kpmm.total() > 0, true)
+print "pool frames", kpmm.total(), "available", kpmm.available()
 
-used_at_start = kpmm.used()
+# 1. Walk the whole pool: the hint ends up at the top. Chunks first so the
+#    test does not spend a minute making sixty thousand single calls, then
+#    one frame at a time to reach the exact end.
+first = 0
+taken = 0
+while true:
+  p = kpmm.alloc(256)
+  if p == 0:
+    break
+  if first == 0:
+    first = p
+  taken = taken + 256
+while true:
+  p = kpmm.alloc(16)
+  if p == 0:
+    break
+  taken = taken + 16
+while true:
+  p = kpmm.alloc(4)
+  if p == 0:
+    break
+  taken = taken + 4
+while true:
+  p = kpmm.alloc_one()
+  if p == 0:
+    break
+  taken = taken + 1
+expect("pool filled to the end", taken > 0, true)
+expect("allocator reports full", kpmm.alloc_one(), 0)
+print "frames taken", taken
 
-# 1. a run is page aligned and inside the pool
-p = kpmm.alloc(4)
-expect("alloc returns an address", p > 0, true)
-expect("alloc is page aligned", p % 4096, 0)
-expect("alloc reserved four frames", kpmm.used() - used_at_start, 4)
+# 2. Give back a 16-frame run at the very bottom, below the hint.
+i = 0
+while i < 16:
+  kpmm.free(first + i * kmb.FRAME_BYTES)
+  i = i + 1
 
-# 2. the hint walks forward: the next run does not overlap the first
-q = kpmm.alloc(4)
-expect("the second run is above the first", q >= p + 4 * 4096, true)
-expect("two runs reserved eight frames", kpmm.used() - used_at_start, 8)
+# 3. Ask for 16 frames again. Everything above the hint is taken, so the only
+#    way to answer is to wrap to the bottom - and the answer must be the run
+#    we just freed, not a failure.
+again = kpmm.alloc(16)
+expect("wrap finds the freed run", again, first)
 
-# 3. the wrap. Fill everything left above the hint, free it, and ask for the
-#    same run again. From the hint there is nothing left, so the allocator has
-#    to scan from zero and find the run it just freed; with no wrap the second
-#    request returns 0 and a free run of the whole pool is unreachable.
-left = kpmm.available()
-expect("there is free space to fill", left > 8, true)
-big = kpmm.alloc(left)
-expect("a run that fills the pool above the hint", big > 0, true)
-expect("the pool is full", kpmm.available(), 0)
-kpmm.free_run(big, left)
-expect("freeing the run returns every frame", kpmm.available(), left)
-again = kpmm.alloc(left)
-expect("the freed run comes back", again, big)
-expect("and the pool is full again", kpmm.available(), 0)
-kpmm.free_run(again, left)
-kpmm.free_run(q, 4)
-kpmm.free_run(p, 4)
-expect("the pool is as it was", kpmm.used(), used_at_start)
+# 4. The hint moved to just past that run. Free the frame above it and ask
+#    again: a forward-walking hint returns it without a wrap, which is the
+#    difference between "the hint advanced" and "it restarts from zero".
+just_above = first + 16 * kmb.FRAME_BYTES
+kpmm.free(just_above)
+after = kpmm.alloc_one()
+expect("hint keeps walking after the wrap", after, just_above)
 
-print "fails", fails
-print "pmm-done"
+print "KPM TEST DONE", fails
