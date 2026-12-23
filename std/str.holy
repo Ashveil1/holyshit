@@ -130,6 +130,23 @@ def find_from(s, sub, start):
     i = i + 1
   return -1
 
+# rfind: index of the LAST occurrence of `sub` in `s`, or -1 when absent
+# (the reverse search the builtin find has no form for). An empty `sub`
+# returns len(s), like Python's str.rfind. Like the builtin find, the
+# returned index counts characters on the reference interpreter and bytes
+# on the compiled x64 backends; the models agree on plain ASCII text.
+def rfind(s, sub):
+  n = len(s)
+  m = len(sub)
+  if m == 0:
+    return n
+  i = n - m
+  while i >= 0:
+    if s[i:i + m] == sub:
+      return i
+    i = i - 1
+  return -1
+
 # split with a split limit like Python's maxsplit: negative splits
 # everywhere, 0 returns [s], otherwise at most maxsplit splits. An empty
 # separator raises (Python raises ValueError).
