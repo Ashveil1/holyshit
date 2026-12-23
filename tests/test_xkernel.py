@@ -324,6 +324,17 @@ with tempfile.TemporaryDirectory() as d:
         m = re.search(r"fails (\d+)", out)
         check("kaddr all assertions pass", m and m.group(1) == "0", out[-800:])
         check("kaddr ran its checks", out.count("\nok ") >= 20, out[-800:])
+    # the allocator's hint: no overlap, freed runs reused, and the tail wrap
+    kpm = os.path.join(d, "kpm.elf")
+    rc = build_xkernel(os.path.join(ROOT, "kernel", "kpmtest.holy"), kpm)
+    check("kpmtest build clean", rc == 0)
+    if rc == 0 and QEMU is not None:
+        out = boot(kpm, timeout=10)
+        check("kpm finished", "pmm-done" in out, out[-800:])
+        check("kpm did not fault", "EXC " not in out, out[-800:])
+        m = re.search(r"fails (\d+)", out)
+        check("kpm all assertions pass", m and m.group(1) == "0", out[-800:])
+        check("kpm ran its checks", out.count("\nok ") >= 12, out[-800:])
     # cooperative tasks: spawn/yield/exit/switch on bare metal
     kt = os.path.join(d, "kt.elf")
     rc = build_xkernel(os.path.join(ROOT, "kernel", "ktasktest.holy"), kt)

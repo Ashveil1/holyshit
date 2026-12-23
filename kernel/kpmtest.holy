@@ -1,0 +1,60 @@
+# the allocator's hint: sequential runs do not overlap, a freed run comes back,
+# and a request that only fits below the hint still succeeds
+#
+# The hint exists so a sequential fill does not walk the bitmap from zero once
+# per frame. That is a performance claim and it is measured elsewhere; what
+# this program pins is the behaviour the hint must not change, and the one
+# branch it adds - the wrap that scans from zero when nothing above the hint
+# fits. Remove that wrap and the last assertion here fails and the run it freed
+# is lost.
+import kmb
+import kpmm
+
+fails = 0
+
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("pool has frames", kpmm.total() > 0, true)
+
+used_at_start = kpmm.used()
+
+# 1. a run is page aligned and inside the pool
+p = kpmm.alloc(4)
+expect("alloc returns an address", p > 0, true)
+expect("alloc is page aligned", p % 4096, 0)
+expect("alloc reserved four frames", kpmm.used() - used_at_start, 4)
+
+# 2. the hint walks forward: the next run does not overlap the first
+q = kpmm.alloc(4)
+expect("the second run is above the first", q >= p + 4 * 4096, true)
+expect("two runs reserved eight frames", kpmm.used() - used_at_start, 8)
+
+# 3. the wrap. Fill everything left above the hint, free it, and ask for the
+#    same run again. From the hint there is nothing left, so the allocator has
+#    to scan from zero and find the run it just freed; with no wrap the second
+#    request returns 0 and a free run of the whole pool is unreachable.
+left = kpmm.available()
+expect("there is free space to fill", left > 8, true)
+big = kpmm.alloc(left)
+expect("a run that fills the pool above the hint", big > 0, true)
+expect("the pool is full", kpmm.available(), 0)
+kpmm.free_run(big, left)
+expect("freeing the run returns every frame", kpmm.available(), left)
+again = kpmm.alloc(left)
+expect("the freed run comes back", again, big)
+expect("and the pool is full again", kpmm.available(), 0)
+kpmm.free_run(again, left)
+kpmm.free_run(q, 4)
+kpmm.free_run(p, 4)
+expect("the pool is as it was", kpmm.used(), used_at_start)
+
+print "fails", fails
+print "pmm-done"
