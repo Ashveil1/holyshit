@@ -233,8 +233,12 @@ with tempfile.TemporaryDirectory() as td:
     # inert - the state is at the destination and the repl reads it there - and
     # the alternative was a comparison of two paths, one of which comes from the
     # environment, before deleting a file.
-    check("the retry leaves the sources the killed run had copied",
-          sorted(legacy_files(co3)), sorted(landed))
+    # A source stays only when the retry did not create its copy, which is
+    # exactly the set that had already landed when the run was killed: the
+    # leftovers are a subset of that set, and nothing outside it can survive.
+    left = sorted(legacy_files(co3))
+    check("the retry leaves at most the sources the killed run had copied",
+          [n for n in left if n not in landed], [])
     check("every file is at the destination",
           sorted(p.name for p in state3.glob("*.json")), sorted(originals))
 
@@ -298,6 +302,28 @@ with tempfile.TemporaryDirectory() as td:
           {n: (co2 / n).read_bytes() for n in before}, before)
     check("no other file appears in the populated directory",
           sorted(p.name for p in populated.glob("*.json")), ["agent-memory.json"])
+
+    # ---- a state directory whose name is a shell injection. The destination
+    #      comes from HS_AGENT_STATE_DIR, which any program or user can set, so
+    #      the import must never put it in a command: a name with a quote, a
+    #      semicolon and a command substitution is the case that proves it. The
+    #      import still has to work, and the state has to survive.
+    co5 = seed(tmp, "checkout-hostile")
+    repl([str(exe)], FIXTURE_SESSION, co5, co5)
+    evil = tmp / "st'ate;touch PWNED;$(touch PWNED2)"
+    evil.mkdir()
+    r = repl([str(exe)], "quit\n", co5, evil)
+    out = r.stdout + r.stderr
+    ran = [p.name for p in (tmp / "PWNED", co5 / "PWNED",
+                            tmp / "PWNED2", co5 / "PWNED2") if p.exists()]
+    check("a hostile state-directory name exits 0", r.returncode, 0)
+    check("nothing in the directory name ran", ran, [])
+    check("the import still happened through it",
+          [n for n in ("agent-memory.json", "agent-manifest.json")
+           if (evil / n).exists()],
+          ["agent-memory.json", "agent-manifest.json"])
+    check("the state was not left behind in the checkout",
+          legacy_files(co5), [])
 
 print("%d/%d state-import gates" % (total - fails, total))
 sys.exit(1 if fails else 0)
