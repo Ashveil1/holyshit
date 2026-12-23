@@ -1,13 +1,29 @@
 # Hosted source -> ELF, output path in argv()[1].
 import parselib
 import normalize
+import check
 import irbuild
 import verify
 import be
 import pyrt
 parselib.P["wide_literals"] = true
 srcpath = argv()[0]
-m = irbuild.build_module(normalize.parse(read_text(srcpath)), "")
+prog = normalize.parse(read_text(srcpath))
+try:
+  check.scan_program(prog, srcpath)
+except as e:
+  pair = check.src_err(e)
+  msg = "error: " + pair[0]
+  if pair[1] != null:
+    msg = msg + " at line " + str(pair[1])
+  # stderr, the way the interpreter reports a refusal: a caller that reads only
+  # stderr must see it, and a caller that reads only the exit code must not
+  # mistake the message for program output.
+  f = open("/dev/stderr", "w")
+  write(f, msg + "\n")
+  close(f)
+  exit(1)
+m = irbuild.build_module(prog, "")
 verify.verify_module(m)
 g = be.GenIR(m, pyrt.py_os_path_dirname(srcpath), false)
 img = g.build_ir_image()

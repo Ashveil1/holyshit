@@ -23,7 +23,6 @@ def _fold(op, a, b):
     return a != b
   else:
     return null
-  return r if 0 - LIM < r and r < LIM else null
 def _walk(v, out):
   if pyrt.py_isinstance(v, ["str"]):
     if pyrt.py_startswith(v, "%"):

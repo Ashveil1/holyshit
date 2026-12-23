@@ -87,6 +87,18 @@ def _run_interp(prog, stdin, env, pargs):
     return (r.returncode, r.stdout, r.stderr)
 
 
+def _norm_prog(err, prog):
+    """The program path must not reach a golden.
+
+    A refusal names the file it refused, the way `check` does, so recording the
+    message verbatim would record the machine it was recorded on. Both sides of
+    the comparison pass through this, so the placeholder is the contract.
+    """
+    err = err.replace(os.path.abspath(prog).encode(), b"<prog>")
+    err = err.replace(os.path.relpath(prog, ROOT).encode(), b"<prog>")
+    return err
+
+
 def _golden_bytes(rc, out, err):
     head = f"HSGOLD1\nrc={rc}\nstdout={len(out)}\nstderr={len(err)}\n\n".encode()
     return head + out + err
@@ -110,6 +122,7 @@ def main():
                 pargs = [ln.rstrip("\n") for ln in f if ln.strip() != ""]
         try:
             rc, out, err = _run_interp(prog, stdin, _test_env(name), pargs)
+            err = _norm_prog(err, prog)
         except subprocess.TimeoutExpired:
             print(f"FAIL {name}: interpreter timeout")
             fails += 1

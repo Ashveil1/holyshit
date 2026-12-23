@@ -12748,6 +12748,10 @@ def build_x64(prog_path, out_path):
         return 1
     try:
         prog = interp.parse_program(src, False, prog_path)
+        # B72b: the same static scan the C route and the CLI run, so this route
+        # refuses what the others refuse instead of building it.
+        import hs as _hs
+        _hs.scan_program(prog, prog_path)
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
@@ -12790,6 +12794,12 @@ def build_x64_ast(prog_path, out_path):
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
+    # B73: the fourth builder. B72b scanned build_x64 and build_irx64 and left
+    # this route alone, so it built what the other two refuse, and the only
+    # route in the tree that still accepted an undefined name was the one the
+    # irx64 differential uses as its reference.
+    import hs as _hs
+    _hs.scan_program(prog, prog_path)
     g = Gen(prog, prog_path)
     mod = {"name": "<main>", "prog": prog, "pfx": "",
            "scope": Gen.Scope(),
@@ -12851,6 +12861,10 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
+    # B73: the kernel route scans too, in the mode kernel sources parse in, so a
+    # name nothing defines is refused there instead of surfacing at boot.
+    import hs as _hs
+    _hs.scan_program(prog, prog_path)
     if ir_backend:
         import ir
         from irx64 import GenIR

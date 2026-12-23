@@ -87,6 +87,12 @@ def _run_interp(prog, pargs, sin, env):
         return None, "timeout"
 
 
+# B72b: the Python routes now run the name scan; the self-hosted compiler
+# (selfhost/be/be.holy) does not yet, so a fixture the scan refuses is still
+# built by the port. B73 puts the scan inside the port through check.holy;
+# delete this entry then, and the case agrees without it.
+PINNED = {}
+
 fails = 0
 total = 0
 nskipped = []
@@ -119,6 +125,10 @@ with tempfile.TemporaryDirectory() as d:
             os.environ.clear()
             os.environ.update(old_env)
         if irc != 0:
+            if name in PINNED:
+                nskipped.append(name + " (pinned: " + PINNED[name] + ")")
+                total -= 1
+                continue
             if any(m in ierr for m in SKIP_MARKS):
                 nskipped.append(name)
                 total -= 1

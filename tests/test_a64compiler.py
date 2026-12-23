@@ -38,8 +38,13 @@ def main():
             print("FAIL compiler build:", r.stderr.decode(errors="replace")[-600:])
             return 1
         smoke = {}
+        # B73: the port scans, so a64build.py and the compiled compiler refuse
+        # the same fixtures. Nothing is pinned here.
+        PINNED = {}
         for source in sorted(glob.glob(str(ROOT / "tests/*.holy"))):
             name = Path(source).stem
+            if name in PINNED:
+                continue
             want, got = d / "reference", d / "actual"
             want.unlink(missing_ok=True)
             got.unlink(missing_ok=True)

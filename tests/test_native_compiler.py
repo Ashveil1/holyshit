@@ -33,7 +33,12 @@ with tempfile.TemporaryDirectory() as d:
         if sys.argv[1:] and Path(f).name not in sys.argv[1:]:continue
         try:
             interp.reset_parse_state()
-            module=ir.build_module(interp.parse_program(Path(f).read_text()))
+            prog=interp.parse_program(Path(f).read_text(), path=f)
+            # the same scan every route runs: a program the language refuses is
+            # not a compiler differential, so it belongs in the rejected count
+            import hs
+            hs.scan_program(prog, f)
+            module=ir.build_module(prog)
             want=irx64.GenIR(module,str(Path(f).parent)).build_ir_image().hex()
         except Exception:
             rejected+=1
@@ -72,7 +77,14 @@ with tempfile.TemporaryDirectory() as d:
         passed += int(ok)
         failed += int(not ok)
         if not ok:
-            print('FAIL fixed point stage',generation,errpath.read_text()[-200:])
+            # the return code comes first: a kill and a byte mismatch are
+            # different failures, and reporting a killed run as "stage 2 failed"
+            # costs the next person an hour of looking for a parity bug.
+            print('FAIL fixed point stage',generation,
+                  'rc',result.returncode,
+                  'image bytes',len(image) if image else 0,
+                  'expected',len(previous),
+                  errpath.read_text()[-200:])
             break
         exe = str(Path(d)/f'stage{generation}')
         Path(exe).write_bytes(image)

@@ -2,6 +2,7 @@
 # process, so the compiler driver never resumes and the OS owns final cleanup.
 import parselib
 import normalize
+import check
 import irbuild
 import verify
 import be
@@ -198,6 +199,21 @@ def prepare():
       tree = normalize.parse(src)
     except as e:
       error_exit(e, 70)
+    # The same scan compile.holy runs: a name nothing defines is refused before
+    # the program is built, with the interpreter's message on stderr and the
+    # interpreter's refusal code, so this route and the others agree byte for
+    # byte. A cached image is only ever written for a program that passed.
+    try:
+      check.scan_program(tree, srcpath)
+    except as e:
+      pair = check.src_err(e)
+      msg = "error: " + pair[0]
+      if pair[1] != null:
+        msg = msg + " at line " + str(pair[1])
+      f = open("/dev/stderr", "w")
+      write(f, msg + "\n")
+      close(f)
+      exit(1)
     m = irbuild.build_module(tree, "")
     verify.verify_module(m)
     g = be.GenIR(m, basedir, false)

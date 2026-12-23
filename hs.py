@@ -21,7 +21,7 @@ import interp
 from interp import HSErr
 
 RT_DIR = os.path.join(HERE, "native")
-BUILTINS = {"print", "len", "range", "str", "int", "float",
+BUILTINS = {"print", "len", "range", "str", "int", "float", "exit",
             "input", "open", "read", "write", "close",
             "alloc", "load8", "load32", "load64", "store8", "store32",
             "store64", "as_ptr", "as_int",
@@ -35,6 +35,19 @@ BUILTINS = {"print", "len", "range", "str", "int", "float",
             "read_text", "read_bytes", "read_mem", "write_text", "write_bytes", "append_text",
             "append_bytes", "exists", "ls",
             "mkdir", "json_load", "json_save"}
+# Names the freestanding (kernel) target provides. They are not hosted
+# builtins - a hosted build of a program that calls one still fails at link
+# time - but they are defined names in this language, so the checker must not
+# call them unknown when it is pointed at kernel sources (B70).
+KERNEL_BUILTINS = {
+    "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event",
+    "mouse_event", "pmm_alloc", "pmm_total", "pmm_free", "mb_info", "mb_magic",
+    "image_end", "cr2", "cr3", "set_cr3", "invlpg", "tlb_flush", "ctx_swap",
+    "task_run", "task_init", "irq_off", "irq_on", "sched_on_tick",
+    "sched_tick_clear", "syscall_register", "user_stop", "enter_user",
+    "exec_enter", "user_fault_arm", "user_fault_take", "ioport_in",
+    "ioport_out", "scall",
+}
 
 
 def cname(prefix, name):
@@ -110,7 +123,7 @@ class Gen:
     def __init__(self, prog, main_path="<main>"):
         self.prog = prog
         self.main_path = main_path
-        self.main_mod = Module("<main>", "<main>", prog)
+        self.main_mod = Module("<main>", main_path, prog)
         self.mod = self.main_mod.scope
         self.modules = [self.main_mod]
         self.mod_by_path = {}
@@ -129,6 +142,9 @@ class Gen:
         self._fin_active = set()  # ids of fbody nodes currently being emitted
         self._except_stack = []  # HSTry frame vars lexically enclosing emission
         self.ffi_all = []  # (varname, sig) in scan order; sig has cname/rtype/ptypes/lib
+        self.unresolved = []  # (name, scope, line): references resolve() could not
+                              # settle yet, because a module-level assignment may
+                              # still come later in the file (B70)
         self._deferred_attrs = []  # (node, scope) resolved after full scan
         self._func_stack = []  # scopes of funcs currently being scanned
 
@@ -601,8 +617,11 @@ class Gen:
             return ("MOD", mod.scope.imported[name])
         if name in BUILTINS:
             return ("B", name)
-        # unknown yet: may be defined later at module level; declare global,
-        # runtime chk() reports unknown variable (same laziness as interpreter)
+        # Not known here. It may still be assigned later at module level, so the
+        # reference is recorded and settled once the whole program has been
+        # scanned (B70). Until then it keeps a global slot, so nothing
+        # downstream has to change shape.
+        self.unresolved.append((name, scope, line))
         self.gnames.add((mod.cprefix, name))
         return ("G", mod.cprefix, name)
 
@@ -633,6 +652,47 @@ class Gen:
                     mod = r[1]
             if mod is not None:
                 node["_mod"] = mod
+        self.settle_unresolved()
+
+    def known(self, name, scope):
+        """Is this name defined anywhere the use site can see (B70)?"""
+        mod = self.mod_of(scope)
+        s = scope
+        while s is not None:
+            if (name in s.params or name in s.assigned or name in s.externs
+                    or name in s.utypes or name in s.imported
+                    or name in s.globals):
+                return True
+            if s is mod.scope:
+                break
+            s = s.parent
+        if name in BUILTINS or name in KERNEL_BUILTINS:
+            return True
+        m = mod.scope
+        return (name in m.assigned or name in m.params or name in m.externs
+                or name in m.utypes or name in m.imported or name in m.globals)
+
+    def settle_unresolved(self):
+        """Refuse a name nothing in scope defines.
+
+        A reference resolve() could not settle is only unknown *yet* during the
+        scan, because a module-level assignment may follow it in the file. Once
+        every module has been scanned there is no such excuse left: the name is
+        not a local, not a module-level name, not an import and not a builtin,
+        and the program would fail the moment that line ran - which for a branch
+        nobody exercises may be never. Refusing it here is the whole point.
+        """
+        for name, scope, line in self.unresolved:
+            if self.known(name, scope):
+                continue
+            mod = self.mod_of(scope)
+            # the main program is named by its file; an imported module by
+            # its module name, which is what the source says and what the
+            # native checker can produce identically (B70)
+            where = (mod.path or "<main>") if mod is self.main_mod else mod.name
+            raise HSErr(
+                f"unknown name '{name}' in {where}: not a local, a module-level "
+                f"name, an import or a builtin", line)
 
     # ----- emit -----
     def new_tmp(self):
@@ -1968,6 +2028,17 @@ def _run_auto(prog, rest):
         return code
 
 
+def scan_program(prog, path):
+    """The language's static scan over an already-parsed program (B70, B72b).
+
+    One entry point, called by every front end, so the rules cannot differ
+    between routes: the CLI's check and build, the interpreter, and the x64 and
+    IR builders. The name resolution lives inside this scan; a route that skips
+    it accepts programs the others refuse.
+    """
+    Gen(prog, path).scan()
+
+
 def build(prog_path, out_path, as_json=False):
     interp.reset_parse_state()
     def fail(msg, line):
@@ -2367,7 +2438,13 @@ def main(argv):
             return 1
         try:
             interp.reset_parse_state()
-            m = _ir.build_module(interp.parse_program(src, path=argv[2]))
+            _prog = interp.parse_program(src, path=argv[2])
+            # B72b put the scan in ir.py's main, but this subcommand builds the
+            # module itself and never goes through that main, so the IR route
+            # still accepted a name nothing defines. Same scan, same place in
+            # the pipeline: after the parse, before anything is built.
+            scan_program(_prog, argv[2])
+            m = _ir.build_module(_prog)
             _ir.verify_module(m)
         except HSErr as e:
             if as_json:
@@ -2431,6 +2508,24 @@ def main(argv):
             for ln in err:
                 print(ln, file=sys.stderr)
         return r.returncode
+    # B70: a name nothing defines is a static error on every route, so it is
+    # refused before a backend is chosen - the JIT driver and the x64 emitter
+    # compile the same source the native build does, and a program refused at
+    # build time should not run because it happened to be handed to a different
+    # backend. The interpreter refuses it too, from its own file driver.
+    try:
+        with open(prog, encoding="utf-8") as _f:
+            _src = _f.read()
+        interp.reset_parse_state()
+        Gen(interp.parse_program(_src, path=prog), prog).scan()
+    except HSErr as _e:
+        if as_json:
+            _jerr(prog, _e.msg, _e.line)
+        else:
+            print(str(_e), file=sys.stderr)
+        return 1
+    except OSError:
+        pass  # an unreadable file is the backend's error to report
     backend = os.environ.get("HS_BACKEND", "auto")
     rest = argv[3:]
     if len(argv) > 3 and argv[3] == "--backend" and len(argv) > 4:

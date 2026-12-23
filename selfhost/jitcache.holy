@@ -27,7 +27,11 @@ STR_BYTES = 16
 HASH_MASK = 36028797018963967
 HASH_SEED_A = 5381
 HASH_SEED_B = 146959810
-FORMAT = 3
+# 4: the eager JIT driver runs the language's name scan before it builds, so an
+# image cached by an earlier driver may belong to a program the language now
+# refuses. The format carries the rule's version, so bumping it invalidates
+# every old image instead of letting one bypass the refusal.
+FORMAT = 4
 def fnv(s, h):
   unsafe:
     Ptr q = as_ptr(s)

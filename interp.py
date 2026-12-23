@@ -19,6 +19,19 @@ class HSErr(Exception):
         return f"error: {self.msg}" + (f" at line {self.line}" if self.line else "")
 
 
+class HSRefuse(Exception):
+    """The driver refused the program before running it (B70).
+
+    A static error is not a runtime death: the program never starts, so the exit
+    code is 1, the same as `hs check` and `hs build` return for the same source,
+    rather than 70 which means the program died.
+    """
+
+    def __init__(self, msg, line=None):
+        self.msg = msg
+        self.line = line
+
+
 class ReturnExc(Exception):
     def __init__(self, value):
         self.value = value
@@ -3767,6 +3780,35 @@ def repl():
         sys.stdout.flush()
 
 
+def refuse_undefined_names(src, path):
+    """Refuse source that names something nothing defines (B70).
+
+    The rule is a static one and it holds on every route, so this is the same
+    check the native side runs, imported rather than reimplemented: one
+    implementation, one message, no drift. hs imports interp, so the import is
+    late; by the time a program runs, both modules are loaded.
+
+    The repl is deliberately not covered. It reads a line at a time and a name
+    may legitimately arrive in a later line, which is exactly the case the scan
+    settles at the end of a whole file. Source the driver never saw as a file -
+    a repl session - keeps the runtime message.
+    """
+    import sys as _sys
+    # interp.py is normally run as __main__, so hs.py's `import interp` would
+    # load a second copy of this module - and a second HSErr class, which no
+    # except clause here could catch. Register the running module under its own
+    # name first, so both sides share one copy.
+    if "interp" not in _sys.modules:
+        _sys.modules["interp"] = _sys.modules[__name__]
+    import hs as _hs
+    reset_parse_state()
+    prog = parse_program(src, path=path)
+    try:
+        _hs.Gen(prog, path).scan()
+    except HSErr as e:
+        raise HSRefuse(e.msg, e.line)
+
+
 def main():
     global BUILTINS_ENV
     raw = sys.argv[1:]
@@ -3799,6 +3841,7 @@ def main():
         fail(f"cannot read {raw[0]}: {e.strerror or e}", None)
     try:
         prog = parse_program(src, path=raw[0])
+        refuse_undefined_names(src, raw[0])
         BUILTINS_ENV = Env()
         for n, fn in BUILTINS.items():
             BUILTINS_ENV.vars[n] = HSBuiltin(n, fn)
@@ -3807,6 +3850,8 @@ def main():
                        basedir=_os.path.dirname(_os.path.abspath(raw[0])))
         main_env.gbase = main_env
         ex_body(prog, main_env)
+    except HSRefuse as e:
+        fail(e.msg, e.line, code=1)
     except HSExit as e:
         sys.exit(e.code)
     except HSErr as e:

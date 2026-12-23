@@ -38,6 +38,13 @@ s = s.replace('pyrt.py_get(os.environ, "HS_NOOPT", null)', 'env("HS_NOOPT")')
 s = s.replace('r = (a * b)', 'return bounded_mul(a, b)')
 s = s.replace('r = (a + b)', 'return bounded_add(a, b)')
 s = s.replace('r = (a - b)', 'return bounded_sub(a, b)')
+# Those three rewrites turn the branches above into returns, which leaves the
+# Python oracle's trailing range check dead: every branch of _fold now returns,
+# so `return r if ...` can never run and `r` is not defined anywhere in the
+# generated function. B70's name check refuses a name nothing defines, so the
+# dead line is dropped here, where it is produced, rather than edited out of
+# the generated file where the next regeneration would put it back.
+s = s.replace('  return (r if (((0 - LIM) < r) and (r < LIM)) else null)\n', '')
 s += '''
 
 def bounded_add(a, b):

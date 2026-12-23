@@ -7,6 +7,7 @@ import normalize
 import irbuild
 import iropt
 import verify
+import check
 SUBSET_ERR = "x64 backend subset"
 def ffi_find_soname(name):
   # First /etc/ld.so.cache entry whose key starts with "lib"+name+".so";
@@ -11689,6 +11690,15 @@ def build_x64(prog_path, out_path):
     pyrt.py_print([str(e)])
     return 1
   try:
+    check.scan_program(prog, prog_path)
+  except as e:
+    pair = check.src_err(e)
+    msg = "error: " + pair[0]
+    if pair[1] != null:
+      msg = msg + " at line " + str(pair[1])
+    pyrt.py_print([msg])
+    return 1
+  try:
     irm = irbuild.build_module(prog, "")
     verify.verify_module(irm)
   except as e:
@@ -11719,6 +11729,15 @@ def build_x64_ast(prog_path, out_path):
     prog = normalize.parse(src)
   except as e:
     pyrt.py_print([str(e)])
+    return 1
+  try:
+    check.scan_program(prog, prog_path)
+  except as e:
+    pair = check.src_err(e)
+    msg = "error: " + pair[0]
+    if pair[1] != null:
+      msg = msg + " at line " + str(pair[1])
+    pyrt.py_print([msg])
     return 1
   g = Gen(prog, prog_path)
   mod = {"name": "<main>", "prog": prog, "pfx": "", "scope": Gen_Scope(null, false), "dir": pyrt.py_os_path_dirname(pyrt.py_os_path_abspath(prog_path))}
@@ -15511,6 +15530,19 @@ def build_irx64(prog_path, out_path):
     return 1
   try:
     prog = normalize.parse(src)
+  except as e:
+    pyrt.py_print([str(e)])
+    return 1
+  try:
+    check.scan_program(prog, prog_path)
+  except as e:
+    pair = check.src_err(e)
+    msg = "error: " + pair[0]
+    if pair[1] != null:
+      msg = msg + " at line " + str(pair[1])
+    pyrt.py_print([msg])
+    return 1
+  try:
     irm = irbuild.build_module(prog, "")
     verify.verify_module(irm)
   except as e:

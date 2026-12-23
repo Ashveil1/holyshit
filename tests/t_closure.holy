@@ -34,7 +34,7 @@ def mkv():
 g = mkv()
 try:
   print g()
-  print nosuchvar
+  print 1 / 0
 except as e:
   print g()
   print "caught"

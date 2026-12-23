@@ -51,7 +51,10 @@ CASES = [
      "print len(\"abc\"), str(7), int(\"42\"), float(\"1e3\")\nprint 0.1, 1e16\n",
      "3 7 42 1000.0\n0.1 1e+16\n", "", 0),
     ("divzero", "print 1 / 0\n", "", "error: division by zero at line 1\n", 70),
-    ("unknown", "print y\n", "", "error: unknown variable 'y' at line 1\n", 70),
+    # B72b: an undefined name is refused by the scan before the program runs,
+    # so this is a driver refusal (1) on both routes, not a runtime death (70).
+    # The text names the temp path, so it is pinned by interp, not by hand.
+    ("unknown", "print y\n", "", None, 1),
     ("arity",
      "def f(a, b):\n  return a\nf(1)\n", "",
      "error: f wants 2 args, got 1 at line 3\n", 70),
@@ -129,7 +132,7 @@ CASES = [
      None, "", 0),
     ("tryuncaught",
      'try:\n  print undefined\nfinally:\n  print "f"\n',
-     None, None, 70),
+     None, None, 1),   # B72b: refused by the scan, so nothing runs and nothing prints
     ("raisestr", 'raise "boom"\n', "", "error: boom at line 1\n", 70),
     ("unsafebasic",
      "unsafe:\n  Ptr p = alloc(16)\n  *p = 4660\n  print *p\n"

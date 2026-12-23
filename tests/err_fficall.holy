@@ -1,4 +1,9 @@
+# B73: the scan runs before any route's own preflight, so a fixture that tests
+# a route-level rejection has to be valid under the scan. This is a well-formed
+# FFI call (right arity, known extern); the irinterp driver still refuses FFI
+# up front, which is what the case tests. The arity error itself is now a scan
+# refusal on every route (see tests/err_hasarg for builtin arity).
 extern:
   I64 puts(Str s)
 
-puts("a", "b")
+puts("a")

@@ -4245,6 +4245,9 @@ def build_irx64(prog_path, out_path):
         return 1
     try:
         prog = interp.parse_program(src)
+        # B72b: the same static scan the C route and the CLI run.
+        import hs as _hs
+        _hs.scan_program(prog, prog_path)
         irm = IR.build_module(prog)
         IR.verify_module(irm)
     except HSErr as e:
