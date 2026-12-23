@@ -285,3 +285,19 @@ This establishes an OVMF boot path, not compatibility with Ash's HP. Secure
 Boot, USB keyboard/mouse, laptop touchpad buses, actual firmware graphics
 modes, storage controllers and hybrid GPU behavior remain unverified. No
 HP trial or firmware change is authorized by this emulator test.
+
+## When the session stops
+
+`kernel/kguisession.holy` ends with a loop that runs after `kuser.run()`
+returns. It used to be `while true: pass`, which spins a core for as long as
+the machine is on and the session has nothing left to do. It is now
+`irq_on()` followed by `while true: halt_once()`: `halt_once` is a kernel
+builtin that executes `sti; hlt; cli`, so the CPU sleeps until the next
+interrupt and the loop re-checks after every wake. `sti` and `hlt` are
+adjacent because an interrupt serviced between them would be a lost wakeup;
+the re-check is what makes an early wake cost one extra loop rather than a
+missed one.
+
+The builtin is registered in four places - `hs.py`, `selfhost/be/be.holy`,
+`selfhost/check.holy` and `x64gen.py` - and the pinned seed is rebuilt in the
+same change, because two of those files are compiled into it.
