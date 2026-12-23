@@ -62,9 +62,18 @@ ALLOWED_RC = {
 }
 
 
+JIT_BUILD_NOTICE = "hs: building the JIT driver"
+
+
 def run(cmd, timeout=600):
     r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
-    return r.returncode, r.stdout, r.stderr
+    # The JIT route builds its driver once per machine and says so on stderr
+    # before the program starts. That notice is the harness, not the program's
+    # own output: on a cold cache the same case that passes warm would fail on
+    # a stderr this test did not ask for.
+    err = "".join(ln for ln in r.stderr.splitlines(True)
+                  if not ln.startswith(JIT_BUILD_NOTICE))
+    return r.returncode, r.stdout, err
 
 
 def main():
