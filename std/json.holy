@@ -1,0 +1,33 @@
+# JSON files: the load side of what the agent modules hand-rolled.
+#
+# The builtins json_load/json_save are the whole interface to the format. What
+# this module adds is the policy every caller wrote for itself: a missing or
+# damaged file is not an error, it is a first run.
+
+# load_or: the value in `path`, or `fresh` when there is nothing usable there.
+#
+# "Nothing usable" means the file is absent, cannot be read, is not JSON, or
+# parses to something `valid` rejects. `valid` may be null, in which case any
+# parse is accepted.
+#
+# Two things this deliberately does NOT do. It does not rebuild the value from
+# a schema: keys the file carries that the caller never mentions come back
+# untouched, because dropping data a newer writer added is how a downgrade
+# loses work. And it does not treat an empty value as a missing one: a key
+# holding null, "" or [] is what the file says, and returning `fresh` because
+# the value looked falsy would silently replace a deliberate empty with a
+# default. Only absence and failure are replaced.
+def load_or(path, fresh, valid):
+  if not exists(path):
+    return fresh
+  try:
+    v = json_load(path)
+  except:
+    return fresh
+  if valid != null:
+    try:
+      if not valid(v):
+        return fresh
+    except:
+      return fresh
+  return v

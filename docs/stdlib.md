@@ -162,6 +162,33 @@ print std.list.enumerate(["x", "y"])
 # => [[0, x], [1, y]]
 ```
 
+## std.json - JSON files
+
+| Function | What it does |
+|---|---|
+| `load_or(path, fresh, valid)` | the value in `path`, or `fresh` when the file is absent, is not JSON, or fails `valid`; `valid` may be null |
+
+`json_load`/`json_save` are builtins. This module holds the policy every caller
+was writing for itself: a missing or damaged file is a first run, not an error.
+
+Two things it deliberately does not do. It does not rebuild the value from a
+schema, so keys the file carries that the caller never mentions come back
+untouched - dropping what a newer writer added is how a downgrade loses work.
+And it does not treat an empty value as a missing one: a key holding null, "" or
+[] is what the file says, and only absence and failure are replaced.
+
+```hs
+import std.json
+
+def ok(v):
+  return has(v, "items")
+
+print std.json.load_or("missing.json", {"items": []}, ok)
+print std.json.load_or("missing.json", {"other": 1}, ok)
+# => {items: []}
+# => {other: 1}
+```
+
 ## std.bitmap - bit set over bytes (for frame allocators, GDT/IDT slots)
 
 bit `i` lives at byte `i / 8` mask `1 << (i % 8)` - every function takes the
