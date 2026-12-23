@@ -163,15 +163,30 @@ def reserved():
 def base():
   return pool_base
 
+# Where the next allocation starts looking. The bitmap scan used to begin at
+# frame 0 every time, so filling a 16 MB mapping (4096 frames) walked the whole
+# bitmap once per frame: in emulation that was ten seconds of a program's
+# startup. A hint makes sequential allocation O(1) and only falls back to a
+# full scan when the tail is exhausted.
+alloc_hint = 0
+
 def alloc(nframes):
   # contiguous run of nframes; page-aligned physical address, or 0
+  global alloc_hint
   if nframes < 1:
     return 0
   if not ready_flag:
     return 0
-  i = std.bitmap.bit_take(bitmap_addr, pool_frames, 0, nframes)
+  start = alloc_hint
+  if start >= pool_frames:
+    start = 0
+  i = std.bitmap.bit_take(bitmap_addr, pool_frames, start, nframes)
+  if i < 0 and start > 0:
+    # the tail is full: wrap and scan from the bottom once
+    i = std.bitmap.bit_take(bitmap_addr, pool_frames, 0, nframes)
   if i < 0:
     return 0
+  alloc_hint = i + nframes
   return pool_base + i * FRAME_BYTES
 
 def alloc_one():
