@@ -54,5 +54,9 @@ def run(disk):
   print "GUI KERNEL READY", frame[2], frame[3]
   kuser.run()
   print "GUI SESSION STOPPED", ksyscall.user_exit_code(), len(c[1]), len(r[4]), len(r[1])
+  # Nothing left to run: sleep on the CPU instead of spinning a core. Every
+  # interrupt wakes it, and the work above is already done, so waking costs
+  # one loop and sleeps again.
+  irq_on()
   while true:
-    pass
+    halt_once()
