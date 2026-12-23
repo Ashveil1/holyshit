@@ -154,8 +154,17 @@ def run(ir):
         # at a particular row.
         assert drawn('PMM: TOTAL='), 'the allocator line is not on the screen'
 
-        # the line Ash will photograph when the display is the question
-        assert drawn('DISPLAY: SCAN'), 'the display line is not on the screen'
+        # The display line is printed before anything else, so it is the first
+        # line on the screen - unless the report has outgrown the console, in
+        # which case it is the first thing scrolled off and the photograph
+        # loses exactly the line that answers "is the display working". Pinning
+        # it at the top is the check for that, not a layout preference: the
+        # console keeps 16 rows of history plus the active row, and the trial's
+        # report has to fit inside them.
+        line = 'DISPLAY: SCAN'
+        assert crop(rgb, top, len(line)) == want(chars, rows, line), \
+            ('the first report line is not at the top of the screen: the report '
+             'has outgrown the console', top)
 
         # the line Ash will photograph when input is the question
         assert drawn('INPUT: USB KBD=0'), 'the input line is not on the screen'
