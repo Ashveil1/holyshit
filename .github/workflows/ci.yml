@@ -59,8 +59,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: native backend deps (gcc + Boehm GC)
-        run: sudo apt-get update && sudo apt-get install -y gcc libgc-dev zlib1g-dev qemu-user
+      - name: native backend deps (gcc + Boehm GC + QEMU)
+        run: sudo apt-get update && sudo apt-get install -y gcc libgc-dev zlib1g-dev qemu-system-x86 qemu-user
+      # A suite that cannot find qemu-system-x86_64 prints "skip" and exits 0,
+      # so a green would say nothing about the QEMU gates it carries. quick
+      # installs the tool above and asserts it here, so a missing one fails the
+      # job by name instead of quietly turning those gates into skips.
+      - name: qemu-system-x86_64 is on PATH
+        run: command -v qemu-system-x86_64 && qemu-system-x86_64 --version | head -1
       - name: tests write scratch files under /tmp/opencode
         run: mkdir -p /tmp/opencode
       # a documentation-only change cannot break a suite, so it runs the docs
@@ -108,8 +114,10 @@ jobs:
     env:
       HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
       # The gate. Same rule as `full`: a missing tool fails the shard and names
-      # itself. Deliberately not set on `quick`, which installs qemu-user but
-      # not qemu-system-x86, so the QEMU suites there are expected to skip.
+      # itself. Not set on `quick`: quick installs the same QEMU packages and
+      # asserts qemu-system-x86_64 on PATH before it starts, but it runs no
+      # QEMU boot suite (those are named in QUICK_SKIP), so a missing tool there
+      # is caught by that preflight, by name, before any suite runs.
       HS_CI: '1'
     needs: changes
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}

@@ -239,12 +239,13 @@ def main():
                 os.environ['HS_TEST_QEMU'] = str(fake)
             checks += 1
 
-            # 7. no suite can skip silently in the one job that has no HS_CI.
-            # full and full-suites set HS_CI, so a missing tool fails there. The
-            # quick job installs qemu-user but not qemu-system-x86, so a suite
-            # that imports this helper would only ever skip in it; such a suite
-            # belongs in QUICK_SKIP. Without this, a future QEMU suite lands in
-            # quick and quietly tests nothing there.
+            # 7. a suite that requires QEMU never lands in the quick job.
+            # full and full-suites set HS_CI, so a missing tool fails there.
+            # quick installs qemu-system-x86 and asserts it on PATH, so a suite
+            # that requires QEMU at module level would not skip in quick - it
+            # would boot, on every pull request, which is the budget quick
+            # exists to protect. Such a suite belongs in QUICK_SKIP, where
+            # run_all skips it by name with a visible reason.
             here = Path(__file__).resolve().parent
             run_all = (here/'run_all.py').read_text()
             quick = run_all.split('QUICK_SKIP = (', 1)[1].split(')', 1)[0]
@@ -279,8 +280,8 @@ def main():
                         offenders.append(f.name)
             assert not offenders, (
                 'these suites require QEMU at module level (ql.skip_or_fail) but '
-                'are not in QUICK_SKIP, so they exit 0 having tested nothing in '
-                'the quick job, which has no HS_CI: %s' % ', '.join(offenders))
+                'are not in QUICK_SKIP, so the every-PR gate either skips them '
+                'or boots them there: %s' % ', '.join(offenders))
             checks += 1
 
             # 8. no launch() call passes the binary as its first argument.
