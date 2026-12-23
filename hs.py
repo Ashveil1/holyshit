@@ -1224,6 +1224,16 @@ class Gen:
                 f = self.emit_expr(fnexpr, scope, out)
                 out.append(f"{V}Val {tmp} = v_call({f}, {arr}, {len(args)}, {ln});")
             return tmp
+        if t == "index" and e.get("tern"):
+            # `a if c else b` arrives as ((c and [a]) or [b])[0]; emit the C
+            # conditional instead of building the one-element list. See
+            # ir.py's _tern for why the list matters on the kernel route.
+            c = self.emit_expr(e["c"], scope, out)
+            a = self.emit_expr(e["a"], scope, out)
+            b = self.emit_expr(e["b"], scope, out)
+            tmp = self.new_tmp()
+            out.append(f"{V}Val {tmp} = v_truthy({c}) ? {a} : {b};")
+            return tmp
         if t == "index":
             o = self.emit_expr(e["obj"], scope, out)
             i = self.emit_expr(e["idx"], scope, out)
