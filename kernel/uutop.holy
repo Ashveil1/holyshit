@@ -26,9 +26,15 @@ def address(body):
   unsafe:
     return as_int(as_ptr(body)) + 16
 
+# Scroll offset of the body being drawn, in pixels. Every draw adds it, so a
+# window smaller than its content shows a window onto it instead of dropping
+# the part that does not fit.
+oy = 0
+
+
 def label(wid, x, y, body, color):
   # Scale 2 is packed into the style argument: RGB24 plus 1 << 24.
-  return sc(SYS_WIN_TEXT, wid, x, y, address(body), byte_len(body), color + 1 << (24 * UI))
+  return sc(SYS_WIN_TEXT, wid, x, y + oy, address(body), byte_len(body), color + 1 << (24 * UI))
 
 def title(wid, body):
   return sc(SYS_WIN_TITLE, wid, address(body), byte_len(body), 0, 0, 0)
@@ -44,7 +50,7 @@ def open_window(x, y, width, height, color):
   return sc(SYS_WIN_CREATE, x, y, width, height, color, 0)
 
 def fill(wid, x, y, width, height, color):
-  return sc(SYS_WIN_FILL, wid, x, y, width, height, color)
+  return sc(SYS_WIN_FILL, wid, x, y + oy, width, height, color)
 
 def card(wid, x, y, width, height, color):
   # A raised panel inside a window body: fill, then a bright top edge.
@@ -73,23 +79,31 @@ def para(wid, x, y, body, color, inner):
     row = row + LINE
   return row
 
-def notes(wid, bw, bh):
+def notes(wid, bw, bh, scroll):
   # Laid out from the body size it is given, not from the size the window
   # had at boot: a resize changes bw, and the text re-wraps into it.
+  global oy, content_a
+  oy = 0
+  fill(wid, 0, 0, bw, bh, 0xf4f6fa)
+  oy = 0 - scroll
   m = 18 * UI
   inner = bw - 2 * m
-  fill(wid, 0, 0, bw, bh, 0xf4f6fa)
   label(wid, m, 14 * UI, "HOLYSHIT DESKTOP", 0x1b2333)
   y = para(wid, m, 40 * UI, "DRAWN BY THE PROJECT ITSELF. NO TOOLKIT.", 0x5b6675, inner)
   card(wid, m, 78 * UI, inner, 58 * UI, 0xe8edf5)
   y = para(wid, m + 10 * UI, 86 * UI, "EVERY PIXEL HERE IS OUR OWN CODE.", 0x2a3444, inner - 20 * UI)
   card(wid, m, 148 * UI, inner, 58 * UI, 0xe8edf5)
   y = para(wid, m + 10 * UI, 156 * UI, "MENU BAR, DOCK, FRAMES AND SHADOWS.", 0x2a3444, inner - 20 * UI)
+  content_a = 214 * UI
+  oy = 0
 
-def panel(wid, bw, bh):
+def panel(wid, bw, bh, scroll):
+  global oy, content_b
+  oy = 0
+  fill(wid, 0, 0, bw, bh, 0xffffff)
+  oy = 0 - scroll
   m = 18 * UI
   inner = bw - 2 * m
-  fill(wid, 0, 0, bw, bh, 0xffffff)
   label(wid, m, 12 * UI, "SYSTEM", 0x1b2333)
   fill(wid, m, 34 * UI, inner, 1 * UI, 0xd7dde6)
   label(wid, m, 44 * UI, "RENDER   SOFTWARE", 0x3a4453)
@@ -97,6 +111,8 @@ def panel(wid, bw, bh):
   label(wid, m, 84 * UI, "INPUT    PS/2 MOUSE", 0x3a4453)
   card(wid, m, 116 * UI, inner, 56 * UI, 0xeef1f6)
   y = para(wid, m + 10 * UI, 124 * UI, "ESC CLOSES. DRAG THE CORNER TO RESIZE.", 0x2a3444, inner - 20 * UI)
+  content_b = 172 * UI
+  oy = 0
 
 SYS_WIN_CLOSE = 94
 SYS_DOCK_LAST = 108
@@ -118,6 +134,11 @@ sb_w = 0
 sb_h = 0
 # Last geometry seen while the window was open, so a reopened window comes
 # back where a person left it instead of at the constants above.
+scroll_a = 0
+scroll_b = 0
+# How tall each body's content is, so the scroll can stop at its end.
+content_a = 220
+content_b = 180
 ax = 20
 ay = 44
 aw = 300
@@ -146,7 +167,7 @@ def open_notes():
   title(a, "NOTES")
   dim = sc(SYS_WIN_SIZE, a, 0, 0, 0, 0, 0)
   bw = int(dim / 65536)
-  notes(a, bw, dim - bw * 65536)
+  notes(a, bw, dim - bw * 65536, scroll_a)
   return a
 
 def open_system():
@@ -163,7 +184,7 @@ def open_system():
   title(b, "SYSTEM")
   dim = sc(SYS_WIN_SIZE, b, 0, 0, 0, 0, 0)
   bw = int(dim / 65536)
-  panel(b, bw, dim - bw * 65536)
+  panel(b, bw, dim - bw * 65536, scroll_b)
   return b
 
 def main():
@@ -171,7 +192,7 @@ def main():
   # Lay out for the screen we actually got: on a 1080p panel a 300 px window
   # is a postcard, and the chrome around it has already scaled up.
   global UI, bx, by, w1, h1, w2, h2, a, b, sa_w, sa_h, sb_w, sb_h
-  global ax, ay, aw, ah, sx, sy, sw, sh, sbx, sby
+  global ax, ay, aw, ah, sx, sy, sw, sh, sbx, sby, scroll_a, scroll_b
   dim = sc(SYS_SCREEN, 0, 0, 0, 0, 0, 0)
   sw = int(dim / 65536)
   sh = dim - sw * 65536
@@ -230,7 +251,7 @@ def main():
       if dim != 0 and (bw != sa_w or bh != sa_h):
         sa_w = bw
         sa_h = bh
-        notes(a, bw, bh)
+        notes(a, bw, bh, scroll_a)
     if b >= 0:
       pos = sc(SYS_WIN_POS, b, 0, 0, 0, 0, 0)
       if pos >= 0:
@@ -248,12 +269,38 @@ def main():
       if dim != 0 and (bw != sb_w or bh != sb_h):
         sb_w = bw
         sb_h = bh
-        panel(b, bw, bh)
+        panel(b, bw, bh, scroll_b)
     # One frame per call: input is pumped and the scene presented, and a
     # queued key comes back in the same call. The wait that follows sleeps
     # on the CPU until input or the tick budget, so an idle desktop costs
     # nothing between clicks.
     ev = sc(SYS_WIN_WAIT, 20, 0, 0, 0, 0, 0)
+    if ev != 0:
+      code = ev & 255
+      target = ev >> 8
+      if code == 128 or code == 129:
+        # Up and Down scroll the window the key was sent to, by one line,
+        # stopping at the ends of the content.
+        if target == a:
+          scroll_a = scroll_a - LINE * UI if code == 128 else scroll_a + LINE * UI
+          if scroll_a < 0:
+            scroll_a = 0
+          top = content_a - (sa_h - 24 * UI)
+          if top < 0:
+            top = 0
+          if scroll_a > top:
+            scroll_a = top
+          notes(a, sa_w, sa_h, scroll_a)
+        elif target == b:
+          scroll_b = scroll_b - LINE * UI if code == 128 else scroll_b + LINE * UI
+          if scroll_b < 0:
+            scroll_b = 0
+          top = content_b - (sb_h - 24 * UI)
+          if top < 0:
+            top = 0
+          if scroll_b > top:
+            scroll_b = top
+          panel(b, sb_w, sb_h, scroll_b)
     if ev != 0 and ev & 255 == ESC:
       # ESC closes what is open and leaves the program running, so the dock
       # can open it again. It used to exit, which left a desktop with no
