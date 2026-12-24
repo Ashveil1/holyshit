@@ -390,7 +390,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p, v)`
 - `{t} not allowed in unsafe`
 
-## x64gen.py - direct x86-64 backend (xbuild/xkernel) (122)
+## x64gen.py - direct x86-64 backend (xbuild/xkernel) (123)
 
 - `'{n}' already defined in this scope`
 - `Int literal {v} is outside the 62-bit range`
@@ -447,6 +447,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `find wants find(s, sub)`
 - `float not in x64 subset`
 - `float wants 1 arg`
+- `halt_once takes no args`
 - `has wants has(dict, key)`
 - `image_end takes no args`
 - `in module '{m['name']}': {e.msg}`
@@ -705,4 +706,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-657 messages total - duplicates across files are counted once per file
+658 messages total - duplicates across files are counted once per file
