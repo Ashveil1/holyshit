@@ -51,7 +51,7 @@ KERNEL_TEST_PREFIXES = (
     "tests/test_mbmodules", "tests/test_owned_", "tests/test_low_elf",
     "tests/test_address_space", "tests/test_linux_static", "tests/test_serialwait",
     "tests/test_timer_irq", "tests/test_keyboard_queue", "tests/test_mouse_",
-    "tests/test_klink", "tests/x64gen.py",
+    "tests/test_klink", "tests/x64gen.py", "tests/test_kpm",
 )
 
 # Can break the non-QEMU suite, cannot alter the kernel.

@@ -44,6 +44,7 @@ CASES = [
     (["scripts/build-gui-iso.sh"], True, True, True, "the packaging scripts make the image"),
     (["tests/test_shell_boot.py"], True, True, True, "a shell suite change can move the shell"),
     (["tests/test_xkernel.py"], True, True, True, "the kernel corpus is a QEMU suite"),
+    (["tests/test_kpm.py"], True, True, True, "the allocator gate boots QEMU"),
     (["tests/qemu_launch.py"], True, True, True, "the launch helper every QEMU suite starts through"),
     (["tests/test_qemu_launch.py"], True, True, True, "the helper's own gate is a QEMU suite"),
     (["tests/test_agent_pluralq.py"], True, False, True, "an agent suite cannot alter the kernel"),

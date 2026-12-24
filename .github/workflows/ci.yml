@@ -144,6 +144,57 @@ jobs:
           name: irbuild-diag-full-${{ matrix.shard }}
           path: ${{ runner.temp }}/irbuild-diag
 
+  # The gate on the gate. `quick` skips every suite in QUICK_SKIP, so for a
+  # change that reaches one of them a green pull request says nothing: the only
+  # evidence is a `full-suites` run. The shards are not run on every pull
+  # request (see full-suites), so this job enforces the evidence instead of
+  # generating it - it asks the API whether a successful `full-suites` run
+  # exists for this exact head SHA, and fails the pull request when it does not.
+  #
+  # Matching the SHA and not the branch is what stops a green run being
+  # borrowed after a new push; requiring every `full-suites` job on that run to
+  # be `success` is what stops a skipped or cancelled shard counting. Seconds
+  # of compute, no extra runner: the shards are still asked for deliberately.
+  full-evidence:
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.run_qemu == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: a successful full-suites run exists for this head
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/$REPO"
+          auth="Authorization: Bearer $TOKEN"
+          runs=$(curl -fsS -H "$auth" -H "Accept: application/vnd.github+json" \
+                   "$api/actions/runs?head_sha=$SHA&per_page=100")
+          ids=$(printf '%s' "$runs" | jq -r '.workflow_runs[] | select(.name == "ci") | .id')
+          if [ -z "$ids" ]; then
+            echo "no ci run exists for $SHA"
+          fi
+          for id in $ids; do
+            jobs=$(curl -fsS -H "$auth" -H "Accept: application/vnd.github+json" \
+                     "$api/actions/runs/$id/jobs?per_page=100")
+            verdict=$(printf '%s' "$jobs" | jq -r '
+              [.jobs[] | select(.name | startswith("full-suites"))] as $s
+              | if ($s | length) > 0 and ([$s[] | .conclusion] | all(. == "success"))
+                then "green" else "not-green" end')
+            echo "run $id: full-suites $verdict"
+            if [ "$verdict" = "green" ]; then
+              echo "full-suites green for $SHA (run $id)"
+              exit 0
+            fi
+          done
+          echo "::error::this pull request changes a path whose tests are pinned out of quick, and no successful full-suites run exists for head $SHA. Ask for one on this branch (gh workflow run ci.yml --ref $REF), and re-run this job when that run is green." >&2
+          exit 1
+
   # Supported arm64 slice is a required job on PR/push/dispatch. Keep the
   # broad legacy/x86 sweep below informational rather than hiding failures
   # of the now-supported compiler/interpreter gates behind continue-on-error.
@@ -194,12 +245,17 @@ jobs:
       # instead of quietly testing nothing.
       HS_CI: '1'
     needs: changes
-    # a push to master, the nightly, a manual dispatch, or a pull request whose
-    # changed paths can reach the kernel. Same steps in every case, so a green
-    # run here is the same evidence a dispatched run would give. Pushes run it
-    # because two pull requests that are each green on their own head are not a
-    # statement about what is on master. The suites themselves run in
-    # full-suites below, in two shards; this job is the QEMU pre-steps.
+    # A push to master, the nightly, or a manual dispatch. A pull request never
+    # runs it: each shard costs one to two hours, and a repo with a dozen open
+    # pull requests cannot give every one of them that - the queue stalls and
+    # every other pull request looks like it never started. A pull request that
+    # can reach a pinned suite asks for the shards deliberately, and
+    # `full-evidence` below blocks its merge until that run exists. Same steps
+    # in every case, so a green dispatched run is the same evidence a push run
+    # would give. Pushes run it because two pull requests that are each green on
+    # their own head are not a statement about what is on master. The suites
+    # themselves run in full-suites above, in two shards; this job is the QEMU
+    # pre-steps.
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     steps:
