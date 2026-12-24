@@ -92,13 +92,30 @@ expect("write through the mapping", peek(va), 0xDEADBEEFCAFEF00D)
 expect("same data at the physical address", peek(a), 0xDEADBEEFCAFEF00D)
 expect("unmap it again", kpage.unmap(root, va), true)
 
-# free returns frames to the pool, first-in-first-out
+# free returns frames to the pool, and a frame that comes back is handed out
+# again on the next allocation: the allocation hint is a starting point, not a
+# policy that keeps walking past freed frames.
 expect("free one", kpmm.free(a), true)
 expect("available after free", kpmm.available(), before - 21)
 again = kpmm.alloc(1)
 expect("the freed frame comes back first", again, a)
-expect("free the run", kpmm.free_run(b, 4), true)
+expect("the hint follows the reused frame", kpmm.hint_frame(), int((again - kpmm.base()) / kmb.FRAME_BYTES) + 1)
 expect("free the big run", kpmm.free_run(c, 16), true)
+# a freed run is reusable the same way a single frame is. The hint sits below c
+# at this point (just past the frame reused above), so this free does not move
+# it - which is the other half of the rule: free lowers the hint to the frame
+# it released, it never raises it. The next 16-frame request scans from the
+# hint, skips b (still allocated) and lands on c.
+taken_run = kpmm.alloc(16)
+expect("a freed run comes back as a run", taken_run, c)
+expect("free the big run again", kpmm.free_run(taken_run, 16), true)
+# now a run below the hint: the hint follows it down and a request of that size
+# comes back from it.
+expect("free the run", kpmm.free_run(b, 4), true)
+expect("the hint follows the smaller run", kpmm.hint_frame(), int((b - kpmm.base()) / kmb.FRAME_BYTES))
+taken_small = kpmm.alloc(4)
+expect("a freed 4-frame run comes back", taken_small, b)
+expect("free the small run again", kpmm.free_run(taken_small, 4), true)
 expect("free the reused frame", kpmm.free(again), true)
 expect("free the reserved-check frame", kpmm.free(d), true)
 expect("pool restored", kpmm.available(), before)
