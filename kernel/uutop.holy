@@ -92,11 +92,54 @@ def panel(wid):
   card(wid, 18 * UI, 116 * UI, 256 * UI, 56 * UI, 0xeef1f6)
   y = para(wid, 28 * UI, 124 * UI, "ESC CLOSES. DRAG A TITLE BAR TO MOVE.", 0x2a3444, 236 * UI)
 
+SYS_WIN_CLOSE = 94
+SYS_DOCK_LAST = 108
+# Dock tiles are named, and the compositor matches a tile to a window by the
+# window's title: N is NOTES, S is SYSTEM.
+TILE_NOTES = 2
+TILE_SYSTEM = 4
+
+# Window ids, -1 when that window is not open. A window can be closed and
+# reopened for as long as this program runs, so its id cannot live in a
+# local of main.
+a = -1
+b = -1
+bx = 0
+by = 0
+w1 = 0
+h1 = 0
+w2 = 0
+h2 = 0
+
+def open_notes():
+  global a
+  if a >= 0:
+    return a
+  say("APP open notes\n")
+  a = open_window(20 * UI, 44 * UI, w1, h1, 0xf4f6fa)
+  if a < 0:
+    return a
+  title(a, "NOTES")
+  notes(a)
+  return a
+
+def open_system():
+  global b
+  if b >= 0:
+    return b
+  say("APP open system\n")
+  b = open_window(bx, by, w2, h2, 0xffffff)
+  if b < 0:
+    return b
+  title(b, "SYSTEM")
+  panel(b)
+  return b
+
 def main():
   say("APP start\n")
   # Lay out for the screen we actually got: on a 1080p panel a 300 px window
   # is a postcard, and the chrome around it has already scaled up.
-  global UI
+  global UI, bx, by, w1, h1, w2, h2, a, b
   dim = sc(SYS_SCREEN, 0, 0, 0, 0, 0, 0)
   sw = int(dim / 65536)
   sh = dim - sw * 65536
@@ -112,10 +155,6 @@ def main():
   h1 = 260 * UI
   w2 = 292 * UI
   h2 = 232 * UI
-  say("APP winA\n")
-  a = open_window(20 * UI, 44 * UI, w1, h1, 0xf4f6fa)
-  if a < 0:
-    return 1
   bx = sw - w2 - 20 * UI
   if bx < 20 * UI:
     bx = 20 * UI
@@ -124,25 +163,36 @@ def main():
     by = sh - 40 * UI - h2
   if by < 44 * UI:
     by = 44 * UI
-  b = open_window(bx, by, w2, h2, 0xffffff)
-  if b < 0:
+  if open_notes() < 0:
     return 1
-  title(a, "NOTES")
-  title(b, "SYSTEM")
-  say("APP notes\n")
-  notes(a)
-  say("APP notes done\n")
-  say("APP panel\n")
-  panel(b)
-  say("APP panel done\n")
+  if open_system() < 0:
+    return 1
+  say("APP ready\n")
   while true:
+    # A dock press is a request to open that window. The compositor already
+    # focuses a window that is open, so this only ever creates one that is
+    # not, and reading the tile clears it: one press, one window.
+    tile = sc(SYS_DOCK_LAST, 0, 0, 0, 0, 0, 0)
+    if tile == TILE_NOTES:
+      open_notes()
+    elif tile == TILE_SYSTEM:
+      open_system()
     # One frame per call: input is pumped and the scene presented, and a
     # queued key comes back in the same call. The wait that follows sleeps
     # on the CPU until input or the tick budget, so an idle desktop costs
     # nothing between clicks.
     ev = sc(SYS_WIN_WAIT, 20, 0, 0, 0, 0, 0)
     if ev != 0 and ev & 255 == ESC:
-      return 0
+      # ESC closes what is open and leaves the program running, so the dock
+      # can open it again. It used to exit, which left a desktop with no
+      # windows and no program to answer the dock.
+      if a >= 0:
+        sc(SYS_WIN_CLOSE, a, 0, 0, 0, 0, 0)
+        a = -1
+      if b >= 0:
+        sc(SYS_WIN_CLOSE, b, 0, 0, 0, 0, 0)
+        b = -1
+      say("APP closed\n")
   return 0
 
 main()

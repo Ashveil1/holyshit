@@ -26,9 +26,11 @@ def create(surface):
   # c[10] is the shell flag and c[11] the title-bar height. A flat scene
   # keeps the original six-pixel strip; the shell sets its own bar.
   # c[13] is the damage list: flat x0 y0 x1 y1 rects the compositor has
-  # itself invalidated. It starts as the whole surface so the first present
+  # itself invalidated. c[14] is the last dock tile pressed and not yet
+  # read, so an app can ask which tile a person pressed without polling
+  # the pointer itself. It starts as the whole surface so the first present
   # draws everything, and present() clears it after flushing.
-  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, [0, 0, surface[0], surface[1]]]
+  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, [0, 0, surface[0], surface[1]], -1]
 
 def damage(c, x0, y0, x1, y1):
   # The compositor owns this, not the app: every state change that moves
@@ -222,6 +224,10 @@ def handle_event(c, ev):
       tile = kchrome.tile_at(c[4], c[2], c[3])
       if tile >= 0:
         c[12] = tile
+        # Sticky until a reader takes it: the app asks on its next frame,
+        # which is after the release, so a value cleared on release would
+        # never be seen.
+        c[14] = tile
         damage_tile(c, tile)
         # A tile focuses the window it names. A tile whose window is not open
         # changes nothing, and neither does one whose window already has
@@ -302,6 +308,13 @@ def handle_event(c, ev):
     c[12] = -1
   c[9] = b
   return c[5]
+
+def dock_last(c):
+  # Take the last dock tile pressed, or -1. Reading clears it, so one press
+  # opens one window however often the app asks.
+  tile = c[14]
+  c[14] = -1
+  return tile
 
 def draw_cursor(s, x, y):
   # Outline then fill, both scaled with the chrome so the pointer stays

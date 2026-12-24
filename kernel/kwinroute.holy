@@ -479,6 +479,13 @@ def sys_wait(limit):
       return 0
     halt_once()
 
+def sys_dock_last():
+  # SYS_DOCK_LAST: which dock tile was pressed since the last call, or -1.
+  # The compositor answers it; the app opens the window the tile names.
+  if sys_router == null:
+    return -1
+  return kcomp.dock_last(sys_router[0])
+
 def sys_screen():
   # SYS_SCREEN: framebuffer width in the high 16 bits, height in the low 16.
   # 0 when nothing is bound, so a caller can fall back instead of drawing off

@@ -67,6 +67,10 @@ SYS_WIN_WAIT = 105
 # additive, 106: the framebuffer size as w*65536 + h, so an app can lay
 # itself out for the screen it actually got instead of a constant.
 SYS_SCREEN = 106
+# The dock is a launcher: a press on a tile is remembered by the compositor
+# and read here, so the app can open the window that tile names. Reading
+# clears it, which is what makes one press one window.
+SYS_DOCK_LAST = 108
 quiet = 0
 # user pages live in PML4 slot 1 and up, so a user address space can be built
 # without ever touching the kernel half (PML4[0])
@@ -567,6 +571,8 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return sys_win_wait(a1)
   if nr == SYS_SCREEN:
     return kwinroute.sys_screen()
+  if nr == SYS_DOCK_LAST:
+    return kwinroute.sys_dock_last()
   if nr == SYS_WIN_KEY_ANY:
     return kwinroute.sys_key_any()
   if nr == SYS_LASTEXIT:
