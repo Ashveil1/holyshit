@@ -1,0 +1,53 @@
+# Proof app: one value changing every second, geometry untouched.
+# If the screen only ever shows the first value, an app's later drawing is
+# not reaching the display - which is what the compositor's "nothing moved,
+# nothing to draw" path would do.
+SYS_EXIT = 60
+SYS_WIN_CREATE = 93
+SYS_WIN_FILL = 96
+SYS_WIN_TEXT = 100
+SYS_WIN_WAIT = 105
+SYS_WIN_TITLE = 103
+SYS_WRITE = 1
+
+def sc(nr, a1, a2, a3, a4, a5, a6):
+  return scall(nr, a1, a2, a3, a4, a5, a6)
+
+def address(body):
+  unsafe:
+    return as_int(as_ptr(body)) + 16
+
+def label(wid, x, y, body, color):
+  return sc(SYS_WIN_TEXT, wid, x, y, address(body), byte_len(body), color)
+
+def title(wid, body):
+  return sc(SYS_WIN_TITLE, wid, address(body), byte_len(body), 0, 0, 0)
+
+def say(body):
+  return sc(SYS_WRITE, 1, address(body), byte_len(body), 0, 0, 0)
+
+def fill(wid, x, y, width, height, color):
+  return sc(SYS_WIN_FILL, wid, x, y, width, height, color)
+
+def main():
+  say("PROOF start\n")
+  w = sc(SYS_WIN_CREATE, 200, 120, 240, 120, 0xffffff, 0)
+  if w < 0:
+    return 1
+  title(w, "COUNTER")
+  fill(w, 0, 0, 240, 120, 0xffffff)
+  label(w, 20, 20, "VALUE 0", 0x1b2333)
+  say("PROOF drew 0\n")
+  n = 0
+  while n < 6:
+    # Sleep on the CPU until the next interrupt or the tick budget, then
+    # draw the next value in the same place.
+    sc(SYS_WIN_WAIT, 100, 0, 0, 0, 0, 0)
+    n = n + 1
+    label(w, 20, 20, "VALUE " + str(n), 0x1b2333)
+    say("PROOF drew " + str(n) + "\n")
+  while true:
+    sc(SYS_WIN_WAIT, 100, 0, 0, 0, 0, 0)
+  return 0
+
+main()

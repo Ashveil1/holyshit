@@ -368,6 +368,12 @@ def win_fill(c, wid, x, y, width, height, color):
       return -12
     ksurface.rect(w[6], 0, 0, w[3], bh, w[5])
   ksurface.rect(w[6], x, y, width, height, color)
+  # present() repaints the scene from the scene's damage list, not from a
+  # window's own buffer. A body-only mark leaves the pixels in that buffer
+  # and nothing composes them, so an app could draw forever while the
+  # screen kept the frame it already had.
+  th = title_h(c, w)
+  damage(c, w[1] + x, w[2] + th + y, w[1] + x + width, w[2] + th + y + height)
   return 0
 
 def text_address(text):
@@ -429,6 +435,10 @@ def win_text_scaled(c, wid, x, y, text, color, scale):
       x = x + 6 * scale
     index = index + 1
   ksurface.mark(w[6], 0, 0, w[3], bh)
+  # The same rule as win_fill: the body's own mark is bookkeeping inside the
+  # buffer, and the scene has to be told as well or the text never composes.
+  th = title_h(c, w)
+  damage(c, w[1], w[2] + th, w[1] + w[3], w[2] + th + bh)
   return 0
 
 def win_text(c, wid, x, y, text, color):
