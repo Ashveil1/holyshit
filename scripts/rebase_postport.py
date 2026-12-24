@@ -15,7 +15,7 @@ REJ = sys.argv[2] if len(sys.argv) > 2 else "selfhost/be/be.holy.rej"
 PATCH = sys.argv[3] if len(sys.argv) > 3 else "selfhost/be/postport.patch"
 OUT = sys.argv[4] if len(sys.argv) > 4 else "selfhost/be/postport.patch"
 
-TEMP = re.compile(r"_[tp]\d+(?:_\d+)?\b")
+TEMP = re.compile(r"_[tpf]\d+(?:_\d+)?\b")
 
 be_lines = open(BE).read().split("\n")
 
