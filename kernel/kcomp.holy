@@ -290,8 +290,11 @@ def handle_event(c, ev):
         nx = mx
       if ny > my:
         ny = my
-      w[1] = nx
-      w[2] = ny
+      # Move through win_move, not by assigning the fields: it damages the
+      # old and the new rectangle, and the present path only repaints what
+      # is damaged. Assigning here moved the window in the registry and left
+      # every pixel of it where it was.
+      win_move(c, c[6], nx, ny)
   if not down and was_down:
     c[6] = -1
     if c[12] >= 0:
