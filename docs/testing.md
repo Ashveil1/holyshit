@@ -12,7 +12,8 @@ job green".
 
 `quick` gates every pull request; the shards run on a push to master and on the
 nightly, and a manual dispatch can ask for them on a pull request whose change
-warrants it. Two pull requests that are each green on their own head are not a
+warrants it - which is defined in "Which changes need the shards before they
+merge" below. Two pull requests that are each green on their own head are not a
 statement about what is on master, so "master is green" means the post-merge
 shards on the current head. They do not block the merge they follow; a red
 post-merge shard is simply the top of the queue, and the fix is the gate or the
@@ -24,6 +25,47 @@ a later merge has superseded is cancelled rather than kept to prove one merge on
 its own. A red run on master stops the queue where it is, because the newest run
 then no longer covers what is under it, and nothing in a red run says which
 merge did it.
+
+## Which changes need the shards before they merge
+
+`quick` is a latency optimisation, not the gate. A suite pinned out of it is
+covered by the shards only, so a pull request whose change reaches one of those
+suites needs a dispatched full run on its own head before it merges - a green
+`quick` says nothing about it. `gh workflow run ci.yml --ref <branch>` is how to
+ask for one: the shards run on a push to master, the nightly, and a dispatch,
+and a dispatch is the only one of the three available on a pull request.
+
+The `full-evidence` job on the pull request is what enforces this, so the rule
+is not something a person has to remember. It runs whenever
+`scripts/ci-areas.py` says the changed paths can reach a pinned suite, asks the
+API for the `full-suites` jobs on the exact head SHA, and fails the pull request
+unless every one of them is `success`. The head SHA and not the branch, so a
+push invalidates the evidence; `success` and not "ran", so a skipped or
+cancelled shard cannot stand in for a green one. The job is a snapshot, so the
+order is: dispatch the shards on the head, and when they are green re-run the
+`full-evidence` job (`gh run rerun <run-id> --failed`). It does not wait for
+them, because a job that waits holds a runner for hours to learn one bit.
+
+The paths whose tests live in `QUICK_SKIP` today:
+
+- `kernel/` - the kernel corpus (`test_xkernel.py`, `test_kernel_ir.py`) and
+  the allocator gate (`test_kpm.py`), all of which boot QEMU
+- `x64gen.py`, `irx64.py`, `ir.py`, `interp.py` - the compiler sources the
+  corpus compiles through
+- `selfhost/` - the backend that the port and seed gates build with
+
+That list is a proxy for coverage, and a proxy rots: it is only right while it
+matches `QUICK_SKIP`. When a suite is pinned out of quick, add its path in the
+same commit, because from that commit the quick run is no longer evidence for
+it and the merge rule is the only thing that would notice.
+
+This is not hypothetical. `#639` gave the page allocator an allocation hint,
+changed which frame `free` hands back, and went in green: its pull request ran
+`quick`, which does not run the kernel corpus, while `kernel/kpmmtest.holy`
+asserts the reuse contract. The failure showed up on the next push to master,
+as `FAIL the freed frame comes back first` in both `test_kernel_ir.py` and
+`test_xkernel.py`, and stopped the queue. The gate that decides whether a
+change may land has to know what that change can break.
 
 The split exists because one job outgrew what a hosted runner allows. GitHub
 cancels a job at 6 hours; run 49639151013 on 2026-12-16 was cancelled at 6h00m
