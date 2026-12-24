@@ -70,7 +70,11 @@ QEMU tests: `kpmmtest` `kheaptest` `kaddrtest` `ktasktest` `kpreempt`
 - `kernel/kpmm.holy` - a real bitmap frame allocator (`std.bitmap`):
   takes frames from the largest usable region, reserves image/boot window/heap/
   its own bitmap; `alloc(n)` returns a 4K-aligned address, `free`/`free_run`
-  return to the pool, `busy(paddr)` asks whether a frame is reserved
+  return to the pool, `busy(paddr)` asks whether a frame is reserved; allocation
+  starts scanning from a hint instead of frame 0 (so sequential allocation does
+  not rescan the bitmap per frame), `free`/`free_run` pull that hint back to the
+  frame they released so a freed frame is reused on the next allocation, and
+  `hint_frame()` reports where the next scan starts
 - `kernel/kheap.holy` - kmalloc (`std.heap` K&R malloc/free) over real frames mapped
   at `0x60000000`: `init(npages)`, `malloc`/`free`, `free_bytes`
 - `kernel/kaddr.holy` - one PML4 per address space sharing kernel-side mappings

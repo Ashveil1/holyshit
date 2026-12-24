@@ -168,7 +168,18 @@ def base():
 # bitmap once per frame: in emulation that was ten seconds of a program's
 # startup. A hint makes sequential allocation O(1) and only falls back to a
 # full scan when the tail is exhausted.
+#
+# The hint is a starting point, not a policy: a frame that comes back is used
+# again on the next allocation, so free() pulls the hint down to the frame it
+# released. Without that, a kernel that frees a low page cannot use it again
+# until the pool wraps, which is a worse allocator than the one the hint
+# replaced. A free costs a bitmap write and a compare, nothing next to the
+# rescan the hint exists to avoid.
 alloc_hint = 0
+
+def hint_frame():
+  # the frame index the next allocation starts looking from
+  return alloc_hint
 
 def alloc(nframes):
   # contiguous run of nframes; page-aligned physical address, or 0
@@ -194,6 +205,7 @@ def alloc_one():
 
 def free(paddr):
   # release a frame (or the first frame of a run) previously returned by alloc
+  global alloc_hint
   if not ready_flag:
     return false
   if paddr < pool_base:
@@ -202,10 +214,13 @@ def free(paddr):
   if i < 0 or i >= pool_frames:
     return false
   std.bitmap.bit_clear(bitmap_addr, i)
+  if i < alloc_hint:
+    alloc_hint = i
   return true
 
 def free_run(paddr, nframes):
   # release nframes starting at paddr
+  global alloc_hint
   if not ready_flag:
     return false
   if paddr < pool_base:
@@ -216,4 +231,6 @@ def free_run(paddr, nframes):
   if i < 0 or i + nframes > pool_frames:
     return false
   std.bitmap.bit_release(bitmap_addr, i, nframes)
+  if i < alloc_hint:
+    alloc_hint = i
   return true
