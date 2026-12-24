@@ -28,9 +28,10 @@ def create(surface):
   # c[13] is the damage list: flat x0 y0 x1 y1 rects the compositor has
   # itself invalidated. c[14] is the last dock tile pressed and not yet
   # read, so an app can ask which tile a person pressed without polling
-  # the pointer itself. It starts as the whole surface so the first present
+  # the pointer itself. c[15] is the window being resized, if any. It
+  # starts as the whole surface so the first present
   # draws everything, and present() clears it after flushing.
-  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, [0, 0, surface[0], surface[1]], -1]
+  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, [0, 0, surface[0], surface[1]], -1, -1]
 
 def damage(c, x0, y0, x1, y1):
   # The compositor owns this, not the app: every state change that moves
@@ -271,10 +272,16 @@ def handle_event(c, ev):
       c[5] = hit
       i = win_find(c, hit)
       w = c[1][i]
-      if in_title(c, w, c[2], c[3]):
+      if grip_at(w, c[2], c[3]):
+        c[15] = hit
+      elif in_title(c, w, c[2], c[3]):
         c[6] = hit
         c[7] = c[2] - w[1]
         c[8] = c[3] - w[2]
+  if down and c[15] >= 0:
+    i = win_find(c, c[15])
+    if i >= 0:
+      resize_window(c, c[1][i], c[2] - c[1][i][1] + 1, c[3] - c[1][i][2] + 1)
   if down and c[6] >= 0:
     i = win_find(c, c[6])
     if i >= 0:
@@ -303,11 +310,66 @@ def handle_event(c, ev):
       win_move(c, c[6], nx, ny)
   if not down and was_down:
     c[6] = -1
+    c[15] = -1
     if c[12] >= 0:
       damage_tile(c, c[12])
     c[12] = -1
   c[9] = b
   return c[5]
+
+GRIP = 14
+
+def grip_at(w, x, y):
+  # The grip is the bottom-right square of the window, inside its edge. It
+  # is the same square kchrome draws ticks in, so what a press grabs is
+  # what the frame shows.
+  return x >= w[1] + w[3] - GRIP and x < w[1] + w[3] and y >= w[2] + w[4] - GRIP and y < w[2] + w[4]
+
+def resize_window(c, w, nw, nh):
+  # Clamp before anything is created: a window smaller than 120x80 cannot
+  # show its own title, and one larger than half the screen leaves nothing
+  # to see behind it. The body surface is destroyed rather than reused at
+  # the wrong size; the next draw allocates one that fits, which is also
+  # how the app knows to redraw (SYS_WIN_SIZE).
+  s = c[4]
+  if nw < 120:
+    nw = 120
+  if nh < 80:
+    nh = 80
+  half = int(s[0] * s[1] / 2)
+  if nw > s[0]:
+    nw = s[0]
+  if nh > s[1]:
+    nh = s[1]
+  if nw * nh > half:
+    nh = int(half / nw)
+    if nh < 80:
+      nh = 80
+      nw = int(half / 80)
+  if nw > s[0] - w[1]:
+    nw = s[0] - w[1]
+  if nh > s[1] - w[2]:
+    nh = s[1] - w[2]
+  if nw == w[3] and nh == w[4]:
+    return false
+  damage_window(c, w)
+  w[3] = nw
+  w[4] = nh
+  if w[6] != null:
+    ksurface.destroy(w[6])
+    w[6] = null
+  damage_window(c, w)
+  return true
+
+def win_size(c, wid):
+  # Width in the high half, height in the low half, 0 for an unknown window.
+  # A window can be resized under the app that drew it, so the app has to be
+  # able to ask what it is now instead of trusting what it asked for.
+  i = win_find(c, wid)
+  if i < 0:
+    return 0
+  w = c[1][i]
+  return w[3] * 65536 + w[4]
 
 def dock_last(c):
   # Take the last dock tile pressed, or -1. Reading clears it, so one press

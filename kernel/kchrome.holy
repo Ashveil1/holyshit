@@ -271,6 +271,18 @@ def dot_at(w, th, x, y):
     dot = dot + 1
   return -1
 
+def grip(s, w):
+  # Three ticks in the bottom-right corner, the same 14 px square kcomp
+  # hit-tests: the corner a person drags is the corner that shows it can be
+  # dragged. Drawn over the frame edge, never over the body.
+  x = w[1] + w[3] - 4 * SCALE
+  y = w[2] + w[4] - 4 * SCALE
+  i = 0
+  while i < 3:
+    ksurface.rect(s, x - i * 4 * SCALE, y - i * 4 * SCALE, 3 * SCALE, 1 * SCALE, 0x8a93a6)
+    ksurface.rect(s, x - i * 4 * SCALE, y - i * 4 * SCALE, 1 * SCALE, 3 * SCALE, 0x8a93a6)
+    i = i + 1
+
 def window_frame(s, c, w, th, height):
   # Frame, title bar and traffic lights. The body is drawn by kcomp; the
   # 1px side and bottom edges are drawn after it by window_edges.
@@ -293,6 +305,7 @@ def window_frame(s, c, w, th, height):
   ksurface.rect(s, x + 1 * SCALE, y + th - 2 * SCALE, ww - 2 * SCALE, 1 * SCALE, shade(title, 66, 100))
   ksurface.rect(s, x + 1 * SCALE, y + th - 1 * SCALE, ww - 2 * SCALE, 1 * SCALE, lighten(title, 14))
   traffic_lights(s, x + 8 * SCALE, y + int(th / 2) - 4 * SCALE)
+  grip(s, w)
   if w[7] != "":
     # Scale 2 fits a 20 px bar and stays legible in a still frame. The
     # title is clipped to the room left between the lights and the right

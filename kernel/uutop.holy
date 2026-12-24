@@ -73,27 +73,34 @@ def para(wid, x, y, body, color, inner):
     row = row + LINE
   return row
 
-def notes(wid):
-  fill(wid, 0, 0, 300 * UI, 240 * UI, 0xf4f6fa)
-  label(wid, 18 * UI, 14 * UI, "HOLYSHIT DESKTOP", 0x1b2333)
-  y = para(wid, 18 * UI, 40 * UI, "DRAWN BY THE PROJECT ITSELF. NO TOOLKIT.", 0x5b6675, 264 * UI)
-  card(wid, 18 * UI, 78 * UI, 264 * UI, 58 * UI, 0xe8edf5)
-  y = para(wid, 28 * UI, 86 * UI, "EVERY PIXEL HERE IS OUR OWN CODE.", 0x2a3444, 244 * UI)
-  card(wid, 18 * UI, 148 * UI, 264 * UI, 58 * UI, 0xe8edf5)
-  y = para(wid, 28 * UI, 156 * UI, "MENU BAR, DOCK, FRAMES AND SHADOWS.", 0x2a3444, 244 * UI)
+def notes(wid, bw, bh):
+  # Laid out from the body size it is given, not from the size the window
+  # had at boot: a resize changes bw, and the text re-wraps into it.
+  m = 18 * UI
+  inner = bw - 2 * m
+  fill(wid, 0, 0, bw, bh, 0xf4f6fa)
+  label(wid, m, 14 * UI, "HOLYSHIT DESKTOP", 0x1b2333)
+  y = para(wid, m, 40 * UI, "DRAWN BY THE PROJECT ITSELF. NO TOOLKIT.", 0x5b6675, inner)
+  card(wid, m, 78 * UI, inner, 58 * UI, 0xe8edf5)
+  y = para(wid, m + 10 * UI, 86 * UI, "EVERY PIXEL HERE IS OUR OWN CODE.", 0x2a3444, inner - 20 * UI)
+  card(wid, m, 148 * UI, inner, 58 * UI, 0xe8edf5)
+  y = para(wid, m + 10 * UI, 156 * UI, "MENU BAR, DOCK, FRAMES AND SHADOWS.", 0x2a3444, inner - 20 * UI)
 
-def panel(wid):
-  fill(wid, 0, 0, 292 * UI, 220 * UI, 0xffffff)
-  label(wid, 18 * UI, 12 * UI, "SYSTEM", 0x1b2333)
-  fill(wid, 18 * UI, 34 * UI, 256 * UI, 1 * UI, 0xd7dde6)
-  label(wid, 18 * UI, 44 * UI, "RENDER   SOFTWARE", 0x3a4453)
-  label(wid, 18 * UI, 64 * UI, "SCENE    FULL REPAINT", 0x3a4453)
-  label(wid, 18 * UI, 84 * UI, "INPUT    PS/2 MOUSE", 0x3a4453)
-  card(wid, 18 * UI, 116 * UI, 256 * UI, 56 * UI, 0xeef1f6)
-  y = para(wid, 28 * UI, 124 * UI, "ESC CLOSES. DRAG A TITLE BAR TO MOVE.", 0x2a3444, 236 * UI)
+def panel(wid, bw, bh):
+  m = 18 * UI
+  inner = bw - 2 * m
+  fill(wid, 0, 0, bw, bh, 0xffffff)
+  label(wid, m, 12 * UI, "SYSTEM", 0x1b2333)
+  fill(wid, m, 34 * UI, inner, 1 * UI, 0xd7dde6)
+  label(wid, m, 44 * UI, "RENDER   SOFTWARE", 0x3a4453)
+  label(wid, m, 64 * UI, "SCENE    FULL REPAINT", 0x3a4453)
+  label(wid, m, 84 * UI, "INPUT    PS/2 MOUSE", 0x3a4453)
+  card(wid, m, 116 * UI, inner, 56 * UI, 0xeef1f6)
+  y = para(wid, m + 10 * UI, 124 * UI, "ESC CLOSES. DRAG THE CORNER TO RESIZE.", 0x2a3444, inner - 20 * UI)
 
 SYS_WIN_CLOSE = 94
 SYS_DOCK_LAST = 108
+SYS_WIN_SIZE = 107
 # Dock tiles are named, and the compositor matches a tile to a window by the
 # window's title: N is NOTES, S is SYSTEM.
 TILE_NOTES = 2
@@ -104,6 +111,10 @@ TILE_SYSTEM = 4
 # local of main.
 a = -1
 b = -1
+sa_w = 0
+sa_h = 0
+sb_w = 0
+sb_h = 0
 bx = 0
 by = 0
 w1 = 0
@@ -120,7 +131,9 @@ def open_notes():
   if a < 0:
     return a
   title(a, "NOTES")
-  notes(a)
+  dim = sc(SYS_WIN_SIZE, a, 0, 0, 0, 0, 0)
+  bw = int(dim / 65536)
+  notes(a, bw, dim - bw * 65536)
   return a
 
 def open_system():
@@ -132,14 +145,16 @@ def open_system():
   if b < 0:
     return b
   title(b, "SYSTEM")
-  panel(b)
+  dim = sc(SYS_WIN_SIZE, b, 0, 0, 0, 0, 0)
+  bw = int(dim / 65536)
+  panel(b, bw, dim - bw * 65536)
   return b
 
 def main():
   say("APP start\n")
   # Lay out for the screen we actually got: on a 1080p panel a 300 px window
   # is a postcard, and the chrome around it has already scaled up.
-  global UI, bx, by, w1, h1, w2, h2, a, b
+  global UI, bx, by, w1, h1, w2, h2, a, b, sa_w, sa_h, sb_w, sb_h
   dim = sc(SYS_SCREEN, 0, 0, 0, 0, 0, 0)
   sw = int(dim / 65536)
   sh = dim - sw * 65536
@@ -177,6 +192,24 @@ def main():
       open_notes()
     elif tile == TILE_SYSTEM:
       open_system()
+    # A resize changes the body size under the app, which is the only way it
+    # finds out: it asks, and redraws at the size it was given.
+    if a >= 0:
+      dim = sc(SYS_WIN_SIZE, a, 0, 0, 0, 0, 0)
+      bw = int(dim / 65536)
+      bh = dim - bw * 65536
+      if bw != sa_w or bh != sa_h:
+        sa_w = bw
+        sa_h = bh
+        notes(a, bw, bh)
+    if b >= 0:
+      dim = sc(SYS_WIN_SIZE, b, 0, 0, 0, 0, 0)
+      bw = int(dim / 65536)
+      bh = dim - bw * 65536
+      if bw != sb_w or bh != sb_h:
+        sb_w = bw
+        sb_h = bh
+        panel(b, bw, bh)
     # One frame per call: input is pumped and the scene presented, and a
     # queued key comes back in the same call. The wait that follows sleeps
     # on the CPU until input or the tick budget, so an idle desktop costs

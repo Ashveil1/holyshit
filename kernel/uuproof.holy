@@ -7,6 +7,7 @@ SYS_WIN_CREATE = 93
 SYS_WIN_FILL = 96
 SYS_WIN_TEXT = 100
 SYS_WIN_WAIT = 105
+SYS_WIN_SIZE = 107
 SYS_WIN_TITLE = 103
 SYS_WRITE = 1
 
@@ -37,6 +38,8 @@ def main():
   title(w, "COUNTER")
   fill(w, 0, 0, 240, 120, 0xffffff)
   label(w, 20, 20, "VALUE 0", 0x1b2333)
+  dim = sc(SYS_WIN_SIZE, w, 0, 0, 0, 0, 0)
+  say("PROOF size " + str(int(dim / 65536)) + "x" + str(dim - int(dim / 65536) * 65536) + "\n")
   say("PROOF drew 0\n")
   n = 0
   while n < 6:
@@ -44,6 +47,7 @@ def main():
     # draw the next value in the same place.
     sc(SYS_WIN_WAIT, 100, 0, 0, 0, 0, 0)
     n = n + 1
+    fill(w, 16, 14, 120, 24, 0xffffff)
     label(w, 20, 20, "VALUE " + str(n), 0x1b2333)
     say("PROOF drew " + str(n) + "\n")
   while true:
