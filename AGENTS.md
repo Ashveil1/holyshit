@@ -52,6 +52,7 @@ python3 scripts/lsp_client.py --complete prog.holy 1 4  # keyword + builtin + lo
 python3 scripts/lsp_client.py --format prog.holy --write
 python3 scripts/gen_api.py                            # regenerate docs/api.json
 python3 scripts/gen_errors.py                         # regenerate docs/errors.md
+sh scripts/check-generated.sh                         # regenerate everything generated; fail on drift
 ```
 
 `docs/errors.md` lists every error message in the language (auto-extracted from
@@ -361,9 +362,15 @@ Crossing the boundary (x64):
 3. Run `hs fmt` before editing foreign code; keep diffs canonical.
 4. New failing case? Add `tests/<name>.holy` + `.expected`/`.fail` (+`.args`/`.stdin`/`.env`
    as needed) and run `tests/test.py` + `tests/test_native.py` (+`test_fmt.py`).
-5. Touching a builtin list, an error message, or a doc example? Run
-   `scripts/gen_api.py` / `scripts/gen_errors.py` then `tests/test_docs.py`
-   — it fails loudly on drift.
+5. Touching a builtin list, an error message, a doc example, a compiler source or
+   the backend? Run `sh scripts/check-generated.sh` before you push. It
+   regenerates `docs/errors.md`, `selfhost/be/be.holy` and the hosted seed from
+   their generators and fails, naming the file, if the tree no longer matches -
+   the same comparison the gates make, before the push instead of after it.
+   `--fast` skips the seed rebuild (a minute) when you have not touched a
+   compiler source. The pieces on their own are `scripts/gen_api.py` /
+   `scripts/gen_errors.py` then `tests/test_docs.py`, `scripts/mkbe.sh` for the
+   backend, and `scripts/verify-hosted-seed.py` for the seed.
 6. Lost? `python3 scripts/lsp_client.py --diag prog.holy` gives the same error
    with a 0-based line, no rebuild needed.
 
