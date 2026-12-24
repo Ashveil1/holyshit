@@ -55,5 +55,15 @@ elif [ -n "${HS_TEST_GRUB_DIR:-}" ]; then
 else
   grub-mkrescue -o "$WORK/gui.iso" "$WORK/tree"
 fi
+# An ISO without an El Torito boot record is a file that looks like an image
+# and boots to "No bootable device". grub-mkrescue produces one without
+# complaining when it cannot find its platform files (a GRUB that is not
+# installed under /usr is enough), so the image is checked before it is
+# published rather than by whoever tries to boot it.
+if ! xorriso -indev "$WORK/gui.iso" -report_el_torito plain 2>/dev/null \
+     | grep -q 'El Torito catalog'; then
+  printf '%s\n' 'refusing to publish an ISO with no El Torito boot record' >&2
+  exit 1
+fi
 (set -C; cat "$WORK/gui.iso" > "$OUTPUT")
 printf '%s\n' "$APP session ISO: $OUTPUT"
