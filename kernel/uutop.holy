@@ -101,6 +101,7 @@ def panel(wid, bw, bh):
 SYS_WIN_CLOSE = 94
 SYS_DOCK_LAST = 108
 SYS_WIN_SIZE = 107
+SYS_WIN_POS = 109
 # Dock tiles are named, and the compositor matches a tile to a window by the
 # window's title: N is NOTES, S is SYSTEM.
 TILE_NOTES = 2
@@ -115,6 +116,18 @@ sa_w = 0
 sa_h = 0
 sb_w = 0
 sb_h = 0
+# Last geometry seen while the window was open, so a reopened window comes
+# back where a person left it instead of at the constants above.
+ax = 20
+ay = 44
+aw = 300
+ah = 260
+sx = 0
+sy = 0
+sw = 292
+sh = 232
+sbx = 0
+sby = 0
 bx = 0
 by = 0
 w1 = 0
@@ -127,7 +140,7 @@ def open_notes():
   if a >= 0:
     return a
   say("APP open notes\n")
-  a = open_window(20 * UI, 44 * UI, w1, h1, 0xf4f6fa)
+  a = open_window(ax * UI, ay * UI, aw * UI, ah * UI, 0xf4f6fa)
   if a < 0:
     return a
   title(a, "NOTES")
@@ -137,11 +150,14 @@ def open_notes():
   return a
 
 def open_system():
-  global b
+  global b, sbx, sby
   if b >= 0:
     return b
   say("APP open system\n")
-  b = open_window(bx, by, w2, h2, 0xffffff)
+  if sbx == 0 and sby == 0:
+    sbx = bx
+    sby = by
+  b = open_window(sbx, sby, sw * UI, sh * UI, 0xffffff)
   if b < 0:
     return b
   title(b, "SYSTEM")
@@ -155,6 +171,7 @@ def main():
   # Lay out for the screen we actually got: on a 1080p panel a 300 px window
   # is a postcard, and the chrome around it has already scaled up.
   global UI, bx, by, w1, h1, w2, h2, a, b, sa_w, sa_h, sb_w, sb_h
+  global ax, ay, aw, ah, sx, sy, sw, sh, sbx, sby
   dim = sc(SYS_SCREEN, 0, 0, 0, 0, 0, 0)
   sw = int(dim / 65536)
   sh = dim - sw * 65536
@@ -195,18 +212,40 @@ def main():
     # A resize changes the body size under the app, which is the only way it
     # finds out: it asks, and redraws at the size it was given.
     if a >= 0:
+      pos = sc(SYS_WIN_POS, a, 0, 0, 0, 0, 0)
+      if pos >= 0:
+        ax = int(pos / 65536)
+        ay = pos - ax * 65536
       dim = sc(SYS_WIN_SIZE, a, 0, 0, 0, 0, 0)
+      if dim == 0:
+        # Closed from the compositor (its red light): keep the geometry we
+        # last saw, which is where it was when it went away.
+        a = -1
+        say("APP notes gone\n")
       bw = int(dim / 65536)
       bh = dim - bw * 65536
-      if bw != sa_w or bh != sa_h:
+      if dim != 0:
+        aw = bw
+        ah = bh
+      if dim != 0 and (bw != sa_w or bh != sa_h):
         sa_w = bw
         sa_h = bh
         notes(a, bw, bh)
     if b >= 0:
+      pos = sc(SYS_WIN_POS, b, 0, 0, 0, 0, 0)
+      if pos >= 0:
+        sbx = int(pos / 65536)
+        sby = pos - sbx * 65536
       dim = sc(SYS_WIN_SIZE, b, 0, 0, 0, 0, 0)
+      if dim == 0:
+        b = -1
+        say("APP system gone\n")
       bw = int(dim / 65536)
       bh = dim - bw * 65536
-      if bw != sb_w or bh != sb_h:
+      if dim != 0:
+        sw = bw
+        sh = bh
+      if dim != 0 and (bw != sb_w or bh != sb_h):
         sb_w = bw
         sb_h = bh
         panel(b, bw, bh)

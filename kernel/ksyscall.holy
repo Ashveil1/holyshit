@@ -74,6 +74,9 @@ SYS_DOCK_LAST = 108
 # A window's own geometry, width in the high half and height in the low half.
 # The app needs it because a window can be resized under it.
 SYS_WIN_SIZE = 107
+# A window's own position, x in the high half and y in the low half. An app
+# that reopens a window it closed puts it back where a person left it.
+SYS_WIN_POS = 109
 quiet = 0
 # user pages live in PML4 slot 1 and up, so a user address space can be built
 # without ever touching the kernel half (PML4[0])
@@ -578,6 +581,8 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return kwinroute.sys_dock_last()
   if nr == SYS_WIN_SIZE:
     return kwinroute.sys_win_size(a1)
+  if nr == SYS_WIN_POS:
+    return kwinroute.sys_win_pos(a1)
   if nr == SYS_WIN_KEY_ANY:
     return kwinroute.sys_key_any()
   if nr == SYS_LASTEXIT:

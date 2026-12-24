@@ -361,6 +361,15 @@ def resize_window(c, w, nw, nh):
   damage_window(c, w)
   return true
 
+def win_pos(c, wid):
+  # x in the high half, y in the low half, -1 for an unknown window. The app
+  # needs it to put a reopened window back where a person left it.
+  i = win_find(c, wid)
+  if i < 0:
+    return -1
+  w = c[1][i]
+  return w[1] * 65536 + w[2]
+
 def win_size(c, wid):
   # Width in the high half, height in the low half, 0 for an unknown window.
   # A window can be resized under the app that drew it, so the app has to be

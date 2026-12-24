@@ -479,6 +479,12 @@ def sys_wait(limit):
       return 0
     halt_once()
 
+def sys_win_pos(wid):
+  # SYS_WIN_POS: the window's x and y, -1 if it is gone.
+  if sys_router == null:
+    return -1
+  return kcomp.win_pos(sys_router[0], wid)
+
 def sys_win_size(wid):
   # SYS_WIN_SIZE: the window's current width and height, 0 if it is gone.
   if sys_router == null:
