@@ -150,6 +150,29 @@ HOST_REFUSALS = (
     "requires Linux x86-64",
 )
 
+# Suites that need an x86-64 host and cannot be run anywhere else: they drive
+# something that only ever runs the x86-64 target - hs.py cc, which builds the
+# self-hosted compiler and then executes it - so off x86-64 they are skipped
+# before they run, with this reason, instead of failing and being reclassified
+# afterwards. The inference in target_cannot_run() is the fallback for suites
+# nobody listed; this is the explicit statement the arm64 lane needs, because a
+# lane that is red for a known reason is a lane nobody reads.
+#
+# tests/test_run_all_suites.py checks every name here is a discovered suite, so
+# the list cannot rot to a typo that silently stops skipping anything.
+HOST_X86_ONLY = {
+    "test_cache_keys.py": "drives hs.py cc end to end, which builds the self-hosted "
+                          "compiler and runs it: that compiler is an x86-64 ELF",
+}
+
+
+def host_is_x86_64():
+    return platform.machine().lower() in ("x86_64", "amd64")
+
+
+_unknown_host_only = [n for n in HOST_X86_ONLY if n not in _registered]
+assert not _unknown_host_only, "HOST_X86_ONLY names not discovered: %s" % (_unknown_host_only,)
+
 
 def target_cannot_run(text):
     """True when the failure is this host's target, not the code under test.
@@ -211,6 +234,7 @@ def main(argv):
     ran = 0
     seed_why = seed_blocker()
     seed_skipped = []
+    host_skipped = []
     # the slice is taken over the suites this invocation would run, so the
     # shards partition the gate whatever the other flags select
     selected = [s for s in SUITES
@@ -228,6 +252,11 @@ def main(argv):
     for script, label in selected:
         if quick and script in QUICK_SKIP:
             print(f"skip {script:18s} ({label}) -- quick mode", flush=True)
+            continue
+        if script in HOST_X86_ONLY and not host_is_x86_64():
+            print(f"skip {script:18s} ({label}) -- needs an x86-64 host: "
+                  f"{HOST_X86_ONLY[script]}", flush=True)
+            host_skipped.append(script)
             continue
         ran += 1
         started = time.monotonic()
@@ -276,6 +305,9 @@ def main(argv):
         print(f"\n{len(seed_skipped)} suite(s) skipped, {tested} of {len(SUITES)} ran on this host"
               f"{' (quick mode)' if quick else ''}: smoke test, not coverage -- "
               f"builds a binary this host cannot run ({seed_why})", flush=True)
+    if host_skipped:
+        print(f"{len(host_skipped)} suite(s) skipped: need an x86-64 host "
+              f"({', '.join(host_skipped)})", flush=True)
     if failed:
         print(f"\n{len(failed)} suite(s) failed: {', '.join(failed)}", flush=True)
         return 1
