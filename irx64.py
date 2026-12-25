@@ -30,6 +30,15 @@ KERNEL_BUILTINS = {"ticks", "readkey", "readkey_code", "readkey_nav", "readkey_e
     "enter_user", "exec_enter", "ioport_in", "ioport_out",
     "user_fault_arm", "user_fault_take"}
 
+# Builtins that only a hosted image can carry: each one reaches the value
+# protocol below and emits `call bi_call`, which no freestanding image
+# defines. Gen refuses the same names in its freestanding branch
+# ("builtin '<name>' not in x64 subset", x64gen.py ev_call); without this
+# the IR route built the call and died in resolve() with
+# "undefined label bi_call" - a crash, not a refusal.
+HOST_ONLY_BUILTINS = {"input", "open", "read", "write", "close", "argv",
+                      "env", "system"}
+
 NOT_A_VALUE = {
     # var_get's "is not a value (call it)" list minus BI_VALUES (which take
     # the builtin-value path first, exactly like x64gen-today)
@@ -2493,6 +2502,16 @@ class GenIR(Gen):
                 a.add_ri32("rsp", 8 * len(args))
             a.mov_mr("rbp", "rax", fr["slots"][dest])
             return
+        # Gen's words, at the same place in the walk: a freestanding image
+        # has no host, so this is a refusal with a line, not a link-time
+        # "undefined label bi_call". A module that defines its own
+        # read/write/open (kvfs.read and friends) is a definition, not the
+        # builtin, and keeps working. pname is null for a value that is not
+        # a load, and a null is not a key a set will take, so the guard and
+        # the module test are separate statements rather than one chain.
+        if pname is not None and self.freestanding and pname in HOST_ONLY_BUILTINS:
+            if pname not in self.mod_globals.get(fr["mod"], set()):
+                raise HSErr(f"builtin '{pname}' not in x64 subset", ln)
         # otherwise one path for user funcs and builtin values
         # (transliterated Gen.ev_user_call; nparams == -1 lets bi_call
         # check arity itself).
