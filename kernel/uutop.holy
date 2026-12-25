@@ -145,8 +145,8 @@ aw = 300
 ah = 260
 sx = 0
 sy = 0
-sw = 292
-sh = 232
+szw = 292
+szh = 232
 sbx = 0
 sby = 0
 bx = 0
@@ -178,7 +178,7 @@ def open_system():
   if sbx == 0 and sby == 0:
     sbx = bx
     sby = by
-  b = open_window(sbx, sby, sw * UI, sh * UI, 0xffffff)
+  b = open_window(sbx, sby, szw * UI, szh * UI, 0xffffff)
   if b < 0:
     return b
   title(b, "SYSTEM")
@@ -192,7 +192,7 @@ def main():
   # Lay out for the screen we actually got: on a 1080p panel a 300 px window
   # is a postcard, and the chrome around it has already scaled up.
   global UI, bx, by, w1, h1, w2, h2, a, b, sa_w, sa_h, sb_w, sb_h
-  global ax, ay, aw, ah, sx, sy, sw, sh, sbx, sby, scroll_a, scroll_b
+  global ax, ay, aw, ah, sx, sy, szw, szh, sbx, sby, scroll_a, scroll_b
   dim = sc(SYS_SCREEN, 0, 0, 0, 0, 0, 0)
   sw = int(dim / 65536)
   sh = dim - sw * 65536
@@ -264,8 +264,8 @@ def main():
       bw = int(dim / 65536)
       bh = dim - bw * 65536
       if dim != 0:
-        sw = bw
-        sh = bh
+        szw = bw
+        szh = bh
       if dim != 0 and (bw != sb_w or bh != sb_h):
         sb_w = bw
         sb_h = bh
