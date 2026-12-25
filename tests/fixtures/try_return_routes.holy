@@ -1,0 +1,40 @@
+# Fixture: a call inside a return expression, inside a try. The raise has to
+# land in that try's handler on every route, and the value has to be computed
+# before the finally runs - both are interpreter semantics, and the gcc route
+# used to pop the frames first and evaluate the expression afterwards.
+def loadstr(p):
+  try:
+    return json_str(json_load(p))
+  except:
+    return "caught"
+
+def inner_raises(p):
+  raise "boom"
+
+def outer_catch(p):
+  try:
+    return inner_raises(p)
+  except:
+    return "outer-caught"
+
+def order(p):
+  out = []
+  try:
+    return "ret-" + str(len(out))
+  finally:
+    append(out, "fin")
+
+def main():
+  bad = "/tmp/hs_try_return_bad.json"
+  f = open(bad, "w")
+  write(f, "{\"a\": \"unterminated")
+  close(f)
+  print "bad=" + loadstr(bad)
+  good = "/tmp/hs_try_return_good.json"
+  g = open(good, "w")
+  write(g, "{\"a\": 1}")
+  close(g)
+  print "good=" + loadstr(good)
+  print "outer=" + outer_catch(good)
+  print "order=" + order(good)
+main()

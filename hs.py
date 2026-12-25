@@ -1408,9 +1408,12 @@ class Gen:
         elif t == "return":
             if depth == 0:
                 raise HSErr("return outside function", ln)
-            self._emit_finallies(out, scope, depth)
-            for _ in range(self.try_depth):
-                out.append("hs_try_pop();")
+            # The value is evaluated before any frame is popped and before the
+            # finallies run, which is the order the interpreter uses and the
+            # order that makes a raise inside the return expression catchable:
+            # `return json_load(p)` inside a try has to land in that try's
+            # handler, and popping first sent it to the top of the process
+            # instead (exit 70, "error: json_parse failed" with no handler).
             node = getattr(self, "_curfn", None)
             if s["val"] is None:
                 val_c = "v_null()"
@@ -1419,6 +1422,9 @@ class Gen:
                 val_c = self.box_c(st, sc, ln)
             else:
                 val_c = self.emit_expr(s["val"], scope, out)
+            self._emit_finallies(out, scope, depth)
+            for _ in range(self.try_depth):
+                out.append("hs_try_pop();")
             if node is not None:
                 self.emit_contract_return(node, val_c, scope, out, ln)
             else:
