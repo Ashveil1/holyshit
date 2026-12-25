@@ -347,3 +347,24 @@ files hide, because the eye stops checking what it has already agreed with.
 And put the invariant in the code rather than in the review: `launch()` now
 refuses a doubled binary with a message naming the mistake and the fix, so the
 next conversion cannot be written that way and pass.
+
+## An intermittent failure is a named failure
+
+`tests/test_agent_state_import.py` failed once on master and passed on the
+re-run, and both halves are recorded here so the next red on it is the second
+occurrence rather than the first:
+
+- assertion: `a retried import exits 0: got 70 want 0`
+- failed: run 51609749087, shard 2, job 159518815811, attempt 1, head f1b4f60,
+  2026-12-24
+- passed: the same run, attempt 2, job 159665619024, same head
+- and it passed on the same tree in another branch's dispatch (run 51610003630,
+  both shards), which is what made it safe to call intermittent rather than a
+  regression from the merge underneath it
+
+The suspect is the retry path in the import: the suite kills the repl while it
+is moving the old state and then retries, and the retry exited 70 instead of 0.
+That window is the one a real user hits after an upgrade that dies mid-import,
+which is why this is worth naming rather than shrugging at - a crash there is
+worse than a flaky assertion. If this suite goes red on that assertion again,
+it belongs with the import_legacy work, not a fresh diagnosis.
