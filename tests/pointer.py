@@ -90,10 +90,11 @@ class Pointer:
         raise HarnessError('cursor not visible in %d frames (%s)' % (tries, label))
 
     def step(self, dx, dy, settle=None):
-        # QEMU's HMP takes screen-space deltas: positive dy moves down.
+        # HMP dy is positive up while screen y grows down, so the screen
+        # delta this class works in is sent negated.
         if dx == 0 and dy == 0:
             return
-        self.hmp('mouse_move %d %d' % (dx, dy))
+        self.hmp('mouse_move %d %d' % (dx, -dy))
         time.sleep(self.settle if settle is None else settle)
 
     def move_to(self, x, y, tol=2, step=6, tries=120):
