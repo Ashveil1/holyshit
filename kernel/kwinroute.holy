@@ -75,7 +75,15 @@ def present(r):
   # with a couple of dozen small rects take twelve seconds; 8 keeps the
   # cursor-move case (two rects) on the cheap path and sends anything bulkier
   # straight to a single full repaint.
-  if len(d) > 8:
+  area = 0
+  j = 0
+  while j < len(d):
+    area = area + (d[j + 2] - d[j]) * (d[j + 3] - d[j + 1])
+    j = j + 4
+  # Damage that adds up to more than one full repaint is one full repaint:
+  # overlapping rects would otherwise write the same pixels twice and cost
+  # more than the scene is worth.
+  if len(d) > 8 or area >= s[0] * s[1]:
     # Too much has changed to be worth tracking: repaint the whole scene.
     ksurface.clip_full(s)
     ksurface.rect(s, 0, 0, s[0], s[1], r[7])

@@ -323,7 +323,11 @@ GRIP = 14
 def grip_at(w, x, y):
   # The grip is the bottom-right square of the window, inside its edge. It
   # is the same square kchrome draws ticks in, so what a press grabs is
-  # what the frame shows.
+  # what the frame shows. A window too small to hold a body beside the grip
+  # has no grip: on a 40x30 window a 14 pixel corner would swallow most of
+  # the body, and a press in the body belongs to the app.
+  if w[3] < 3 * GRIP or w[4] < 3 * GRIP:
+    return false
   return x >= w[1] + w[3] - GRIP and x < w[1] + w[3] and y >= w[2] + w[4] - GRIP and y < w[2] + w[4]
 
 def resize_window(c, w, nw, nh):

@@ -106,11 +106,9 @@ expect("overlap red after raise", peek8(base + 2), 0x11)
 # B3: focus, raise-on-press, title-bar drag with clamping, and focus
 # colors, driven by synthetic packed pointer events on a fresh scene.
 def ev(btn, edx, edy):
-  # edx/edy are screen deltas, down positive, because that is what every
-  # expectation below is written in. The packed word carries the PS/2 sign,
-  # where positive dy is up, so y is flipped here - the same flip the
-  # compositor and the routing layer apply, in one place for the test.
-  return btn + (edx + 512) << 3 + (512 - edy) << 13
+  # edx/edy are packed PS/2 deltas, positive dy up, which is the sign the
+  # compositor adds. A screen delta would be sent negated.
+  return btn + (edx + 512) << 3 + (edy + 512) << 13
 
 c2 = kcomp.create(ksurface.create(64, 48))
 kcomp.win_add(c2, 10, 10, 20, 20, 0x112233)
