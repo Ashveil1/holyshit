@@ -217,13 +217,16 @@ jobs:
       - name: pinned AArch64 runtime corpus
         run: python3 tests/arm64_corpus.py
 
-  # Discovery lane for the arm64 port: which suites already pass on a real
-  # arm64 host. Informational (continue-on-error): remaining legacy/x86-only
-  # suites are outside the required arm64-port slice above.
+  # The arm64 gate: the quick suites on a real arm64 host. Suites that can only
+  # run the x86-64 target are skipped with a reason by tests/run_all.py - the
+  # pinned seed is an x86-64 ELF, and HOST_X86_ONLY names the suites that drive
+  # something else that is x86-64-only - so this job is green when arm64 is
+  # fine and red when it is not. It used to be continue-on-error, which made
+  # every run show a red job for a known reason and taught the lane to be
+  # ignored, which is how a real arm64 regression goes unnoticed.
   arm64:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-24.04-arm
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -232,7 +235,7 @@ jobs:
       - name: native backend deps (gcc + Boehm GC)
         run: sudo apt-get update && sudo apt-get install -y gcc libgc-dev
       - run: mkdir -p /tmp/opencode && uname -m
-      - name: quick suites on arm64 (informational)
+      - name: quick suites on arm64
         run: python3 tests/run_all.py --quick
 
   full:

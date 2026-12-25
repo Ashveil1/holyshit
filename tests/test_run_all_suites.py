@@ -351,3 +351,35 @@ assert not run_all.target_cannot_run("bootstrap/hs-hosted-x86_64 exited 1")
 print("1/1 run_all seed guard: an unexecutable hosted seed is named, counted, and never a silent pass")
 print(f"1/1 run_all shard gate: {len(_two[0])}+{len(_two[1])} of {len(names)} suites, "
       f"every suite in exactly one shard, bad --shard values refused")
+
+# the arm64 lane's explicit skip list. Every name must be a registered suite and
+# every entry must carry the reason it is skipped, or the lane goes red for a
+# reason nobody can read - which is what put it behind continue-on-error.
+_unknown_host = sorted(n for n in run_all.HOST_X86_ONLY if n not in set(names))
+assert not _unknown_host, f"HOST_X86_ONLY names not registered: {_unknown_host}"
+assert all(str(r).strip() for r in run_all.HOST_X86_ONLY.values()), "every HOST_X86_ONLY entry needs a reason"
+_real_machine = run_all.platform.machine
+try:
+    run_all.platform.machine = lambda: "aarch64"
+    assert run_all.host_is_x86_64() is False, "aarch64 is not an x86-64 host"
+    run_all.platform.machine = lambda: "x86_64"
+    assert run_all.host_is_x86_64() is True, "x86_64 is an x86-64 host"
+finally:
+    run_all.platform.machine = _real_machine
+print(f"1/1 run_all skips {len(run_all.HOST_X86_ONLY)} x86-64-only suite(s) off x86-64, "
+      f"by name and reason, and host_is_x86_64() follows the machine")
+
+# and the skip really fires: a run whose only suite is one of those, on a host
+# that is not x86-64, prints the reason and exits 0 instead of running it. A
+# list that is checked but never exercised is the same trap as a test that
+# cannot fail.
+_saved_suites, _saved_machine = run_all.SUITES, run_all.platform.machine
+try:
+    run_all.SUITES = [(n, l) for n, l in _saved_suites if n in run_all.HOST_X86_ONLY]
+    assert run_all.SUITES, "no HOST_X86_ONLY suite is registered"
+    run_all.platform.machine = lambda: "aarch64"
+    _rc = run_all.main(["--quick"])
+    assert _rc == 0, "an x86-64-only suite must be skipped, not failed, off x86-64"
+finally:
+    run_all.SUITES, run_all.platform.machine = _saved_suites, _saved_machine
+print("1/1 run_all skips that suite on a non-x86-64 host and still exits 0")
