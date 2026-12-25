@@ -163,6 +163,9 @@ HOST_REFUSALS = (
 HOST_X86_ONLY = {
     "test_cache_keys.py": "drives hs.py cc end to end, which builds the self-hosted "
                           "compiler and runs it: that compiler is an x86-64 ELF",
+    "test_console_buffer.py": "runs the x64 backend and the pinned seed, so it "
+                              "executes x86-64 binaries; on another host its 120s "
+                              "leg times out before it can say so",
 }
 
 
