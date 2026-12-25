@@ -117,7 +117,14 @@ class Pointer:
                 end = time.monotonic() + self.deadline
                 moved = pos
                 while time.monotonic() < end:
-                    moved = self.position('move_to')
+                    # A frame that shows no cursor at all is a torn repaint,
+                    # not a lost pointer: keep looking until the deadline
+                    # rather than failing the walk on the first one.
+                    try:
+                        moved = self.position('move_to')
+                    except HarnessError:
+                        time.sleep(self.settle)
+                        continue
                     if moved != pos:
                         break
                     time.sleep(self.settle)

@@ -185,7 +185,12 @@ def run(iso, k):
 
         # resize from the grip
         gx, gy = moved[0] + moved[2] - k['GRIP'] // 2, moved[1] + moved[3] - k['GRIP'] // 2
-        pnt.drag(gx, gy, gx + 160, gy + 100,
+        # Keep the whole 7x7 cursor sprite on the screen: the harness reads the
+        # cursor back out of the frame, and a sprite clipped by the edge is not
+        # visible, which would read as a stuck pointer rather than a bad target.
+        tx = min(gx + 160, w - 10)
+        ty = min(gy + 100, h - 10)
+        pnt.drag(gx, gy, tx, ty,
                  rect=(moved[0] + moved[2] - k['GRIP'], moved[1] + moved[3] - k['GRIP'],
                        moved[0] + moved[2], moved[1] + moved[3]))
         img = snap()
