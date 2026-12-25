@@ -1,0 +1,475 @@
+# Desktop chrome layer: the wallpaper, menu bar, dock and window frames the
+# project draws itself. No toolkit, no image assets: every pixel here comes
+# from ksurface primitives, the same bitmap font the apps use, and integer
+# arithmetic. kcomp calls into this only when a scene opts in with
+# kcomp.shell(c, true), so the existing flat scenes stay byte-identical.
+import ksurface
+import kfont
+
+# Wallpaper: three-stop vertical gradient. A single top-to-bottom ramp put
+# the floor of the screen at near-black, which on a 1080p panel is most of
+# what you see; the mid stop keeps depth without going flat.
+WALL_TOP = 0x2b3757
+WALL_MID = 0x1a2236
+WALL_BOT = 0x101728
+
+# Chrome geometry. The bar is the full-width strip along the top; the dock
+# floats with a margin so the wallpaper shows around it.
+BAR_H = 20
+DOCK_H = 52
+DOCK_MARGIN = 10
+TILE = 36
+TILE_GAP = 8
+
+INK = 0xe8ecf4
+INK_DIM = 0x9aa4b4
+FRAME = 0x0a0d14
+TITLE_ON = 0x2c3648
+TITLE_OFF = 0x222a38
+
+# Material edges. At 640x480 a window is a couple of hundred pixels wide, so
+# the whole sense of "raised panel" has to come from one-pixel rules: a light
+# top rim where the light would land, a dark base where it would not, and a
+# hairline inside the body so the chrome and the content do not blend.
+EDGE_LIGHT = 0x5c6c94
+EDGE_DEEP = 0x05070a
+
+# Chrome scale. A desktop drawn for 640x480 is a postage stamp on a 1920x1080
+# panel, so every metric below is multiplied by this, derived from the height
+# the firmware actually handed us: 1 at 480, 2 at 960, 3 at 1440, clamped at
+# both ends so a small mode still gets a usable minimum and a huge one does
+# not turn the chrome into wallpaper.
+SCALE = 1
+
+DIGITS = "0123456789"
+
+def ui_scale(height):
+  s = int(height / 480)
+  if s < 1:
+    s = 1
+  if s > 3:
+    s = 3
+  return s
+
+def set_scale(v):
+  global SCALE
+  if v < 1:
+    v = 1
+  if v > 3:
+    v = 3
+  SCALE = v
+  return SCALE
+
+CLOSE_DOT = 0xe2685c
+MIN_DOT = 0xd9a441
+ZOOM_DOT = 0x5fb85f
+
+def channel(color, shift):
+  return color >> shift & 255
+
+def mix(a, b, num, den):
+  # Integer blend of two RGB24 colors, num/den of the way from a to b.
+  r = int((channel(a, 16) * (den - num) + channel(b, 16) * num) / den)
+  g = int((channel(a, 8) * (den - num) + channel(b, 8) * num) / den)
+  bl = int((channel(a, 0) * (den - num) + channel(b, 0) * num) / den)
+  # Every bitwise operator shares one precedence level and is left
+  # associative here, so the shifts need their own parentheses.
+  return r << 16 | (g << 8) | bl
+
+def shade(color, num, den):
+  # Darken toward black; used for the window shadow, which has no alpha.
+  return mix(0, color, num, den)
+
+def lighten(color, num):
+  # A glass pane over the wallpaper: the wall color lifted toward white.
+  return mix(color, 0xffffff, num, 100)
+
+def wall_color(y, height):
+  if height < 1:
+    height = 1
+  if y < 0:
+    y = 0
+  if y >= height:
+    y = height - 1
+  mid = int(height * 55 / 100)
+  if mid < 1:
+    return WALL_MID
+  if y < mid:
+    return mix(WALL_TOP, WALL_MID, int(y * 100 / mid), 100)
+  span = height - mid
+  if span < 1:
+    return WALL_BOT
+  return mix(WALL_MID, WALL_BOT, int((y - mid) * 100 / span), 100)
+
+def background(s, height):
+  # Horizontal bands: one rect per eight rows is enough for a smooth ramp
+  # at 480 rows and keeps the dirty list tiny.
+  y = 0
+  while y < height:
+    band = 8
+    if y + band > height:
+      band = height - y
+    ksurface.rect(s, 0, y, s[0], band, wall_color(y + int(band / 2), height))
+    y = y + band
+
+def isqrt(n):
+  # Small integer square root by stepping; radii here are single digits.
+  if n <= 0:
+    return 0
+  r = 0
+  while (r + 1) * (r + 1) <= n:
+    r = r + 1
+  return r
+
+def inset_at(row, height, radius):
+  # Horizontal inset of a rounded rectangle's edge at one row.
+  if radius <= 0:
+    return 0
+  if row < radius:
+    dy = radius - row
+  else:
+    if row < height - radius:
+      return 0
+    dy = row - (height - radius) + 1
+  if dy > radius:
+    dy = radius
+  span = radius * radius - dy * dy
+  if span < 0:
+    span = 0
+  return radius - isqrt(span)
+
+def edge_row(s, x, y, w, h, radius, row, color):
+  # One pixel row that follows a rounded rectangle's edge, so a rim on a
+  # rounded window does not poke out at the corners.
+  inset = inset_at(row, h, radius)
+  ksurface.rect(s, x + inset, y + row, w - inset * 2, 1, color)
+
+def rounded(s, x, y, width, height, radius, color):
+  # Only the rows the corners actually touch need their own inset; the
+  # middle is one rectangle. A window frame is 200-odd rows tall and the
+  # difference between 200 rect calls and 20 is the frame rate.
+  if width <= 0 or height <= 0:
+    return
+  if radius <= 0 or height <= radius * 2:
+    row = 0
+    while row < height:
+      inset = inset_at(row, height, radius)
+      ksurface.rect(s, x + inset, y + row, width - inset * 2, 1, color)
+      row = row + 1
+    return
+  row = 0
+  while row < radius:
+    inset = inset_at(row, height, radius)
+    ksurface.rect(s, x + inset, y + row, width - inset * 2, 1, color)
+    row = row + 1
+  ksurface.rect(s, x, y + radius, width, height - radius * 2, color)
+  row = height - radius
+  while row < height:
+    inset = inset_at(row, height, radius)
+    ksurface.rect(s, x + inset, y + row, width - inset * 2, 1, color)
+    row = row + 1
+
+def glyph_row(s, x, y, mask, color, scale):
+  # One 5-pixel font row straight into the back buffer, clipped.
+  buf = s[2]
+  width = s[0]
+  height = s[1]
+  unsafe:
+    I64 col = 0
+    while col < 5:
+      if mask & (1 << (4 - col)) != 0:
+        I64 dx = 0
+        while dx < scale:
+          I64 px = x + col * scale + dx
+          if px >= 0 and px < width:
+            I64 dy = 0
+            while dy < scale:
+              I64 py = y + dy
+              if py >= 0 and py < height:
+                store32(as_ptr(buf + (py * width + px) * 4), color)
+              dy = dy + 1
+          dx = dx + 1
+      col = col + 1
+  ksurface.mark(s, x, y, x + 5 * scale, y + scale)
+
+def text_address(text):
+  unsafe:
+    return as_int(as_ptr(text)) + 16
+
+def text(s, x, y, body, color, scale):
+  # Byte-oriented 5x7 text at scale 1..4, transparent background.
+  if byte_len(body) == 0 or scale < 1 or scale > 4:
+    return
+  address = text_address(body)
+  left = x
+  index = 0
+  while index < byte_len(body):
+    code = kfont.byte_at(address, index)
+    if code == 10:
+      x = left
+      y = y + 8 * scale
+    else:
+      bits = kfont.rows_byte(code)
+      row = 0
+      while row < 7:
+        glyph_row(s, x, y + row * scale, bits[row], color, scale)
+        row = row + 1
+      x = x + 6 * scale
+    index = index + 1
+
+def text_width(body, scale):
+  return byte_len(body) * 6 * scale
+
+def centered(s, x, y, width, body, color, scale):
+  room = width - text_width(body, scale)
+  if room < 0:
+    room = 0
+  text(s, x + int(room / 2), y, body, color, scale)
+
+def window_shadow(s, w, height):
+  # Two offset rounded rects, each darker than the wallpaper it covers, so
+  # a window reads as lifted without an alpha channel.
+  x = w[1]
+  y = w[2]
+  ww = w[3]
+  hh = w[4]
+  # Three layers, each a little further out and a little fainter, so the
+  # falloff reads as soft instead of as a hard second border.
+  rounded(s, x + 4 * SCALE, y + 6 * SCALE, ww, hh, 14 * SCALE, shade(wall_color(y + 6, height), 86, 100))
+  rounded(s, x + 2 * SCALE, y + 3 * SCALE, ww, hh, 12 * SCALE, shade(wall_color(y + 3, height), 66, 100))
+  rounded(s, x + 1 * SCALE, y + 1 * SCALE, ww, hh, 11 * SCALE, shade(wall_color(y + 1, height), 42, 100))
+
+def traffic_lights(s, x, y):
+  dot = 0
+  while dot < 3:
+    color = CLOSE_DOT
+    if dot == 1:
+      color = shade(MIN_DOT, 55, 100)
+    if dot == 2:
+      color = shade(ZOOM_DOT, 55, 100)
+    cx = x + dot * 12 * SCALE
+    row = 0
+    while row < 8 * SCALE:
+      inset = inset_at(row, 8 * SCALE, 4 * SCALE)
+      ksurface.rect(s, cx + inset, y + row, 8 * SCALE - inset * 2, 1, color)
+      row = row + 1
+    dot = dot + 1
+
+def dot_at(w, th, x, y):
+  # Which traffic light holds this point, or -1: 0 red (close), 1 yellow,
+  # 2 green. Geometry follows traffic_lights exactly, so the dot a press
+  # lands on is the dot drawn there.
+  y0 = w[2] + int(th / 2) - 4 * SCALE
+  x0 = w[1] + 8 * SCALE
+  if y < y0 or y >= y0 + 8 * SCALE:
+    return -1
+  dot = 0
+  while dot < 3:
+    cx = x0 + dot * 12 * SCALE
+    if x >= cx and x < cx + 8 * SCALE:
+      return dot
+    dot = dot + 1
+  return -1
+
+def grip(s, w):
+  # Three ticks in the bottom-right corner, the same 14 px square kcomp
+  # hit-tests: the corner a person drags is the corner that shows it can be
+  # dragged. Drawn over the frame edge, never over the body.
+  x = w[1] + w[3] - 4 * SCALE
+  y = w[2] + w[4] - 4 * SCALE
+  i = 0
+  while i < 3:
+    ksurface.rect(s, x - i * 4 * SCALE, y - i * 4 * SCALE, 3 * SCALE, 1 * SCALE, 0x8a93a6)
+    ksurface.rect(s, x - i * 4 * SCALE, y - i * 4 * SCALE, 1 * SCALE, 3 * SCALE, 0x8a93a6)
+    i = i + 1
+
+def window_frame(s, c, w, th, height):
+  # Frame, title bar and traffic lights. The body is drawn by kcomp; the
+  # 1px side and bottom edges are drawn after it by window_edges.
+  x = w[1]
+  y = w[2]
+  ww = w[3]
+  hh = w[4]
+  window_shadow(s, w, height)
+  rounded(s, x, y, ww, hh, 10 * SCALE, FRAME)
+  # Light rim along the top edge: the side of the window that faces the light.
+  edge_row(s, x, y, ww, hh, 10 * SCALE, 0, EDGE_LIGHT)
+  edge_row(s, x, y, ww, hh, 10 * SCALE, 1, shade(FRAME, 150, 100))
+  title = TITLE_OFF
+  if w[0] == c[5]:
+    title = TITLE_ON
+  rounded(s, x + 1 * SCALE, y + 1 * SCALE, ww - 2 * SCALE, th - 1 * SCALE, 9 * SCALE, title)
+  # The bar itself is lit from above: a highlight inside its top edge and a
+  # shadow under its bottom one, so it reads as a surface rather than a fill.
+  edge_row(s, x + 1 * SCALE, y + 1 * SCALE, ww - 2 * SCALE, th - 2 * SCALE, 9 * SCALE, 0, lighten(title, 26))
+  ksurface.rect(s, x + 1 * SCALE, y + th - 2 * SCALE, ww - 2 * SCALE, 1 * SCALE, shade(title, 66, 100))
+  ksurface.rect(s, x + 1 * SCALE, y + th - 1 * SCALE, ww - 2 * SCALE, 1 * SCALE, lighten(title, 14))
+  traffic_lights(s, x + 8 * SCALE, y + int(th / 2) - 4 * SCALE)
+  grip(s, w)
+  if w[7] != "":
+    # Scale 2 fits a 20 px bar and stays legible in a still frame. The
+    # title is clipped to the room left between the lights and the right
+    # edge, with two dots when it does not fit.
+    room = int((ww - 76 * SCALE) / (12 * SCALE))
+    shown = w[7]
+    if room < 1:
+      room = 1
+    if byte_len(shown) > room:
+      shown = shown[:room - 2] + ".."
+    ts = 2 * SCALE
+    if ts > 3:
+      ts = 3
+    centered(s, x + 20 * SCALE, y + int(th / 2) - 7 * SCALE, ww - 40 * SCALE, shown, INK, ts)
+
+def window_edges(s, w, th):
+  # The body is blitted full width, so the frame's side and bottom edges
+  # and its rounded bottom corners are restored on top of it.
+  x = w[1]
+  y = w[2]
+  ww = w[3]
+  hh = w[4]
+  ksurface.rect(s, x, y + th, 1, hh - th, FRAME)
+  ksurface.rect(s, x + ww - 1, y + th, 1, hh - th, FRAME)
+  # Inside the frame: a hairline where chrome meets content, derived from the
+  # window's own fill so it works on a light body and a dark one.
+  body = w[5]
+  ksurface.rect(s, x + 1 * SCALE, y + th, ww - 2 * SCALE, 1 * SCALE, shade(body, 88, 100))
+  ksurface.rect(s, x + 1 * SCALE, y + hh - 2 * SCALE, ww - 2 * SCALE, 1 * SCALE, lighten(body, 6))
+  ksurface.rect(s, x, y + hh - 1, ww, 1, EDGE_DEEP)
+  row = 0
+  while row < 10 * SCALE:
+    inset = inset_at(row, 10 * SCALE, 10 * SCALE)
+    ksurface.rect(s, x, y + hh - 10 * SCALE + row, inset, 1, FRAME)
+    ksurface.rect(s, x + ww - inset, y + hh - 10 * SCALE + row, inset, 1, FRAME)
+    row = row + 1
+
+def dims(n):
+  # Kernel-side decimal, no string builtin: four digits is all a mode needs.
+  if n < 0:
+    return "0"
+  if n < 10:
+    return DIGITS[n]
+  if n < 100:
+    return DIGITS[int(n / 10)] + DIGITS[n % 10]
+  if n < 1000:
+    return DIGITS[int(n / 100)] + DIGITS[int(n / 10) % 10] + DIGITS[n % 10]
+  return DIGITS[int(n / 1000)] + DIGITS[int(n / 100) % 10] + DIGITS[int(n / 10) % 10] + DIGITS[n % 10]
+
+def menu_bar(s, height):
+  bar = BAR_H * SCALE
+  wall = wall_color(int(bar / 2), height)
+  ksurface.rect(s, 0, 0, s[0], bar, lighten(wall, 18))
+  ksurface.rect(s, 0, 0, s[0], 1 * SCALE, lighten(wall, 40))
+  ksurface.rect(s, 0, bar - 2 * SCALE, s[0], 1 * SCALE, shade(wall, 74, 100))
+  ksurface.rect(s, 0, bar - 1 * SCALE, s[0], 1 * SCALE, EDGE_DEEP)
+  # The mark is the project's own: an accent tile carrying the same lit top
+  # edge the dock tiles have, so the bar reads as the same furniture.
+  rounded(s, 10 * SCALE, 4 * SCALE, 12 * SCALE, 12 * SCALE, 3 * SCALE, 0x5b8cf0)
+  edge_row(s, 10 * SCALE, 4 * SCALE, 12 * SCALE, 12 * SCALE, 3 * SCALE, 0, lighten(0x5b8cf0, 40))
+  ksurface.rect(s, 13 * SCALE, 9 * SCALE, 6 * SCALE, 2 * SCALE, lighten(0x5b8cf0, 70))
+  text(s, 30 * SCALE, 6 * SCALE, "holyshit", INK, SCALE)
+  # The mode readout is the mode we were actually given, not a constant: on a
+  # real panel it is the first thing that says whether the layout matched.
+  label = dims(s[0]) + " x " + dims(s[1])
+  text(s, s[0] - 16 * SCALE - text_width(label, SCALE), 6 * SCALE, label, 0x2b3444, SCALE)
+
+def tile(s, x, y, color, letter):
+  side = TILE * SCALE
+  rounded(s, x, y, side, side, 9 * SCALE, color)
+  # Follow the tile's rounded corner: a straight line at the same row would
+  # poke out past the corner and read as a tab above the tile.
+  edge_row(s, x, y, side, side, 9 * SCALE, 1 * SCALE, lighten(color, 40))
+  ts = 2 * SCALE
+  if ts > 3:
+    ts = 3
+  text(s, x + 13 * SCALE, y + 11 * SCALE, letter, INK, ts)
+
+def dock_width():
+  return 5 * TILE * SCALE + 4 * TILE_GAP * SCALE + 24 * SCALE
+
+def dock_left(s):
+  return int((s[0] - dock_width()) / 2)
+
+def dock_top(height):
+  return height - DOCK_H * SCALE - DOCK_MARGIN * SCALE
+
+def tile_name(i):
+  # The letter drawn on a tile is the first letter of the window it opens,
+  # and the tile opens the window whose title is exactly that name.
+  if i == 0:
+    return "TERM"
+  if i == 1:
+    return "FILES"
+  if i == 2:
+    return "NOTES"
+  if i == 3:
+    return "ABOUT"
+  if i == 4:
+    return "SYSTEM"
+  return ""
+
+def tile_target(wins, i):
+  # Window id the tile opens, or -1 when no window with that name is open.
+  name = tile_name(i)
+  if name == "":
+    return -1
+  j = 0
+  while j < len(wins):
+    if wins[j][7] == name:
+      return wins[j][0]
+    j = j + 1
+  return -1
+
+def tile_at(s, x, y):
+  # Which dock tile holds this point, or -1. The dock owns its tiles, so
+  # the compositor asks rather than repeating the geometry.
+  x0 = dock_left(s)
+  y0 = dock_top(s[1])
+  if x < x0 or y < y0 or x >= x0 + dock_width() or y >= y0 + DOCK_H * SCALE:
+    return -1
+  i = 0
+  while i < 5:
+    left = x0 + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE
+    if x >= left and x < left + TILE * SCALE and y >= y0 + 8 * SCALE and y < y0 + 8 * SCALE + TILE * SCALE:
+      return i
+    i = i + 1
+  return -1
+
+def dock(s, height, pressed, wins):
+  tiles = 5
+  width = dock_width()
+  x = dock_left(s)
+  y = dock_top(height)
+  dh = DOCK_H * SCALE
+  wall = wall_color(y + int(dh / 2), height)
+  rounded(s, x, y, width, dh, 14 * SCALE, lighten(wall, 26))
+  edge_row(s, x, y, width, dh, 14 * SCALE, 0, lighten(wall, 62))
+  edge_row(s, x, y, width, dh, 14 * SCALE, dh - 1, shade(wall, 70, 100))
+  ksurface.rect(s, x + 12 * SCALE, y + 1 * SCALE, width - 24 * SCALE, 1 * SCALE, lighten(wall, 45))
+  i = 0
+  while i < tiles:
+    color = 0x2f6f4f
+    letter = "T"
+    if i == 1:
+      color = 0x3a5f9e
+      letter = "F"
+    if i == 2:
+      color = 0xd08a3a
+      letter = "N"
+    if i == 3:
+      color = 0x8a4f9e
+      letter = "A"
+    if i == 4:
+      color = 0x555b66
+      letter = "S"
+    if tile_target(wins, i) < 0:
+      # A tile whose window is not open is drawn dimmed, so the dock does not
+      # offer five buttons when only some of them can do anything.
+      color = shade(color, 52, 100)
+    if i == pressed:
+      # Pressed: the tile sinks two pixels and darkens, which is visible in
+      # a still frame without any animation.
+      tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 10 * SCALE, shade(color, 65, 100), letter)
+    else:
+      tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 8 * SCALE, color, letter)
+    i = i + 1

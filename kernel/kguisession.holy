@@ -11,6 +11,15 @@ import kramdisk
 import kuser
 import ksyscall
 import kvol
+top = false
+
+def run_shell(disk):
+  # Same session with the desktop layer on: wallpaper, menu bar, dock and
+  # drawn window frames instead of a flat background.
+  global top
+  top = true
+  return run(disk)
+
 def run(disk):
   if kpmm.init() <= 0:
     raise "GUI PMM init failed"
@@ -18,15 +27,21 @@ def run(disk):
     raise "GUI needs one valid module"
   if not kpmm.busy(kmb.mod_start(0)) or not kpmm.busy(kmb.mod_end(0) - 1):
     raise "GUI module not reserved"
-  if not kheap.init(1024):
-    raise "GUI heap init failed"
   print "GUI MODULE", kmb.mod_start(0), kmb.mod_end(0)
   frame = kframebuffer.descriptor()
   kframebuffer.map(frame)
   if frame[2] < 640 or frame[3] < 480:
     raise "GUI needs at least 640x480"
+  # The heap holds the scene surface plus the compositor's window surfaces,
+  # so it scales with the mode. A fixed 4 MB was enough for 640x480 and not
+  # for the 800x600 a native-mode boot now hands us.
+  need = int(frame[2] * frame[3] * 4 * 2 / 4096) + 1024
+  if not kheap.init(need):
+    raise "GUI heap init failed"
   scene = ksurface.create(frame[2], frame[3])
   c = kcomp.create(scene)
+  if top:
+    kcomp.shell(c, true)
   r = kwinroute.create(c)
   kwinroute.bind(r)
   if not kwinroute.bind_frame(r, frame, 0x16324f):
@@ -54,5 +69,9 @@ def run(disk):
   print "GUI KERNEL READY", frame[2], frame[3]
   kuser.run()
   print "GUI SESSION STOPPED", ksyscall.user_exit_code(), len(c[1]), len(r[4]), len(r[1])
+  # Nothing left to run: sleep on the CPU instead of spinning a core. Every
+  # interrupt wakes it, and the work above is already done, so waking costs
+  # one loop and sleeps again.
+  irq_on()
   while true:
-    pass
+    halt_once()
