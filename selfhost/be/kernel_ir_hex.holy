@@ -21,11 +21,26 @@ except as e:
     msg = msg + " at line " + str(pair[1])
   print msg
   scall(60, 1, 0, 0, 0, 0, 0)
-m = irbuild.build_module(prog, "")
-verify.verify_module(m)
-g = be.GenIR(m, pyrt.py_os_path_dirname(srcpath), true)
-g.build_kernel_image()
-img = klink.link(asm.state(), g._stack_patch_pos)
+# The scan above reports a refusal as "error: <msg> at line <n>"; codegen
+# can refuse too (a builtin a kernel image cannot carry, an IR shape the
+# kernel backend does not emit), and those errors used to escape unhandled:
+# the reader got the raw tagged error and the compiler's own line number
+# instead of the program's. Same words, same shape, on stderr.
+try:
+  m = irbuild.build_module(prog, "")
+  verify.verify_module(m)
+  g = be.GenIR(m, pyrt.py_os_path_dirname(srcpath), true)
+  g.build_kernel_image()
+  img = klink.link(asm.state(), g._stack_patch_pos)
+except as e:
+  msg = "error: " + pyrt.py_emsg(str(e))
+  ln = pyrt.py_eline(str(e))
+  if ln != null:
+    msg = msg + " at line " + str(ln)
+  f = open("/dev/stderr", "w")
+  write(f, msg + "\n")
+  close(f)
+  scall(60, 1, 0, 0, 0, 0, 0)
 H = "0123456789abcdef"
 out = []
 for b in img:
