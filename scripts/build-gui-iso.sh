@@ -60,8 +60,12 @@ fi
 # complaining when it cannot find its platform files (a GRUB that is not
 # installed under /usr is enough), so the image is checked before it is
 # published rather than by whoever tries to boot it.
-if ! xorriso -indev "$WORK/gui.iso" -report_el_torito plain 2>/dev/null \
-     | grep -q 'El Torito catalog'; then
+# Read the record straight out of the image: xorriso is not installed
+# everywhere, and a check that fails closed when its tool is missing would
+# reject good images.
+if [ "$(dd if="$WORK/gui.iso" bs=1 skip=32769 count=5 2>/dev/null)" != CD001 ] \
+   || ! dd if="$WORK/gui.iso" bs=1 skip=34816 count=32 2>/dev/null \
+        | grep -aq 'EL TORITO SPECIFICATION'; then
   printf '%s\n' 'refusing to publish an ISO with no El Torito boot record' >&2
   exit 1
 fi
