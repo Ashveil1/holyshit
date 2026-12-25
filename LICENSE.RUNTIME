@@ -44,8 +44,8 @@ or makes use of an interface that the Runtime Library provides.
 You may propagate a work of Target Code formed by combining the Runtime
 Library with an Independent Module, and copy, convey and modify that work,
 under terms of your choice, provided that you also meet the terms and
-conditions of GPLv3 for the Runtime Library itself and for the Target Code
-as it comes out of holyshit.
+conditions of GPLv3 for the Runtime Library itself, including the copy of
+the Runtime Library that the Target Code contains.
 
 2. No other permission.
 
