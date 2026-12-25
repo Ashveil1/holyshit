@@ -215,9 +215,10 @@ def handle_event(c, ev):
   dy = kinput.dy(ev)
   was_down = c[9] & 1 == 1
   down = b & 1 == 1
-  # PS/2 dy is positive up; screen y grows down. Same sign as kwinroute,
-  # one rule for both paths or the pointer disagrees with its own hit test.
-  cursor_move(c, c[2] + dx, c[3] - dy)
+  # kinput.dy is already a screen delta (positive down), the same value
+  # kwinroute adds: adding it here is what master does, and subtracting it
+  # turned the pointer upside down for anyone using a real mouse.
+  cursor_move(c, c[2] + dx, c[3] + dy)
   if down and not was_down:
     if c[10] == 1:
       # A press on a dock tile is the dock's, not the desktop's: the tile

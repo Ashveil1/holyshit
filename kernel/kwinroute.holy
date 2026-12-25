@@ -145,7 +145,7 @@ def handle(r, ev):
   # PS/2 counts positive dy as up; screen y grows down. Adding the delta
   # moved the pointer the wrong way on real hardware, so subtract it. The
   # same delta is used for hit-testing below, so there is one sign, not two.
-  py = c[3] - kinput.dy(ev)
+  py = c[3] + kinput.dy(ev)
   if px < 0:
     px = 0
   if py < 0:
