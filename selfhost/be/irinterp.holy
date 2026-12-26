@@ -746,12 +746,20 @@ def pop_handler(st):
 def pop_active(st):
   n = len(st["active"])
   st["active"] = st["active"][0:n - 1]
+# A raise unwinds to the nearest handler, and a handler belongs to exactly the
+# frame that pushed it. The frames are lexical - a callee's parent chain is its
+# closure, not its caller - so owns() cannot see a handler pushed by a dynamic
+# caller, and popping it here is what lost the handler: `try: return boom()`
+# popped the try before the call came back, and the raise went past it to the
+# top of the process. A handler that is not this frame's is left in place and
+# handed back, so run_fn sets st["jump"] for its owner and raises JUMP; the
+# frames in between re-raise it until the owner's loop jumps to it.
 def unwind(st, frame):
-  while len(st["handlers"]) > 0 and not owns(st["handlers"][len(st["handlers"]) - 1][0], frame):
-    pop_handler(st)
   if len(st["handlers"]) == 0:
     return null
   top = st["handlers"][len(st["handlers"]) - 1]
+  if top[0]["id"] != frame["id"]:
+    return top
   pop_handler(st)
   return top
 def do_raise(st, tm, temps):

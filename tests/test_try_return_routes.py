@@ -16,15 +16,16 @@ and nothing compared the routes on this shape.
 The fixture also pins the ordering the same fix restores: the return value is
 computed before the finally runs, so `order` prints ret-0, not ret-1.
 
-Routes gated here: reference interp, ir-x64, ast-x64, seed-native, and
-gcc-native when the gc toolchain is available (5/5, else 4/4 with --skip-gcc or
-no gc.h).
+Routes gated here: reference interp, ir-x64, ast-x64, seed-native,
+hs-interpreter, and gcc-native when the gc toolchain is available (6/6, else
+5/5 with --skip-gcc or no gc.h).
 
-One route is deliberately not gated: hs-interpreter (selfhost/be/irinterp_run.holy)
-still loses the handler on this shape - `try: return boom() except: return
-"caught"` dies with "error: boom" there. That is the same class of bug in a
-different engine and is a separate unit; tests/fixtures/try_return_min.holy is
-its repro, and this file should gain that route when it is fixed.
+Two engines had this bug and both are gated now. The gcc route popped the try
+frames before evaluating the return expression. The self-hosted IR interpreter
+lost the handler the other way round: unwind() walked the lexical parent chain
+and popped a handler pushed by a dynamic caller, so a raise inside a callee
+went past the caller's try. tests/fixtures/try_return_min.holy is the
+one-frame-down repro of the second one.
 """
 import contextlib
 import io
@@ -83,12 +84,15 @@ with tempfile.TemporaryDirectory(prefix="hs-trr-") as tmp:
         else:
             os.environ["HSPATH"] = old
 
-    for label, src in (("seed-native", SRC),):
+    for label, src in (("seed-native", SRC), ("hs-interpreter", ROOT / "selfhost/be/irinterp_run.holy")):
         image = d / label
         r = subprocess.run(runner + [str(ROOT / "bootstrap/hs-hosted-x86_64"), str(src), str(image)],
                            env=env, capture_output=True, text=True, timeout=600)
         assert r.returncode == 0 and image.exists(), (label, r.stdout[-500:], r.stderr[-500:])
-        r = subprocess.run(runner + [str(image)], env=env, capture_output=True, text=True, timeout=600)
+        cmd = runner + [str(image)]
+        if label == "hs-interpreter":
+            cmd.append(str(SRC))
+        r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
         assert r.returncode == 0, (label, r.returncode, r.stderr[-500:])
         outputs[label] = r.stdout
 
