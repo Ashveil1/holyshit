@@ -1,0 +1,12 @@
+def boom():
+  raise "boom"
+
+def catch_it():
+  try:
+    return boom()
+  except:
+    return "caught"
+
+def main():
+  print "result=" + catch_it()
+main()
