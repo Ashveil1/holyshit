@@ -750,7 +750,7 @@ class Gen:
           raise pyrt.py_err("builtin '" + str(name) + "' not in x64 subset", ln)
         self.ev_builtin_value(name)
         return null
-      if name in ["print", "len", "range", "str", "int", "float", "input", "open", "read", "write", "close", "argv", "env", "system", "append", "split", "find", "join", "has", "contains", "keys", "values", "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event", "mouse_event", "byte_len", "byte_find", "byte_at", "utf8_decode", "pmm_alloc", "meminfo", "tcp_connect", "tcp_send", "tcp_recv", "tcp_close", "tcp_listen", "tcp_accept", "http_get", "json_parse", "json_str", "read_text", "read_bytes", "write_text", "append_text", "exists", "ls", "mkdir", "json_load", "json_save", "write_bytes", "append_bytes", "alloc", "load8", "load32", "load64", "store8", "store32", "store64", "as_ptr", "as_int", "asm"]:
+      if name in ["print", "len", "range", "str", "int", "float", "input", "open", "read", "write", "close", "argv", "env", "system", "append", "split", "find", "join", "has", "contains", "keys", "values", "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event", "mouse_event", "byte_len", "byte_find", "byte_at", "utf8_decode", "pmm_alloc", "meminfo", "tcp_connect", "tcp_send", "tcp_recv", "tcp_close", "tcp_listen", "tcp_accept", "http_get", "json_parse", "json_str", "read_text", "read_bytes", "write_text", "append_text", "exists", "ls", "mkdir", "remove", "rename", "json_load", "json_save", "write_bytes", "append_bytes", "alloc", "load8", "load32", "load64", "store8", "store32", "store64", "as_ptr", "as_int", "asm"]:
         raise pyrt.py_err("builtin '" + str(name) + "' is not a value (call it)", ln)
       if self.find_binding(name, sc) != null:
         raise pyrt.py_err("module '" + str(name) + "' is not a first-class value in x64 subset (use mod.attr)", ln)
@@ -2037,9 +2037,9 @@ class Gen:
       asm.mov_rr("rdi", "rax")
       asm.call("file_close")
       return null
-    if fn["t"] == "var" and fn["name"] in ["read_text", "read_bytes", "write_text", "append_text", "exists", "ls", "mkdir"]:
+    if fn["t"] == "var" and fn["name"] in ["read_text", "read_bytes", "write_text", "append_text", "exists", "ls", "mkdir", "remove", "rename"]:
       args = e["args"]
-      want = {"read_text": [1, "read_text wants read_text(path)"], "read_bytes": [1, "read_bytes wants read_bytes(path)"], "write_text": [2, "write_text wants write_text(path, str)"], "append_text": [2, "append_text wants append_text(path, str)"], "exists": [1, "exists wants exists(path)"], "ls": [1, "ls wants ls(dir)"], "mkdir": [1, "mkdir wants mkdir(path)"]}[fn["name"]]
+      want = {"read_text": [1, "read_text wants read_text(path)"], "read_bytes": [1, "read_bytes wants read_bytes(path)"], "write_text": [2, "write_text wants write_text(path, str)"], "append_text": [2, "append_text wants append_text(path, str)"], "exists": [1, "exists wants exists(path)"], "ls": [1, "ls wants ls(dir)"], "mkdir": [1, "mkdir wants mkdir(path)"], "remove": [1, "remove wants remove(path)"], "rename": [2, "rename wants rename(path, newpath)"]}[fn["name"]]
       _t1957 = want
       n_want = _t1957[0]
       msg = _t1957[1]
@@ -2109,6 +2109,17 @@ class Gen:
         asm.mov_rm("rdi", "rsp", 0)
         asm.add_ri32("rsp", 24)
         asm.call("file_close")
+        asm.jmp(lab_fsret)
+      if fn["name"] == "remove":
+        asm.pop_r("rdi")
+        asm.mov_ri32("rsi", ln)
+        asm.call("fs_remove")
+        asm.jmp(lab_fsret)
+      if fn["name"] == "rename":
+        asm.pop_r("rsi")
+        asm.pop_r("rdi")
+        asm.mov_ri32("rdx", ln)
+        asm.call("fs_rename")
         asm.jmp(lab_fsret)
       asm.pop_r("rdi")
       asm.mov_ri32("rsi", ln)
@@ -6659,6 +6670,66 @@ class Gen:
     asm.mov_rm("rsi", "rbp", 0 - 16)
     asm.jmp("hs_raise_msg")
     asm.label("fs_mkdirs_ok")
+    asm.mov_ri64("rax", Gen_HS_NULL)
+    asm.mov_rr("rsp", "rbp")
+    asm.pop_r("rbp")
+    asm.ret()
+    asm.label("fs_remove")
+    asm.push_r("rbp")
+    asm.mov_rr("rbp", "rsp")
+    asm.sub_ri32("rsp", 32)
+    asm.mov_mr("rbp", "rdi", 0 - 8)
+    asm.mov_mr("rbp", "rsi", 0 - 16)
+    asm.call("file_cstr")
+    asm.mov_rr("rdi", "rax")
+    asm.mov_ri32("rax", 87)
+    asm.syscall()
+    asm.cmp_ri32("rax", 0)
+    asm.jcc("ns", "fs_remove_ok")
+    asm.push_r("rax")
+    asm.lea_rip("rdi", self.rstr("remove failed: errno "))
+    asm.mov_ri32("rsi", 21)
+    asm.call("x_str_at")
+    asm.mov_rr("rdi", "rax")
+    asm.pop_r("rax")
+    asm.call("file_erno")
+    asm.mov_rr("rdi", "rax")
+    asm.mov_rm("rsi", "rbp", 0 - 16)
+    asm.jmp("hs_raise_msg")
+    asm.label("fs_remove_ok")
+    asm.mov_ri64("rax", Gen_HS_NULL)
+    asm.mov_rr("rsp", "rbp")
+    asm.pop_r("rbp")
+    asm.ret()
+    asm.label("fs_rename")
+    asm.push_r("rbp")
+    asm.mov_rr("rbp", "rsp")
+    asm.sub_ri32("rsp", 48)
+    asm.mov_mr("rbp", "rdi", 0 - 8)
+    asm.mov_mr("rbp", "rsi", 0 - 16)
+    asm.mov_mr("rbp", "rdx", 0 - 24)
+    asm.mov_rm("rdi", "rbp", 0 - 8)
+    asm.call("file_cstr")
+    asm.mov_mr("rbp", "rax", 0 - 32)
+    asm.mov_rm("rdi", "rbp", 0 - 16)
+    asm.call("file_cstr")
+    asm.mov_rr("rsi", "rax")
+    asm.mov_rm("rdi", "rbp", 0 - 32)
+    asm.mov_ri32("rax", 82)
+    asm.syscall()
+    asm.cmp_ri32("rax", 0)
+    asm.jcc("ns", "fs_rename_ok")
+    asm.push_r("rax")
+    asm.lea_rip("rdi", self.rstr("rename failed: errno "))
+    asm.mov_ri32("rsi", 21)
+    asm.call("x_str_at")
+    asm.mov_rr("rdi", "rax")
+    asm.pop_r("rax")
+    asm.call("file_erno")
+    asm.mov_rr("rdi", "rax")
+    asm.mov_rm("rsi", "rbp", 0 - 24)
+    asm.jmp("hs_raise_msg")
+    asm.label("fs_rename_ok")
     asm.mov_ri64("rax", Gen_HS_NULL)
     asm.mov_rr("rsp", "rbp")
     asm.pop_r("rbp")
@@ -11777,9 +11848,9 @@ SEL_TSS = 40
 RAW_KERNEL_BUILTINS = pyrt.py_set(["alloc", "load8", "load32", "load64", "store8", "store32", "store64", "as_ptr", "as_int"])
 KERNEL_BUILTINS = pyrt.py_set(["ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event", "mouse_event", "pmm_alloc", "pmm_total", "pmm_free", "mb_info", "mb_magic", "image_end", "cr2", "cr3", "set_cr3", "invlpg", "tlb_flush", "ctx_swap", "task_run", "task_init", "irq_off", "irq_on", "halt_once", "sched_on_tick", "sched_tick_clear", "syscall_register", "user_stop", "enter_user", "exec_enter", "ioport_in", "ioport_out", "user_fault_arm", "user_fault_take"])
 HOST_ONLY_BUILTINS = pyrt.py_set(["input", "open", "read", "write", "close", "argv", "env", "system"])
-NOT_A_VALUE = pyrt.py_set(["float", "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event", "mouse_event", "pmm_alloc", "meminfo", "tcp_connect", "tcp_send", "tcp_recv", "tcp_close", "tcp_listen", "tcp_accept", "http_get", "json_parse", "json_str", "read_text", "read_bytes", "write_text", "append_text", "append_bytes", "exists", "ls", "mkdir", "json_load", "json_save", "write_bytes", "alloc", "load8", "load32", "load64", "store8", "store32", "store64", "as_ptr", "as_int", "asm", "utf8_decode"])
+NOT_A_VALUE = pyrt.py_set(["float", "ticks", "readkey", "readkey_code", "readkey_nav", "readkey_event", "mouse_event", "pmm_alloc", "meminfo", "tcp_connect", "tcp_send", "tcp_recv", "tcp_close", "tcp_listen", "tcp_accept", "http_get", "json_parse", "json_str", "read_text", "read_bytes", "write_text", "append_text", "append_bytes", "exists", "ls", "mkdir", "remove", "rename", "json_load", "json_save", "write_bytes", "alloc", "load8", "load32", "load64", "store8", "store32", "store64", "as_ptr", "as_int", "asm", "utf8_decode"])
 INLINE_ONLY = pyrt.py_set(["float", "write_bytes", "append_bytes"])
-INLINE_DIRECT = pyrt.py_set(["write_bytes", "append_bytes", "float", "len", "str", "int", "range", "append", "ticks", "exit", "read_text", "read_bytes", "write_text", "append_text", "exists", "ls", "mkdir", "read_mem", "has", "contains", "keys", "values", "split", "find", "join"])
+INLINE_DIRECT = pyrt.py_set(["write_bytes", "append_bytes", "float", "len", "str", "int", "range", "append", "ticks", "exit", "read_text", "read_bytes", "write_text", "append_text", "exists", "ls", "mkdir", "remove", "rename", "read_mem", "has", "contains", "keys", "values", "split", "find", "join"])
 class GenIR(Gen):
   def emit_malloc(self):
     gcrt.emit_gc_malloc(self)
@@ -13833,7 +13904,7 @@ class GenIR(Gen):
         self._inline_write_bytes(fr, dest, args, ln)
       elif name == "append_bytes":
         self._inline_append_bytes(fr, dest, args, ln)
-      elif name in ["read_text", "read_bytes", "write_text", "append_text", "exists", "ls", "mkdir"]:
+      elif name in ["read_text", "read_bytes", "write_text", "append_text", "exists", "ls", "mkdir", "remove", "rename"]:
         self._inline_file(fr, dest, name, args, ln)
       elif name == "read_mem":
         self._inline_read_mem(fr, dest, args, ln)
@@ -14284,7 +14355,7 @@ class GenIR(Gen):
     asm.label(lab_d)
     asm.mov_mr("rbp", "rax", fr["slots"][dest])
   def _inline_file(self, fr, dest, name, args, ln):
-    want = {"read_text": [1, "read_text wants read_text(path)"], "read_bytes": [1, "read_bytes wants read_bytes(path)"], "write_text": [2, "write_text wants write_text(path, str)"], "append_text": [2, "append_text wants append_text(path, str)"], "exists": [1, "exists wants exists(path)"], "ls": [1, "ls wants ls(dir)"], "mkdir": [1, "mkdir wants mkdir(path)"]}[name]
+    want = {"read_text": [1, "read_text wants read_text(path)"], "read_bytes": [1, "read_bytes wants read_bytes(path)"], "write_text": [2, "write_text wants write_text(path, str)"], "append_text": [2, "append_text wants append_text(path, str)"], "exists": [1, "exists wants exists(path)"], "ls": [1, "ls wants ls(dir)"], "mkdir": [1, "mkdir wants mkdir(path)"], "remove": [1, "remove wants remove(path)"], "rename": [2, "rename wants rename(path, newpath)"]}[name]
     _t14161 = want
     n_want = _t14161[0]
     msg = _t14161[1]
@@ -14340,6 +14411,17 @@ class GenIR(Gen):
       asm.mov_rm("rdi", "rsp", 0)
       asm.add_ri32("rsp", 24)
       asm.call("file_close")
+      asm.jmp(lab_fsret)
+    if name == "remove":
+      asm.pop_r("rdi")
+      asm.mov_ri32("rsi", ln)
+      asm.call("fs_remove")
+      asm.jmp(lab_fsret)
+    if name == "rename":
+      asm.pop_r("rsi")
+      asm.pop_r("rdi")
+      asm.mov_ri32("rdx", ln)
+      asm.call("fs_rename")
       asm.jmp(lab_fsret)
     asm.pop_r("rdi")
     asm.mov_ri32("rsi", ln)

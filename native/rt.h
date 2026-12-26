@@ -221,6 +221,8 @@ Val b_append_bytes(Val *args, int nargs, int line);
 Val b_exists(Val *args, int nargs, int line);
 Val b_ls(Val *args, int nargs, int line);
 Val b_mkdir(Val *args, int nargs, int line);
+Val b_remove(Val *args, int nargs, int line);
+Val b_rename(Val *args, int nargs, int line);
 Val b_json_load(Val *args, int nargs, int line);
 Val b_json_save(Val *args, int nargs, int line);
 Val b_meminfo(Val *args, int nargs, int line);

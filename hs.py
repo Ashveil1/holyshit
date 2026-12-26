@@ -34,7 +34,7 @@ BUILTINS = {"print", "len", "range", "str", "int", "float", "exit",
             "json_parse", "json_str",
             "read_text", "read_bytes", "read_mem", "write_text", "write_bytes", "append_text",
             "append_bytes", "exists", "ls",
-            "mkdir", "json_load", "json_save"}
+            "mkdir", "remove", "rename", "json_load", "json_save"}
 # Names the freestanding (kernel) target provides. They are not hosted
 # builtins - a hosted build of a program that calls one still fails at link
 # time - but they are defined names in this language, so the checker must not

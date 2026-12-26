@@ -21,6 +21,7 @@
 #include <errno.h>
 #include <dirent.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
 #include <netdb.h>
@@ -716,6 +717,7 @@ Val v_builtin(const char *name) {
         {b_append_text, "append_text"}, {b_append_bytes, "append_bytes"},
         {b_exists, "exists"},
         {b_ls, "ls"}, {b_mkdir, "mkdir"},
+        {b_remove, "remove"}, {b_rename, "rename"},
         {b_json_load, "json_load"}, {b_json_save, "json_save"},
     };
     for (unsigned i = 0; i < sizeof(tab) / sizeof(tab[0]); i++)
@@ -2604,6 +2606,29 @@ Val b_mkdir(Val *args, int nargs, int line) {
         return v_null();
     if (mkdir(tmp, 0755) != 0)
         hs_err(line, "mkdir failed: cannot create '%s'", path);
+    return v_null();
+}
+
+Val b_remove(Val *args, int nargs, int line) {
+    if (nargs != 1)
+        hs_err(line, "remove wants remove(path)");
+    const char *path = hs_fs_str(args[0], "remove", line);
+    // unlink, not remove(): a directory is refused here the same way
+    // os.remove refuses one on the interpreter route
+    if (unlink(path) != 0)
+        hs_err(line, "remove failed: %s", strerror(errno));
+    return v_null();
+}
+
+Val b_rename(Val *args, int nargs, int line) {
+    if (nargs != 2)
+        hs_err(line, "rename wants rename(path, newpath)");
+    const char *from = hs_fs_str(args[0], "rename", line);
+    const char *to = hs_fs_str(args[1], "rename", line);
+    // moves a file or a directory and replaces an existing destination,
+    // exactly like os.rename on the interpreter route
+    if (rename(from, to) != 0)
+        hs_err(line, "rename failed: %s", strerror(errno));
     return v_null();
 }
 

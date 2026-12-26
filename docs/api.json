@@ -461,6 +461,24 @@
     "xbuild"
    ]
   },
+  "remove": {
+   "sig": "remove(path)",
+   "desc": "delete a file (hosted only; a directory is refused)",
+   "backends": [
+    "interp",
+    "native",
+    "xbuild"
+   ]
+  },
+  "rename": {
+   "sig": "rename(path, newpath)",
+   "desc": "move a file or directory, replacing an existing destination (hosted only)",
+   "backends": [
+    "interp",
+    "native",
+    "xbuild"
+   ]
+  },
   "json_load": {
    "sig": "json_load(path)",
    "desc": "load JSON file (hosted only)",
