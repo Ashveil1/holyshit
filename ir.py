@@ -541,6 +541,8 @@ class Builder:
             d = fb.temp()
             fb.emit(_n("build_dict", ln, dest=d, pairs=pairs))
             return d
+        if t == "index" and e.get("tern"):
+            return self._tern(fb, e)
         if t == "index":
             obj = self._expr(fb, e["obj"])
             idx = self._expr(fb, e["idx"])
@@ -741,6 +743,37 @@ class Builder:
             fb.emit(_n("sraw", cond["line"], dest=d, src=v))
             return d
         return self._expr(fb, cond)
+
+    def _tern(self, fb, e):
+        """`a if c else b`, without the list the parser desugars it into.
+
+        The parser rewrites the conditional expression to `((c and [a]) or
+        [b])[0]` so that every consumer sees one shape, and keeps the three
+        parts on the node. Compiling that shape literally builds a one-element
+        list per evaluation: on the hosted routes the collector reclaims it, but
+        the kernel's bump allocator cannot, so a conditional expression inside a
+        hot loop is billed every time it runs - which is how a desktop's chrome
+        ran the arena out in about fifty frames. The branch is emitted from the
+        parts instead, and no list is built.
+        """
+        ln = e["line"]
+        cond = self._expr(fb, e["c"])
+        ab = fb.block("tern_a")
+        bb = fb.block("tern_b")
+        jb = fb.block("tern_join")
+        fb.end(_t("br", ln, cond=cond, then=ab["label"], els=bb["label"]))
+        fb.start(ab)
+        av = self._expr(fb, e["a"])
+        al = fb.cur["label"]
+        fb.end(_t("jmp", ln, to=jb["label"]))
+        fb.start(bb)
+        bv = self._expr(fb, e["b"])
+        bl = fb.cur["label"]
+        fb.end(_t("jmp", ln, to=jb["label"]))
+        fb.start(jb)
+        d = fb.temp()
+        jb["instrs"].append(_n("phi", ln, dest=d, arms=[(al, av), (bl, bv)]))
+        return d
 
     def _logic(self, fb, e, is_and):
         # short-circuit like interp: only one side's value survives

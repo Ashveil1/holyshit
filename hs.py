@@ -1224,6 +1224,28 @@ class Gen:
                 f = self.emit_expr(fnexpr, scope, out)
                 out.append(f"{V}Val {tmp} = v_call({f}, {arr}, {len(args)}, {ln});")
             return tmp
+        if t == "index" and e.get("tern"):
+            # `a if c else b` arrives as ((c and [a]) or [b])[0]. The list is
+            # not built, but a C conditional with both arms already emitted as
+            # expressions still evaluates the arm the source did not take, and
+            # a raise or a division by zero there runs: tests/t_tern.holy line
+            # 22 is that case. Each arm goes into its own block, so only the
+            # branch the condition picks is executed. See ir.py's _tern for why
+            # the list matters on the kernel route.
+            c = self.emit_expr(e["c"], scope, out)
+            arm_a, arm_b = [], []
+            a = self.emit_expr(e["a"], scope, arm_a)
+            b = self.emit_expr(e["b"], scope, arm_b)
+            tmp = self.new_tmp()
+            out.append(f"{V}Val {tmp};")
+            out.append(f"if (v_truthy({c})) {{")
+            out.extend(arm_a)
+            out.append(f"{tmp} = {a};")
+            out.append("} else {")
+            out.extend(arm_b)
+            out.append(f"{tmp} = {b};")
+            out.append("}")
+            return tmp
         if t == "index":
             o = self.emit_expr(e["obj"], scope, out)
             i = self.emit_expr(e["idx"], scope, out)

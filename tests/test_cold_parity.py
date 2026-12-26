@@ -41,6 +41,14 @@ with tempfile.TemporaryDirectory()as temp:
       'd = {"a": 1, "b": 2}\nks = d.keys()\nprint len(ks)\nprint ks[0]\nvs = d.values()\nprint vs[1]\nprint keys(d) == d.keys()\nprint values(d) == d.values()\n',
       'd = {"x": 1, "y": 2}\nfor k in d.keys():\n  print k, d[k]\ntotal = 0\nfor v in d.values():\n  total = total + v\nprint total\n',
       'd = {1: "one"}\nprint d.keys()[0]\nprint len(d.values())\n',
+      # List- and Dict-valued ternary arms used to be refused here: the
+      # desugared form nested a temporary List, and the cold route refuses
+      # nested containers. The branch is now emitted from the parser's parts,
+      # so the temporary is never built and both work. They are parity cases
+      # now, not exclusions.
+      'xs = [1] if true else [2]\nprint xs[0]\n',
+      'd = {"a": 1} if true else {"b": 2}\nprint d["a"]\n',
+      'xs = [1] if false else [2]\nprint xs[0]\n',
     ]
     source=d/'source.holy'
     for body in parity:
@@ -56,8 +64,6 @@ with tempfile.TemporaryDirectory()as temp:
       ('print {"a": 1}\n','container printing'),
       ('xs = [1] + [2]\nprint xs[0]\n','container arithmetic'),
       ('xs = [[1]]\nprint xs[0][0]\n','nested containers'),
-      ('xs = [1] if true else [2]\nprint xs[0]\n','List-arm ternary'),
-      ('d = {"a": 1} if true else {"b": 2}\nprint d["a"]\n','Dict-arm ternary'),
       ('print 1 == "a"\n','mixed-text comparison'),
       ('print float("1.5")\n','float conversion'),
       ('def f():\n  y = 2\n  g = lambda x: x + y\n  return g(1)\nprint f()\n','capturing lambdas'),

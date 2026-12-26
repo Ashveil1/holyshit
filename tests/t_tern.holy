@@ -13,6 +13,17 @@ print y
 print 10 + (1 if false else 2)
 print "a" if true else boom()
 print boom() if false else "skipped"
+
+# B78: the branch not taken must not run, and "does not run" has to mean more
+# than "does not print". A conditional expression is a branch in the IR, not a
+# select: a phi that computed both arms and chose afterwards would evaluate a
+# raise or a division by zero that the source was written to avoid.
+def die(msg):
+  raise msg
+print "safe" if true else die("untaken branch raised")
+print die("untaken branch raised") if false else "also safe"
+print 1 if true else 1 / 0
+print 1 / 0 if false else 2
 f = lambda n: n * 2 if n > 0 else 0 - n
 print f(4), f(0 - 3)
 z = null

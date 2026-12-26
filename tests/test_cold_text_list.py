@@ -15,12 +15,17 @@ with tempfile.TemporaryDirectory()as temp:
       'def change(a):\n  a[0] = a[0] + "!"\n  return a\na = ["hello"]\nb = change(a)\nprint a[0]\nprint b[0]\n',
       'def side():\n  print "bad"\n  return "wrong"\nprint "yes" if true else side()\nprint side() if false else "no"\n',
       'def f(a=["start"]):\n  append(a,"end")\n  return a[-1]\nprint f()\nprint f()\n',
+      # a List-valued ternary used to be refused for the same reason as the
+      # cold-parity exclusions: the desugared form nested a temporary List.
+      # The branch is emitted from the parser's parts now, so it works.
+      'a = ["x"]\nb = a if true else a\nprint b[0]\n',
+      'a = ["x"]\nb = ["y"] if false else a\nprint b[0]\n',
     ]
     source=d/'source.holy'
     for body in cases:
         source.write_text(body);ref=subprocess.run([sys.executable,str(ROOT/'interp.py'),str(source)],env=env,capture_output=True,timeout=30);got=subprocess.run([str(driver),str(source)],env=env,capture_output=True,timeout=30)
         assert not ref.returncode and not got.returncode and got.stdout==ref.stdout and not got.stderr,(body,got.stdout,got.stderr,ref.stdout,ref.stderr);passed+=1
-    for body in ['a = [["x"]]\n','a = []\nappend(a,a)\n','def f():\n  return 1\na = [f]\n','a = ["x"]\nb = a if true else a\n']:
+    for body in ['a = [["x"]]\n','a = []\nappend(a,a)\n','def f():\n  return 1\na = [f]\n']:
         source.write_text(body);r=subprocess.run([str(driver),str(source)],env=env,capture_output=True,timeout=30)
         assert r.returncode and b'unsupported value'in r.stderr,(r.stdout,r.stderr);passed+=1
     harness=d/'alias.holy';harness.write_text('''import normalize

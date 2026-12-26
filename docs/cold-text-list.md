@@ -15,14 +15,16 @@ not. Invalid elements/indexes still reject before mutation. Nested Lists,
 cycles, functions/builtins/bridge values, List printing/comparison and native
 object sharing remain unsupported. The native bridge remains Int30-only.
 
-String-valued ternary arms now work through the parser's existing lazy
-singleton-List lowering: only the chosen arm evaluates. List-valued ternary
-arms still require a nested temporary List and therefore reject. This feature
-does not change lowering or claim general object-valued conditionals.
+Ternary arms work through the parser's own parts rather than through the
+desugared singleton List: only the chosen arm evaluates, and the nested
+temporary that a List-valued or Dict-valued arm used to need is never built.
+Those arms are compared against the reference like any other case; what still
+refuses is a nested container written by hand, a self-append and a function
+value in a List.
 
 The tests compare immutable element aliases, mutable List aliases across
 calls, append/replacement, fresh defaults and lazy string ternaries with the
-independent reference. Nested/self/function/List-valued ternary refusals remain.
+independent reference. Nested/self/function refusals remain; List-valued ternary arms are parity cases now.
 A library test verifies unchanged old text after a failed store and exact
 separate creation/slot/text accounting after alias reuse. The prior cold text
 suite drops only its obsolete refusal of a valid string List; its other18
