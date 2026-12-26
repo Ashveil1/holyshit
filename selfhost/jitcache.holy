@@ -16,8 +16,9 @@
 # Ptr values stay inside unsafe blocks in the x64 backend; every helper
 # here takes plain Int addresses instead (as_ptr/as_int at the boundary).
 import asm
-extern:
-  I64 rename(Str oldpath, Str newpath)
+# rename is a language builtin now (hosted), so the C extern this file used to
+# declare for it is gone: the declaration and the builtin cannot share a scope,
+# and the call below already sits in the try that falls back to a full compile.
 # Hosted runtime string layout, verified by probe: as_ptr(s) points to
 # [qword 0][qword length][raw bytes...], so byte i lives at ptr + 16 + i.
 STR_BYTES = 16
