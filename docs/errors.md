@@ -302,7 +302,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{what} failed: {last.strerror or last}`
 - `{what} wants an open socket`
 
-## hs.py - native backend via gcc (85)
+## hs.py - native backend via gcc (88)
 
 - `'{n}' already defined in this scope`
 - `'{s['name']}' already defined in this scope`
@@ -334,6 +334,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `call0 needs Ptr`
 - `call0 wants call0(p)`
 - `cannot access field of {pt} (need a struct pointer)`
+- `cannot add {lt} and {rt}`
 - `cannot apply '{op}' to pointers`
 - `cannot assign to extern '{s['name']}'`
 - `cannot bitwise-not Ptr`
@@ -373,6 +374,8 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `integer {v} out of range for U64`
 - `integer {v} too large for I64`
 - `module '{mod.name}' has no attribute '{name}'`
+- `operator '{op}' needs Ints, got {lt} and {rt}`
+- `operator '{op}' needs numbers, got {lt} and {rt}`
 - `raise without active exception`
 - `return outside function`
 - `slicing not allowed in unsafe`
@@ -707,4 +710,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-659 messages total - duplicates across files are counted once per file
+662 messages total - duplicates across files are counted once per file

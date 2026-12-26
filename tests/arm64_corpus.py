@@ -56,10 +56,16 @@ FAILED = []
 # drives, so err_undef is refused at build time and counted as a refusal rather
 # than a comparison failure. Measured: `a64build.py tests/err_undef.holy` exits
 # 1 with the same message interp.py gives. B73 covers the port itself.
-# The refused count is the corpus's own: 17 fixtures that this route refuses at
+# The refused count is the corpus's own: the fixtures that this route refuses at
 # build time, including err_undef and err_ffiarity, which the scan refuses on
 # every route. Adding or removing a corpus fixture changes this number, and the
 # gate says so rather than drifting.
+#
+# B76 moved it from 22 to 23: tests/err_type.holy is `x = 1` then `x + "a"`, a
+# deliberate type error, and the scan now refuses it at build time on every
+# route instead of letting it reach the run. That is the change working, and the
+# fixture is not edited - a corpus fixture that exists to be refused should be
+# refused earlier.
 PIN_FAIL = set()   # unified 62-bit Int: no known corpus divergences
 EXPECT_FAIL, EXPECT_REFUSED = 0, 22
 with tempfile.TemporaryDirectory(prefix="hs-a64.") as d:

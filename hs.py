@@ -91,6 +91,7 @@ class Scope:
         self.has_try = False  # function needs volatile locals (longjmp safety)
         self.is_func = False  # set for scopes created by def
         self.caps = set()  # names captured from enclosing scopes (copy at def)
+        self.types = {}  # name -> a type known statically ("Int", "Float", ...) or None
 
 
 class Module:
@@ -135,6 +136,7 @@ class Gen:
         self.loop_tmp = 0
         self.try_tmp = 0
         self.try_used = False
+        self.try_depth = 0  # inside a try/except/finally body (see check_bin)
         self.try_frames = []
         self.try_depth = 0  # lexical try nesting (for handler pops)
         self.loop_trys = []  # try depth at each enclosing loop
@@ -153,6 +155,141 @@ class Gen:
     def scan_body(self, body, scope, ux=False):
         for s in body:
             self.scan_stmt(s, scope, ux)
+
+    # ----- static operand types (B76) -----
+    #
+    # The scan resolves names; it did not know what any of them held, so a
+    # program that every run route refuses with a type error checked clean.
+    # These functions add only what can be known without guessing: the type of
+    # a literal, of a name whose last assignment in this scope was a simple
+    # expression, and of an expression built out of those. Anything else is
+    # None, which means "unknown" and is never reported.
+    #
+    # A miss is fine. A false positive breaks a working program at check time,
+    # which is why nothing here looks across a branch, a call or a module: a
+    # name assigned inside an if/while/for/try body is unknown after it,
+    # because the body may not have run.
+
+    def type_of(self, e, scope):
+        t = e["t"]
+        if t == "num":
+            v = e["val"]
+            if isinstance(v, bool):
+                return "Bool"
+            if isinstance(v, float):
+                return "Float"
+            return "Int"
+        if t == "str":
+            return "Str"
+        if t == "list":
+            return "List"
+        if t == "dict":
+            return "Dict"
+        if t == "var":
+            return self.type_of_name(e["name"], scope)
+        if t == "neg":
+            inner = self.type_of(e["val"], scope)
+            return inner if inner in ("Int", "Float") else None
+        # `not` is not typed either: same reason as the comparisons above.
+        if t == "bin":
+            op = e["op"]
+            lt = self.type_of(e["l"], scope)
+            rt = self.type_of(e["r"], scope)
+            # A comparison is not typed. Its result is Bool, but a program
+            # that adds one means to catch the error at run time, and the
+            # call that reaches it is often the only thing inside the try:
+            # `def f(n): return (n < 3) + 1` called under a try/except is a
+            # supported shape (tests/test_hotleaf.py), and this pass cannot
+            # see the call site. Typing literals and simple assignments is
+            # the whole of what it knows; anything built out of them is not.
+            if lt is None or rt is None:
+                return None
+            if op in ("<<", ">>", "&", "|", "^"):
+                return "Int" if (lt == "Int" and rt == "Int") else None
+            if op == "/":
+                return "Float" if (lt in ("Int", "Float") and rt in ("Int", "Float")) else None
+            if op in ("-", "*", "%"):
+                if lt not in ("Int", "Float") or rt not in ("Int", "Float"):
+                    return None
+                return "Float" if (lt == "Float" or rt == "Float") else "Int"
+            if op == "+":
+                if lt in ("Int", "Float") and rt in ("Int", "Float"):
+                    return "Float" if (lt == "Float" or rt == "Float") else "Int"
+                if lt == "Str" and rt == "Str":
+                    return "Str"
+                if lt == "List" and rt == "List":
+                    return "List"
+                return None
+            return None
+        if t == "call":
+            fn = e["fn"]
+            if fn["t"] == "var":
+                known = {"int": "Int", "float": "Float", "str": "Str", "len": "Int"}
+                if fn["name"] in known:
+                    return known[fn["name"]]
+            return None
+        return None
+
+    def type_of_name(self, name, scope):
+        """The type a name is known to hold, or None.
+
+        Innermost scope first, and a scope that declares the name but has no
+        known type ends the search: that is a local whose type this pass cannot
+        see, not a reason to look at the outer one.
+        """
+        s = scope
+        while s is not None:
+            if name in s.types:
+                return s.types[name]
+            if (name in s.assigned or name in s.params or name in s.utypes
+                    or name in s.externs or name in s.imported):
+                return None
+            s = s.parent
+        return None
+
+    def check_bin(self, e, scope):
+        """Refuse an operand the runtime refuses, when both types are known.
+
+        Not inside a try that has an except. Catching a type error and printing
+        it is a supported shape here - tests/t_try.holy, kernel/ktry.holy and
+        examples/05_errors.holy are exactly that, and eight files in the tree
+        are written that way - so a program that means to catch one must still
+        check clean. The exclusion is as narrow as the syntax allows: a
+        try/finally has no handler to catch anything, so it stays checked.
+
+        The messages are the runtime's, word for word (interp.ev_bin), so a
+        program that checks clean and one that runs do not disagree about what
+        is wrong.
+        """
+        op = e["op"]
+        lt = self.type_of(e["l"], scope)
+        rt = self.type_of(e["r"], scope)
+        if lt is None or rt is None:
+            return
+        ln = e["line"]
+        if op in ("<<", ">>", "&", "|", "^"):
+            if lt != "Int" or rt != "Int":
+                raise HSErr(f"operator '{op}' needs Ints, got {lt} and {rt}", ln)
+            return
+        if op in ("-", "*", "/", "%"):
+            if lt not in ("Int", "Float") or rt not in ("Int", "Float"):
+                raise HSErr(f"operator '{op}' needs numbers, got {lt} and {rt}", ln)
+            return
+        if op == "+":
+            ok = ((lt in ("Int", "Float") and rt in ("Int", "Float"))
+                  or (lt == "Str" and rt == "Str")
+                  or (lt == "List" and rt == "List"))
+            if not ok:
+                raise HSErr(f"cannot add {lt} and {rt}", ln)
+
+    def forget_after_body(self, before, scope):
+        """Anything a branch body assigned is unknown afterwards."""
+        for k, v in before.items():
+            if scope.types.get(k) != v:
+                scope.types[k] = None
+        for k in list(scope.types):
+            if k not in before:
+                scope.types[k] = None
 
     def check_no_ucapture(self, name, scope, line):
         mod = self.mod_of(scope)
@@ -278,13 +415,23 @@ class Gen:
         if t == "try":
             self.try_used = True
             scope.has_try = True
+            # Only a try that can catch gets the exclusion. try/finally cannot
+            # catch anything, so a type error in one is still a build error.
+            catches = s.get("ebody") is not None
+            if catches:
+                self.try_depth += 1
+            before = dict(scope.types)
             self.scan_body(s["body"], scope, ux)
             if s["ename"] is not None:
                 scope.assigned.add(s["ename"])
+                scope.types[s["ename"]] = None
             if s.get("ebody") is not None:
                 self.scan_body(s["ebody"], scope, ux)
             if s.get("fbody") is not None:
                 self.scan_body(s["fbody"], scope, ux)
+            self.forget_after_body(before, scope)
+            if catches:
+                self.try_depth -= 1
             return
         if t == "raise":
             if s["val"] is not None:
@@ -354,6 +501,7 @@ class Gen:
                 self.check_no_ucapture(s["name"], scope, s["line"])
             scope.assigned.add(s["name"])
             self.scan_expr(s["val"], scope, ux)
+            scope.types[s["name"]] = None if ux else self.type_of(s["val"], scope)
             return
         if t == "setattr":
             self.scan_expr(s["obj"], scope, ux)
@@ -370,8 +518,11 @@ class Gen:
             if s["var"] in scope.imported:
                 raise HSErr(f"'{s['var']}' is an imported module (cannot assign)", s["line"])
             scope.assigned.add(s["var"])
+            scope.types[s["var"]] = None
             self.scan_expr(s["iter"], scope, ux)
+            before = dict(scope.types)
             self.scan_body(s["body"], scope, ux)
+            self.forget_after_body(before, scope)
             return
         if t == "global":
             for n in s["names"]:
@@ -392,15 +543,19 @@ class Gen:
             return
         if t == "if":
             self.scan_expr(s["cond"], scope, ux)
+            before = dict(scope.types)
             self.scan_body(s["then"], scope, ux)
             for ec, eb in s["elifs"]:
                 self.scan_expr(ec, scope, ux)
                 self.scan_body(eb, scope, ux)
             self.scan_body(s["els"], scope, ux)
+            self.forget_after_body(before, scope)
             return
         if t == "while":
             self.scan_expr(s["cond"], scope, ux)
+            before = dict(scope.types)
             self.scan_body(s["body"], scope, ux)
+            self.forget_after_body(before, scope)
             return
 
     def scan_contracts(self, s, fs):
@@ -440,6 +595,8 @@ class Gen:
         if t == "bin":
             self.scan_expr(e["l"], scope, ux)
             self.scan_expr(e["r"], scope, ux)
+            if not ux and self.try_depth == 0:
+                self.check_bin(e, scope)
             return
         if t == "call":
             fn = e["fn"]

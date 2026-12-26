@@ -11,7 +11,7 @@ UNSAFE_SORTED = "alloc, as_int, as_ptr, asm, call0, load32, load64, load8, store
 BUILTINS = {"alloc": true, "append": true, "append_bytes": true, "append_text": true, "argv": true, "as_int": true, "as_ptr": true, "byte_at": true, "byte_find": true, "byte_len": true, "close": true, "contains": true, "env": true, "exists": true, "exit": true, "find": true, "float": true, "has": true, "http_get": true, "input": true, "int": true, "join": true, "json_load": true, "json_parse": true, "json_save": true, "json_str": true, "keys": true, "len": true, "load32": true, "load64": true, "load8": true, "ls": true, "meminfo": true, "mkdir": true, "open": true, "pmm_alloc": true, "print": true, "range": true, "read": true, "read_bytes": true, "read_mem": true, "read_text": true, "readkey": true, "split": true, "store32": true, "store64": true, "store8": true, "str": true, "system": true, "tcp_accept": true, "tcp_close": true, "tcp_connect": true, "tcp_listen": true, "tcp_recv": true, "tcp_send": true, "ticks": true, "utf8_decode": true, "values": true, "write": true, "write_bytes": true, "write_text": true}
 IDC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_0123456789"
 KERNEL_BUILTINS = {"ticks": true, "readkey": true, "readkey_code": true, "readkey_nav": true, "readkey_event": true, "mouse_event": true, "pmm_alloc": true, "pmm_total": true, "pmm_free": true, "mb_info": true, "mb_magic": true, "image_end": true, "cr2": true, "cr3": true, "set_cr3": true, "invlpg": true, "tlb_flush": true, "ctx_swap": true, "task_run": true, "task_init": true, "irq_off": true, "irq_on": true, "halt_once": true, "sched_on_tick": true, "sched_tick_clear": true, "syscall_register": true, "user_stop": true, "enter_user": true, "exec_enter": true, "user_fault_arm": true, "user_fault_take": true, "ioport_in": true, "ioport_out": true, "scall": true}
-CHK = {"modules": [], "by_path": {}, "scanning": {}, "shells": {}, "file_dir": "", "mod": null, "fstack": [], "hspath": null, "uid": 0, "unresolved": []}
+CHK = {"modules": [], "by_path": {}, "scanning": {}, "shells": {}, "file_dir": "", "mod": null, "fstack": [], "hspath": null, "uid": 0, "unresolved": [], "try_depth": 0}
 def fail(msg, line):
   raise pyrt.py_err(msg, line)
 def ck_eline(e):
@@ -129,7 +129,7 @@ def valid_modname(name):
   return true
 def new_scope(parent, mod, is_func, top):
   CHK["uid"] = CHK["uid"] + 1
-  return {"parent": parent, "module": mod, "params": [], "assigned": {}, "globals": {}, "utypes": {}, "imported": {}, "submods": {}, "externs": {}, "is_func": is_func, "top": top, "caps": {}, "sid": CHK["uid"]}
+  return {"parent": parent, "module": mod, "params": [], "assigned": {}, "globals": {}, "utypes": {}, "imported": {}, "submods": {}, "externs": {}, "is_func": is_func, "top": top, "caps": {}, "sid": CHK["uid"], "types": {}}
 def new_module(name, path, prog):
   CHK["uid"] = CHK["uid"] + 1
   m = {"name": name, "path": path, "prog": prog, "uid": CHK["uid"], "scope": null}
@@ -345,6 +345,134 @@ def settle_unresolved():
       if where == null or len(where) == 0:
         where = "<main>"
     fail("unknown name '" + u[0] + "' in " + where + ": not a local, a module-level name, an import or a builtin", u[2])
+# B76: static operand types, the same rules as hs.py's Gen.type_of.
+#
+# The scan resolved names and did not know what any of them held, so a program
+# that every run route refuses with a type error checked clean. Only what can be
+# known without guessing is used: a literal, a name whose last assignment in
+# this scope was a simple expression, and an expression built out of those.
+# Nothing crosses a branch, a call or a module, so a miss is possible and a
+# false positive is not.
+def copy_map(m):
+  out = {}
+  for k in keys(m):
+    out[k] = m[k]
+  return out
+def type_of_name(name, scope):
+  s = scope
+  while s != null:
+    if has(s["types"], name):
+      return s["types"][name]
+    if has(s["assigned"], name) or name in s["params"] or has(s["utypes"], name) or has(s["externs"], name) or has(s["imported"], name):
+      return null
+    s = s["parent"]
+  return null
+def type_of(e, scope):
+  t = e["t"]
+  if t == "num":
+    v = e["val"]
+    # str() because 1 == true and 0 == false here, so the value alone cannot
+    # tell a Bool literal from an Int one
+    sv = str(v)
+    if sv == "true" or sv == "false":
+      return "Bool"
+    raw = gt(e, "raw")
+    if raw != null and contains(str(raw), "."):
+      return "Float"
+    return "Int"
+  if t == "str":
+    return "Str"
+  if t == "list":
+    return "List"
+  if t == "dict":
+    return "Dict"
+  if t == "var":
+    return type_of_name(e["name"], scope)
+  if t == "neg":
+    inner = type_of(e["val"], scope)
+    if inner == "Int" or inner == "Float":
+      return inner
+    return null
+  # `not` is not typed either: see hs.py type_of.
+  if t == "bin":
+    op = e["op"]
+    lt = type_of(e["l"], scope)
+    rt = type_of(e["r"], scope)
+    # no Bool from a comparison: see hs.py type_of. A program that adds a
+    # comparison means to catch that at run time, and the try is usually at
+    # the call site, which this pass cannot see.
+    if lt == null or rt == null:
+      return null
+    if op == "<<" or op == ">>" or op == "&" or op == "|" or op == "^":
+      if lt == "Int" and rt == "Int":
+        return "Int"
+      return null
+    if op == "/":
+      if (lt == "Int" or lt == "Float") and (rt == "Int" or rt == "Float"):
+        return "Float"
+      return null
+    if op == "-" or op == "*" or op == "%":
+      if not (lt == "Int" or lt == "Float") or not (rt == "Int" or rt == "Float"):
+        return null
+      if lt == "Float" or rt == "Float":
+        return "Float"
+      return "Int"
+    if op == "+":
+      if (lt == "Int" or lt == "Float") and (rt == "Int" or rt == "Float"):
+        if lt == "Float" or rt == "Float":
+          return "Float"
+        return "Int"
+      if lt == "Str" and rt == "Str":
+        return "Str"
+      if lt == "List" and rt == "List":
+        return "List"
+      return null
+    return null
+  if t == "call":
+    fn = e["fn"]
+    if fn["t"] == "var":
+      if fn["name"] == "int" or fn["name"] == "len":
+        return "Int"
+      if fn["name"] == "float":
+        return "Float"
+      if fn["name"] == "str":
+        return "Str"
+    return null
+  return null
+# B76: the runtime's own words (interp.ev_bin), so check and run cannot disagree.
+def check_bin(e, scope):
+  op = e["op"]
+  lt = type_of(e["l"], scope)
+  rt = type_of(e["r"], scope)
+  if lt == null or rt == null:
+    return
+  if op == "<<" or op == ">>" or op == "&" or op == "|" or op == "^":
+    if lt != "Int" or rt != "Int":
+      fail("operator '" + op + "' needs Ints, got " + lt + " and " + rt, e["line"])
+    return
+  if op == "-" or op == "*" or op == "/" or op == "%":
+    if not (lt == "Int" or lt == "Float") or not (rt == "Int" or rt == "Float"):
+      fail("operator '" + op + "' needs numbers, got " + lt + " and " + rt, e["line"])
+    return
+  if op == "+":
+    ok = false
+    if (lt == "Int" or lt == "Float") and (rt == "Int" or rt == "Float"):
+      ok = true
+    if lt == "Str" and rt == "Str":
+      ok = true
+    if lt == "List" and rt == "List":
+      ok = true
+    if not ok:
+      fail("cannot add " + lt + " and " + rt, e["line"])
+# B76: anything a branch body assigned is unknown afterwards, because the body
+# may not have run.
+def forget_after_body(before, scope):
+  for k in keys(before):
+    if not has(scope["types"], k) or scope["types"][k] != before[k]:
+      scope["types"][k] = null
+  for k in keys(scope["types"]):
+    if not has(before, k):
+      scope["types"][k] = null
 def scan_body(body, scope, ux):
   for s in body:
     scan_stmt(s, scope, ux)
@@ -383,13 +511,21 @@ def scan_stmt(s, scope, ux):
     scope["assigned"][top] = true
     return
   if t == "try":
+    catches = gt(s, "ebody") != null
+    if catches:
+      CHK["try_depth"] = CHK["try_depth"] + 1
+    before = copy_map(scope["types"])
     scan_body(s["body"], scope, ux)
     if gt(s, "ename") != null:
       scope["assigned"][s["ename"]] = true
+      scope["types"][s["ename"]] = null
     if gt(s, "ebody") != null:
       scan_body(s["ebody"], scope, ux)
     if gt(s, "fbody") != null:
       scan_body(s["fbody"], scope, ux)
+    forget_after_body(before, scope)
+    if catches:
+      CHK["try_depth"] = CHK["try_depth"] - 1
     return
   if t == "raise":
     if gt(s, "val") != null:
@@ -443,8 +579,11 @@ def scan_stmt(s, scope, ux):
     if has(scope["imported"], s["var"]):
       fail("'" + s["var"] + "' is an imported module (cannot assign)", s["line"])
     scope["assigned"][s["var"]] = true
+    scope["types"][s["var"]] = null
     scan_expr(s["iter"], scope, ux)
+    before = copy_map(scope["types"])
     scan_body(s["body"], scope, ux)
+    forget_after_body(before, scope)
     return
   if t == "set":
     if has(scope["imported"], s["name"]):
@@ -453,6 +592,10 @@ def scan_stmt(s, scope, ux):
       check_no_ucapture(s["name"], scope, s["line"])
     scope["assigned"][s["name"]] = true
     scan_expr(s["val"], scope, ux)
+    if ux:
+      scope["types"][s["name"]] = null
+    else:
+      scope["types"][s["name"]] = type_of(s["val"], scope)
     return
   if t == "setattr":
     scan_expr(s["obj"], scope, ux)
@@ -483,15 +626,19 @@ def scan_stmt(s, scope, ux):
     return
   if t == "if":
     scan_expr(s["cond"], scope, ux)
+    before = copy_map(scope["types"])
     scan_body(s["then"], scope, ux)
     for pair in s["elifs"]:
       scan_expr(pair[0], scope, ux)
       scan_body(pair[1], scope, ux)
     scan_body(s["els"], scope, ux)
+    forget_after_body(before, scope)
     return
   if t == "while":
     scan_expr(s["cond"], scope, ux)
+    before = copy_map(scope["types"])
     scan_body(s["body"], scope, ux)
+    forget_after_body(before, scope)
     return
 def scan_expr(e, scope, ux):
   t = e["t"]
@@ -506,6 +653,8 @@ def scan_expr(e, scope, ux):
   if t == "bin":
     scan_expr(e["l"], scope, ux)
     scan_expr(e["r"], scope, ux)
+    if not ux and CHK["try_depth"] == 0:
+      check_bin(e, scope)
     return
   if t == "call":
     fn = e["fn"]

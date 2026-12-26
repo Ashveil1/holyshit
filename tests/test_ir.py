@@ -58,8 +58,11 @@ CASES = [
     ("arity",
      "def f(a, b):\n  return a\nf(1)\n", "",
      "error: f wants 2 args, got 1 at line 3\n", 70),
-    ("typeadd", "print 1 + \"a\"\n", "",
-     "error: cannot add Int and Str at line 1\n", 70),
+    # the operands go through a call so their types are not known at check
+    # time: a literal Int + Str is now refused by the checker, and this case
+    # is about what the runtime does when it does happen
+    ("typeadd", "def add(a, b):\n  return a + b\nprint add(1, \"a\")\n", "",
+     "error: cannot add Int and Str at line 2\n", 70),
     ("condvar",
      "if true:\n  x = 1\nprint x\nif false:\n  y = 2\nprint y\n",
      "1\n", None, 70),  # trailing error text pinned by interp, not by hand
