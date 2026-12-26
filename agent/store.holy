@@ -149,10 +149,19 @@ def same_state(dest_path, name):
     if name == "agent-manifest.json":
       m = manifest_of(name)
       if m != null:
+        # The parse and the return are two statements on purpose. Written as
+        # `return json_str(json_load(dest_path)) == json_str(m)` the handler
+        # below does not cover the raise on the gcc route: the interpreter and
+        # xbuild catch it, hs.py build does not, and the repl dies with exit 70
+        # on a destination manifest a killed run left half-written. That is a
+        # bug in that route's try handling and has its own probe
+        # (tests/test_try_return_routes.py); this shape is the one every route
+        # handles today.
         try:
-          return json_str(json_load(dest_path)) == json_str(m)
+          d = json_load(dest_path)
         except:
           return false
+        return json_str(d) == json_str(m)
     return read_text(dest_path) == read_text(name)
   except:
     return false

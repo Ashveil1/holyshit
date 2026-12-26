@@ -342,5 +342,34 @@ with tempfile.TemporaryDirectory() as td:
            if (state6 / n).exists()],
           ["agent-manifest.json", "agent-patterns.json"])
 
+    # ---- a destination manifest a killed run left half-written. This is the
+    #      case that made the suite fail once and pass once: the kill lands
+    #      while the manifest is being written, the next run compares the
+    #      half-written copy, and the parse error escaped the handler on the
+    #      gcc route - exit 70, on a retry that only had to finish an import.
+    #      Built by hand here because the kill is a race and a regression test
+    #      cannot wait for one; the bytes are the same either way.
+    co7 = seed(tmp, "checkout7")
+    repl([str(exe)], FIXTURE_SESSION, co7, co7)
+    state7 = tmp / "state7"
+    state7.mkdir()
+    whole = (co7 / "agent-manifest.json").read_bytes()
+    sources = legacy_files(co7)
+    (state7 / "agent-manifest.json").write_bytes(whole[: max(1, len(whole) // 2)])
+    r = repl([str(exe)], "quit\n", co7, state7)
+    out = r.stdout + r.stderr
+    check("a half-written destination manifest does not take the repl down",
+          r.returncode, 0)
+    check("the retry finishes the import over it",
+          sorted(p.name for p in state7.glob("*.json")),
+          sorted(set(sources + ["agent-manifest.json"])))
+    try:
+        got_files = json.loads((state7 / "agent-manifest.json").read_text())["files"]
+    except (OSError, ValueError, KeyError):
+        got_files = None
+    check("the imported manifest is whole again",
+          got_files,
+          json.loads(whole)["files"])
+
 print("%d/%d state-import gates" % (total - fails, total))
 sys.exit(1 if fails else 0)
