@@ -28,7 +28,35 @@ def create(width, height):
       store32(as_ptr(buf + i * 4), 0)
       i = i + 1
   # [width, height, backbuf, ndirty, flat rects x0 y0 x1 y1 ...]
-  return [width, height, buf, 0, []]
+  # The dirty store is allocated once, here, with room for MAX_DIRTY rects.
+  # mark() merges in place, so a repaint allocates nothing: the desktop
+  # loop paints forever on a runtime with no collector.
+  return [width, height, buf, 0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 0, 0, width, height]
+
+def set_clip(s, x0, y0, x1, y1):
+  # Every writer is clipped to this rect, and so is the damage it records.
+  # A region repaint sets it to the damaged rect, composes the whole scene,
+  # and only the clipped pixels are written or marked.
+  if x0 < 0:
+    x0 = 0
+  if y0 < 0:
+    y0 = 0
+  if x1 > s[0]:
+    x1 = s[0]
+  if y1 > s[1]:
+    y1 = s[1]
+  s[5] = x0
+  s[6] = y0
+  s[7] = x1
+  s[8] = y1
+  return x1 - x0 if x1 > x0 else 0
+
+def clip_full(s):
+  s[5] = 0
+  s[6] = 0
+  s[7] = s[0]
+  s[8] = s[1]
+  return s[7]
 
 def mark(s, x0, y0, x1, y1):
   if x0 < 0:
@@ -39,46 +67,65 @@ def mark(s, x0, y0, x1, y1):
     x1 = s[0]
   if y1 > s[1]:
     y1 = s[1]
+  if x0 < s[5]:
+    x0 = s[5]
+  if y0 < s[6]:
+    y0 = s[6]
+  if x1 > s[7]:
+    x1 = s[7]
+  if y1 > s[8]:
+    y1 = s[8]
   if x1 <= x0 or y1 <= y0:
     return
   # Existing rects are pairwise disjoint. One forward pass unions every
   # rect the (growing) pending rect touches; anything already kept stays
-  # disjoint from the union, so a single pass is enough.
-  out = []
+  # disjoint from the union, so a single pass is enough. Kept rects are
+  # written back to the front of the same store, which never allocates.
+  keep = 0
   i = 0
-  while i < s[3]:
+  n = s[3]
+  if n > 8:
+    n = 8
+  while i < n:
     rx0 = s[4][i * 4]
     ry0 = s[4][i * 4 + 1]
     rx1 = s[4][i * 4 + 2]
     ry1 = s[4][i * 4 + 3]
     if x0 <= rx1 and rx0 <= x1 and y0 <= ry1 and ry0 <= y1:
-      x0 = rx0 if rx0 < x0 else x0
-      y0 = ry0 if ry0 < y0 else y0
-      x1 = rx1 if rx1 > x1 else x1
-      y1 = ry1 if ry1 > y1 else y1
+      if rx0 < x0:
+        x0 = rx0
+      if ry0 < y0:
+        y0 = ry0
+      if rx1 > x1:
+        x1 = rx1
+      if ry1 > y1:
+        y1 = ry1
     else:
-      append(out, rx0)
-      append(out, ry0)
-      append(out, rx1)
-      append(out, ry1)
+      s[4][keep * 4] = rx0
+      s[4][keep * 4 + 1] = ry0
+      s[4][keep * 4 + 2] = rx1
+      s[4][keep * 4 + 3] = ry1
+      keep = keep + 1
     i = i + 1
-  if len(out) >> 2 >= MAX_DIRTY:
+  if keep >= 8:
     # Capacity reached: collapse to one full-surface rect.
     s[3] = 1
-    s[4] = [0, 0, s[0], s[1]]
+    s[4][0] = 0
+    s[4][1] = 0
+    s[4][2] = s[0]
+    s[4][3] = s[1]
     return
-  append(out, x0)
-  append(out, y0)
-  append(out, x1)
-  append(out, y1)
-  s[3] = len(out) >> 2
-  s[4] = out
+  s[4][keep * 4] = x0
+  s[4][keep * 4 + 1] = y0
+  s[4][keep * 4 + 2] = x1
+  s[4][keep * 4 + 3] = y1
+  s[3] = keep + 1
 
 def pixel(s, x, y, color):
   x = std.gfx.coordinate(x)
   y = std.gfx.coordinate(y)
   color = std.gfx.color24(color)
-  if x < 0 or y < 0 or x >= s[0] or y >= s[1]:
+  if x < s[5] or y < s[6] or x >= s[7] or y >= s[8]:
     return
   buf = s[2]
   address = buf + (y * s[0] + x) * 4
@@ -94,10 +141,25 @@ def rect(s, x, y, width, height, color):
   color = std.gfx.color24(color)
   if width <= 0 or height <= 0:
     return
-  left = 0 if x < 0 else x
-  top = 0 if y < 0 else y
-  right = s[0] if x + width > s[0] else x + width
-  bottom = s[1] if y + height > s[1] else y + height
+  # Plain branches, not conditional expressions: a `a if c else b` in the
+  # compiled kernel costs about 48 bytes of the runtime's bump arena per
+  # evaluation, and this function runs hundreds of times a frame.
+  left = x
+  if left < 0:
+    left = 0
+  top = y
+  if top < 0:
+    top = 0
+  right = x + width
+  if right > s[7]:
+    right = s[7]
+  bottom = y + height
+  if bottom > s[8]:
+    bottom = s[8]
+  if left < s[5]:
+    left = s[5]
+  if top < s[6]:
+    top = s[6]
   buf = s[2]
   stride = s[0] * 4
   unsafe:
@@ -129,7 +191,6 @@ def destroy(s):
   kheap.free(s[2])
   s[2] = 0
   s[3] = 0
-  s[4] = []
   return true
 
 def blit(dst, src, x, y):
@@ -141,8 +202,16 @@ def blit(dst, src, x, y):
     return false
   left = 0 if x < 0 else x
   top = 0 if y < 0 else y
-  right = dst[0] if x + src[0] > dst[0] else x + src[0]
-  bottom = dst[1] if y + src[1] > dst[1] else y + src[1]
+  right = x + src[0]
+  if right > dst[7]:
+    right = dst[7]
+  bottom = y + src[1]
+  if bottom > dst[8]:
+    bottom = dst[8]
+  if left < dst[5]:
+    left = dst[5]
+  if top < dst[6]:
+    top = dst[6]
   source_buf = src[2]
   target_buf = dst[2]
   source_stride = src[0] * 4
@@ -197,5 +266,4 @@ def flush(s, frame):
     written = written + (x1 - x0) * (y1 - y0)
     i = i + 1
   s[3] = 0
-  s[4] = []
   return written

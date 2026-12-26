@@ -27,6 +27,13 @@ def expect(label, got, want):
 expect("pmm ready", kpmm.init() > 0, true)
 print "pool frames", kpmm.total(), "available", kpmm.available()
 
+# 0. A frame freed below the hint comes back before fresh memory does. With
+#    a forward-only hint the allocator walks past it and takes a new frame,
+#    which is how a program that frees and reallocates hoards the pool.
+early = kpmm.alloc(8)
+kpmm.free(early)
+expect("a freed frame is reused before fresh memory", kpmm.alloc_one(), early)
+
 # 1. Walk the whole pool: the hint ends up at the top. Chunks first so the
 #    test does not spend a minute making sixty thousand single calls, then
 #    one frame at a time to reach the exact end.

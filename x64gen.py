@@ -5244,6 +5244,12 @@ class Gen:
         if self.freestanding:
             self.a.label("oom_")
             self.a.code += b"out of memory\0"
+            self.a.label("oomw_")
+            self.a.code += b"oom want \0"
+            self.a.label("ooml_")
+            self.a.code += b" left \0"
+            self.a.label("oomn_")
+            self.a.code += b"\n\0"
             self.a.label("excrip_")
             self.a.code += b" rip="
             self.a.label("exccs_")
@@ -7165,8 +7171,13 @@ class Gen:
         a.cmp_rr("rax", "rdx")
         lab_fit = self.new_tmp("ba")
         a.jcc("be", lab_fit)
-        a.lea_rip("rsi", "oom_")
-        a.call("k_puts_cstr")
+        # Name the arena and both numbers: the request that did not fit and
+        # what was left. A bare "out of memory" cannot tell a leak from one
+        # oversized allocation, and this is the only place that knows.
+        a.mov_rm("rdi", "rbp", -8)
+        a.mov_rr("rsi", "rdx")
+        a.sub_rr("rsi", "rcx")
+        a.call("k_oom_")
         a.call("k_halt")
         a.label(lab_fit)
         a.lea_rip("rdx", "bump_ptr_")
@@ -7174,6 +7185,29 @@ class Gen:
         a.mov_rr("rax", "rcx")
         a.mov_rr("rsp", "rbp")
         a.pop_r("rbp")
+        a.ret()
+        # k_oom_: rdi = bytes wanted, rsi = bytes left in the bump arena.
+        # Prints "oom want N left M" to serial before the halt. print_int
+        # reads its argument at [rsp+8], so the value is pushed, not passed.
+        a.label("k_oom_")
+        a.push_r("rbx")
+        a.push_r("rsi")
+        a.push_r("rdi")
+        a.lea_rip("rsi", "oomw_")
+        a.call("k_puts_cstr")
+        a.pop_r("rax")
+        a.push_r("rax")
+        a.call("print_int")
+        a.add_ri32("rsp", 8)
+        a.lea_rip("rsi", "ooml_")
+        a.call("k_puts_cstr")
+        a.pop_r("rax")
+        a.push_r("rax")
+        a.call("print_int")
+        a.add_ri32("rsp", 8)
+        a.lea_rip("rsi", "oomn_")
+        a.call("k_puts_cstr")
+        a.pop_r("rbx")
         a.ret()
         # k_puts_cstr: rsi = NUL-terminated cstr -> serial; clobbers rax rcx rdx
         a.label("k_puts_cstr")
@@ -13241,7 +13275,7 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
     HDR = 52 + 2 * 32
     mb2 = _st.pack("<IIII", 0xE85250D6, 0, 48, (-(0xE85250D6 + 48)) & 0xFFFFFFFF)
     # Optional direct framebuffer request; legacy MB1/QEMU boot is unchanged.
-    mb2 += _st.pack("<HHIIII", 5, 1, 20, 640, 480, 32) + b"\0" * 4
+    mb2 += _st.pack("<HHIIII", 5, 0, 20, 0, 0, 0) + b"\0" * 4
     mb2 += _st.pack("<HHI", 0, 0, 8)
     mb1 = _st.pack("<III", 0x1BADB002, 0, (-0x1BADB002) & 0xFFFFFFFF)
     off = HDR
