@@ -11,13 +11,19 @@ Each case pins three things: the printed transcript, the exit code, and the
 directory listing afterwards - a remove that reports success and leaves the
 file behind fails here, and so does a rename that copies instead of moving.
 """
+import platform
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# x64 and native build a binary from the pinned seed, which is an x86-64 ELF;
+# on any other host only the interpreter route can run (same rule run_all.py
+# applies to the suites that build a binary this host cannot run).
 BACKENDS = ["interp", "x64", "native"]
+if platform.machine() not in ("x86_64", "AMD64"):
+    BACKENDS = ["interp"]
 
 passed = failed = 0
 
@@ -192,6 +198,9 @@ def main():
             run_case(name, source, expected_listing, work)
         for name, source in REFUSED_CASES:
             run_refused(name, source, work)
+    if len(BACKENDS) == 1:
+        print("note x64 and native skipped: they build a binary from the pinned "
+              "x86-64 seed, and this host is " + platform.machine())
     total = passed + failed
     print(f"{passed}/{total} remove/rename gates")
     return 1 if failed else 0
