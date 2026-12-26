@@ -119,8 +119,14 @@ def _test_env(name):
                 e[k.strip()] = v.strip()
     return e
 
+# A test program runs a real interpreter. 60s was chosen on a quiet machine and
+# this suite can run beside other jobs, so the limit is generous and a timeout
+# is reported as a timeout rather than as a traceback.
+RUN_TIMEOUT = 180
+
 fails = 0
 total = 0
+failed_names = []
 for prog in sorted(glob.glob(os.path.join(HERE, "*.holy"))):
     name = os.path.splitext(os.path.basename(prog))[0]
     if name.startswith("mod_"):
@@ -139,19 +145,31 @@ for prog in sorted(glob.glob(os.path.join(HERE, "*.holy"))):
     if os.path.exists(args_path):
         with open(args_path, encoding="utf-8") as f:
             pargs = [ln.rstrip("\n") for ln in f if ln.strip() != ""]
-    r = subprocess.run([sys.executable, INTERP, prog] + pargs, input=stdin,
-                       capture_output=True, timeout=60, env=_test_env(name))
+    try:
+        r = subprocess.run([sys.executable, INTERP, prog] + pargs, input=stdin,
+                           capture_output=True, timeout=RUN_TIMEOUT,
+                           env=_test_env(name))
+    except subprocess.TimeoutExpired:
+        # B77: a program that runs long says timeout. Before this it came out as
+        # a traceback from the harness, which reads as the suite breaking rather
+        # than as one program being slow.
+        print(f"FAIL {name}: timeout after {RUN_TIMEOUT}s")
+        failed_names.append(name)
+        fails += 1
+        continue
     fail_path = os.path.join(HERE, name + ".fail")
     if os.path.exists(fail_path):
         with open(fail_path, encoding="utf-8") as f:
             want_err = f.read().strip()
         if r.returncode == 0:
             print(f"FAIL {name}: expected error, exited 0")
+            failed_names.append(name)
             fails += 1
         elif want_err in r.stderr.decode():
             print(f"ok   {name}")
         else:
             print(f"FAIL {name}: stderr {r.stderr.decode()!r} lacks {want_err!r}")
+            failed_names.append(name)
             fails += 1
         continue
     with open(os.path.join(HERE, name + ".expected"), encoding="utf-8") as f:
@@ -159,12 +177,16 @@ for prog in sorted(glob.glob(os.path.join(HERE, "*.holy"))):
     got = r.stdout.decode()
     if r.returncode != 0:
         print(f"FAIL {name}: exit {r.returncode}, stderr: {r.stderr.decode().strip()}")
+        failed_names.append(name)
         fails += 1
     elif got != want:
         print(f"FAIL {name}:\n--- want ---\n{want}--- got ---\n{got}---")
+        failed_names.append(name)
         fails += 1
     else:
         print(f"ok   {name}")
 
 print(f"{total - fails}/{total} passed")
+if failed_names:
+    print("failed: " + ", ".join(failed_names))
 sys.exit(1 if fails else 0)

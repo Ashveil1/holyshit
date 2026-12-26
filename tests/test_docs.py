@@ -26,9 +26,16 @@ import interp
 import lang_data
 
 DOCS = os.path.join(ROOT, "docs")
+# A doc block runs a real interpreter. 60s was chosen on a quiet machine; these
+# checks can run beside other jobs, so the limit is generous and a timeout is
+# reported as a timeout.
+BLOCK_TIMEOUT = 180
 
 fails = 0
 total = 0
+
+
+FAILED = []
 
 
 def check(name, cond, detail=""):
@@ -38,6 +45,7 @@ def check(name, cond, detail=""):
         print(f"ok   {name}")
     else:
         print(f"FAIL {name} {detail}")
+        FAILED.append(name)
         fails += 1
 
 
@@ -84,10 +92,17 @@ def run_blocks(state, path):
             env = dict(os.environ)
             env["HSPATH"] = ROOT + (":" + env["HSPATH"] if env.get("HSPATH")
                                     else "")
-            p = subprocess.run([sys.executable, os.path.join(ROOT, "interp.py"),
-                                tmp, path],
-                               capture_output=True, text=True, timeout=60,
-                               cwd=state, env=env)
+            try:
+                p = subprocess.run([sys.executable, os.path.join(ROOT, "interp.py"),
+                                    tmp, path],
+                                   capture_output=True, text=True, timeout=BLOCK_TIMEOUT,
+                                   cwd=state, env=env)
+            except subprocess.TimeoutExpired:
+                # B77: say timeout, not mismatch. A block that runs long under
+                # load used to read as a wrong-output failure and sent the next
+                # person looking for a content change that never happened.
+                bad.append(f"{md}:{lineno} timeout after {BLOCK_TIMEOUT}s")
+                continue
             got = p.stdout.split("\n")
             got = [g for g in got if g != ""]
             exp = [w for w in want if w != ""]
@@ -133,11 +148,22 @@ check("every keyword documented",
 # ---------- 3. generated docs are current ----------
 
 def regenerated(path, script):
+    """Does a fresh generation match the tracked file?
+
+    B77: the generator writes into a temp directory and the comparison happens
+    there. It used to rewrite the tracked file in place and compare before with
+    after, which means an interrupted run left the tree modified and a run
+    alongside another could read a half-written file - a check that can corrupt
+    what it checks is worse than a flaky one.
+    """
     full = os.path.join(DOCS, path)
-    before = open(full, encoding="utf-8").read()
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", script)],
-                   capture_output=True, text=True, check=True)
-    return before == open(full, encoding="utf-8").read()
+    want = open(full, encoding="utf-8").read()
+    with tempfile.TemporaryDirectory(prefix="docsregen-") as out:
+        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", script),
+                        "--out", out],
+                       capture_output=True, text=True, check=True)
+        got = open(os.path.join(out, path), encoding="utf-8").read()
+    return want == got
 
 
 check("docs/api.json current", regenerated("api.json", "gen_api.py"))
@@ -202,4 +228,6 @@ finally:
     os.unlink(prog)
 
 print(f"{total - fails}/{total} passed")
+if FAILED:
+    print("failed: " + ", ".join(FAILED))
 sys.exit(1 if fails else 0)

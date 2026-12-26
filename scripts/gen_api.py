@@ -35,7 +35,12 @@ def main():
             for name, (sig, desc, be) in lang_data.BUILTINS.items()
         },
     }
-    docs = os.path.join(ROOT, "docs")
+    # B77: an optional output directory, so a check can compare a freshly
+    # generated file with the tracked one without rewriting the tracked one
+    # it is comparing against. tests/test_docs.py uses it; default is docs/.
+    docs = ROOT + "/docs"
+    if len(sys.argv) > 2 and sys.argv[1] == "--out":
+        docs = sys.argv[2]
     os.makedirs(docs, exist_ok=True)
     with open(os.path.join(docs, "api.json"), "w",
               encoding="utf-8") as f:

@@ -117,7 +117,12 @@ def main():
             lines.append(f"- `{m}`")
         lines.append("")
     lines.append(f"{total} messages total - duplicates across files are counted once per file")
-    docs = os.path.join(ROOT, "docs")
+    # B77: an optional output directory, so a check can compare a freshly
+    # generated file with the tracked one without rewriting the tracked one
+    # it is comparing against. tests/test_docs.py uses it; default is docs/.
+    docs = ROOT + "/docs"
+    if len(sys.argv) > 2 and sys.argv[1] == "--out":
+        docs = sys.argv[2]
     with open(os.path.join(docs, "errors.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print(f"wrote docs/errors.md ({total} messages)")
