@@ -132,13 +132,16 @@ def run_hs(route, src, args, env_extra, timeout):
             exe = str(Path(d) / "prog")
             b = subprocess.run(HS + ["build", str(f), "-o", exe], capture_output=True, text=True)
             if b.returncode != 0:
-                return -2, b.stderr.strip().splitlines()[-1] if b.stderr.strip() else "build failed"
+                return (-2, b.stderr.strip().splitlines()[-1] if b.stderr.strip() else "build failed",
+                        0.0)
             cmd = [exe] + args
         t0 = time.time()
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
         except subprocess.TimeoutExpired:
-            return -3, f"hung past {timeout}s"
+            # three values on every path: a two-value return here surfaced as
+            # "not enough values to unpack" and hid the timeout itself
+            return -3, f"hung past {timeout}s", time.time() - t0
         return r.returncode, (r.stdout + r.stderr).strip(), time.time() - t0
 
 
@@ -303,7 +306,25 @@ def have_native():
     return r.returncode == 0
 
 
+def warm_jit():
+    """Pay the one-time JIT driver build before any timed leg.
+
+    `hs run` builds its JIT driver on first use: about 48s measured on a cold
+    cache, seconds afterwards. That build is not the network policy under
+    test, so it gets its own generous budget here. Left to chance it landed
+    inside a 40s guard leg and timed out - the same interp guard leg, at the
+    same 40.1s, on runs 51840171736 and 51881367607.
+    """
+    rc, out, dt = run_hs("interp", 'print(1)\n', [], {}, 300)
+    if rc == 0:
+        ok("hs run warms its JIT driver", f"{dt:.1f}s")
+        return True
+    bad("hs run warms its JIT driver", f"rc={rc} out={out!r}")
+    return False
+
+
 def main():
+    warm_jit()
     leg_guard("interp")
     leg_fetch("interp")
     leg_unit()
