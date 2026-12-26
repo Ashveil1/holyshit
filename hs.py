@@ -124,6 +124,10 @@ class Gen:
     def __init__(self, prog, main_path="<main>"):
         self.prog = prog
         self.main_path = main_path
+        # Last `#line` directive written into the C (path, line), so a
+        # statement that shares its source line with the one before it
+        # does not repeat the directive. See mark_line.
+        self._line_mark = None
         self.main_mod = Module("<main>", main_path, prog)
         self.mod = self.main_mod.scope
         self.modules = [self.main_mod]
@@ -1445,9 +1449,38 @@ class Gen:
             return tmp
         raise HSErr(f"bad expr {t}", ln)
 
+    def mark_line(self, out, ln, scope):
+        """Point the C compiler at the .holy line this C came from.
+
+        Every generated C line is otherwise reported at its own position in
+        the generated file, which is a number nobody who wrote the program
+        can act on. A `#line` directive makes gcc name the source file and
+        the source line instead, so a warning, an error in an `asm` block or
+        a debugger breakpoint lands on the line the user wrote.
+
+        The directive is written only when the (file, line) pair changes: a
+        statement emits several C lines and a nested statement emits more,
+        and one directive per source line is enough. A program read from
+        stdin has no path to name ("<main>"), and naming a file that does not
+        exist would be worse than naming the generated one, so those are left
+        alone.
+        """
+        path = getattr(getattr(scope, "module", None), "path", None)
+        if not ln or not path or str(path).startswith("<"):
+            return
+        key = (path, ln)
+        if self._line_mark == key:
+            return
+        self._line_mark = key
+        out.append(f'#line {ln} "{c_esc(str(path))}"')
+
     def emit_stmt(self, s, scope, out, depth, ux=False):
         t = s["t"]
         ln = s["line"]
+        # extern/struct emit their C at file scope, so there is nothing here
+        # for a line directive to point at.
+        if t not in ("extern", "struct"):
+            self.mark_line(out, ln, scope)
         if t == "pass":
             out.append("(void)0;")
             return
@@ -1793,6 +1826,7 @@ class Gen:
 
     def emit_func(self, cf, node, scope):
         out = []
+        self.mark_line(out, node.get("line"), scope)
         out.append(f"static Val {cf}(Val *hsA, int hsN, int hsCallLine) {{")
         out.append("(void)hsN; (void)hsCallLine;")
         for i, p in enumerate(node["params"]):
