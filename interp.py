@@ -3383,6 +3383,29 @@ def b_mkdir(args, ln):
     return None
 
 
+def b_remove(args, ln):
+    # a file, not a directory: os.remove refuses a directory, and that refusal
+    # is the documented behaviour rather than something to paper over with a
+    # recursive delete nobody asked for.
+    _fs_args(args, ln, "remove wants remove(path)", 1)
+    try:
+        _os.remove(args[0])
+    except OSError as e:
+        raise HSErr(f"remove failed: {e.strerror or e}", ln)
+    return None
+
+
+def b_rename(args, ln):
+    # moves a file or a directory, and replaces an existing destination the way
+    # os.rename does; the bytes are not copied.
+    _fs_args(args, ln, "rename wants rename(path, newpath)", 2)
+    try:
+        _os.rename(args[0], args[1])
+    except OSError as e:
+        raise HSErr(f"rename failed: {e.strerror or e}", ln)
+    return None
+
+
 def b_json_load(args, ln):
     _fs_args(args, ln, "json_load wants json_load(path)", 1)
     return b_json_parse([b_read_text(args, ln)], ln)
@@ -3789,7 +3812,8 @@ BUILTINS = {
     "write_text": b_write_text, "write_bytes": b_write_bytes,
     "append_text": b_append_text, "append_bytes": b_append_bytes,
     "exists": b_exists, "ls": b_ls,
-    "mkdir": b_mkdir, "json_load": b_json_load, "json_save": b_json_save,
+    "mkdir": b_mkdir, "remove": b_remove, "rename": b_rename,
+    "json_load": b_json_load, "json_save": b_json_save,
     "exit": b_exit,
 }
 

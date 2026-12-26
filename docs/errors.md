@@ -30,7 +30,7 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 | `E013` | `contract failed: <fn> <requires|ensures> <clause> (<name>=<value>, ...) in <file>` | a clause was false at the function boundary | the message names the values the clause read: fix the caller, or the clause if it is wrong |
 | `E014` | `<requires|ensures> clause reads '<n>', which is not a parameter of '<fn>'` | a clause reads something the caller cannot see | clauses may read only the function's parameters and, in ensures, `result` |
 
-## interp.py - interpreter + parser (every language error) (270)
+## interp.py - interpreter + parser (every language error) (272)
 
 - `'in <Str>' needs a Str, got {tname(x)}`
 - `'in' needs a Str, List or Dict, got {tname(c)}`
@@ -237,6 +237,8 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `read_text failed: {e.strerror or e}`
 - `read_text failed: {e}`
 - `readkey takes no args`
+- `remove failed: {e.strerror or e}`
+- `rename failed: {e.strerror or e}`
 - `scalar type '{ft.v}' cannot use '*'`
 - `shift count {b} out of range (0..63)`
 - `shift count {r} out of range (0..63)`
@@ -711,4 +713,4 @@ Find your error: `python3 scripts/lsp_client.py --diag prog.holy`
 - `{name} wants {name}(p)`
 - `{name} wants {name}(p, v)`
 
-663 messages total - duplicates across files are counted once per file
+665 messages total - duplicates across files are counted once per file

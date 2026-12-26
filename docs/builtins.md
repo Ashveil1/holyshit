@@ -97,6 +97,10 @@
 | | stdin char hosted, last key or Null on kernel |||||
 | `readkey_code` | `readkey_code()` |   |   |   | ✓ |
 | | queued keyboard byte as Int or Null, no Str allocation (xkernel only) |||||
+| `remove` | `remove(path)` | ✓ | ✓ | ✓ |   |
+| | delete a file (hosted only; a directory is refused) |||||
+| `rename` | `rename(path, newpath)` | ✓ | ✓ | ✓ |   |
+| | move a file or directory, replacing an existing destination (hosted only) |||||
 | `split` | `split(s) | split(s, sep)` | ✓ | ✓ | ✓ | ✓ |
 | | split Str to List |||||
 | `store32` | `store32(p, v)` | ✓ | ✓ | ✓ | ✓ |

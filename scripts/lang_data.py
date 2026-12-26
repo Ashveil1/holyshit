@@ -115,6 +115,10 @@ BUILTINS = {
     "exists": ("exists(path)", "path exists? (hosted only)", HOSTED),
     "ls": ("ls(path)", "dir entries List (hosted only)", HOSTED),
     "mkdir": ("mkdir(path)", "make directory (hosted only)", HOSTED),
+    "remove": ("remove(path)", "delete a file (hosted only; a directory is "
+               "refused)", HOSTED),
+    "rename": ("rename(path, newpath)", "move a file or directory, replacing "
+               "an existing destination (hosted only)", HOSTED),
     "json_load": ("json_load(path)", "load JSON file (hosted only)", HOSTED),
     "json_save": ("json_save(path, x)", "save value as JSON (hosted only)",
                   HOSTED),
