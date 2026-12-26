@@ -5967,10 +5967,33 @@ class Gen:
             a.pop_r(r)
         a.iretq()
         a.label(lab_msdata)
+        # Drain the whole controller FIFO on this one interrupt. IRQ12 is an
+        # edge on the slave PIC and does not refire for bytes already sitting
+        # in the output buffer, so reading a single byte per interrupt leaves
+        # the rest to be read during the *next* interrupt, mixed in with a new
+        # packet: the phase counter then assembles a delta out of the wrong
+        # bytes and the pointer jumps or stops moving. A burst of packets
+        # (QEMU delivers them back to back) is exactly the case that hits it.
+        # Status bit 5 says the byte came from the aux port, so a keyboard
+        # byte still waiting for IRQ1 is left alone for IRQ1. The count bound
+        # keeps a controller that keeps reporting data from spinning here.
+        a.mov_ri32("r9", 32)
+        lab_msdrain = self.new_tmp("msdrain")
+        a.label(lab_msdrain)
+        a.mov_ri16("dx", 0x64)
+        a.in_al_dx()
+        a.mov_rr("r10", "rax")
+        a.and_ri32("r10", 0x21)
+        a.cmp_ri32("r10", 0x21)
+        lab_msdrain_end = self.new_tmp("msdrainend")
+        a.jcc("ne", lab_msdrain_end)
         a.mov_ri16("dx", 0x60)
         a.in_al_dx()
         a.and_ri32("rax", 0xFF)
         a.call("ms_byte")
+        a.sub_ri32("r9", 1)
+        a.jcc("ne", lab_msdrain)
+        a.label(lab_msdrain_end)
         a.mov_ri32("rax", 0x20)
         a.mov_ri16("dx", 0xA0)
         a.out_dx_al()  # EOI slave

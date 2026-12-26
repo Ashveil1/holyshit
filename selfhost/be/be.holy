@@ -5224,10 +5224,31 @@ class Gen:
       asm.pop_r(r)
     asm.iretq()
     asm.label(lab_msdata)
+    # Drain the whole controller FIFO on this one interrupt. IRQ12 is an edge
+    # on the slave PIC and does not refire for bytes already sitting in the
+    # output buffer, so reading a single byte per interrupt leaves the rest to
+    # be read during the next interrupt, mixed in with a new packet: the phase
+    # counter then assembles a delta out of the wrong bytes and the pointer
+    # jumps or stops moving. Status bit 5 says the byte came from the aux
+    # port, so a keyboard byte waiting for IRQ1 is left alone. The count bound
+    # keeps a controller that keeps reporting data from spinning here.
+    asm.mov_ri32("r9", 32)
+    lab_msdrain = self.new_tmp("msdrain")
+    asm.label(lab_msdrain)
+    asm.mov_ri16("dx", 100)
+    asm.in_al_dx()
+    asm.mov_rr("r10", "rax")
+    asm.and_ri32("r10", 33)
+    asm.cmp_ri32("r10", 33)
+    lab_msdrain_end = self.new_tmp("msdrainend")
+    asm.jcc("ne", lab_msdrain_end)
     asm.mov_ri16("dx", 96)
     asm.in_al_dx()
     asm.and_ri32("rax", 255)
     asm.call("ms_byte")
+    asm.sub_ri32("r9", 1)
+    asm.jcc("ne", lab_msdrain)
+    asm.label(lab_msdrain_end)
     asm.mov_ri32("rax", 32)
     asm.mov_ri16("dx", 160)
     asm.out_dx_al()
