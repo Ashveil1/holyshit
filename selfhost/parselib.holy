@@ -474,6 +474,13 @@ def parse_print():
     nxt()
     args = parse_args_until(")")
     expectv("OP", ")")
+    # the parenthesized form takes the whole argument list: anything after the
+    # `)` used to be parsed as the next statement, so `print (1+2)-3` printed 3
+    # and `print (a) - f()` ran f() and dropped the subtraction (interp.py has
+    # the same rule; AGENTS.md gotcha 11)
+    if not end_of_stmt():
+      x = peek()
+      raise "unexpected " + pyrepr(x[1]) + " after print (...): the parentheses take the whole argument list, so put the rest inside them at line " + str(x[2])
     return N("print", t[2], {"args": args})
   while true:
     append(args, parse_expr())

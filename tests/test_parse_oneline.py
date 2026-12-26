@@ -45,7 +45,12 @@ REFUSED = [
 # second one: `print (1+2)*3` keeps the parser's own "expression expected"
 # rather than being reported as two statements. Both parsers say so.
 BROKEN_OPERATOR = [
-    ("print (1+2)*3\n", "expression expected, got '*'"),
+    # #623 gives this its own diagnostic: the parenthesized print form takes
+    # the whole argument list, so trailing operators are refused by name rather
+    # than as a stray expression. Both parsers say these words.
+    ("print (1+2)*3\n",
+     "unexpected '*' after print (...): the parentheses take the whole argument list, "
+     "so put the rest inside them"),
 ]
 
 ACCEPTED = [

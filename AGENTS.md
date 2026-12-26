@@ -351,8 +351,12 @@ Crossing the boundary (x64):
 8. `import` runs the module body once; module state is shared.
 9. Integer division does not exist — `7 / 2` is `3.5`.
 10. `str + int` is an error, never implicit. Convert explicitly.
-11. `print (expr) trailing` breaks: `print (1+2)*3` parses `(1+2)` as the
-    print-argument and chokes on `*3`. Write `print 1 + 2` or `print ((1+2)*3)`.
+11. `print (expr) trailing` is refused: the parenthesized form takes the whole
+    argument list, so `print (1+2)*3`, `print (1+2)-3` and `print (a) - f()` are
+    all errors. Only the first used to be one: a leftover that could start an
+    expression was parsed as the next statement, so `print (1+2)-3` printed 3
+    and `print (a) - f()` ran f() and printed a. Write `print 1 + 2`,
+    `print ((1+2)*3)` or `print (1+2-3)`.
     (`hs fmt` rewrites this correctly automatically.)
 
 ## Fix loop for agents
