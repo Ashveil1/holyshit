@@ -128,15 +128,46 @@ def run(ir):
         top = first_text_row(rgb)
         assert top >= 0, 'the screen is empty: nothing was drawn at all'
 
-        # the first report line, exactly where the console starts
+        # What this pins, and what it deliberately does not:
+        #
+        # The allocator line is matched on its fixed prefix only. Its numbers
+        # (total, used, avail, regions, base, image, module) come from the
+        # machine the trial booted on, so pinning the whole line would fail on
+        # a different machine for a reason that has nothing to do with what
+        # this test checks.
+        #
+        # Every line is found by scanning for its pixels, never by counting
+        # rows: the console scrolls, so the row a line lands on depends on how
+        # many lines the boot drew before it, and that is layout, not the
+        # subject. What is pinned exactly is the text of the fixed lines below
+        # and the uppercase font the screen is drawn in, both asserted here.
+        # A line that stops being drawn still reds this.
+        def drawn(text):
+            return [y for y in range(0, 480-16)
+                    if crop(rgb, y, len(text)) == want(chars, rows, text)]
+
+        # The allocator line's numbers come from the machine the trial booted
+        # on, so only its fixed prefix is pinned, and it is found by scanning
+        # rather than by row: the console scrolls, so which row a line lands on
+        # depends on how many lines the boot drew before it. What this test is
+        # for is that the report is drawn on the screen at all, not that it sits
+        # at a particular row.
+        assert drawn('PMM: TOTAL='), 'the allocator line is not on the screen'
+
+        # The display line is printed before anything else, so it is the first
+        # line on the screen - unless the report has outgrown the console, in
+        # which case it is the first thing scrolled off and the photograph
+        # loses exactly the line that answers "is the display working". Pinning
+        # it at the top is the check for that, not a layout preference: the
+        # console keeps 16 rows of history plus the active row, and the trial's
+        # report has to fit inside them.
         line = 'DISPLAY: SCAN'
         assert crop(rgb, top, len(line)) == want(chars, rows, line), \
-            ('the first report line is not drawn at the top of the screen', top)
+            ('the first report line is not at the top of the screen: the report '
+             'has outgrown the console', top)
 
         # the line Ash will photograph when input is the question
-        kbd = 'INPUT: USB KBD=0'
-        hits = [y for y in range(0, 480-16) if crop(rgb, y, len(kbd)) == want(chars, rows, kbd)]
-        assert hits, 'the input line is not on the screen'
+        assert drawn('INPUT: USB KBD=0'), 'the input line is not on the screen'
 
     print('ok trial pixels', 'ir' if ir else 'ast')
 

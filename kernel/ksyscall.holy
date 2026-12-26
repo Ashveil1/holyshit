@@ -9,6 +9,7 @@
 import kinput
 import kwinroute
 import kpage
+import kmb
 import kpmm
 import kvfs
 import kvol
@@ -48,6 +49,11 @@ SYS_LASTEXIT = 101
 # meaning. 1 turns quiet on, 2 turns it off, anything else reads it.
 SYS_QUIET = 102
 quiet = 0
+# additive, 103: memory facts, one per selector, so the shell can report what
+# the allocator holds without a struct crossing the boundary. These are the
+# pool's numbers, not the machine's: see the trial's pmm line for what the pool
+# leaves out.
+SYS_MEM = 103
 # user pages live in PML4 slot 1 and up, so a user address space can be built
 # without ever touching the kernel half (PML4[0])
 USER_BIAS = 0x80000000000
@@ -472,6 +478,38 @@ def sys_win_create(x, y, w, h, color):
 def sys_win_close(wid):
   # close one owned window and drop its queue: 0 ok, -22 unknown id
   return kwinroute.sys_close(wid)
+def module_bytes():
+  # the bootloader's modules (the trial's ramdisk) sit in memory the pool does
+  # not own, so they are reported beside the pool rather than inside it
+  total = 0
+  i = 0
+  while i < kmb.mods_count():
+    size = kmb.mod_end(i) - kmb.mod_start(i)
+    total = total + size
+    i = i + 1
+  return total
+
+def sys_mem(which):
+  # 0 frames in the pool, 1 frames used, 2 frames available, 3 usable regions
+  # the map offered, 4 the pool's base address, 5 the image in bytes, 6 the
+  # modules in bytes. total() is the largest single usable region, so it is not
+  # the machine's RAM; available() is total() - used() by construction.
+  if which == 0:
+    return kpmm.total()
+  if which == 1:
+    return kpmm.used()
+  if which == 2:
+    return kpmm.available()
+  if which == 3:
+    return kpmm.regions()
+  if which == 4:
+    return kpmm.base()
+  if which == 5:
+    return image_end() - kmb.KERNEL_BASE
+  if which == 6:
+    return module_bytes()
+  return -EINVAL
+
 def dispatch(nr, a1, a2, a3, a4, a5, a6):
   # the stub tags every register word on entry, so the slots already hold
   # the original words as plain hs Ints — use them directly
@@ -538,6 +576,8 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     elif a1 == 2:
       quiet = 0
     return quiet
+  if nr == SYS_MEM:
+    return sys_mem(a1)
   if nr == SYS_EXEC:
     return sys_exec(a1, a2, a3, a4)
   return -38

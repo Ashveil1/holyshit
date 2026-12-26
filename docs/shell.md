@@ -22,7 +22,7 @@ Supported here:
   each one (`made PATH`), so a second directory is never dropped silently;
   `write FILE TEXT...` reports `wrote PATH` like every other mutating command
   (B43). Gate: `tests/test_shell_messages.py` (QEMU);
-- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df head tail grep sh exit`, served by the
+- commands: `help echo cat ls mkdir rm write append cp mv edit run sync df mem head tail grep sh exit`, served by the
   kernel syscall layer over the ramdisk VFS (`run` execs an ELF from the VFS
   and is one-shot: the new program replaces the shell until it exits);
 - every command line is tokenized quote-aware: text between double quotes is
@@ -186,6 +186,19 @@ Supported here:
   syscall, one selector per value (0 bytes, 1 cap, 2 generation, 3 latch).
   Gate: `tests/test_shell_df.py` (QEMU, both backends) and the `sys_vol`
   assertions in `kernel/kiotest.holy`;
+- `mem` (B75) reports what the kernel allocator holds: `pmm: total=N used=N
+  avail=N regions=N base=N image=N module=N`, one selector per value over the
+  additive `SYS_MEM` syscall so no struct crosses the boundary, then a second
+  line saying what the numbers mean. total is the largest single usable region
+  of the bootloader's map, not the machine's RAM, and the pool excludes the
+  image, low memory, the bitmap and the modules, which the line prints beside
+  it. `total - used == avail` by definition, and the used frames cover the
+  image and the modules. The trial prints the first line at boot, so a
+  photograph of the screen answers the RAM question; the sentence stays on the
+  screen only here, because the console keeps 16 rows and the boot report
+  already fills them. Gate: `tests/test_trial_image.py` (QEMU, both backends)
+  reads the boot line and the command's answer and asserts they describe the
+  same pool, and `tests/test_trial_pixels.py` asserts the boot line is drawn;
 - `cat` and `ls` end their output with a newline so the next prompt starts
   on its own line. `ls` marks a directory with a trailing slash and leaves a
   file bare (`bin/` and `motd` in `/`), one entry per line, since the VFS has

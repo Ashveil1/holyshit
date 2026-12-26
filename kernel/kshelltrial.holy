@@ -123,6 +123,23 @@ else:
 # B54: what the firmware says this machine is, read and printed, never acted on.
 kacpi.scan()
 kdisplay.say(kacpi.line())
+# B75: what the allocator holds, and what it does not. total is the largest
+# single usable region of the bootloader's map, not the machine's RAM, and the
+# pool excludes the image, low memory, the bitmap and the modules - so those are
+# printed beside it rather than folded in.
+#
+# One line, not two. The console keeps 16 rows of history plus the active row,
+# and this report already fills them: a second line here pushed the display
+# line off the top, and the display line is the one a person photographs. The
+# sentence that says what these numbers mean is the `mem` command's second row
+# instead, where a reader who asks gets it.
+mod_bytes = 0
+mi = 0
+while mi < kmb.mods_count():
+  size = kmb.mod_end(mi) - kmb.mod_start(mi)
+  mod_bytes = mod_bytes + size
+  mi = mi + 1
+kdisplay.say("pmm: total=" + str(kpmm.total()) + " used=" + str(kpmm.used()) + " avail=" + str(kpmm.available()) + " regions=" + str(kpmm.regions()) + " base=" + str(kpmm.base()) + " image=" + str(image_end() - kmb.KERNEL_BASE) + " module=" + str(mod_bytes))
 storage = kvol.mount()
 kdisplay.say("SHELL VOLUME " + str(storage))
 if storage > 0:
