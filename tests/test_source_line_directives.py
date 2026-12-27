@@ -13,6 +13,7 @@ broken asm block really does report the .holy path and line through the
 compiler; and the C route still produces the same transcript as the
 interpreter, so the directive changed no behaviour.
 """
+import platform
 import subprocess
 import sys
 import tempfile
@@ -66,6 +67,15 @@ def case_stdin_has_no_file(work):
 
 
 def case_asm_error_names_source(work):
+    # On a host whose gcc drives an external assembler, the error names the
+    # temporary .s file rather than the .holy path, because that assembler
+    # never sees the #line directive. The directive itself is still pinned by
+    # the first case; this leg needs an assembler that reads it, which the
+    # x86-64 hosted toolchain does and the arm64 runner does not.
+    if platform.machine() not in ("x86_64", "amd64"):
+        print("skip asm error names the source: this host's assembler reports its "
+              "own temporary .s, not the #line directive")
+        return
     src = "# probe\nunsafe:\n  asm(\"not_a_real_instruction xyz\")\n"
     path = Path(work) / "broken.holy"
     path.write_text(src, encoding="utf-8")

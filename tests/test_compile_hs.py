@@ -27,7 +27,11 @@ with tempfile.TemporaryDirectory() as d:
             skipped += 1
             continue
         try:
-            want = irx64.GenIR(ir.parse_module(r.stdout), os.path.dirname(f)).build_ir_image()
+            # prog_path is part of the image now (the trace names the file it came
+            # from), so the reference build has to be told the same source the
+            # ported compiler reads from its own argument
+            want = irx64.GenIR(ir.parse_module(r.stdout), os.path.dirname(f), False,
+                               f).build_ir_image()
         except Exception:
             skipped += 1
             continue
