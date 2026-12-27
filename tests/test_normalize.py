@@ -49,7 +49,9 @@ for f in sorted(files):
         continue
     try:
         interp.reset_parse_state()
-        prog = interp.parse_program(Path(f).read_text())
+        # the path, because the AST carries it: a def node names the file it
+        # was defined in, and normalize_run is handed the same file
+        prog = interp.parse_program(Path(f).read_text(), path=f)
         want = prog
     except Exception:
         skipped += 1

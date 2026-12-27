@@ -1,6 +1,8 @@
 HSGOLD1
 rc=70
 stdout=0
-stderr=55
+stderr=121
 
 error: ffi 'strlen' arg 1 wants Str, got Int at line 4
+  at strlen (err_ffitype.holy:4)
+  at <main> (err_ffitype.holy:4)

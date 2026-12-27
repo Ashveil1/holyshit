@@ -1,2 +1,3 @@
 import normalize
-print json_str(normalize.parse(read_text(argv()[0])))
+import pyrt
+print json_str(normalize.parse_path(read_text(argv()[0]), pyrt.py_os_path_basename(argv()[0])))
