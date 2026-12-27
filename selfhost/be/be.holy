@@ -112,7 +112,7 @@ class Gen:
       prog = normalize.parse(src)
     except as e:
       raise pyrt.py_err("in module '" + str(name) + "': " + str(pyrt.py_ewrap(e)), pyrt.py_eline(e))
-    mod = {"name": name, "prog": prog, "dir": pyrt.py_os_path_dirname(p), "pfx": "m" + str(len(self.modules)) + "_"}
+    mod = {"name": name, "prog": prog, "dir": pyrt.py_os_path_dirname(p), "path": p, "pfx": "m" + str(len(self.modules)) + "_"}
     append(self.modules, mod)
     self.mod_by_path[p] = mod
     return mod

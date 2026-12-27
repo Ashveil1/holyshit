@@ -61,7 +61,7 @@
  class Gen:
    def __init__(self, prog, main_path, freestanding):
      self.prog = prog
-@@ -36,26 +89,30 @@
+@@ -36,23 +89,27 @@
      self.js_mod = null
      self.js_fns = {}
    def load_module(self, name, from_dir, line):
@@ -90,11 +90,7 @@
 +      prog = normalize.parse(src)
      except as e:
        raise pyrt.py_err("in module '" + str(name) + "': " + str(pyrt.py_ewrap(e)), pyrt.py_eline(e))
--    mod = {"name": name, "prog": prog, "dir": pyrt.py_os_path_dirname(p), "path": p, "pfx": "m" + str(len(self.modules)) + "_"}
-+    mod = {"name": name, "prog": prog, "dir": pyrt.py_os_path_dirname(p), "pfx": "m" + str(len(self.modules)) + "_"}
-     append(self.modules, mod)
-     self.mod_by_path[p] = mod
-     return mod
+     mod = {"name": name, "prog": prog, "dir": pyrt.py_os_path_dirname(p), "path": p, "pfx": "m" + str(len(self.modules)) + "_"}
 @@ -124,7 +181,7 @@
          self.collect_unsafe(s["body"], sc)
        elif t == "import":
