@@ -24,9 +24,11 @@ def run_case(path, args):
         return None, "timeout", None
     # The first line, not the last: an uncaught error now prints its call
     # chain after the message, so the message is the first line and the last
-    # one is a frame. Tasks match on err_has against the message.
-    err = r.stderr.strip().split("\n")[0] if r.returncode else ""
-    return r.stdout, err, r.returncode
+    # one is a frame. Tasks match on err_has against the message. The tail is
+    # kept as well - it is where a host-level refusal shows up ("Exec format
+    # error"), and the CI skip rule reads it from the printed output.
+    lines = r.stderr.strip().split("\n") if r.returncode else [""]
+    return r.stdout, lines[0], lines[-1], r.returncode
 
 
 def score(tasks, dirpath):
@@ -40,7 +42,7 @@ def score(tasks, dirpath):
             continue
         ok = True
         for i, c in enumerate(t["cases"]):
-            out, err, rc = run_case(path, c["args"])
+            out, err, err_tail, rc = run_case(path, c["args"])
             item["cases"] += 1
             # a case may expect a failure: "rc" (default 0) and "err_has"
             # (a fragment the last stderr line must contain). This is how a
@@ -53,7 +55,8 @@ def score(tasks, dirpath):
             if bad:
                 ok = False
                 item["failed"].append({"case": i, "args": c["args"], "want": c["out"],
-                                       "got": out, "err": err, "rc": rc})
+                                       "got": out, "err": err, "rc": rc,
+                                       "stderr_tail": err_tail if rc else ""})
         item["passed"] = ok
         res.append(item)
     return res
@@ -81,6 +84,12 @@ def main(argv):
         for r in res:
             print(("ok   " if r["passed"] else "FAIL ") + r["id"],
                   "" if r["passed"] else json.dumps(r["failed"])[:300])
+            if not r["passed"]:
+                # the tail on its own line: a host refusal is reported there,
+                # and the CI skip rule reads the suite's output, not its JSON
+                for f in r["failed"]:
+                    if f.get("stderr_tail"):
+                        print("  stderr: " + f["stderr_tail"][:300])
         print(f"{n}/{len(res)} passed")
     return 0 if n == len(res) else 1
 
