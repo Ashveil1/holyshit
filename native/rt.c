@@ -34,6 +34,9 @@
 
 static int hs_init_done = 0;
 
+// the call trace, defined with the ring below and used by the fault handler
+static void hs_print_trace(int errline);
+
 // A fault right at the stack pointer is runaway recursion: report it like
 // interp/x64 do instead of dying with a bare SIGSEGV.
 static void hs_segv(int sig, siginfo_t *si, void *ctx) {
@@ -59,6 +62,7 @@ static void hs_segv(int sig, siginfo_t *si, void *ctx) {
         static const char m[] = "error: stack overflow (recursion too deep)\n";
         ssize_t r = write(2, m, sizeof(m) - 1);
         (void)r;
+        hs_print_trace(-1);
         _exit(70);
     }
     signal(sig, SIG_DFL);  // not ours: fault again with the default action
@@ -119,6 +123,41 @@ int hs_frame_depth(void) { return hs_frame_depth_; }
 // frame below it, which is that frame's own recorded call line. The last line
 // is the main body, whose call line is the outermost frame's.
 #define HS_TRACE_SHOWN 16
+// Written with write(2) and a hand-rolled integer: this printer also runs from
+// the SIGSEGV handler on an alternate stack, where stdio can deadlock on a
+// lock the faulting code held.
+static void hs_trace_put(const char *p, size_t n) {
+    ssize_t r = write(2, p, n);
+    (void)r;
+}
+
+static void hs_trace_put_int(int v) {
+    char buf[16];
+    int i = 0;
+    if (v < 0) {
+        hs_trace_put("-", 1);
+        v = -v;
+    }
+    do {
+        buf[i++] = (char)('0' + v % 10);
+        v /= 10;
+    } while (v > 0);
+    while (i > 0)
+        hs_trace_put(&buf[--i], 1);
+}
+
+static void hs_trace_frame(const HSFrame *f, int line) {
+    hs_trace_put("  at ", 5);
+    hs_trace_put(f->name, strlen(f->name));
+    hs_trace_put(" (", 2);
+    hs_trace_put(f->file, strlen(f->file));
+    if (line > 0) {
+        hs_trace_put(":", 1);
+        hs_trace_put_int(line);
+    }
+    hs_trace_put(")\n", 2);
+}
+
 static void hs_print_trace(int errline) {
     int n = hs_frame_depth_;
     int shown, i;
@@ -128,16 +167,18 @@ static void hs_print_trace(int errline) {
     for (i = n - 1; i >= n - shown; i--) {
         int slot = i % HS_FRAME_RING;
         int line = (i == n - 1) ? errline : hs_frame_lines[(i + 1) % HS_FRAME_RING];
-        const HSFrame *f = hs_frames[slot];
-        if (line > 0)
-            fprintf(stderr, "  at %s (%s:%d)\n", f->name, f->file, line);
-        else
-            fprintf(stderr, "  at %s (%s)\n", f->name, f->file);
+        hs_trace_frame(hs_frames[slot], line);
     }
-    if (n > shown)
-        fprintf(stderr, "  ... %d more\n", n - shown);
-    fprintf(stderr, "  at <main> (%s:%d)\n", hs_main_file,
-            hs_frame_lines[0]);
+    if (n > shown) {
+        hs_trace_put("  ... ", 6);
+        hs_trace_put_int(n - shown);
+        hs_trace_put(" more\n", 6);
+    }
+    hs_trace_put("  at <main> (", 13);
+    hs_trace_put(hs_main_file, strlen(hs_main_file));
+    hs_trace_put(":", 1);
+    hs_trace_put_int(hs_frame_lines[0]);
+    hs_trace_put(")\n", 2);
 }
 
 // hs_err never returns to its caller: it longjmps to an enclosing try frame

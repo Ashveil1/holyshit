@@ -6961,6 +6961,7 @@ class Gen:
         a.mov_ri32("rax", -1)
         a.mov_mr("rbp", "rax", -48)
         a.label(lab_haveerr)
+        a.mov_rm("rax", "rbp", -56)     # n again: the fixup above moved rax
         # shown = min(n, 16)
         lab_small = self.new_tmp("tr")
         lab_have = self.new_tmp("tr")

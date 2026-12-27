@@ -6088,6 +6088,7 @@ class Gen:
     asm.mov_ri32("rax", 0 - 1)
     asm.mov_mr("rbp", "rax", 0 - 48)
     asm.label(lab_haveerr)
+    asm.mov_rm("rax", "rbp", 0 - 56)
     lab_small = self.new_tmp("tr")
     lab_have = self.new_tmp("tr")
     asm.mov_ri32("rcx", Gen_TRACE_SHOWN)
