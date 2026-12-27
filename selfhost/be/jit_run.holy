@@ -216,7 +216,7 @@ def prepare():
       exit(1)
     m = irbuild.build_module(tree, "")
     verify.verify_module(m)
-    g = be.GenIR(m, basedir, false)
+    g = be.GenIR(m, basedir, false, srcpath)
     sections = g.build_ir_extern_sections()
     jitcache.save(srcpath, g)
     handles = jitbind.bind(g.ffi_libs, g.ffi_syms, g.ffi_owners, basedir)

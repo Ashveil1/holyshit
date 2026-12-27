@@ -64,7 +64,7 @@ def prepare_config_mode(source, capture_error, function_key, argument_sets, glob
         irmod["funcs"][key] = helper["funcs"][key]
         append(irmod["order"], key)
   verify.verify_module(irmod)
-  generator = be.GenIR(irmod, pyrt.py_os_path_dirname(source), false)
+  generator = be.GenIR(irmod, pyrt.py_os_path_dirname(source), false, source)
   generator.build_ir_sections()
   function_entries = []
   if function_key != null:

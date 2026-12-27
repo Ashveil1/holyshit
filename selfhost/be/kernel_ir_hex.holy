@@ -29,7 +29,7 @@ except as e:
 try:
   m = irbuild.build_module(prog, "")
   verify.verify_module(m)
-  g = be.GenIR(m, pyrt.py_os_path_dirname(srcpath), true)
+  g = be.GenIR(m, pyrt.py_os_path_dirname(srcpath), true, srcpath)
   g.build_kernel_image()
   img = klink.link(asm.state(), g._stack_patch_pos)
 except as e:
