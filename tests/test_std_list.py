@@ -72,6 +72,15 @@ for xs in mixed_lists:
 for a, b in zip_cases:
     want.append([[x, y] for x, y in zip(a, b)])
 
+# sort_by: the same corpora through an identity key, and a field key on rows
+sortby_cases = list(int_lists) + list(float_lists)
+for xs in sortby_cases:
+    want.append(sorted(xs))
+rows = [[3, 'c'], [1, 'a'], [2, 'b'], [1, 'd'], [3, 'e'], [1, 'f'], [2, 'g']]
+want.append([r for _, r in sorted(enumerate(rows), key=lambda p: (p[1][0], p[0]))])
+rows2 = [['x', 5], ['y', 5], ['z', 1], ['w', 5], ['v', 1]]
+want.append([r for _, r in sorted(enumerate(rows2), key=lambda p: (p[1][1], p[0]))])
+
 
 def lit(value):
     # hs string escapes cover only \n \t \r \" \\ \0; the corpus avoids
@@ -80,6 +89,10 @@ def lit(value):
 
 
 text = 'import std.list\nresults = []\n'
+text += 'def identity(x):\n  return x\n'
+text += 'def first_of(row):\n  return row[0]\n'
+text += 'def second_of(row):\n  return row[1]\n'
+
 text += 'for case in ' + lit(int_lists + float_lists) + ':\n'
 text += '  append(results, std.list.sort(case))\n'
 text += '  append(results, std.list.reverse(case))\n'
@@ -101,6 +114,10 @@ text += '  append(results, std.list.reverse(case))\n'
 text += '  append(results, std.list.enumerate(case))\n'
 text += 'for case in ' + lit(zip_cases) + ':\n'
 text += '  append(results, std.list.zip(case[0], case[1]))\n'
+text += 'for case in ' + lit(sortby_cases) + ':\n'
+text += '  append(results, std.list.sort_by(case, identity))\n'
+text += 'append(results, std.list.sort_by(' + lit(rows) + ', first_of))\n'
+text += 'append(results, std.list.sort_by(' + lit(rows2) + ', second_of))\n'
 text += 'expected = ' + lit(want) + '\nfor i in range(len(expected)):\n  if results[i] != expected[i]:\n    print i\n    raise "std.list result mismatch"\nprint len(results)\n'
 
 RAISE_CASES = [

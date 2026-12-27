@@ -143,6 +143,7 @@ control characters and long paths across reference, IR and native routes.
 | `any(f, xs)` / `all(f, xs)` | whether any/every element is true |
 | `reverse(xs)` | new List in reverse order |
 | `sort(xs)` | new List, stable mergesort over `<`; homogeneous Int/Float/Str (mixed Int/Float compares numerically) |
+| `sort_by(xs, key)` | stable sort on `key(x)`; the key is called once per element, and equal keys keep their original order |
 | `zip(a, b)` | List of `[a[i], b[i]]` pairs, stopping at the shorter input |
 | `enumerate(xs)` | List of `[index, element]` pairs from 0 |
 | `index_of(xs, v)` | position of the first `v`, or -1 when absent; `==` compares Int/Float numerically and is false between different kinds |
@@ -161,9 +162,13 @@ import std.list
 print std.list.sort([3, 1, 2, 1])
 print std.list.zip([1, 2, 3], ["a", "b"])
 print std.list.enumerate(["x", "y"])
+def second(row):
+  return row[1]
+print std.list.sort_by([[1, "b"], [2, "a"], [1, "c"]], second)
 # => [1, 1, 2, 3]
 # => [[1, a], [2, b]]
 # => [[0, x], [1, y]]
+# => [[2, a], [1, b], [1, c]]
 ```
 
 ## std.math - arithmetic

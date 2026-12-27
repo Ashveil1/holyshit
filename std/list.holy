@@ -131,3 +131,44 @@ def sort(xs):
   left = sort(xs[:mid])
   right = sort(xs[mid:])
   return _merge(left, right)
+
+def _merge_by(a, b):
+  out = []
+  i = 0
+  j = 0
+  while i < len(a) and j < len(b):
+    # <= on the key alone keeps equal keys in the order they arrived, which is
+    # the whole point of a stable sort: [key, arrival index, value]
+    if a[i][0] <= b[j][0]:
+      append(out, a[i])
+      i = i + 1
+    else:
+      append(out, b[j])
+      j = j + 1
+  while i < len(a):
+    append(out, a[i])
+    i = i + 1
+  while j < len(b):
+    append(out, b[j])
+    j = j + 1
+  return out
+
+def _sort_by_pairs(ps):
+  if len(ps) <= 1:
+    return ps
+  mid = int(len(ps) / 2)
+  return _merge_by(_sort_by_pairs(ps[:mid]), _sort_by_pairs(ps[mid:]))
+
+# Stable sort on a key function: sort_by(people, age) orders by age() and
+# leaves equal keys in their original order. The key is called once per
+# element, so an expensive one is not paid again on every comparison.
+def sort_by(xs, key):
+  ps = []
+  i = 0
+  for x in xs:
+    append(ps, [key(x), i, x])
+    i = i + 1
+  out = []
+  for p in _sort_by_pairs(ps):
+    append(out, p[2])
+  return out
