@@ -166,6 +166,35 @@ print std.list.enumerate(["x", "y"])
 # => [[0, x], [1, y]]
 ```
 
+## std.math - arithmetic
+
+`/` is always Float, so a whole-number division needs `int(...)` by hand; these
+are the helpers to pair with it. Every function takes an Int or a Float and
+returns an Int where the answer is whole, the way Python's `math` does.
+
+| Function | What it does |
+|---|---|
+| `floor(x)` / `ceil(x)` | the whole number below / above `x` (Int) |
+| `round(x)` | nearest whole number, halves away from zero (not Python's banker's rounding) |
+| `clamp(x, lo, hi)` | `x` held inside `[lo, hi]`; raises when `lo > hi` |
+| `sign(x)` | -1, 0 or 1 |
+| `gcd(a, b)` | greatest common divisor of two Ints, sign ignored |
+| `pow(x, n)` | `x` to an Int power `n`; a negative `n` gives a Float |
+| `sqrt(x)` | Float square root by Newton; raises on a negative argument |
+
+```hs
+import std.math
+
+print std.math.floor(7 / 2)
+print std.math.round(2.5)
+print std.math.clamp(15, 0, 10)
+print std.math.gcd(12, 18)
+# => 3
+# => 3
+# => 10
+# => 6
+```
+
 ## std.json - JSON files
 
 | Function | What it does |
