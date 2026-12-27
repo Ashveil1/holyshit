@@ -5,8 +5,14 @@ import irbuild
 import irinterp
 import pyrt
 def die(msg, code):
+  die_trace(msg, null, code)
+def die_trace(msg, lines, code):
   f = open("/dev/stderr", "w")
   write(f, "error: " + msg + "\n")
+  # the call chain an uncaught error prints, in the same shape interp.py uses
+  if lines != null:
+    for t in lines:
+      write(f, t + "\n")
   close(f)
   # Linux exit through the shared syscall shim (x64 60 -> A64 93).
   scall(60, code, 0, 0, 0, 0, 0)
@@ -65,6 +71,9 @@ if refusal == null:
 if refusal != null:
   die(refusal, 3)
 state = irinterp.create(irmod, pyrt.py_os_path_dirname(pyrt.py_os_path_abspath(args[0])))
+# the trace names the main file the way interp.py does: the driver's source
+# path as given, base name only
+state["main"] = pyrt.py_os_path_basename(args[0])
 try:
   irinterp.run(state)
 except as e:
@@ -77,4 +86,4 @@ except as e:
     msg = msg + " at line " + str(line)
   # 70: the program ran and died, the same code interp.py and both x64
   # backends use, so the parity suites compare like with like
-  die(msg, 70)
+  die_trace(msg, state["trace"], 70)
