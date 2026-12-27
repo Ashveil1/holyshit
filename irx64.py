@@ -2514,6 +2514,11 @@ class GenIR(Gen):
                 self._raw_load(fr, ar)
                 a.push_r("rax")
             a.push_r("r15")
+            # the callee's prologue reads the caller's line from rsi, exactly
+            # as the ordinary call path sets it: without this a raw-abi call
+            # recorded whatever rsi held last (a pointer, in practice) as the
+            # line its frame would report
+            a.mov_ri32("rsi", ln)
             a.call(self.rawlabel[rc])
             a.pop_r("r15")
             if args:
@@ -4204,6 +4209,16 @@ class GenIR(Gen):
         a.label("segv_stack_out")
         a.lea_rip("rsi", self.rstr(msg1))
         a.mov_ri32("rdx", len(msg1))
+        a.mov_ri32("rdi", 2)
+        a.mov_ri32("rax", 1)
+        a.syscall()
+        # the same trace an ordinary uncaught error prints, with the innermost
+        # frame's own call line standing in for the line a fault does not have
+        a.mov_ri32("rdi", 0)
+        a.call("hs_print_trace")
+        a.mov_ri32("rdi", 70)
+        a.mov_ri32("rax", 60)
+        a.syscall()
         a.mov_ri32("r8", 70)
         a.label("segv_out")
         a.mov_ri32("rdi", 2)

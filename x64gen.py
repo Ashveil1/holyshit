@@ -6948,6 +6948,19 @@ class Gen:
         lab_done = self.new_tmp("tr")
         a.test_rr("rax", "rax")
         a.jcc("e", lab_done)
+        # A recursion death has no line of its own: the frame that overflowed
+        # is the last one pushed, so its own call line stands in for it, which
+        # is what the interpreter does for the same failure.
+        lab_haveerr = self.new_tmp("tr")
+        a.mov_rm("rax", "rbp", -48)
+        a.test_rr("rax", "rax")
+        a.jcc("ne", lab_haveerr)
+        # A fault has no line of its own, and the frame that overflowed the
+        # stack has a half-written slot: print those frames without a line
+        # number instead of a number nothing can vouch for.
+        a.mov_ri32("rax", -1)
+        a.mov_mr("rbp", "rax", -48)
+        a.label(lab_haveerr)
         # shown = min(n, 16)
         lab_small = self.new_tmp("tr")
         lab_have = self.new_tmp("tr")
@@ -7016,6 +7029,12 @@ class Gen:
         a.mov_rm("rdi", "rdx", 16)
         a.mov_rm("rsi", "rdx", 24)
         self.rt_out(2)
+        # a frame with no line of its own (a recursion death) prints the file
+        # alone rather than a number nothing can vouch for
+        lab_noline = self.new_tmp("tr")
+        a.mov_rm("rax", "rbp", -88)
+        a.cmp_ri32("rax", 0)
+        a.jcc("le", lab_noline)
         a.lea_rip("rdi", self.rstr(":"))
         a.mov_ri32("rsi", 1)
         self.rt_out(2)
@@ -7025,6 +7044,7 @@ class Gen:
         a.mov_rr("rdi", "rsi")
         a.mov_rr("rsi", "rdx")
         self.rt_out(2)
+        a.label(lab_noline)
         a.lea_rip("rdi", self.rstr(")\n"))
         a.mov_ri32("rsi", 2)
         self.rt_out(2)
