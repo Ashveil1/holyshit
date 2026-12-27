@@ -4211,6 +4211,15 @@ class Gen:
         return pyrt.py_replace(str(name), ".", "/") + ".holy"
       return "<main>"
     return pyrt.py_os_path_basename(str(path))
+  def cs_file_ir(self, key):
+    dotted = pyrt.py_get(self.funcmod, key, "")
+    if dotted == "" or dotted == null:
+      path = pyrt.py_getattr(self, "prog_path", null)
+      if path != null and not pyrt.py_startswith(str(path), "<"):
+        return pyrt.py_os_path_basename(str(path))
+      return "<main>"
+    parts = pyrt.py_split(str(dotted), ".")
+    return parts[len(parts) - 1] + ".holy"
   def cs_push(self, name, fname):
     lab_skip = self.new_tmp("cs")
     asm.mov_rm_rip("rax", "cs_depth_")
@@ -15557,6 +15566,8 @@ class GenIR(Gen):
         asm.mov_ri32("rax", 0)
       else:
         asm.mov_ri64("rax", Gen_HS_NULL)
+      if key != "<main>":
+        self.cs_pop()
       asm.mov_rr("rsp", "rbp")
       asm.pop_r("rbp")
       asm.ret()
@@ -15633,6 +15644,8 @@ class GenIR(Gen):
   def _emit_frame_body(self, key, fdef, fr):
     asm.push_r("rbp")
     asm.mov_rr("rbp", "rsp")
+    if key != "<main>":
+      self.cs_push(pyrt.py_get(fdef, "dispname", null) or key, self.cs_file_ir(key))
     if fr["nloc"]:
       asm.sub_ri32("rsp", 8 * fr["nloc"])
     asm.mov_rr("r10", "rsi")
