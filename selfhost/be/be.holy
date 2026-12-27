@@ -4199,10 +4199,15 @@ class Gen:
     for i in range(1, n + 1):
       asm.mov_mr("rbp", "rcx", (0 - 8) * i)
   def cs_file(self, mod):
-    path = pyrt.py_get(mod or {}, "path", null) or self.main_path
-    if not path or pyrt.py_startswith(str(path), "<"):
-      name = pyrt.py_get(mod or {}, "name", null)
-      if name and not pyrt.py_startswith(str(name), "<"):
+    path = null
+    name = null
+    if mod != null:
+      path = pyrt.py_get(mod, "path", null)
+      name = pyrt.py_get(mod, "name", null)
+    if path == null or path == "":
+      path = self.main_path
+    if path == null or pyrt.py_startswith(str(path), "<"):
+      if name != null and not pyrt.py_startswith(str(name), "<"):
         return pyrt.py_replace(str(name), ".", "/") + ".holy"
       return "<main>"
     return pyrt.py_os_path_basename(str(path))
@@ -11996,7 +12001,7 @@ def build_x64(prog_path, out_path):
   except as e:
     pyrt.py_print([str(e)])
     return 1
-  g = GenIR(irm, pyrt.py_os_path_dirname(pyrt.py_os_path_abspath(prog_path)), false)
+  g = GenIR(irm, pyrt.py_os_path_dirname(pyrt.py_os_path_abspath(prog_path)), false, prog_path)
   try:
     img = g.build_ir_image()
   except as e:
@@ -12062,10 +12067,11 @@ INLINE_DIRECT = pyrt.py_set(["write_bytes", "append_bytes", "float", "len", "str
 class GenIR(Gen):
   def emit_malloc(self):
     gcrt.emit_gc_malloc(self)
-  def __init__(self, irmod, prog_dir, freestanding):
+  def __init__(self, irmod, prog_dir, freestanding, prog_path):
     Gen__init__(self, [], "<main>", freestanding)
     self.irmod = irmod
     self.prog_dir = prog_dir
+    self.prog_path = prog_path
     self.flabel = {}
     self.frames = {}
     self.glabels = {}
@@ -15673,6 +15679,10 @@ class GenIR(Gen):
     return self._base_build_image(mod)
   def build_ir_image(self):
     asm.data_label("gc_data_lo")
+    asm.data_label("cs_depth_")
+    asm.data_qword(0)
+    asm.data_label("cs_ring_")
+    asm.data_bytes(pyrt.py_rep([0], Gen_CS_RING * 64))
     self._plan()
     for _key, _fr in pyrt.py_items(self.frames):
       _res = pyrt.py_get(_fr, "res", {})
@@ -15689,6 +15699,7 @@ class GenIR(Gen):
     for _dotted, rec in pyrt.py_items(self.modtab):
       if not pyrt.py_get(rec, "shell", null):
         self._emit_initfunc(rec)
+    self.emit_trace_printer({"name": "<main>", "path": self.prog_path})
     asm.label("_start")
     asm.mov_rm("rdi", "rsp", 0)
     asm.lea_rip("rax", "cmd_argc_")
@@ -15855,7 +15866,7 @@ def build_irx64(prog_path, out_path):
   except as e:
     pyrt.py_print([str(e)])
     return 1
-  g = GenIR(irm, pyrt.py_os_path_dirname(pyrt.py_os_path_abspath(prog_path)), false)
+  g = GenIR(irm, pyrt.py_os_path_dirname(pyrt.py_os_path_abspath(prog_path)), false, prog_path)
   try:
     img = g.build_ir_image()
   except as e:
