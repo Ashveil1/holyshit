@@ -2341,12 +2341,16 @@ def ev_call(e, env):
         fenv = Env(parent=fn.closure)
         for n, v in zip(fn.params, args):
             fenv.vars[n] = v
-        if fn.req is not None:
-            contract_check(fn, "requires", fn.req, fn.req_names, fn.req_txt,
-                           fn.req_line, fenv)
         result = None
         push_frame(fn.name, fn.srcfile, ln)
         try:
+            # The contract checks run inside the frame, so a failure is
+            # reported from the call that broke it, the way every other
+            # uncaught error is - and the way the compiled routes report it,
+            # where the frame ring still holds this call.
+            if fn.req is not None:
+                contract_check(fn, "requires", fn.req, fn.req_names, fn.req_txt,
+                               fn.req_line, fenv)
             try:
                 ex_body(fn.body, fenv)
             except ReturnExc as r:
@@ -2366,13 +2370,13 @@ def ev_call(e, env):
                 if _REC_TRACE is None:
                     _REC_TRACE = trace_lines(None)
                 raise
+            if fn.ens is not None:
+                fenv.vars["result"] = result
+                contract_check(fn, "ensures", fn.ens, fn.ens_names, fn.ens_txt,
+                               fn.ens_line, fenv)
+            return result
         finally:
             pop_frame()
-        if fn.ens is not None:
-            fenv.vars["result"] = result
-            contract_check(fn, "ensures", fn.ens, fn.ens_names, fn.ens_txt,
-                           fn.ens_line, fenv)
-        return result
     raise HSErr(f"not callable: {tname(fn)}", ln)
 
 
