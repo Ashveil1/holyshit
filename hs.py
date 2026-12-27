@@ -1824,6 +1824,18 @@ class Gen:
         finally:
             self._fin_active.discard(id(fbody))
 
+    def src_basename(self, scope):
+        """The file a function's code is in, as a trace prints it.
+
+        A base name, the same form a contract message uses ("in str.holy"):
+        the directory a program was run from is noise in a trace. A program
+        read from stdin has no path, and "<main>" says so.
+        """
+        path = getattr(getattr(scope, "module", None), "path", None) or self.main_path
+        if not path or str(path).startswith("<"):
+            return "<main>"
+        return os.path.basename(str(path))
+
     def emit_func(self, cf, node, scope):
         out = []
         self.mark_line(out, node.get("line"), scope)
@@ -1835,6 +1847,13 @@ class Gen:
             out.append(f"{self.vdcl(scope)}Val {cname('hsL_', n)} = v_unbound();")
         for n, typ in sorted(scope.utypes.items()):
             out.append(f"{self.vdcl(scope)}{self.sctype(typ)} {cname('hsU_', n)} = {UZERO.get(typ, '0')};")
+        # The frame an uncaught error reports: one static descriptor per
+        # function, pushed on entry. hsCallLine is the line the caller called
+        # this function from, which is what the trace prints for this frame
+        # when the failure is deeper than it.
+        out.append(f'{{ static const HSFrame hsFD = {{"{c_esc(node["name"])}", '
+                   f'"{c_esc(self.src_basename(scope))}"}}; '
+                   'hs_frame_push(&hsFD, hsCallLine); }')
         prev, self._curfn = getattr(self, "_curfn", None), node
         if node.get("requires") is not None:
             self.emit_contract(node, "requires", scope, out,
@@ -1871,12 +1890,14 @@ class Gen:
         its end hands the caller whatever the return register held.
         """
         if node.get("ensures") is None:
+            out.append("hs_frame_pop();")
             out.append(f"return {val_c};")
             return
         out.append("{ Val hsCR = %s;" % val_c)
         out.append("%s = hsCR;" % self.lref("result", scope))
         self.emit_contract(node, "ensures", scope, out,
                            node.get("ensures_line") or ln)
+        out.append("hs_frame_pop();")
         out.append("return hsCR; }")
 
     def build(self):
@@ -1945,6 +1966,7 @@ class Gen:
         out = []
         # hosted userland (freestanding kernel goes through x64gen)
         parts.append("int main(int hsAC, char **hsAV) {")
+        parts.append(f'hs_set_main_file("{c_esc(self.src_basename(self.mod))}");')
         parts.append("hs_argc = hsAC - 1; hs_argv = hsAV + 1;")
         out.append("/* ffi init */")
         for i, lib in enumerate(ffi_libs):

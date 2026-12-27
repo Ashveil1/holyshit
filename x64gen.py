@@ -87,7 +87,7 @@ class Gen:
         except HSErr as e:
             raise HSErr(f"in module '{name}': {e.msg}", e.line)
         mod = {"name": name, "prog": prog, "dir": _os.path.dirname(p),
-               "pfx": f"m{len(self.modules)}_"}
+               "path": p, "pfx": f"m{len(self.modules)}_"}
         self.modules.append(mod)
         self.mod_by_path[p] = mod
         return mod
@@ -3756,6 +3756,7 @@ class Gen:
             a.pop_r("rax")
             if getattr(self, "_curfn", None) is not None:
                 self.contract_return(self._curfn, sc, mod, ln)
+            self.cs_pop()
             a.mov_rr("rsp", "rbp")
             a.pop_r("rbp")
             a.ret()
@@ -4707,11 +4708,76 @@ class Gen:
         for i in range(1, n + 1):
             a.mov_mr("rbp", "rcx", -8 * i)
 
+    def cs_file(self, mod):
+        """The file a function's code is in, as the trace prints it.
+
+        A base name, the same form a contract message uses ("in str.holy").
+        A module the loader only knows by name (a shell package) falls back
+        to "<name>.holy", and a program read from stdin says "<main>".
+        """
+        import os as _os
+        path = (mod or {}).get("path") or self.main_path
+        if not path or str(path).startswith("<"):
+            name = (mod or {}).get("name")
+            if name and not str(name).startswith("<"):
+                return str(name).replace(".", "/") + ".holy"
+            return "<main>"
+        return _os.path.basename(str(path))
+
+    def cs_push(self, name, fname):
+        """Record this call in the frame ring an uncaught error prints.
+
+        Five stores into a 64-byte slot: the function's name and file (both
+        static, so a label and a length each) and the line the caller called
+        it from, which arrives in rsi. A program deeper than the ring keeps
+        its innermost frames: the slot is depth & (RING-1), so a later frame
+        overwrites an older one and the trace still shows what is near.
+        """
+        a = self.a
+        lab_skip = self.new_tmp("cs")
+        a.mov_rm_rip("rax", "cs_depth_")
+        a.cmp_ri32("rax", Gen.CS_RING)
+        a.jcc("ae", lab_skip)
+        a.mov_rr("rcx", "rax")
+        a.shl_ri8("rcx", 6)               # slot = depth * 64
+        a.lea_rip("rdx", "cs_ring_")
+        a.add_rr("rdx", "rcx")
+        a.lea_rip("rcx", self.rstr(name))
+        a.mov_mr("rdx", "rcx", 0)
+        a.mov_ri32("rcx", len(name.encode()))
+        a.mov_mr("rdx", "rcx", 8)
+        a.lea_rip("rcx", self.rstr(fname))
+        a.mov_mr("rdx", "rcx", 16)
+        a.mov_ri32("rcx", len(fname.encode()))
+        a.mov_mr("rdx", "rcx", 24)
+        a.mov_mr("rdx", "rsi", 32)        # the caller's line
+        a.label(lab_skip)
+        a.mov_rm_rip("rax", "cs_depth_")
+        a.add_ri32("rax", 1)
+        a.mov_mr_rip("cs_depth_", "rax")
+
+    def cs_pop(self):
+        # rax holds the value the function is returning, so it is saved and
+        # restored around this: popping the frame must not eat the result.
+        a = self.a
+        lab_skip = self.new_tmp("cs")
+        a.push_r("rax")
+        a.mov_rm_rip("rax", "cs_depth_")
+        a.cmp_ri32("rax", 0)
+        a.jcc("e", lab_skip)
+        a.sub_ri32("rax", 1)
+        a.mov_mr_rip("cs_depth_", "rax")
+        a.label(lab_skip)
+        a.pop_r("rax")
+
     def emit_func(self, label, node, fscope, mod):
         a = self.a
         a.label(label)
         a.push_r("rbp")
         a.mov_rr("rbp", "rsp")
+        # the frame goes on before anything else can raise: a contract or a
+        # body statement has to be reported from inside this function
+        self.cs_push(node["name"], self.cs_file(mod))
         if node.get("ensures") is not None:
             self.decl(fscope, "result")  # the value an ensures clause reads
         n = fscope.nloc
@@ -4726,6 +4792,7 @@ class Gen:
         a.mov_ri64("rax", Gen.HS_NULL)
         self.contract_return(node, fscope, mod, node["line"])
         self._curfn = None
+        self.cs_pop()
         a.mov_rr("rsp", "rbp")
         a.pop_r("rbp")
         a.ret()
@@ -5141,7 +5208,12 @@ class Gen:
             self.emit_runtime_fs()
         else:
             self.emit_runtime()
+        self.a.data_label("cs_depth_")
+        self.a.data_qword(0)
+        self.a.data_label("cs_ring_")
+        self.a.data_bytes(b"\0" * (Gen.CS_RING * 64))
         self.emit_fatal_line()
+        self.emit_trace_printer(mod)
         self.emit_err_builders()
         if self.exc_used:
             self.emit_exc_runtime()
@@ -6205,6 +6277,10 @@ class Gen:
     # 48:r8 56:r9 64:r10 72:r11 80:r12 88:r13 96:r14 104:r15 112:rsp 120:rip
     # 128:vlen (value-stack level at push time)
     EXC_FRSZ, EXC_MAX, EXC_VSZ, EXC_VMAX = 144, 256, 24, 256
+    # call-trace ring: slots of 64 bytes (name, name len, file, file len,
+    # call line), so a slot address is depth << 6 and no multiply is needed
+    CS_RING = 32
+    TRACE_SHOWN = 16  # frames an uncaught error prints
 
     def emit_exc_runtime(self):
         a = self.a
@@ -6243,6 +6319,8 @@ class Gen:
         a.lea_rip("rcx", "exc_vlen")
         a.mov_rm("rcx", "rcx", 0)
         a.mov_mr("rax", "rcx", 128)
+        a.mov_rm_rip("rcx", "cs_depth_")
+        a.mov_mr("rax", "rcx", 136)     # frame depth at the try
         a.inc_mrip("exc_depth")
         a.xor_rr("rax", "rax")
         a.ret()
@@ -6292,6 +6370,8 @@ class Gen:
         a.lea_rip("rcx", "exc_frames")
         a.add_rr("rax", "rcx")
         a.mov_rr("r10", "rax")         # frame ptr
+        a.mov_rm("rcx", "rax", 136)    # the depth the try started at
+        a.mov_mr_rip("cs_depth_", "rcx")
         a.mov_rm("rcx", "rax", 128)    # frame.vlen
         a.lea_rip("rdx", "exc_vlen")
         a.mov_mr("rdx", "rcx", 0)      # truncate
@@ -6834,6 +6914,8 @@ class Gen:
         a.lea_rip("rdi", self.rstr("\n"))
         a.mov_ri32("rsi", 1)
         self.rt_out(2)
+        a.mov_rm("rdi", "rbp", -24)     # the line the error is on
+        a.call("hs_print_trace")
         if self.freestanding:
             a.call("k_halt")
         else:
@@ -6841,6 +6923,165 @@ class Gen:
             a.mov_ri32("rdi", 70)
             a.mov_ri32("rax", 60)
             a.syscall()
+
+    def emit_trace_printer(self, mod):
+        """hs_print_trace(rdi = err line): the call chain an uncaught error
+        prints, innermost frame first.
+
+        The innermost frame is on the line the error was raised at; every
+        outer frame is on the line where it called the frame below it, which
+        is that frame's own recorded call line. The last line is the main
+        body, whose call line is the outermost frame's, and whose file is the
+        program's own: this routine is emitted per program, so it can name it
+        directly instead of carrying it in a global.
+        """
+        a = self.a
+        a.label("hs_print_trace")
+        a.push_r("rbp")
+        a.mov_rr("rbp", "rsp")
+        for r in ("rbx", "r12", "r13", "r14", "r15"):
+            a.push_r(r)
+        a.sub_ri32("rsp", 64)
+        a.mov_mr("rbp", "rdi", -48)         # errline
+        a.mov_rm_rip("rax", "cs_depth_")
+        a.mov_mr("rbp", "rax", -56)         # n
+        lab_done = self.new_tmp("tr")
+        a.test_rr("rax", "rax")
+        a.jcc("e", lab_done)
+        # shown = min(n, 16)
+        lab_small = self.new_tmp("tr")
+        lab_have = self.new_tmp("tr")
+        a.mov_ri32("rcx", Gen.TRACE_SHOWN)
+        a.cmp_ri32("rax", Gen.TRACE_SHOWN)
+        a.jcc("be", lab_small)
+        a.jmp(lab_have)
+        a.label(lab_small)
+        a.mov_rr("rcx", "rax")
+        a.label(lab_have)
+        a.mov_mr("rbp", "rcx", -64)         # shown
+        a.mov_rm("rax", "rbp", -56)
+        a.sub_ri32("rax", 1)
+        a.mov_mr("rbp", "rax", -72)         # i = n - 1
+        lab_loop = self.new_tmp("tr")
+        lab_body = self.new_tmp("tr")
+        lab_end = self.new_tmp("tr")
+        a.label(lab_loop)
+        # while i + shown >= n
+        a.mov_rm("rax", "rbp", -72)
+        a.mov_rm("rcx", "rbp", -64)
+        a.add_rr("rax", "rcx")
+        a.mov_rm("rcx", "rbp", -56)
+        a.cmp_rr("rax", "rcx")
+        a.jcc("ae", lab_body)
+        a.jmp(lab_end)
+        a.label(lab_body)
+        # slot = ring + (i & (RING-1)) * 64
+        a.mov_rm("rax", "rbp", -72)
+        a.and_ri32("rax", Gen.CS_RING - 1)
+        a.shl_ri8("rax", 6)
+        a.lea_rip("rcx", "cs_ring_")
+        a.add_rr("rax", "rcx")
+        a.mov_mr("rbp", "rax", -80)
+        # line: the innermost frame is the error's, the rest their call line
+        a.mov_rm("rcx", "rbp", -56)
+        a.sub_ri32("rcx", 1)
+        a.mov_rm("rdx", "rbp", -72)
+        lab_next = self.new_tmp("tr")
+        lab_line = self.new_tmp("tr")
+        a.cmp_rr("rdx", "rcx")
+        a.jcc("ne", lab_next)
+        a.mov_rm("rax", "rbp", -48)
+        a.jmp(lab_line)
+        a.label(lab_next)
+        a.mov_rm("rax", "rbp", -72)
+        a.add_ri32("rax", 1)
+        a.and_ri32("rax", Gen.CS_RING - 1)
+        a.shl_ri8("rax", 6)
+        a.lea_rip("rcx", "cs_ring_")
+        a.add_rr("rax", "rcx")
+        a.mov_rm("rax", "rax", 32)
+        a.label(lab_line)
+        a.mov_mr("rbp", "rax", -88)
+        a.lea_rip("rdi", self.rstr("  at "))
+        a.mov_ri32("rsi", 5)
+        self.rt_out(2)
+        a.mov_rm("rdx", "rbp", -80)
+        a.mov_rm("rdi", "rdx", 0)
+        a.mov_rm("rsi", "rdx", 8)
+        self.rt_out(2)
+        a.lea_rip("rdi", self.rstr(" ("))
+        a.mov_ri32("rsi", 2)
+        self.rt_out(2)
+        a.mov_rm("rdx", "rbp", -80)
+        a.mov_rm("rdi", "rdx", 16)
+        a.mov_rm("rsi", "rdx", 24)
+        self.rt_out(2)
+        a.lea_rip("rdi", self.rstr(":"))
+        a.mov_ri32("rsi", 1)
+        self.rt_out(2)
+        a.mov_rm("rdi", "rbp", -88)
+        a.lea_rip("rsi", "nbuf_e")
+        a.call("fmt_int")
+        a.mov_rr("rdi", "rsi")
+        a.mov_rr("rsi", "rdx")
+        self.rt_out(2)
+        a.lea_rip("rdi", self.rstr(")\n"))
+        a.mov_ri32("rsi", 2)
+        self.rt_out(2)
+        a.mov_rm("rax", "rbp", -72)
+        a.sub_ri32("rax", 1)
+        a.mov_mr("rbp", "rax", -72)
+        a.jmp(lab_loop)
+        a.label(lab_end)
+        # what a truncated ring left out
+        a.mov_rm("rax", "rbp", -56)
+        a.mov_rm("rcx", "rbp", -64)
+        a.cmp_rr("rax", "rcx")
+        lab_nomore = self.new_tmp("tr")
+        a.jcc("be", lab_nomore)
+        a.lea_rip("rdi", self.rstr("  ... "))
+        a.mov_ri32("rsi", 6)
+        self.rt_out(2)
+        a.mov_rm("rdi", "rbp", -56)
+        a.mov_rm("rcx", "rbp", -64)
+        a.sub_rr("rdi", "rcx")
+        a.lea_rip("rsi", "nbuf_e")
+        a.call("fmt_int")
+        a.mov_rr("rdi", "rsi")
+        a.mov_rr("rsi", "rdx")
+        self.rt_out(2)
+        a.lea_rip("rdi", self.rstr(" more\n"))
+        a.mov_ri32("rsi", 6)
+        self.rt_out(2)
+        a.label(lab_nomore)
+        # the main body: the file the program came from, and the outermost
+        # frame's call line
+        mainfile = self.cs_file(mod)
+        a.lea_rip("rdi", self.rstr("  at <main> ("))
+        a.mov_ri32("rsi", 13)
+        self.rt_out(2)
+        a.lea_rip("rdi", self.rstr(mainfile))
+        a.mov_ri32("rsi", len(mainfile.encode()))
+        self.rt_out(2)
+        a.lea_rip("rdi", self.rstr(":"))
+        a.mov_ri32("rsi", 1)
+        self.rt_out(2)
+        a.lea_rip("rcx", "cs_ring_")
+        a.mov_rm("rdi", "rcx", 32)
+        a.lea_rip("rsi", "nbuf_e")
+        a.call("fmt_int")
+        a.mov_rr("rdi", "rsi")
+        a.mov_rr("rsi", "rdx")
+        self.rt_out(2)
+        a.lea_rip("rdi", self.rstr(")\n"))
+        a.mov_ri32("rsi", 2)
+        self.rt_out(2)
+        a.label(lab_done)
+        a.add_ri32("rsp", 64)
+        for r in ("r15", "r14", "r13", "r12", "rbx"):
+            a.pop_r(r)
+        a.pop_r("rbp")
+        a.ret()
 
     def copy_bytes(self):
         a = self.a
@@ -12860,7 +13101,8 @@ def build_x64(prog_path, out_path):
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
-    g = GenIR(irm, _os.path.dirname(_os.path.abspath(prog_path)))
+    g = GenIR(irm, _os.path.dirname(_os.path.abspath(prog_path)),
+              prog_path=prog_path)
     try:
         img = g.build_ir_image()
     except HSErr as e:
@@ -12896,7 +13138,7 @@ def build_x64_ast(prog_path, out_path):
     _hs.scan_program(prog, prog_path)
     g = Gen(prog, prog_path)
     mod = {"name": "<main>", "prog": prog, "pfx": "",
-           "scope": Gen.Scope(),
+           "scope": Gen.Scope(), "path": prog_path,
            "dir": _os.path.dirname(_os.path.abspath(prog_path))}
     try:
         img = g.build_image(mod)
@@ -12962,11 +13204,12 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
     if ir_backend:
         import ir
         from irx64 import GenIR
-        g = GenIR(ir.build_module(prog), _os.path.dirname(_os.path.abspath(prog_path)), freestanding=True)
+        g = GenIR(ir.build_module(prog), _os.path.dirname(_os.path.abspath(prog_path)),
+                  freestanding=True, prog_path=prog_path)
     else:
         g = Gen(prog, prog_path, freestanding=True)
     mod = {"name": "<main>", "prog": prog, "pfx": "",
-           "scope": Gen.Scope(),
+           "scope": Gen.Scope(), "path": prog_path,
            "dir": _os.path.dirname(_os.path.abspath(prog_path))}
     try:
         asm64 = g.build_kernel_image() if ir_backend else g.build_image(mod)
