@@ -9,6 +9,7 @@ notes:
   - top-level return/break/continue are compile errors (interpreter crashes).
 """
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -2146,6 +2147,12 @@ def _jit_driver():
     unavailable; HS_JIT=off disables the driver."""
     if os.environ.get("HS_JIT") == "off":
         return None
+    # The driver is an x86-64 ELF and the seed that builds it is one too. A
+    # host that cannot run it must not try: on an arm64 runner the build
+    # succeeds (binfmt runs the seed) and then the exec fails, which used to
+    # reach the user as a traceback instead of a fallback.
+    if platform.machine() not in ("x86_64", "amd64"):
+        return None
     if os.environ.get("HS_RUN_CACHE") == "off":
         return None
     seed, _stamp = _jit_seed()
@@ -2195,9 +2202,14 @@ def _run_jit_auto(driver, sha, prog, rest):
         errf = os.path.join(d, "stderr")
         with open(errf, "w+b") as ef:
             sys.stdout.flush()
-            p = subprocess.Popen([driver, prog] + rest,
-                                 env=_jit_env(sha, True),
-                                 stdout=subprocess.PIPE, stderr=ef)
+            try:
+                p = subprocess.Popen([driver, prog] + rest,
+                                     env=_jit_env(sha, True),
+                                     stdout=subprocess.PIPE, stderr=ef)
+            except OSError:
+                # a driver this host cannot execute is not a program failure:
+                # fall back, the same way a compile failure does
+                return None
             nbytes = 0
             while True:
                 chunk = os.read(p.stdout.fileno(), 65536)
