@@ -47,7 +47,8 @@ print g(5)
   return n * 10
 print g(5)
 print g("7")
-''', '60\n', 70, 'error: cannot add Str and Int at line 2\n'),
+''', '60\n', 70,
+     'error: cannot add Str and Int at line 2\n  at g (nonintarg.holy:2)\n  at <main> (nonintarg.holy:5)\n'),
  ('barereturn', '''def f(n):
   if n < 0:
     return
@@ -60,7 +61,8 @@ print f(0 - 1)
   return n + 1
 print h(3)
 print h("x")
-''', '3\n4\nx\n', 70, 'error: cannot add Str and Int at line 3\n'),
+''', '3\n4\nx\n', 70,
+     'error: cannot add Str and Int at line 3\n  at h (printparam.holy:3)\n  at <main> (printparam.holy:5)\n'),
  ('rebind', '''def k(n):
   return n + 1
 k = 5
