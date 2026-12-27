@@ -4330,8 +4330,8 @@ def build_irx64(prog_path, out_path):
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
-    g = GenIR(irm, _os.path.dirname(_os.path.abspath(prog_path)),
-              prog_path=prog_path)
+    g = GenIR(irm, _os.path.dirname(_os.path.abspath(prog_path)), False,
+              prog_path)
     try:
         img = g.build_ir_image()
     except HSErr as e:

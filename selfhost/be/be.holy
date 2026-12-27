@@ -4197,10 +4197,51 @@ class Gen:
     asm.mov_ri64("rcx", Gen_HS_UNBOUND)
     for i in range(1, n + 1):
       asm.mov_mr("rbp", "rcx", (0 - 8) * i)
+  def cs_file(self, mod):
+    path = pyrt.py_get(mod or {}, "path", null) or self.main_path
+    if not path or pyrt.py_startswith(str(path), "<"):
+      name = pyrt.py_get(mod or {}, "name", null)
+      if name and not pyrt.py_startswith(str(name), "<"):
+        return pyrt.py_replace(str(name), ".", "/") + ".holy"
+      return "<main>"
+    return pyrt.py_os_path_basename(str(path))
+  def cs_push(self, name, fname):
+    lab_skip = self.new_tmp("cs")
+    asm.mov_rm_rip("rax", "cs_depth_")
+    asm.cmp_ri32("rax", Gen_CS_RING)
+    asm.jcc("ae", lab_skip)
+    asm.mov_rr("rcx", "rax")
+    asm.shl_ri8("rcx", 6)
+    asm.lea_rip("rdx", "cs_ring_")
+    asm.add_rr("rdx", "rcx")
+    asm.lea_rip("rcx", self.rstr(name))
+    asm.mov_mr("rdx", "rcx", 0)
+    asm.mov_ri32("rcx", len(pyrt.py_encode(name, null)))
+    asm.mov_mr("rdx", "rcx", 8)
+    asm.lea_rip("rcx", self.rstr(fname))
+    asm.mov_mr("rdx", "rcx", 16)
+    asm.mov_ri32("rcx", len(pyrt.py_encode(fname, null)))
+    asm.mov_mr("rdx", "rcx", 24)
+    asm.mov_mr("rdx", "rsi", 32)
+    asm.label(lab_skip)
+    asm.mov_rm_rip("rax", "cs_depth_")
+    asm.add_ri32("rax", 1)
+    asm.mov_mr_rip("cs_depth_", "rax")
+  def cs_pop(self):
+    lab_skip = self.new_tmp("cs")
+    asm.push_r("rax")
+    asm.mov_rm_rip("rax", "cs_depth_")
+    asm.cmp_ri32("rax", 0)
+    asm.jcc("e", lab_skip)
+    asm.sub_ri32("rax", 1)
+    asm.mov_mr_rip("cs_depth_", "rax")
+    asm.label(lab_skip)
+    asm.pop_r("rax")
   def emit_func(self, label, node, fscope, mod):
     asm.label(label)
     asm.push_r("rbp")
     asm.mov_rr("rbp", "rsp")
+    self.cs_push(node["name"], self.cs_file(mod))
     if pyrt.py_get(node, "ensures", null) != null:
       self.decl(fscope, "result")
     n = fscope.nloc
@@ -4214,6 +4255,7 @@ class Gen:
     asm.mov_ri64("rax", Gen_HS_NULL)
     self.contract_return(node, fscope, mod, node["line"])
     self._curfn = null
+    self.cs_pop()
     asm.mov_rr("rsp", "rbp")
     asm.pop_r("rbp")
     asm.ret()
@@ -11739,6 +11781,8 @@ Gen_EXC_FRSZ = _c_Gen_EXC_FRSZ[0]
 Gen_EXC_MAX = _c_Gen_EXC_FRSZ[1]
 Gen_EXC_VSZ = _c_Gen_EXC_FRSZ[2]
 Gen_EXC_VMAX = _c_Gen_EXC_FRSZ[3]
+Gen_CS_RING = 32
+Gen_TRACE_SHOWN = 16
 Gen_KHEAP_BASE = 33554432
 Gen_KHEAP_SIZE = 16 << 20
 Gen_BW = 96

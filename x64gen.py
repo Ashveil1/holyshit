@@ -13121,8 +13121,8 @@ def build_x64(prog_path, out_path):
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
-    g = GenIR(irm, _os.path.dirname(_os.path.abspath(prog_path)),
-              prog_path=prog_path)
+    g = GenIR(irm, _os.path.dirname(_os.path.abspath(prog_path)), False,
+              prog_path)
     try:
         img = g.build_ir_image()
     except HSErr as e:
@@ -13225,7 +13225,7 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
         import ir
         from irx64 import GenIR
         g = GenIR(ir.build_module(prog), _os.path.dirname(_os.path.abspath(prog_path)),
-                  freestanding=True, prog_path=prog_path)
+                  True, prog_path)
     else:
         g = Gen(prog, prog_path, freestanding=True)
     mod = {"name": "<main>", "prog": prog, "pfx": "",

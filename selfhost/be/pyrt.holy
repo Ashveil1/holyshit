@@ -593,6 +593,11 @@ def py_os_path_dirname(p):
   if i == 0:
     return "/"
   return p[0:i]
+def py_os_path_basename(p):
+  i = len(p) - 1
+  while i >= 0 and p[i] != "/":
+    i = i - 1
+  return p[i + 1:len(p)]
 def py_os_path_abspath(p):
   return p
 def py_os_path_join(a, b):
