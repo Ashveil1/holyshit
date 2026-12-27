@@ -39,7 +39,9 @@ with tempfile.TemporaryDirectory() as d:
             import hs
             hs.scan_program(prog, f)
             module=ir.build_module(prog)
-            want=irx64.GenIR(module,str(Path(f).parent)).build_ir_image().hex()
+            # prog_path, because the image carries it: the trace names the file a
+            # frame came from, and the compiled compiler is handed the same file
+            want=irx64.GenIR(module,str(Path(f).parent),False,f).build_ir_image().hex()
         except Exception:
             rejected+=1
             continue
@@ -55,7 +57,7 @@ with tempfile.TemporaryDirectory() as d:
             f = str(Path(d)/"word.holy")
             Path(f).write_text(source_text)
             interp.reset_parse_state()
-            want = irx64.GenIR(ir.build_module(interp.parse_program(source_text)),d).build_ir_image().hex()
+            want = irx64.GenIR(ir.build_module(interp.parse_program(source_text)),d,False,f).build_ir_image().hex()
             r = subprocess.run([exe,f],env=env,capture_output=True,text=True,timeout=120)
             ok = r.returncode == 0 and "".join(r.stdout.split()) == want
             passed += int(ok); failed += int(not ok)
