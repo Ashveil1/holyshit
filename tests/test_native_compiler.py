@@ -107,7 +107,7 @@ with tempfile.TemporaryDirectory() as d:
     ok = result is not None and result.returncode == 0 and Path(target).exists()
     if ok:
         interp.reset_parse_state()
-        expected = irx64.GenIR(ir.build_module(interp.parse_program((ROOT/'tests/fib.holy').read_text())),str(ROOT/'tests')).build_ir_image()
+        expected = irx64.GenIR(ir.build_module(interp.parse_program((ROOT/'tests/fib.holy').read_text())),str(ROOT/'tests'),False,str(ROOT/'tests/fib.holy')).build_ir_image()
         ok = Path(target).read_bytes() == expected
     passed += int(ok)
     failed += int(not ok)
