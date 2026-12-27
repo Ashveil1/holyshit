@@ -174,7 +174,7 @@ def stamp_srcfile(x, path):
   # prints. interp.parse_program stamps it on every def node, so this does too:
   # a parser difference here is an AST difference, and the parity suite says so.
   if pyrt.py_type(x) == "dict":
-    if pyrt.py_get(x, "t", null) == "def":
+    if pyrt.py_get(x, "t", null) == "def" and not has(x, "lam") and not has(x, "cls"):
       x["srcfile"] = path
     for v in values(x):
       stamp_srcfile(v, path)
