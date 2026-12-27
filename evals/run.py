@@ -21,7 +21,7 @@ def run_case(path, args):
         r = subprocess.run([sys.executable, HS, "run", path] + args,
                            capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired:
-        return None, "timeout", None
+        return None, "timeout", "timeout", None
     # The first line, not the last: an uncaught error now prints its call
     # chain after the message, so the message is the first line and the last
     # one is a frame. Tasks match on err_has against the message. The tail is
@@ -29,6 +29,21 @@ def run_case(path, args):
     # error"), and the CI skip rule reads it from the printed output.
     lines = r.stderr.strip().split("\n") if r.returncode else [""]
     return r.stdout, lines[0], lines[-1], r.returncode
+
+
+def warm(path, args):
+    """Pay the one-time build outside any case's timeout.
+
+    The first `hs run` of a tree builds the JIT driver (about a minute, and
+    more on a loaded runner). Counted inside run_case's 60s hang guard, a cold
+    cache reads as a hung program: it did, on CI, as soon as the source key
+    changed and the cache missed. The guard is about the program.
+    """
+    try:
+        subprocess.run([sys.executable, HS, "run", path] + args,
+                       capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        pass
 
 
 def score(tasks, dirpath):
@@ -75,6 +90,13 @@ def main(argv):
     else:
         print(__doc__)
         return 2
+    # the one-time driver build is not a case: warm it first, if there is a
+    # program to warm it with
+    for t in tasks:
+        wpath = os.path.join(d, t["id"] + ".holy")
+        if os.path.exists(wpath):
+            warm(wpath, t["cases"][0]["args"] if t["cases"] else [])
+            break
     res = score(tasks, d)
     n = sum(1 for r in res if r["passed"])
     if as_json:
