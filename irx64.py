@@ -46,7 +46,7 @@ NOT_A_VALUE = {
     "tcp_connect", "tcp_send", "tcp_recv", "tcp_close", "tcp_listen",
     "tcp_accept", "http_get", "json_parse", "json_str", "read_text",
     "read_bytes", "write_text", "append_text", "append_bytes", "exists", "ls",
-    "mkdir", "json_load",
+    "mkdir", "remove", "rename", "json_load",
     "json_save", "write_bytes", "alloc", "load8", "load32", "load64", "store8",
     "store32", "store64", "as_ptr", "as_int", "asm", "utf8_decode",
 }
@@ -62,7 +62,7 @@ INLINE_ONLY = {"float", "write_bytes", "append_bytes"}
 INLINE_DIRECT = {"write_bytes", "append_bytes", "float", "len", "str", "int",
                  "range", "append", "ticks", "exit",
                  "read_text", "read_bytes", "write_text", "append_text", "exists", "ls",
-                 "mkdir", "read_mem", "has", "contains",
+                 "mkdir", "remove", "rename", "read_mem", "has", "contains",
                  "keys", "values", "split", "find", "join"}
 # Text calls use source-line inline checks only at valid arity. Invalid
 # counts retain the runtime-catchable builtin stub and its existing message.
@@ -2405,7 +2405,7 @@ class GenIR(Gen):
             elif name == "append_bytes":
                 self._inline_append_bytes(fr, dest, args, ln)
             elif name in ("read_text", "read_bytes", "write_text", "append_text",
-                          "exists", "ls", "mkdir"):
+                          "exists", "ls", "mkdir", "remove", "rename"):
                 self._inline_file(fr, dest, name, args, ln)
             elif name == "read_mem":
                 self._inline_read_mem(fr, dest, args, ln)
@@ -2885,7 +2885,9 @@ class GenIR(Gen):
                                 "append_text wants append_text(path, str)"),
                 "exists": (1, "exists wants exists(path)"),
                 "ls": (1, "ls wants ls(dir)"),
-                "mkdir": (1, "mkdir wants mkdir(path)")}[name]
+                "mkdir": (1, "mkdir wants mkdir(path)"),
+                "remove": (1, "remove wants remove(path)"),
+                "rename": (2, "rename wants rename(path, newpath)")}[name]
         n_want, msg = want
         lab_fsbad, lab_fsret = self.new_tmp("fs"), self.new_tmp("fs")
         if len(args) != n_want:
@@ -2938,6 +2940,17 @@ class GenIR(Gen):
             a.mov_rm("rdi", "rsp", 0)
             a.add_ri32("rsp", 24)
             a.call("file_close")
+            a.jmp(lab_fsret)
+        if name == "remove":
+            a.pop_r("rdi")
+            a.mov_ri32("rsi", ln)
+            a.call("fs_remove")
+            a.jmp(lab_fsret)
+        if name == "rename":
+            a.pop_r("rsi")
+            a.pop_r("rdi")
+            a.mov_ri32("rdx", ln)
+            a.call("fs_rename")
             a.jmp(lab_fsret)
         a.pop_r("rdi")
         a.mov_ri32("rsi", ln)

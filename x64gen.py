@@ -890,6 +890,7 @@ class Gen:
                         "http_get", "json_parse", "json_str", "read_text",
                         "read_bytes",
                         "write_text", "append_text", "exists", "ls", "mkdir",
+                        "remove", "rename",
                         "json_load", "json_save", "write_bytes", "append_bytes", "alloc", "load8",
                         "load32",
                         "load64", "store8", "store32", "store64",
@@ -2230,7 +2231,7 @@ class Gen:
             return
         if fn["t"] == "var" and fn["name"] in (
                 "read_text", "read_bytes", "write_text", "append_text",
-                "exists", "ls", "mkdir"):
+                "exists", "ls", "mkdir", "remove", "rename"):
             # hosted only: the whole-file helpers, built on the File
             # runtime (openat/read/write/close) plus access/mkdir/getdents
             args = e["args"]
@@ -2240,7 +2241,9 @@ class Gen:
                     "append_text": (2, "append_text wants append_text(path, str)"),
                     "exists": (1, "exists wants exists(path)"),
                     "ls": (1, "ls wants ls(dir)"),
-                    "mkdir": (1, "mkdir wants mkdir(path)")}[fn["name"]]
+                    "mkdir": (1, "mkdir wants mkdir(path)"),
+                    "remove": (1, "remove wants remove(path)"),
+                    "rename": (2, "rename wants rename(path, newpath)")}[fn["name"]]
             n_want, msg = want
             lab_fsbad, lab_fsret = self.new_tmp("fs"), self.new_tmp("fs")
             if len(args) != n_want:
@@ -2307,6 +2310,17 @@ class Gen:
                 a.mov_rm("rdi", "rsp", 0)  # the File is still parked
                 a.add_ri32("rsp", 24)      # drop File, data, path
                 a.call("file_close")
+                a.jmp(lab_fsret)
+            if fn["name"] == "remove":
+                a.pop_r("rdi")            # path
+                a.mov_ri32("rsi", ln)
+                a.call("fs_remove")
+                a.jmp(lab_fsret)
+            if fn["name"] == "rename":
+                a.pop_r("rsi")            # newpath (arg 1, pushed last)
+                a.pop_r("rdi")            # path (arg 0)
+                a.mov_ri32("rdx", ln)
+                a.call("fs_rename")
                 a.jmp(lab_fsret)
             a.pop_r("rdi")                # path
             a.mov_ri32("rsi", ln)
@@ -7547,6 +7561,71 @@ class Gen:
         a.mov_rm("rsi", "rbp", -16)
         a.jmp("hs_raise_msg")
         a.label("fs_mkdirs_ok")
+        a.mov_ri64("rax", Gen.HS_NULL)
+        a.mov_rr("rsp", "rbp")
+        a.pop_r("rbp")
+        a.ret()
+        # fs_remove: rdi = path Str, rsi = line -> Null. unlink(2), so a
+        # directory is refused the way os.remove refuses one.
+        a.label("fs_remove")
+        a.push_r("rbp")
+        a.mov_rr("rbp", "rsp")
+        a.sub_ri32("rsp", 32)
+        a.mov_mr("rbp", "rdi", -8)      # path
+        a.mov_mr("rbp", "rsi", -16)     # line
+        a.call("file_cstr")
+        a.mov_rr("rdi", "rax")
+        a.mov_ri32("rax", 87)           # sys_unlink
+        a.syscall()
+        a.cmp_ri32("rax", 0)
+        a.jcc("ns", "fs_remove_ok")
+        a.push_r("rax")
+        a.lea_rip("rdi", self.rstr("remove failed: errno "))
+        a.mov_ri32("rsi", 21)
+        a.call("x_str_at")
+        a.mov_rr("rdi", "rax")
+        a.pop_r("rax")
+        a.call("file_erno")
+        a.mov_rr("rdi", "rax")
+        a.mov_rm("rsi", "rbp", -16)
+        a.jmp("hs_raise_msg")
+        a.label("fs_remove_ok")
+        a.mov_ri64("rax", Gen.HS_NULL)
+        a.mov_rr("rsp", "rbp")
+        a.pop_r("rbp")
+        a.ret()
+        # fs_rename: rdi = old path Str, rsi = new path Str, rdx = line ->
+        # Null. rename(2) moves a file or a directory and replaces an
+        # existing destination, exactly like os.rename.
+        a.label("fs_rename")
+        a.push_r("rbp")
+        a.mov_rr("rbp", "rsp")
+        a.sub_ri32("rsp", 48)
+        a.mov_mr("rbp", "rdi", -8)      # path
+        a.mov_mr("rbp", "rsi", -16)     # newpath
+        a.mov_mr("rbp", "rdx", -24)     # line
+        a.mov_rm("rdi", "rbp", -8)
+        a.call("file_cstr")
+        a.mov_mr("rbp", "rax", -32)     # old, as a C string
+        a.mov_rm("rdi", "rbp", -16)
+        a.call("file_cstr")
+        a.mov_rr("rsi", "rax")          # new, as a C string
+        a.mov_rm("rdi", "rbp", -32)
+        a.mov_ri32("rax", 82)           # sys_rename
+        a.syscall()
+        a.cmp_ri32("rax", 0)
+        a.jcc("ns", "fs_rename_ok")
+        a.push_r("rax")
+        a.lea_rip("rdi", self.rstr("rename failed: errno "))
+        a.mov_ri32("rsi", 21)
+        a.call("x_str_at")
+        a.mov_rr("rdi", "rax")
+        a.pop_r("rax")
+        a.call("file_erno")
+        a.mov_rr("rdi", "rax")
+        a.mov_rm("rsi", "rbp", -24)
+        a.jmp("hs_raise_msg")
+        a.label("fs_rename_ok")
         a.mov_ri64("rax", Gen.HS_NULL)
         a.mov_rr("rsp", "rbp")
         a.pop_r("rbp")
