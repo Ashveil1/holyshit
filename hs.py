@@ -2265,8 +2265,14 @@ def _run_auto(prog, rest):
         sys.stdout.flush()
         errf = os.path.join(d, "stderr")
         with open(errf, "w+b") as ef:
-            p = subprocess.Popen([out] + rest, stdout=subprocess.PIPE,
-                                 stderr=ef)
+            try:
+                p = subprocess.Popen([out] + rest, stdout=subprocess.PIPE,
+                                     stderr=ef)
+            except OSError:
+                # the x64 backend emits an x86-64 ELF; a host that cannot
+                # execute it is not a program failure, so fall back to the
+                # slower backend the way a subset rejection does
+                return None
             nbytes = 0
             while True:
                 chunk = os.read(p.stdout.fileno(), 65536)
