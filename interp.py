@@ -2324,7 +2324,17 @@ def ev_call(e, env):
     if isinstance(fn, HSBuiltin):
         return fn.fn(args, ln)
     if isinstance(fn, HSExtern):
-        return fn.call(args, ln)
+        # an extern is still a call: the trace names it like any other, so the
+        # IR route (which reports it as a frame) and this one agree
+        push_frame(fn.name, None, ln)
+        try:
+            return fn.call(args, ln)
+        except HSErr as e:
+            if e.trace is None:
+                e.trace = trace_lines(e.line)
+            raise
+        finally:
+            pop_frame()
     if isinstance(fn, HSFunc):
         if len(args) != len(fn.params):
             raise HSErr(f"{fn.name} wants {len(fn.params)} args, got {len(args)}", ln)

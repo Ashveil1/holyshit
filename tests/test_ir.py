@@ -62,7 +62,9 @@ CASES = [
     # time: a literal Int + Str is now refused by the checker, and this case
     # is about what the runtime does when it does happen
     ("typeadd", "def add(a, b):\n  return a + b\nprint add(1, \"a\")\n", "",
-     "error: cannot add Int and Str at line 2\n", 70),
+     "error: cannot add Int and Str at line 2\n"
+     "  at add (typeadd.hs:2)\n"
+     "  at <main> (typeadd.hs:3)\n", 70),
     ("condvar",
      "if true:\n  x = 1\nprint x\nif false:\n  y = 2\nprint y\n",
      "1\n", None, 70),  # trailing error text pinned by interp, not by hand
