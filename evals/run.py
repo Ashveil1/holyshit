@@ -22,7 +22,10 @@ def run_case(path, args):
                            capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired:
         return None, "timeout", None
-    err = r.stderr.strip().split("\n")[-1] if r.returncode else ""
+    # The first line, not the last: an uncaught error now prints its call
+    # chain after the message, so the message is the first line and the last
+    # one is a frame. Tasks match on err_has against the message.
+    err = r.stderr.strip().split("\n")[0] if r.returncode else ""
     return r.stdout, err, r.returncode
 
 
