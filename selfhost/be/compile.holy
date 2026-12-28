@@ -25,7 +25,7 @@ except as e:
   exit(1)
 m = irbuild.build_module(prog, "")
 verify.verify_module(m)
-g = be.GenIR(m, pyrt.py_os_path_dirname(srcpath), false)
+g = be.GenIR(m, pyrt.py_os_path_dirname(srcpath), false, srcpath)
 img = g.build_ir_image()
 outpath = argv()[1]
 write_bytes(outpath, img)

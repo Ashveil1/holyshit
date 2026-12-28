@@ -34,6 +34,9 @@
 
 static int hs_init_done = 0;
 
+// the call trace, defined with the ring below and used by the fault handler
+static void hs_print_trace(int errline);
+
 // A fault right at the stack pointer is runaway recursion: report it like
 // interp/x64 do instead of dying with a bare SIGSEGV.
 static void hs_segv(int sig, siginfo_t *si, void *ctx) {
@@ -59,6 +62,7 @@ static void hs_segv(int sig, siginfo_t *si, void *ctx) {
         static const char m[] = "error: stack overflow (recursion too deep)\n";
         ssize_t r = write(2, m, sizeof(m) - 1);
         (void)r;
+        hs_print_trace(-1);
         _exit(70);
     }
     signal(sig, SIG_DFL);  // not ours: fault again with the default action
@@ -82,6 +86,101 @@ static void hs_init(void) {
 
 __attribute__((constructor)) static void hs_ctor(void) { hs_init(); }
 
+// ---------- call trace ----------
+//
+// The ring holds the innermost HS_FRAME_RING frames: when a program is deeper
+// than that, the slots wrap and the trace still shows the frames nearest the
+// failure, which are the ones that matter. The depth counter is the true depth,
+// so a truncated trace can say how much it left out.
+static const HSFrame *hs_frames[HS_FRAME_RING];
+static int hs_frame_lines[HS_FRAME_RING];
+static int hs_frame_depth_ = 0;
+static const char *hs_main_file = "<main>";
+
+void hs_set_main_file(const char *name) { hs_main_file = name; }
+
+void hs_frame_push(const HSFrame *f, int line) {
+    int i = hs_frame_depth_ % HS_FRAME_RING;
+    hs_frames[i] = f;
+    hs_frame_lines[i] = line;
+    hs_frame_depth_++;
+}
+
+void hs_frame_pop(void) {
+    if (hs_frame_depth_ > 0)
+        hs_frame_depth_--;
+}
+
+void hs_frame_restore(int depth) {
+    if (depth >= 0 && depth < hs_frame_depth_)
+        hs_frame_depth_ = depth;
+}
+
+int hs_frame_depth(void) { return hs_frame_depth_; }
+
+// The trace, innermost frame first. The innermost frame is on the line the
+// error was raised at; every outer frame is on the line where it called the
+// frame below it, which is that frame's own recorded call line. The last line
+// is the main body, whose call line is the outermost frame's.
+#define HS_TRACE_SHOWN 16
+// Written with write(2) and a hand-rolled integer: this printer also runs from
+// the SIGSEGV handler on an alternate stack, where stdio can deadlock on a
+// lock the faulting code held.
+static void hs_trace_put(const char *p, size_t n) {
+    ssize_t r = write(2, p, n);
+    (void)r;
+}
+
+static void hs_trace_put_int(int v) {
+    char buf[16];
+    int i = 0;
+    if (v < 0) {
+        hs_trace_put("-", 1);
+        v = -v;
+    }
+    do {
+        buf[i++] = (char)('0' + v % 10);
+        v /= 10;
+    } while (v > 0);
+    while (i > 0)
+        hs_trace_put(&buf[--i], 1);
+}
+
+static void hs_trace_frame(const HSFrame *f, int line) {
+    hs_trace_put("  at ", 5);
+    hs_trace_put(f->name, strlen(f->name));
+    hs_trace_put(" (", 2);
+    hs_trace_put(f->file, strlen(f->file));
+    if (line > 0) {
+        hs_trace_put(":", 1);
+        hs_trace_put_int(line);
+    }
+    hs_trace_put(")\n", 2);
+}
+
+static void hs_print_trace(int errline) {
+    int n = hs_frame_depth_;
+    int shown, i;
+    if (n <= 0)
+        return;
+    shown = n < HS_TRACE_SHOWN ? n : HS_TRACE_SHOWN;
+    for (i = n - 1; i >= n - shown; i--) {
+        int slot = i % HS_FRAME_RING;
+        int line = (i == n - 1) ? errline : hs_frame_lines[(i + 1) % HS_FRAME_RING];
+        hs_trace_frame(hs_frames[slot], line);
+    }
+    if (n > shown) {
+        hs_trace_put("  ... ", 6);
+        hs_trace_put_int(n - shown);
+        hs_trace_put(" more\n", 6);
+    }
+    hs_trace_put("  at <main> (", 13);
+    hs_trace_put(hs_main_file, strlen(hs_main_file));
+    hs_trace_put(":", 1);
+    hs_trace_put_int(hs_frame_lines[0]);
+    hs_trace_put(")\n", 2);
+}
+
 // hs_err never returns to its caller: it longjmps to an enclosing try frame
 // when there is one, and exits otherwise. Saying so is what lets the compiler
 // see that the sixteen functions in this file whose last statement is a call to
@@ -99,9 +198,12 @@ void hs_err(int line, const char *fmt, ...) {
         hs_try_top = f->prev;
         snprintf(f->msg, sizeof(f->msg), "%s", buf);
         f->line = line;
+        // the longjmp skips every pop the abandoned frames would have run
+        hs_frame_restore(f->depth);
         longjmp(f->buf, 1);
     }
     fprintf(stderr, "error: %s at line %d\n", buf, line);
+    hs_print_trace(line);
     exit(70);
 }
 
@@ -110,6 +212,7 @@ HSTry *hs_try_top = NULL;
 
 void hs_try_push(HSTry *f) {
     f->prev = hs_try_top;
+    f->depth = hs_frame_depth_;
     hs_try_top = f;
 }
 

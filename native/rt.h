@@ -91,10 +91,28 @@ typedef struct HSTry {
     struct HSTry *prev;
     char msg[1024];
     int line;
+    int depth;      // frame depth at the try: a handler unwinds back to it
 } HSTry;
 extern HSTry *hs_try_top;
 void hs_try_push(HSTry *f);
 void hs_try_pop(void);
+
+// ---------- call trace ----------
+// One record per function that is running, so an uncaught error can name the
+// chain of calls that reached it instead of a single line number that could
+// belong to any function in any module. The compiler emits one descriptor per
+// function as a static constant and pushes it on entry; the ring keeps the
+// innermost HS_FRAME_RING frames, which is what a trace prints.
+typedef struct HSFrame {
+    const char *name;
+    const char *file;
+} HSFrame;
+#define HS_FRAME_RING 32
+void hs_frame_push(const HSFrame *f, int line);
+void hs_frame_pop(void);
+void hs_frame_restore(int depth);
+int hs_frame_depth(void);
+void hs_set_main_file(const char *name);
 
 // constructors
 Val v_null(void);

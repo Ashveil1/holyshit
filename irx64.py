@@ -73,10 +73,11 @@ class GenIR(Gen):
         import gcrt
         gcrt.emit_gc_malloc(self)
 
-    def __init__(self, irmod, prog_dir, freestanding=False):
+    def __init__(self, irmod, prog_dir, freestanding=False, prog_path=None):
         Gen.__init__(self, [], "<main>", freestanding)
         self.irmod = irmod
         self.prog_dir = prog_dir
+        self.prog_path = prog_path
         self.flabel = {}  # ir func key -> code label
         self.frames = {}  # ir func key -> frame descriptor
         self.glabels = {}  # (modpfx, name) -> data label
@@ -90,6 +91,23 @@ class GenIR(Gen):
         self.ffi_owners = {}  # declared symbol -> loader library
 
     # ----- planning (no code): slots, caps, globals -----
+
+    def cs_file_ir(self, key):
+        """The file a function's code is in, as the trace prints it.
+
+        The IR keeps the module a function belongs to ("" for the program
+        itself) but not the path it was loaded from; the loader only ever
+        loads <dir>/<name>.holy, so the base name is the module's last
+        dotted component. The main file is the one the driver was given.
+        """
+        import os as _os
+        dotted = self.funcmod.get(key, "")
+        if not dotted:
+            path = getattr(self, "prog_path", None)
+            if path and not str(path).startswith("<"):
+                return _os.path.basename(str(path))
+            return "<main>"
+        return dotted.split(".")[-1] + ".holy"
 
     def _glabel(self, name, modpfx=""):
         key = (modpfx, name)
@@ -2496,6 +2514,11 @@ class GenIR(Gen):
                 self._raw_load(fr, ar)
                 a.push_r("rax")
             a.push_r("r15")
+            # the callee's prologue reads the caller's line from rsi, exactly
+            # as the ordinary call path sets it: without this a raw-abi call
+            # recorded whatever rsi held last (a pointer, in practice) as the
+            # line its frame would report
+            a.mov_ri32("rsi", ln)
             a.call(self.rawlabel[rc])
             a.pop_r("r15")
             if args:
@@ -3950,6 +3973,8 @@ class GenIR(Gen):
                 a.mov_ri32("rax", 0)  # hosted exit code, like emit_main
             else:
                 a.mov_ri64("rax", Gen.HS_NULL)
+            if key != "<main>":
+                self.cs_pop()
             a.mov_rr("rsp", "rbp")
             a.pop_r("rbp")
             a.ret()
@@ -4030,6 +4055,9 @@ class GenIR(Gen):
         a = self.a
         a.push_r("rbp")
         a.mov_rr("rbp", "rsp")
+        if key != "<main>":
+            # the frame an uncaught error reports; the call line is in rsi
+            self.cs_push(fdef.get("dispname") or key, self.cs_file_ir(key))
         if fr["nloc"]:
             a.sub_ri32("rsp", 8 * fr["nloc"])
         a.mov_rr("r10", "rsi")           # caller line (ffi errors report it)
@@ -4083,6 +4111,10 @@ class GenIR(Gen):
 
     def build_ir_image(self):
         self.a.data_label("gc_data_lo")
+        self.a.data_label("cs_depth_")
+        self.a.data_qword(0)
+        self.a.data_label("cs_ring_")
+        self.a.data_bytes(b"\0" * (Gen.CS_RING * 64))
         self._plan()
         # Closed-world Bytes scan (mirrors Gen.scan_uses_bytes): the IR is
         # fully parsed and classified by _plan, before any emission. Any
@@ -4106,6 +4138,8 @@ class GenIR(Gen):
             if not rec.get("shell"):
                 self._emit_initfunc(rec)
         a = self.a
+        self.emit_trace_printer({"name": "<main>",
+                                 "path": getattr(self, "prog_path", None)})
         # _start: same contract as Gen.emit_main's tail
         a.label("_start")
         a.mov_rm("rdi", "rsp", 0)
@@ -4175,6 +4209,16 @@ class GenIR(Gen):
         a.label("segv_stack_out")
         a.lea_rip("rsi", self.rstr(msg1))
         a.mov_ri32("rdx", len(msg1))
+        a.mov_ri32("rdi", 2)
+        a.mov_ri32("rax", 1)
+        a.syscall()
+        # the same trace an ordinary uncaught error prints, with the innermost
+        # frame's own call line standing in for the line a fault does not have
+        a.mov_ri32("rdi", 0)
+        a.call("hs_print_trace")
+        a.mov_ri32("rdi", 70)
+        a.mov_ri32("rax", 60)
+        a.syscall()
         a.mov_ri32("r8", 70)
         a.label("segv_out")
         a.mov_ri32("rdi", 2)
@@ -4286,7 +4330,8 @@ def build_irx64(prog_path, out_path):
     except HSErr as e:
         print(str(e), file=sys.stderr)
         return 1
-    g = GenIR(irm, _os.path.dirname(_os.path.abspath(prog_path)))
+    g = GenIR(irm, _os.path.dirname(_os.path.abspath(prog_path)), False,
+              prog_path)
     try:
         img = g.build_ir_image()
     except HSErr as e:

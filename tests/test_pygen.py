@@ -97,16 +97,17 @@ def main():
     # instead of here in seconds.
     #
     # irx64.py must come out with an empty diagnostic stream, exactly empty.
-    # x64gen.py has one known refusal, in build_xkernel: a keyword call to
-    # GenIR whose signature a single-file translation cannot resolve. It is
-    # pre-existing (master emits it too) and it is asserted as an exact set, so
-    # a second refusal reds this and so does the known one disappearing - at
-    # which point the exception is stale and whoever fixed build_xkernel
-    # removes it here in the same commit. Making build_xkernel translatable
-    # needs slices in the translator, which is its own unit.
+    # x64gen.py has one known refusal, in build_xkernel: a keyword call to Gen
+    # whose signature a single-file translation cannot resolve. It is asserted
+    # as an exact set, so a second refusal reds this and so does the known one
+    # disappearing - at which point the exception is stale and whoever fixed
+    # build_xkernel removes it here in the same commit. The refusal moved from
+    # the GenIR call to the Gen call when the trace gave Gen the program path;
+    # making build_xkernel translatable needs slices in the translator, which
+    # is its own unit.
     KNOWN = {
         "irx64.py": [],
-        "x64gen.py": ["kwargs without signature: GenIR(ir.build_module(prog)"],
+        "x64gen.py": ["kwargs without signature: Gen(prog, prog_path, freestanding=True)"],
     }
     for t, expect in KNOWN.items():
         src = ROOT / t

@@ -2401,11 +2401,26 @@ def _call(fn, args, ln):
         for n, v in zip(fdef["params"], args):
             fr.vars[n] = v
         fr.call_ln = ln
+        # the call trace an uncaught error prints, shared with the interpreter
+        # so the two Python routes cannot drift: the frame goes on before the
+        # body runs and comes off however it leaves
+        import interp as _ip
+        _name = fdef.get("dispname") or fdef.get("name") or "?"
+        _qn = fdef.get("name") or ""
+        _file = _qn.rsplit(".", 1)[0].split(".")[-1] + ".holy" if "." in _qn else None
+        _ip.push_frame(_name, _file, ln)
         try:
-            _exec(fdef, fr)
-        except _Ret as r:
-            return r.value
-        return None
+            try:
+                _exec(fdef, fr)
+            except _Ret as r:
+                return r.value
+            return None
+        except HSErr as e:
+            if getattr(e, "trace", None) is None:
+                e.trace = _ip.trace_lines(e.line)
+            raise
+        finally:
+            _ip.pop_frame()
     raise HSErr(f"not callable: {tname(fn)}", ln)
 
 
@@ -2778,6 +2793,7 @@ def main(argv):
         except HSErr as e:
             print(str(e), file=sys.stderr)
             return 1        # the driver refused the program
+        interp.MAIN_PATH = os.path.basename(argv[1])
         run_module(build_module(prog),
                    os.path.dirname(os.path.abspath(argv[1])))
     except interp.HSExit as e:
@@ -2787,6 +2803,8 @@ def main(argv):
         return 97
     except HSErr as e:
         print(str(e), file=sys.stderr)
+        for _t in (getattr(e, "trace", None) or ()):
+            print(_t, file=sys.stderr)
         return 70           # died rather than saying it failed
     except RecursionError:
         print("error: recursion too deep", file=sys.stderr)

@@ -33,7 +33,14 @@ with tempfile.TemporaryDirectory() as tmp:
         if status:
             msg,line=error
             expected=('error: '+msg+(' at line '+str(line) if line else '')+'\n').encode()
-            assert ref.stderr==expected,(n,ref.stderr,expected)
+            # the message is the first line, exactly as before; an uncaught
+            # error now prints its call chain after it
+            first,_,rest=ref.stderr.partition(b'\n')
+            assert first+b'\n'==expected,(n,ref.stderr,expected)
+            # and the chain after it is frames, plus the one line that says how
+            # many deeper frames a bounded trace left out
+            assert all(l.startswith(b'  at ') or l.startswith(b'  ... ') for l in
+                       rest.splitlines() if l),(n,rest)
         else:assert error is None and not ref.stderr,(n,error,ref.stderr)
         assert teardown.startswith(b'JIT STATUS RESUMED ')and teardown.endswith(b' false\n'),teardown
         passed+=1

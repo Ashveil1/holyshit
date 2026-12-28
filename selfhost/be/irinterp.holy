@@ -58,9 +58,64 @@ def conv(e, ln):
   return pyrt.py_err(strip_lines(e), ln)
 def fail(msg, ln):
   raise pyrt.py_err(msg, ln)
+# How many frames an uncaught error prints, the same bound interp.py uses: a
+# runaway recursion must not bury the message in a thousand identical lines.
+TRACE_FRAMES = 16
+def fn_file(key):
+  # a function key is "<pfx><name>$L<line>"; a module prefix is "<mod>." so a
+  # qualified key names the module file, and the main file has no prefix
+  qn = key
+  i = find(key, "$L")
+  if i >= 0:
+    qn = key[0:i]
+  if find(qn, ".") < 0:
+    return null
+  leaf = qn
+  while find(leaf, ".") >= 0:
+    k = find(leaf, ".")
+    leaf = leaf[k + 1:len(leaf)]
+  return leaf + ".holy"
+def frame_line(name, file, line, mainfile):
+  # a main-file function records no file of its own, the way interp.py leaves
+  # it None and falls back to the path the driver was given
+  where = file
+  if where == null:
+    where = mainfile
+  if line != null:
+    where = where + ":" + str(line)
+  return "  at " + name + " (" + where + ")"
+def trace_lines(st, frame, err_line):
+  # The chain behind an uncaught error, innermost first. The innermost frame is
+  # where the error is; every outer one is on the line where it called the
+  # frame below it, which is that frame's own recorded call line. <main> closes
+  # the trace on the line the outermost call came from, which is why the loop
+  # keeps the last call line it read.
+  frames = []
+  f = frame
+  line = err_line
+  while f != null and f["cname"] != null:
+    append(frames, [f["cname"], f["cfile"], line])
+    line = f["call_ln"]
+    f = f["caller"]
+  out = []
+  n = len(frames)
+  if n == 0:
+    return out
+  shown = n
+  if shown > TRACE_FRAMES:
+    shown = TRACE_FRAMES
+  i = 0
+  while i < shown:
+    fr = frames[i]
+    append(out, frame_line(fr[0], fr[1], fr[2], st["main"]))
+    i = i + 1
+  if n > shown:
+    append(out, "  ... " + str(n - shown) + " more")
+  append(out, frame_line("<main>", null, line, st["main"]))
+  return out
 def new_frame(st, parent, root, gnames):
   st["nid"] = st["nid"] + 1
-  return {"id": st["nid"], "vars": {}, "bound": {}, "parent": parent, "root": root, "globals": gnames, "basedir": null}
+  return {"id": st["nid"], "vars": {}, "bound": {}, "parent": parent, "root": root, "globals": gnames, "basedir": null, "caller": null, "cname": null, "cfile": null}
 def frame_get(frame, name, ln):
   f = frame
   while f != null:
@@ -279,7 +334,7 @@ def call_builtin(name, args, ln):
   except as e:
     raise conv(e, ln)
   fail("IR: builtin '" + name + "' not in subset", ln)
-def call_value(st, fn, args, ln):
+def call_value(st, fn, args, ln, frame):
   if is_callable_rec(fn, "hs_ir_builtin"):
     return call_builtin(fn()["hs_ir_builtin"], args, ln)
   if is_callable_rec(fn, "hs_ir_fn"):
@@ -294,6 +349,11 @@ def call_value(st, fn, args, ln):
         return native[1]
     fr = new_frame(st, record["closure"], record["closure"]["root"], fdef["globals"])
     fr["call_ln"] = ln
+    # the frame keeps its own call site, so the trace never has to trust a
+    # stack that a handler may have unwound
+    fr["caller"] = frame
+    fr["cname"] = fdef["dispname"]
+    fr["cfile"] = fn_file(key)
     i = 0
     while i < len(args):
       bind(fr, fdef["params"][i], args[i])
@@ -536,7 +596,7 @@ def step(st, ins, temps, frame, prev):
     args = []
     for a in ins["args"]:
       append(args, temps[a])
-    temps[ins["dest"]] = call_value(st, temps[ins["fn"]], args, ln)
+    temps[ins["dest"]] = call_value(st, temps[ins["fn"]], args, ln, frame)
   elif op == "print":
     line = ""
     first = true
@@ -830,7 +890,13 @@ def run_fn(st, key, fdef, frame):
         eline = ir_eline(err)
         tgt = unwind(st, frame)
         if tgt == null:
+          # nothing left to catch it: this frame is the innermost one the trace
+          # can see, and its line is the error's own
+          if st["trace"] == null:
+            st["trace"] = trace_lines(st, frame, eline)
           raise err
+        # a handler is taking it, so a later error must not inherit this chain
+        st["trace"] = null
         if tgt[0]["id"] != frame["id"]:
           st["jump"] = [tgt[0]["id"], tgt[1], msg, eline]
           raise JUMP
@@ -1346,7 +1412,7 @@ def preflight_imports(irmod, basedir):
             append(queue, [sub, pyrt.py_os_path_dirname(path)])
   return null
 def create(irmod, basedir):
-  st = {"funcs": {}, "by": {}, "handlers": [], "active": [], "jump": null, "nid": 0, "entry": irmod["entry"], "basedir": basedir, "broot": null, "profile": null, "dispatch": null, "mods": {}, "shells": {}, "us_base": 0, "us_top": 8}
+  st = {"funcs": {}, "by": {}, "handlers": [], "active": [], "jump": null, "nid": 0, "entry": irmod["entry"], "basedir": basedir, "broot": null, "profile": null, "dispatch": null, "mods": {}, "shells": {}, "us_base": 0, "us_top": 8, "main": "<main>", "trace": null}
   for key in irmod["order"]:
     st["funcs"][key] = irmod["funcs"][key]
     by = {}

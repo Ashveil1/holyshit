@@ -75,7 +75,7 @@ def run_routes(d, src_path, text):
     r = subprocess.run([sys.executable, str(ROOT / 'interp.py'), str(src_path)],
                        env=env, capture_output=True, timeout=300)
     res['reference'] = (r.returncode, r.stdout,
-                        r.stderr.decode('utf8', 'replace').strip().splitlines()[-1] if r.stderr else '')
+                        r.stderr.decode('utf8', 'replace').strip().splitlines()[0] if r.stderr else '')
 
     old = os.environ.get('HSPATH')
     os.environ['HSPATH'] = env['HSPATH']
@@ -101,8 +101,10 @@ def run_routes(d, src_path, text):
                 rc = build(str(src_path), str(image))
             assert rc == 0 and image.exists(), label
             r = subprocess.run(runner + [str(image)], env=env, capture_output=True, timeout=300)
-            res[label] = (r.returncode, r.stdout,
-                          r.stderr.decode('utf8', 'replace').strip().splitlines()[-1] if r.stderr else '')
+            # the first stderr line, not the last: an uncaught error prints its
+        # call chain after the message now, so the message is the first line
+        res[label] = (r.returncode, r.stdout,
+                          r.stderr.decode('utf8', 'replace').strip().splitlines()[0] if r.stderr else '')
     finally:
         if old is None:
             os.environ.pop('HSPATH', None)
@@ -119,7 +121,7 @@ def run_routes(d, src_path, text):
             cmd.append(str(src_path))
         r = subprocess.run(cmd, env=env, capture_output=True, timeout=600)
         res[label] = (r.returncode, r.stdout,
-                      r.stderr.decode('utf8', 'replace').strip().splitlines()[-1] if r.stderr else '')
+                      r.stderr.decode('utf8', 'replace').strip().splitlines()[0] if r.stderr else '')
 
     have_gcc = (shutil.which('gcc') and
                 (os.path.exists('/usr/include/gc.h') or os.environ.get('CPATH')))
@@ -127,7 +129,7 @@ def run_routes(d, src_path, text):
         r = subprocess.run([sys.executable, str(ROOT / 'hs.py'), 'run', str(src_path), '--backend', 'native'],
                            env=env, capture_output=True, timeout=600)
         res['gcc-native'] = (r.returncode, r.stdout,
-                             r.stderr.decode('utf8', 'replace').strip().splitlines()[-1] if r.stderr else '')
+                             r.stderr.decode('utf8', 'replace').strip().splitlines()[0] if r.stderr else '')
     return res
 
 

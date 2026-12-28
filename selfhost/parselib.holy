@@ -431,9 +431,18 @@ def parse_def():
       break
   expectv("OP", ")")
   expectv("OP", ":")
+  # srcfile: the file this function was defined in, for the call trace. The
+  # raw parser has no path, so it stamps the key empty; normalize.parse_path
+  # fills it in. interp.parse_program stamps it on the same nodes and no
+  # others - not on lambdas, not on classes - so the ASTs stay identical.
   d = N("def", t[2], {"name": name, "params": params, "body": parse_block(t[2])})
   if len(defaults) > 0:
     d["defaults"] = defaults
+  # srcfile last, because interp.parse_program appends it after the node is
+  # built and the two ASTs are compared as text: the file this function was
+  # defined in, empty here because the raw parser has no path, filled in by
+  # normalize.parse_path. Lambdas and classes get no such key, same as interp.
+  d["srcfile"] = null
   return d
 
 def parse_if():

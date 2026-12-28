@@ -117,8 +117,11 @@ def run_routes(d, src_path, text):
     res = {}
     r = subprocess.run([sys.executable, str(ROOT / 'interp.py'), str(src_path)],
                        env=renv, capture_output=True, timeout=300)
+    # The first line, not the last: an uncaught error now prints its call
+    # chain after the message, so the message is the first line and the trace
+    # is the tail (pinned route by route in tests/test_error_trace.py).
     res['reference'] = (r.returncode, r.stdout.decode(),
-                        r.stderr.decode('utf8', 'replace').strip().splitlines()[-1]
+                        r.stderr.decode('utf8', 'replace').strip().splitlines()[0]
                         if r.stderr.strip() else '')
 
     old = os.environ.get('HSPATH')
@@ -149,7 +152,7 @@ def run_routes(d, src_path, text):
             r = subprocess.run(runner + [str(image)], env=renv,
                                capture_output=True, timeout=300)
             res[label] = (r.returncode, r.stdout.decode(),
-                          r.stderr.decode('utf8', 'replace').strip().splitlines()[-1]
+                          r.stderr.decode('utf8', 'replace').strip().splitlines()[0]
                           if r.stderr.strip() else '')
     finally:
         if old is None:
@@ -173,7 +176,7 @@ def gcc_route(d, src_path):
         return None
     r = subprocess.run([str(image)], env=env, capture_output=True, timeout=300)
     return (r.returncode, r.stdout.decode(),
-            r.stderr.decode('utf8', 'replace').strip().splitlines()[-1]
+            r.stderr.decode('utf8', 'replace').strip().splitlines()[0]
             if r.stderr.strip() else '')
 
 

@@ -169,7 +169,26 @@ def inject_prelude(body, src):
       st["prelude"] = true
       append(pre, st)
   return pre + body
+def stamp_srcfile(x, path):
+  # The file a function was defined in, for the call trace an uncaught error
+  # prints. interp.parse_program stamps it on every def node, so this does too:
+  # a parser difference here is an AST difference, and the parity suite says so.
+  # A prelude statement is not from this file: the reference parses the injected
+  # prelude with no path, so those defs carry srcfile null, and the trace names
+  # the program for them the way it does for the main body.
+  if pyrt.py_type(x) == "dict":
+    if has(x, "prelude"):
+      return
+    if pyrt.py_get(x, "t", null) == "def" and not has(x, "lam") and not has(x, "cls"):
+      x["srcfile"] = path
+    for v in values(x):
+      stamp_srcfile(v, path)
+  elif pyrt.py_islist(x):
+    for v in x:
+      stamp_srcfile(v, path)
 def parse(src):
+  return parse_path(src, null)
+def parse_path(src, path):
   body = parselib.parse(src)
   table = {}
   defaults_find(body, table)
@@ -179,4 +198,6 @@ def parse(src):
     defaults_fill(body, table)
     body = strip_defaults(body)
   body = steps(body, [0])
-  return inject_prelude(body, src)
+  body = inject_prelude(body, src)
+  stamp_srcfile(body, path)
+  return body

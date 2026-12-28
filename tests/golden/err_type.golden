@@ -1,6 +1,8 @@
 HSGOLD1
 rc=70
 stdout=0
-stderr=40
+stderr=97
 
 error: cannot add Int and Str at line 2
+  at add (err_type.holy:2)
+  at <main> (err_type.holy:4)

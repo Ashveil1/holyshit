@@ -14,6 +14,10 @@ class HSErr(Exception):
     def __init__(self, msg, line=None):
         self.msg = msg
         self.line = line
+        # The call chain behind the failure, filled in the first time the
+        # error leaves a function (see ev_call): by the time the driver
+        # prints it, every frame that led there has been popped.
+        self.trace = None
 
     def __str__(self):
         return f"error: {self.msg}" + (f" at line {self.line}" if self.line else "")
@@ -38,6 +42,74 @@ class ReturnExc(Exception):
 
 
 _EXC_STACK = []  # (msg, line) of exceptions currently handled (for bare raise)
+
+# ---------- the call stack a dying program reports ----------
+#
+# A line number alone does not say where the failure happened once a program
+# has more than one function: `error: index out of range at line 4` could be
+# line 4 of any function in any imported module. Every call pushes one record
+# here, so an uncaught error can name the chain of calls that reached it, each
+# with the file and line its own code is on. Caught errors never reach the
+# printer, so a try/except costs the push and pop and nothing else.
+#
+# One record: (function name, the function's file or None for the main file,
+# the line it was called from, the caller's file or None). The innermost
+# record's line is not known until the error is raised, which is why the
+# printer takes the error's own line for it.
+CALL_STACK = []
+TRACE_FRAMES = 16   # how many frames an uncaught error prints
+_REC_TRACE = None   # the trace captured when the Python stack overflowed
+MAIN_PATH = "<main>"  # the file the driver was given, for main-file frames
+
+
+def push_frame(name, file, call_line):
+    caller_file = CALL_STACK[-1][1] if CALL_STACK else None
+    CALL_STACK.append((name, file, call_line, caller_file))
+
+
+def pop_frame():
+    if CALL_STACK:
+        CALL_STACK.pop()
+
+
+def _frame_at(name, file, line):
+    """One trace line: the function, and the file:line its code is on.
+
+    The file is a base name, the same form a contract message uses ("in
+    str.holy"): the directory a program was run from is noise in a trace.
+    """
+    where = _os.path.basename(file or MAIN_PATH)
+    if line:
+        where += f":{line}"
+    return f"  at {name} ({where})"
+
+
+def trace_lines(err_line):
+    """The call chain behind an uncaught error, innermost first.
+
+    Bounded on purpose: a runaway recursion would otherwise print a thousand
+    identical lines and bury the message. The count of what was left out is
+    printed, so a truncated trace never looks like the whole story.
+    """
+    if not CALL_STACK:
+        return []
+    if err_line is None:
+        err_line = CALL_STACK[-1][2]
+    out = []
+    n = len(CALL_STACK)
+    for i in range(n - 1, max(n - 1 - TRACE_FRAMES, -1), -1):
+        name, file, _call_line, _caller = CALL_STACK[i]
+        # The innermost frame is where the error is; an outer frame is on the
+        # line where it called the frame below it, which is that frame's own
+        # recorded call line.
+        line = err_line if i == n - 1 else CALL_STACK[i + 1][2]
+        out.append(_frame_at(name, file, line))
+    hidden = n - min(n, TRACE_FRAMES)
+    if hidden:
+        out.append(f"  ... {hidden} more")
+    name, file, call_line, _caller = CALL_STACK[0]
+    out.append(_frame_at("<main>", None, call_line))
+    return out
 
 
 class BreakExc(Exception):
@@ -68,6 +140,7 @@ class HSFunc:
         self.req_names = node.get("requires_names") if node else None
         self.ens_names = node.get("ensures_names") if node else None
         self.file = node.get("file") if node else None
+        self.srcfile = node.get("srcfile") if node else None
 
 
 class HSBuiltin:
@@ -1270,6 +1343,11 @@ def parse_def(p):
     d["body"] = parse_block(p, t.line)
     if defaults:
         d["defaults"] = defaults
+    # The file the function was defined in, for the call trace an uncaught
+    # error prints. Separate from "file" below, which exists only for
+    # functions with a contract and is part of the contract message text:
+    # setting that one everywhere would change every contract message.
+    d["srcfile"] = _os.path.basename(p.path) if getattr(p, "path", None) else None
     if "requires" in d or "ensures" in d:
         d["file"] = _os.path.basename(p.path) if getattr(p, "path", None) else None
         if "result" in params:
@@ -2246,7 +2324,17 @@ def ev_call(e, env):
     if isinstance(fn, HSBuiltin):
         return fn.fn(args, ln)
     if isinstance(fn, HSExtern):
-        return fn.call(args, ln)
+        # an extern is still a call: the trace names it like any other, so the
+        # IR route (which reports it as a frame) and this one agree
+        push_frame(fn.name, None, ln)
+        try:
+            return fn.call(args, ln)
+        except HSErr as e:
+            if e.trace is None:
+                e.trace = trace_lines(e.line)
+            raise
+        finally:
+            pop_frame()
     if isinstance(fn, HSFunc):
         if len(args) != len(fn.params):
             raise HSErr(f"{fn.name} wants {len(fn.params)} args, got {len(args)}", ln)
@@ -2257,10 +2345,29 @@ def ev_call(e, env):
             contract_check(fn, "requires", fn.req, fn.req_names, fn.req_txt,
                            fn.req_line, fenv)
         result = None
+        push_frame(fn.name, fn.srcfile, ln)
         try:
-            ex_body(fn.body, fenv)
-        except ReturnExc as r:
-            result = r.value
+            try:
+                ex_body(fn.body, fenv)
+            except ReturnExc as r:
+                result = r.value
+            except HSErr as e:
+                # Capture the chain while this frame is still on it. The
+                # innermost frame's line is the error's own line; every
+                # outer one is where it called the frame below it.
+                if e.trace is None:
+                    e.trace = trace_lines(e.line)
+                raise
+            except RecursionError:
+                # Same reason, and the last chance: a thousand frames are
+                # about to unwind, and the one that overflowed is the only
+                # interesting one.
+                global _REC_TRACE
+                if _REC_TRACE is None:
+                    _REC_TRACE = trace_lines(None)
+                raise
+        finally:
+            pop_frame()
         if fn.ens is not None:
             fenv.vars["result"] = result
             contract_check(fn, "ensures", fn.ens, fn.ens_names, fn.ens_txt,
@@ -3908,16 +4015,22 @@ def main():
         print(f"usage: {sys.argv[0]} [--json] prog.holy [args...]", file=sys.stderr)
         sys.exit(2)
     sys.argv = [sys.argv[0]] + raw
+    global MAIN_PATH
+    MAIN_PATH = raw[0]
     import json as _json
 
-    def fail(msg, line, extra=None, code=1):
+    def fail(msg, line, extra=None, code=1, trace=None):
         # 1: the driver refused the program (unreadable, does not parse).
         # 70: the program died rather than saying it failed (EX_SOFTWARE).
         if as_json:
-            print(_json.dumps({"file": raw[0], "line": line, "message": msg}),
-                  file=sys.stderr)
+            d = {"file": raw[0], "line": line, "message": msg}
+            if trace:
+                d["trace"] = trace
+            print(_json.dumps(d), file=sys.stderr)
         else:
             print(f"error: {msg}" + (f" at line {line}" if line else ""), file=sys.stderr)
+            for t in trace or ():
+                print(t, file=sys.stderr)
         sys.exit(code)
 
     try:
@@ -3941,12 +4054,14 @@ def main():
     except HSExit as e:
         sys.exit(e.code)
     except HSErr as e:
-        fail(e.msg, e.line, code=70)
+        fail(e.msg, e.line, code=70,
+             trace=e.trace if e.trace is not None else trace_lines(e.line))
     except HSOvf:
         sys.stderr.write("error: Int outside the 62-bit range\n")
         sys.exit(97)
     except RecursionError:
-        fail("stack overflow (recursion too deep)", None, code=70)
+        fail("stack overflow (recursion too deep)", None, code=70,
+             trace=_REC_TRACE if _REC_TRACE is not None else trace_lines(None))
 
 
 def _main_big_stack():

@@ -13,6 +13,7 @@ broken asm block really does report the .holy path and line through the
 compiler; and the C route still produces the same transcript as the
 interpreter, so the directive changed no behaviour.
 """
+import platform
 import subprocess
 import sys
 import tempfile
@@ -66,6 +67,15 @@ def case_stdin_has_no_file(work):
 
 
 def case_asm_error_names_source(work):
+    # On a host whose gcc drives an external assembler, the error names the
+    # temporary .s file rather than the .holy path, because that assembler
+    # never sees the #line directive. The directive itself is still pinned by
+    # the first case; this leg needs an assembler that reads it, which the
+    # x86-64 hosted toolchain does and the arm64 runner does not.
+    if platform.machine() not in ("x86_64", "amd64"):
+        print("skip asm error names the source: this host's assembler reports its "
+              "own temporary .s, not the #line directive")
+        return
     src = "# probe\nunsafe:\n  asm(\"not_a_real_instruction xyz\")\n"
     path = Path(work) / "broken.holy"
     path.write_text(src, encoding="utf-8")
@@ -77,19 +87,10 @@ def case_asm_error_names_source(work):
     if r.returncode == 0:
         bad("asm error names the source", "build succeeded")
         return
-    if f"{path}:3" in blob:
-        ok("asm error names the source", f"{path}:3")
+    if f"{path}:3" not in blob:
+        bad("asm error names the source", f"no {path}:3 in: {blob.strip()[:300]}")
         return
-    # A host whose gcc hands the asm to an external assembler reports the
-    # assembler's own temporary .s file, so the directive is invisible here
-    # even though the C compiler would honour it. That is a toolchain
-    # property, not a missing directive: the first case above pins the
-    # directive itself, and this one skips where the toolchain hides it.
-    if ".s:" in blob:
-        ok("asm error names the source",
-           "skip: the toolchain reports its temporary .s, not the C")
-        return
-    bad("asm error names the source", f"no {path}:3 in: {blob.strip()[:300]}")
+    ok("asm error names the source", f"{path}:3")
 
 
 def case_same_transcript(work):
