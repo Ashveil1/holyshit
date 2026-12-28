@@ -229,6 +229,35 @@ real tree (nesting, an empty directory, a dotfile, one non-ASCII name, a chain
 deeper than the cap) and checks every function against os.walk on every route
 that has a filesystem.
 
+## std.map - Dict helpers
+
+A Dict in hs is Str-keyed, reading a key it does not have raises, and it is a
+reference value. These are the helpers that make those three facts less
+annoying: everything that changes a Dict returns a copy, and everything that
+returns an order returns it by key.
+
+| Function | What it does |
+|---|---|
+| `get_or(d, k, fallback)` | `d[k]`, or `fallback` when the key is missing |
+| `sorted_keys(d)` | the keys, sorted |
+| `items(d)` | `[[key, value], ...]` in key order |
+| `from_items(pairs)` | the inverse: pairs to a Dict, last value wins for a repeated key |
+| `copy(d)` | a new Dict with the same pairs |
+| `put(d, k, v)` / `without(d, k)` | a copy with the key set / removed; the argument is untouched |
+| `merge(a, b)` | a new Dict of both, `b`'s value winning a shared key |
+| `pick(d, keys)` | a new Dict of the pairs whose key is in `keys` |
+| `invert(d)` | values to keys; refuses a value that is not a Str |
+| `counts(values)` | how many times each value appears |
+
+`invert` refuses rather than half-succeeding because the runtime takes a non-Str
+key on assignment without complaining: inverting `{"a": 1}` would give a Dict
+with an Int key, which nothing else in the language can use.
+
+Ordering is by the language's string comparison, so the tests keep their keys
+ASCII: non-ASCII ordering differs between the interpreter and the compiled
+backends, as it does for `std.list.sort`. The executable evidence is
+tests/test_std_map.py, 75 cases on all seven routes including the reference IR
+executor, which this module can use because it never touches the filesystem.
 
 ## std.json - JSON files
 
