@@ -49,7 +49,16 @@ mkdir(sdir)
 # B71: a repl from before B69 kept its state in the directory it was run from.
 # On the first run after the upgrade, import it - once, loudly, and without
 # touching anything if the state directory already has state of its own.
-moved = agent.store.import_legacy(sdir, agent.store.legacy_names())
+imported = agent.store.import_legacy(sdir, agent.store.legacy_names())
+# B71c: a destination this import did not write is never overwritten, even when
+# it is damaged enough not to parse - the two cases look the same from the
+# bytes, and only the import's own record tells them apart.
+kept = imported["conflicts"]
+moved = imported["moved"]
+if len(kept) > 0:
+  print "left " + str(len(kept)) + " damaged state file(s) in " + sdir + " alone: this import did not write them, so it will not overwrite them (move them aside to import)"
+if len(imported["left"]) > 0:
+  print "could not remove " + str(len(imported["left"])) + " old state file(s) after the import; the state is in " + sdir + " and those copies are inert"
 if len(moved) > 0:
   here = env("PWD")
   if here == null or here == "":
@@ -523,5 +532,10 @@ while not done:
       agent.integrity.seal(mpath, mfiles)
 if not integ["bad"]:
   agent.integrity.seal(mpath, mfiles)
-agent.store.save(state, path)
+# B71c: a memory file this run could not read is left exactly as it is. Writing
+# the empty state the load fell back to would replace the only copy of it.
+if agent.store.writable(path):
+  agent.store.save(state, path)
+else:
+  print "not saving " + path + ": it is damaged and this run did not write it (move it aside to let the repl save again)"
 print "bye"

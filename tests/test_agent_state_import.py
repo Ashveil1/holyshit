@@ -188,43 +188,38 @@ with tempfile.TemporaryDirectory() as td:
           "pc-" in out and "stored pattern candidates" in out, True)
     check("integrity is good after the import", "is not in the manifest" in out, False)
 
-    # ---- an interrupted import: a live repl is killed while it is moving, and
+    # ---- an interrupted import: the run died partway through the move, and
     #      the checkout still holds its sources. The next run finishes the move
-    #      and nothing is lost. The kill is a real one, of a running repl, not a
-    #      half-moved state built by hand: this case is about the recovery, and
-    #      a hand-built state would only test the setup.
+    #      and nothing is lost.
+    #
+    # This used to kill a live repl on a poll. That cannot be done honestly any
+    # more: the import deleted each source with its own shell, so the move took
+    # long enough for a half-millisecond poll to land inside it, and now that
+    # remove() replaces those shells the whole import finishes between two
+    # polls - the kill arrives at a run that has already finished, which is how
+    # this case started failing one run in three. A test that races the thing it
+    # is testing is not evidence either way, so the fixture is what a killed
+    # run leaves: the record the import writes before its first copy, three
+    # files of the set (one of them half-written), and the rest of the sources
+    # untouched in the checkout.
     co3 = seed(tmp, "checkout3")
     repl(py, FIXTURE_SESSION, co3, co3)
-    # The window is the whole move, not one file: after the first file lands
-    # there are thirteen more to write and fourteen sources to delete, each
-    # delete a shell the runtime has to start, so a poll of a millisecond lands
-    # inside it. Padding a state file to widen the window instead would make
-    # the fixture parse slowly in every run of this case.
     originals = {n: (co3 / n).read_bytes() for n in legacy_files(co3)}
     state3 = tmp / "state3"
     state3.mkdir()
-    proc = subprocess.Popen([str(exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True,
-                            env=env(state3, {"PWD": str(co3)}), cwd=str(co3))
-    killed_mid_move = False
-    deadline = time.monotonic() + 60
-    while time.monotonic() < deadline:
-        if any(state3.glob("*.json")):
-            proc.kill()          # SIGKILL, with the move still in progress
-            killed_mid_move = True
-            break
-        if proc.poll() is not None:
-            break
-        time.sleep(0.0005)
-    out, err = proc.communicate()
-    check("the run was killed while it was moving", killed_mid_move, True)
-    check("the killed run was killed, not finished", proc.returncode < 0, True)
-    landed = sorted(p.name for p in state3.glob("*.json"))
-    check("part of the set had landed when it died", 0 < len(landed), True)
-    check("the checkout still holds what had not been moved",
-          len(legacy_files(co3)) > 0, True)
-    check("the killed run did not claim it had finished",
-          "one-time import" in (out + err), False)
+    landed = ["agent-memory.json", "agent-patterns.json", "agent-manifest.json"]
+    for n in landed:
+        if n == "agent-patterns.json":
+            whole = (co3 / n).read_bytes()
+            (state3 / n).write_bytes(whole[: max(1, len(whole) // 2)])
+        else:
+            (state3 / n).write_bytes((co3 / n).read_bytes())
+    (state3 / "agent-import-inflight.marker").write_text(
+        json.dumps({"version": 1, "names": sorted(originals)}), encoding="utf-8")
+    check("the fixture is a half-done import, not a finished one",
+          sorted(p.name for p in state3.glob("*.json")), sorted(landed))
+    check("the interrupted run left its record behind",
+          (state3 / "agent-import-inflight.marker").exists(), True)
 
     r = repl([str(exe)], "quit\n", co3, state3)
     check("a retried import exits 0", r.returncode, 0)
@@ -241,6 +236,8 @@ with tempfile.TemporaryDirectory() as td:
           [n for n in left if n not in landed], [])
     check("every file is at the destination",
           sorted(p.name for p in state3.glob("*.json")), sorted(originals))
+    check("the record is gone once the import is done",
+          (state3 / "agent-import-inflight.marker").exists(), False)
 
     def carried(n):
         before = originals[n]
@@ -334,6 +331,11 @@ with tempfile.TemporaryDirectory() as td:
     state6 = tmp / "state6"
     state6.mkdir()
     (state6 / "agent-memory.json").write_bytes(b'\xff\xfe\x00not text')
+    # a run of this import records what it is about to write before it writes
+    # it, so a killed run leaves that record next to the damage; the record is
+    # what makes this file ours to finish rather than someone else's
+    (state6 / "agent-import-inflight.marker").write_text(
+        json.dumps({"version": 1, "names": ["agent-memory.json"]}), encoding="utf-8")
     r = repl([str(exe)], "quit\n", co6, state6)
     check("a destination that is not text does not take the repl down",
           r.returncode, 0)
@@ -356,6 +358,8 @@ with tempfile.TemporaryDirectory() as td:
     whole = (co7 / "agent-manifest.json").read_bytes()
     sources = legacy_files(co7)
     (state7 / "agent-manifest.json").write_bytes(whole[: max(1, len(whole) // 2)])
+    (state7 / "agent-import-inflight.marker").write_text(
+        json.dumps({"version": 1, "names": ["agent-manifest.json"]}), encoding="utf-8")
     r = repl([str(exe)], "quit\n", co7, state7)
     out = r.stdout + r.stderr
     check("a half-written destination manifest does not take the repl down",
@@ -370,6 +374,31 @@ with tempfile.TemporaryDirectory() as td:
     check("the imported manifest is whole again",
           got_files,
           json.loads(whole)["files"])
+
+    # ---- a damaged destination this import did not write. It carries no
+    #      record, so it is someone else's file, and from the bytes alone it is
+    #      indistinguishable from our own truncated write. Overwriting it with
+    #      checkout state that may be older than the damage is the data loss
+    #      this case exists to prevent: the bytes stay exactly as they were and
+    #      the import says it left them alone.
+    co8 = seed(tmp, "checkout8")
+    repl([str(exe)], FIXTURE_SESSION, co8, co8)
+    state8 = tmp / "state8"
+    state8.mkdir()
+    damaged = b'{"facts": {"sky": ["blue"]}, "order": ["sky"'
+    (state8 / "agent-memory.json").write_bytes(damaged)
+    before8 = {n: (co8 / n).read_bytes() for n in legacy_files(co8)}
+    r = repl([str(exe)], "quit\n", co8, state8)
+    out = r.stdout + r.stderr
+    check("a damaged destination it did not write exits 0", r.returncode, 0)
+    check("it says it left the damaged file alone",
+          "damaged state file" in out, True)
+    check("the damaged bytes are exactly what they were",
+          (state8 / "agent-memory.json").read_bytes(), damaged)
+    check("nothing is imported next to the file it refused",
+          sorted(p.name for p in state8.glob("*.json")), ["agent-memory.json"])
+    check("the checkout keeps its old state",
+          {n: (co8 / n).read_bytes() for n in before8}, before8)
 
 print("%d/%d state-import gates" % (total - fails, total))
 sys.exit(1 if fails else 0)
