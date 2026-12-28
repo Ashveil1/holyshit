@@ -1,0 +1,88 @@
+# Dict helpers. A Dict in hs is Str-keyed, reading a key it does not have
+# raises, and it is a reference value, so the functions that change one return a
+# copy and leave the argument alone. Ordering is by key, using the language's
+# string comparison, which the tests keep ASCII for: non-ASCII ordering differs
+# between the interpreter and the compiled backends, as it does everywhere else
+# in the language.
+import std.list
+
+def get_or(d, k, fallback):
+  # d[k], or fallback when the key is not there.
+  if has(d, k):
+    return d[k]
+  return fallback
+
+def sorted_keys(d):
+  return std.list.sort(keys(d))
+
+def items(d):
+  # [[key, value], ...] in key order, the shape a loop over a Dict wants when
+  # the order has to be the same on every run.
+  out = []
+  for k in sorted_keys(d):
+    append(out, [k, d[k]])
+  return out
+
+def from_items(pairs):
+  # The inverse of items(): [[key, value], ...] to a Dict. A repeated key keeps
+  # the last value, which is what a Dict assignment does.
+  out = {}
+  for pair in pairs:
+    out[pair[0]] = pair[1]
+  return out
+
+def copy(d):
+  out = {}
+  for k in keys(d):
+    out[k] = d[k]
+  return out
+
+def put(d, k, v):
+  # A copy with k set to v. The argument is untouched.
+  out = copy(d)
+  out[k] = v
+  return out
+
+def without(d, k):
+  # A copy with k removed, or a copy of d when it has no such key.
+  out = {}
+  for name in keys(d):
+    if name != k:
+      out[name] = d[name]
+  return out
+
+def merge(a, b):
+  # A new Dict with a's pairs and then b's, so a key in both keeps b's value.
+  out = copy(a)
+  for k in keys(b):
+    out[k] = b[k]
+  return out
+
+def pick(d, wanted):
+  # The pairs of d whose key is in wanted, as a new Dict.
+  out = {}
+  for k in keys(d):
+    if contains(wanted, k):
+      out[k] = d[k]
+  return out
+
+def invert(d):
+  # Keys and values swapped. Values have to be Str, and the check is explicit:
+  # the runtime takes a non-Str key on assignment without saying so (inverting
+  # {"a": 1} gives a Dict with an Int key), and a Dict like that is not one the
+  # rest of the language - json, equality, these helpers - can use. The Str test
+  # is str(v) == v, which is true for a Str and false for every other type.
+  out = {}
+  for k in keys(d):
+    v = d[k]
+    if str(v) != v:
+      raise "std.map.invert: the value for " + k + " is not a Str, and a Dict key has to be"
+    out[v] = k
+  return out
+
+def counts(values):
+  # How many times each value appears, as a Dict of value to count.
+  out = {}
+  for v in values:
+    out[v] = get_or(out, v, 0) + 1
+  return out
