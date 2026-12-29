@@ -33,7 +33,10 @@ if [ "$APP" = shell ] || [ "$APP" = shell-usb ] || [ "$APP" = shell-disk ] || [ 
 else
   "$WORK/compiler" "$ROOT/kernel/$SOURCE.holy" "$WORK/stage/bin/uunote"
 fi
-"$ROOT/scripts/build-kernel-native.sh" "$ROOT/kernel/$KERNEL.holy" "$WORK/tree/boot/kernel.elf"
+# fb-any: the desktop lays itself out from whatever mode GRUB hands it, so it
+  # asks for an optional framebuffer request instead of the console's required
+  # 640x480x32.
+  "$ROOT/scripts/build-kernel-native.sh" "$ROOT/kernel/$KERNEL.holy" "$WORK/tree/boot/kernel.elf" fb-any
 python3 "$ROOT/scripts/mkramdisk.py" "$WORK/stage" "$WORK/tree/boot/ramdisk.krfs"
 cat > "$WORK/tree/boot/grub/grub.cfg" <<'GRUB'
 set timeout=0

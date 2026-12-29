@@ -1,6 +1,10 @@
 # Multiboot ELF32 wrapper around a long-mode payload and its relocations.
 import asm32
 import elf
+import parselib
+# Default: the tag asks for the historical 640x480x32. A driver that builds a
+# program laying itself out from any mode sets this to true before linking.
+parselib.P["fb_any"] = false
 BASE = 1048576
 STACK = 16384
 # main-frame guard: kstack_ is reserved STACK + GUARD and main starts at
@@ -20,16 +24,30 @@ def align(n, a):
   return (n + a - 1) & (0 - a)
 def ph(off, size, flags):
   return elf.u32(1) + elf.u32(off) + elf.u32(BASE + off) + elf.u32(BASE + off) + elf.u32(size) + elf.u32(size) + elf.u32(flags) + elf.u32(4096)
+def fb_any():
+  # Set by the driver (selfhost/be/kernel_ir.holy's third argument) for a
+  # program that lays out from the mode it is handed rather than asking for
+  # one. Absent, the multiboot2 tag keeps the historical required mode.
+  if parselib.P["fb_any"]:
+    return true
+  return false
+
 def link(p, stack_patch):
   code = p["code"][0:len(p["code"])]
   data = p["data"][0:len(p["data"])]
   labels = p["labels"]
   dl = p["data_labels"]
-  # Framebuffer tag: optional, no preferred mode. It used to require
-  # 640x480x32, which forced GRUB to hand us that mode on any machine and
-  # left the panel stretching it. With no preference GRUB gives the mode its
-  # own gfxmode selected, and the chrome lays itself out from what we get.
-  mb2 = elf.u32(3897708758) + elf.u32(0) + elf.u32(48) + elf.u32(0 - 3897708758 - 48) + elf.u16(5) + elf.u16(0) + elf.u32(20) + elf.u32(0) + elf.u32(0) + elf.u32(0) + zero(4) + elf.u16(0) + elf.u16(0) + elf.u32(8)
+  # Framebuffer tag. Default: required 640x480x32, because the console and
+  # xkernel layouts are fixed coordinates and must ask for the mode they lay
+  # out for. A program that lays itself out from whatever mode it gets (the
+  # desktop) opts out by asking its driver to set fb_any, and then the tag is
+  # optional with no preferred mode. One emitter, two honest requests: making
+  # the tag optional for everyone put the console in whatever mode GRUB chose
+  # and broke its console test.
+  if fb_any():
+    mb2 = elf.u32(3897708758) + elf.u32(0) + elf.u32(48) + elf.u32(0 - 3897708758 - 48) + elf.u16(5) + elf.u16(0) + elf.u32(20) + elf.u32(0) + elf.u32(0) + elf.u32(0) + zero(4) + elf.u16(0) + elf.u16(0) + elf.u32(8)
+  else:
+    mb2 = elf.u32(3897708758) + elf.u32(0) + elf.u32(48) + elf.u32(0 - 3897708758 - 48) + elf.u16(5) + elf.u16(1) + elf.u32(20) + elf.u32(640) + elf.u32(480) + elf.u32(32) + zero(4) + elf.u16(0) + elf.u16(0) + elf.u32(8)
   mb1 = elf.u32(464367618) + elf.u32(0) + elf.u32(0 - 464367618)
   mb_off = align(116, 8)
   boot_off = mb_off + len(mb2) + len(mb1)
