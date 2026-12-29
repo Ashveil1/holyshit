@@ -10,6 +10,11 @@ import asm
 import klink
 srcpath = argv()[0]
 parselib.P["kernel_wide"] = true
+# A third argument, "fb-any", asks for an optional framebuffer request: the
+# program lays itself out from whatever mode it is given. Without it the
+# multiboot2 tag keeps the required 640x480x32 the console needs.
+if len(argv()) > 2:
+  parselib.P["fb_any"] = true
 parselib.P["wide_literals"] = true
 prog = normalize.parse(read_text(srcpath))
 try:

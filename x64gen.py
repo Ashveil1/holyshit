@@ -13308,8 +13308,10 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
     # ---- layout (file offset == vaddr offset from KBASE) ----
     HDR = 52 + 2 * 32
     mb2 = _st.pack("<IIII", 0xE85250D6, 0, 48, (-(0xE85250D6 + 48)) & 0xFFFFFFFF)
-    # Optional direct framebuffer request; legacy MB1/QEMU boot is unchanged.
-    mb2 += _st.pack("<HHIIII", 5, 0, 20, 0, 0, 0) + b"\0" * 4
+    # Required 640x480x32, as it always was: this path builds the console and
+    # xkernel images, whose layouts are fixed coordinates. The desktop takes
+    # its free mode through klink instead, by asking for it explicitly.
+    mb2 += _st.pack("<HHIIII", 5, 1, 20, 640, 480, 32) + b"\0" * 4
     mb2 += _st.pack("<HHI", 0, 0, 8)
     mb1 = _st.pack("<III", 0x1BADB002, 0, (-0x1BADB002) & 0xFFFFFFFF)
     off = HDR
