@@ -1,0 +1,90 @@
+# Dict helpers. A Dict in hs is Str-keyed, reading a key it does not have
+# raises, and it is a reference value, so the functions that change one return a
+# copy and leave the argument alone. Ordering is by key, using the language's
+# string comparison, which the tests keep ASCII for: non-ASCII ordering differs
+# between the interpreter and the compiled backends, as it does everywhere else
+# in the language.
+import std.list
+
+def get_or(d, k, fallback):
+  # d[k], or fallback when the key is not there.
+  if has(d, k):
+    return d[k]
+  return fallback
+
+def sorted_keys(d):
+  return std.list.sort(keys(d))
+
+def items(d):
+  # [[key, value], ...] in key order, the shape a loop over a Dict wants when
+  # the order has to be the same on every run.
+  out = []
+  for k in sorted_keys(d):
+    append(out, [k, d[k]])
+  return out
+
+def from_items(pairs):
+  # The inverse of items(): [[key, value], ...] to a Dict. A repeated key keeps
+  # the last value, which is what a Dict assignment does.
+  out = {}
+  for pair in pairs:
+    out[pair[0]] = pair[1]
+  return out
+
+def copy(d):
+  out = {}
+  for k in keys(d):
+    out[k] = d[k]
+  return out
+
+def put(d, k, v):
+  # A copy with k set to v. The argument is untouched.
+  out = copy(d)
+  out[k] = v
+  return out
+
+def without(d, k):
+  # A copy with k removed, or a copy of d when it has no such key.
+  out = {}
+  for name in keys(d):
+    if name != k:
+      out[name] = d[name]
+  return out
+
+def merge(a, b):
+  # A new Dict with a's pairs and then b's, so a key in both keeps b's value.
+  out = copy(a)
+  for k in keys(b):
+    out[k] = b[k]
+  return out
+
+def pick(d, wanted):
+  # The pairs of d whose key is in wanted, as a new Dict.
+  out = {}
+  for k in keys(d):
+    if contains(wanted, k):
+      out[k] = d[k]
+  return out
+
+def invert(d):
+  # Keys and values swapped. A Dict key is a Str or an Int, so a value has to be
+  # one of those to become a key, and the runtime is the one that says so: it
+  # refuses a Bool, a Float, a List or null with "dict key must be Str or Int"
+  # rather than taking one quietly. No check is repeated here, because a module
+  # has no type predicate to check with: type_name is a private hook of the
+  # runtime's <json> module and does not resolve anywhere else (docs/
+  # x64-subset.md), and str(v) == v separates a Str from everything else but
+  # not an Int from a Float. A guard that cannot see that difference would
+  # refuse the Int keys the runtime accepts.
+  out = {}
+  for k in keys(d):
+    out[d[k]] = k
+  return out
+
+def counts(values):
+  # How many times each value appears, as a Dict of value to count. Values
+  # become keys, so they follow the same rule as invert's.
+  out = {}
+  for v in values:
+    out[v] = get_or(out, v, 0) + 1
+  return out
