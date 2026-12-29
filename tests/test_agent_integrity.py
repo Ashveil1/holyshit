@@ -22,7 +22,15 @@ ALLOWED = {'agent-memory.json', 'agent-patterns.json',
            'agent-attestations.json.tmp', 'agent-delegation.json',
            'agent-learned-log.json', 'agent-manifest.json',
            'agent-tripwire.json', 'agent-tripwire.json.tmp',
-           'agent-reviewers.json', 'agent-reviewers.json.tmp'}
+           'agent-reviewers.json', 'agent-reviewers.json.tmp',
+           # B71c: the one-time import records what it is about to write before
+           # it writes it, so a later run can tell its own truncated write from
+           # someone else's damaged file. It lives in the state directory, is
+           # written once and unlinked when the import completes, and is not a
+           # state file: it is not a *.json name and the manifest never covers
+           # it.
+           'agent-import-inflight.marker',
+           'agent-import-inflight.marker.tmp'}
 TRACE = ('openat,open,creat,rename,renameat,renameat2,unlink,unlinkat,'
          'mkdir,mkdirat,symlink,symlinkat,link,linkat,truncate,socket,'
          'connect,bind')

@@ -77,6 +77,21 @@ def load(path):
 def save(state, path):
   json_save(path, {"facts": state["facts"], "order": state["order"], "aliases": state["aliases"], "rels": state["rels"], "forgotten": state["forgotten"], "claims": state["claims"], "claim_order": state["claim_order"], "fmeta": state["fmeta"], "gens": state["gens"], "gen_next": state["gen_next"]})
 
+# B71c: a state file that exists and does not parse is not this run's to
+# replace. load() falls back to an empty state so the repl can start, and
+# saving that empty state over the damaged bytes would destroy the only copy of
+# something the user may still be able to repair by hand. The import refuses
+# the same file for the same reason; this is the other half of it, the save the
+# repl does at the end of every session.
+def writable(path):
+  if not exists(path):
+    return true
+  try:
+    json_load(path)
+    return true
+  except:
+    return false
+
 # B71: the fourteen files a repl before B69 kept in the directory it was run
 # from. Used only by the one-time import below.
 def legacy_names():
@@ -174,6 +189,49 @@ def write_state(dest_path, name):
       return
   write_text(dest_path, read_text(name))
 
+# B71c: provenance for the one-time import. A destination this import did not
+# write must not be overwritten, and a destination its own interrupted write
+# left damaged must be finished - but from the bytes alone those two are
+# identical: both fail to parse. So the import records what it is about to
+# write before it writes it, in a file that is neither a state file nor a
+# *.json name, and a later run reads that record to tell "our truncated write"
+# from "someone else's damaged file".
+#
+# The record is written before the first copy and removed once every file has
+# been written and read back equal, so it exists exactly while an import may
+# have a partial write on disk. It is never evidence that a copy finished: the
+# byte comparison still decides that, so a run that dies between writing the
+# record and writing the file it describes comes back and finishes the write
+# instead of trusting the record.
+def import_record_name():
+  return "agent-import-inflight.marker"
+
+def import_record_path(dest):
+  return dest + "/" + import_record_name()
+
+# What an earlier run of this import began writing. Absent or unreadable means
+# nothing is known, and then no damaged destination is treated as ours.
+def import_recorded(dest):
+  p = import_record_path(dest)
+  if not exists(p):
+    return []
+  try:
+    r = json_load(p)
+    return r["names"]
+  except:
+    return []
+
+def import_record(dest, names):
+  json_save(import_record_path(dest), {"version": 1, "names": names})
+
+def import_forget(dest):
+  p = import_record_path(dest)
+  if exists(p):
+    try:
+      remove(p)
+    except:
+      return
+
 # One-time import of the pre-B69 layout: move what the old repl left in this
 # directory into the state directory, and say nothing if there is nothing to do.
 #
@@ -200,13 +258,16 @@ def import_legacy(dest, names):
   # and the rest. Everything the old repl could have written is imported, and
   # the manifest is evidence about the directory, not about which files matter.
   if not exists("agent-manifest.json"):
-    return []
+    return {"moved": [], "conflicts": [], "left": []}
   try:
     json_load("agent-manifest.json")
   except:
-    return []
+    return {"moved": [], "conflicts": [], "left": []}
   moved = []
+  conflicts = []
+  left = []
   todo = []
+  recorded = import_recorded(dest)
   for n in names:
     if not exists(n):
       continue
@@ -220,10 +281,27 @@ def import_legacy(dest, names):
       except:
         readable = false
       if readable:
-        return []
+        return {"moved": moved, "conflicts": conflicts, "left": left}
+      # B71c: a destination that does not parse is ours only when a record says
+      # this import began writing it. Otherwise it is someone else's damaged
+      # file, and it is reported rather than replaced.
+      if not contains(recorded, n):
+        append(conflicts, n)
+        continue
     append(todo, n)
+  if len(conflicts) > 0:
+    # all or nothing, like a readable destination that differs: a partial
+    # import next to a file we refused to touch is the worse outcome
+    return {"moved": moved, "conflicts": conflicts, "left": left}
   if len(todo) == 0:
-    return moved
+    return {"moved": moved, "conflicts": conflicts, "left": left}
+  both = []
+  for n in recorded:
+    append(both, n)
+  for n in todo:
+    if not contains(both, n):
+      append(both, n)
+  import_record(dest, both)
   created = []
   for n in todo:
     if not exists(dest + "/" + n) or not same_state(dest + "/" + n, n):
@@ -233,11 +311,10 @@ def import_legacy(dest, names):
         append(created, n)
   for n in todo:
     if not same_state(dest + "/" + n, n):
-      return moved
+      # the record stays: a later run has to know these were this import's writes
+      return {"moved": moved, "conflicts": conflicts, "left": left}
   # Every file is on disk and reads back equal, so the copies we made can take
-  # the sources with them. The language has no unlink or rename builtin yet
-  # (that is its own unit), so the old copy goes with a shell command built from
-  # a literal name out of this fixed list, and from nothing else.
+  # the sources with them.
   #
   # B71b: only a source whose copy this run created is deleted. The import
   # deletes files, so every comparison it makes before deleting has to be exact
@@ -253,9 +330,17 @@ def import_legacy(dest, names):
   # the no-op it should be. The cost of that rule: a run that copied and then
   # died before deleting leaves its sources in place, and a later run sees the
   # copies equal and leaves them too. They are inert, and the state is imported.
+  # The language has remove() now, so the source goes without a shell and
+  # without a name in a command string: the destination directory comes from
+  # HS_AGENT_STATE_DIR, and nothing about it can reach an interpreter.
   for n in todo:
     if not contains(created, n):
       continue
-    system("rm -f -- '" + n + "'")
-    append(moved, n)
-  return moved
+    try:
+      remove(n)
+      append(moved, n)
+    except:
+      # the state is at the destination either way; this copy is inert
+      append(left, n)
+  import_forget(dest)
+  return {"moved": moved, "conflicts": conflicts, "left": left}
