@@ -229,6 +229,39 @@ real tree (nesting, an empty directory, a dotfile, one non-ASCII name, a chain
 deeper than the cap) and checks every function against os.walk on every route
 that has a filesystem.
 
+## std.time - durations
+
+The language has one clock, `ticks()`, which counts milliseconds and nothing
+else: no wall clock, no dates. So this is a toolkit for a span of milliseconds -
+splitting it, rebuilding it, printing it - which is what a log line or a
+benchmark needs and every program was writing for itself.
+
+| Function | What it does |
+|---|---|
+| `humanize(ms)` | the shortest form that still says what the span is: `850ms`, `1.2s`, `3m04s`, `2h05m`; a negative span gets a leading `-` |
+| `parts(ms)` | `{"h": .., "m": .., "s": .., "ms": ..}`, the magnitude of the span split into units |
+| `from_parts(h, m, s, ms)` | the same span back as milliseconds |
+| `seconds(ms)` | whole seconds, truncated towards zero: `999` is 0, `-1234` is -1 |
+| `rate(count, ms)` | whole units per second, and 0 for a zero span instead of a division by zero in the middle of a report |
+
+Nothing here calls `ticks()` itself, not even a `since(start)` wrapper: the
+ast-x64 backend has no `ticks` in its builtin subset, so a module that mentions
+it anywhere cannot be compiled for that route at all. Measure your own span
+with `ticks() - start` where `ticks` exists.
+
+```hs
+import std.time
+
+print std.time.humanize(1234)
+print std.time.humanize(184000)
+print std.time.rate(250, 2000)
+# => 1.2s
+# => 3m04s
+# => 125
+```
+
+The executable evidence is tests/test_std_time.py: 75 cases on all seven
+routes, the reference IR executor included, since the module is pure.
 
 ## std.json - JSON files
 
