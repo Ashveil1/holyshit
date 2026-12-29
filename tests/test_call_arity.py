@@ -54,7 +54,7 @@ import interp
 # the py_* helpers the translated Python runtime calls.
 INTRINSICS = frozenset("""
 abs asm atoi call0 cos cr2 cr3 ctx_swap dlopen dlsym enter_user exec_enter
-fflush floor free getenv gmtime_r hs_add3 hs_z_bound hs_z_compress
+fflush floor free getenv gmtime_r halt_once hs_add3 hs_z_bound hs_z_compress
 hs_z_uncompress image_end invlpg ioport_in ioport_out irq_off irq_on ldexp
 malloc mb_info mb_magic mmap mouse_event mprotect munmap pmm_free pmm_total
 pow printf puts qsort readkey_event rename scall sched_on_tick sched_tick_clear
