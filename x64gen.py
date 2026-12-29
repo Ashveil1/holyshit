@@ -2507,17 +2507,24 @@ class Gen:
             cur = cur.parent
         return False
 
-    def call_js_entry(self, lab, argreg="rax"):
+    def call_js_entry(self, lab, argreg="rax", ln=0):
         """Call a runtime/json.holy entry point with one argument.
 
         Layout matches ev_user_call: a Func pointer slot, then the argument
         at [rbp+24], then r15. The helper has no captures, so the Func and
         r15 values are placeholders that are never dereferenced.
+
+        rsi carries the caller's line, which is what the callee's cs_push
+        records for the frame ring. Without it the <json> frames were stored
+        with whatever rsi happened to hold, and an error raised inside the
+        module printed a position for <main> that was never a line number
+        (j1.holy:4467647 for a one-line program).
         """
         a = self.a
         a.push_r("rax")                 # Func pointer placeholder
         a.push_r(argreg)                # the argument, read at [rbp+24]
         a.push_r("rax")                 # r15 = &caps
+        a.mov_ri32("rsi", ln)           # the caller's line, for cs_push
         a.call(lab)
         a.add_ri32("rsp", 24)
 
@@ -2571,7 +2578,7 @@ class Gen:
             # path on the stack, payload on top: encode the payload, then
             # write the text out with the same sequence write_text uses
             a.pop_r("rax")
-            self.call_js_entry(self.js_label("js_encode", ln))
+            self.call_js_entry(self.js_label("js_encode", ln), ln=ln)
             self.js_finish(lab_ok, ln)
             a.push_r("rax")                # the JSON text
             a.mov_rm("rdi", "rsp", 8)      # the path
@@ -2605,15 +2612,15 @@ class Gen:
             # every decode then died with "len of File".
             a.pop_r("rax")                 # the content
             a.add_ri32("rsp", 16)          # drop the File and path slots
-            self.call_js_entry(self.js_label("js_decode", ln))
+            self.call_js_entry(self.js_label("js_decode", ln), ln=ln)
             self.js_finish(lab_ok, ln, parse=True)
             return
         a.pop_r("rax")
         if name == "json_parse":
-            self.call_js_entry(self.js_label("js_decode", ln))
+            self.call_js_entry(self.js_label("js_decode", ln), ln=ln)
             self.js_finish(lab_ok, ln, parse=True)
             return
-        self.call_js_entry(self.js_label("js_encode", ln))
+        self.call_js_entry(self.js_label("js_encode", ln), ln=ln)
         self.js_finish(lab_ok, ln)
         return
 
