@@ -1,0 +1,63 @@
+# Durations, measured in the milliseconds ticks() reports. The language has a
+# monotonic clock and nothing else - no wall clock, no date arithmetic - so
+# everything here is about a span of time: splitting it, rebuilding it and
+# printing it in the compact form logs and benchmarks want. Whole milliseconds
+# only: a Float would print differently on different routes and the point of
+# these helpers is that the same span reads the same everywhere.
+#
+# Nothing here calls ticks() itself, not even a since(start) wrapper: the
+# ast-x64 backend has no ticks in its builtin subset, so a module that mentions
+# it anywhere cannot be compiled for that route at all. A caller measures its
+# own span with ticks() - start where ticks exists.
+
+def parts(ms):
+  # {"h": .., "m": .., "s": .., "ms": ..} with the remainder in the smallest
+  # unit. A negative span is measured from zero: parts(-5) is parts(5).
+  left = ms
+  if left < 0:
+    left = 0 - left
+  h = int(left / 3600000)
+  left = left - h * 3600000
+  m = int(left / 60000)
+  left = left - m * 60000
+  s = int(left / 1000)
+  left = left - s * 1000
+  return {"h": h, "m": m, "s": s, "ms": left}
+
+def from_parts(h, m, s, ms):
+  return h * 3600000 + m * 60000 + s * 1000 + ms
+
+def seconds(ms):
+  # Whole seconds, truncated towards zero: a 999ms span is 0 and a -1234ms span
+  # is -1, the same way int() reads a Float. Use parts() for the magnitude of a
+  # negative span split into units.
+  return int(ms / 1000)
+
+def pad2(n):
+  if n < 10:
+    return "0" + str(n)
+  return str(n)
+
+def humanize(ms):
+  # The shortest form that still says what the span is: 850ms, 1.2s, 3m04s,
+  # 2h05m. Under a second the milliseconds are the whole story; under a minute
+  # one decimal of a second; past that the smaller units are noise.
+  if ms < 0:
+    return "-" + humanize(0 - ms)
+  if ms < 1000:
+    return str(ms) + "ms"
+  if ms < 60000:
+    whole = int(ms / 1000)
+    tenth = int((ms - whole * 1000) / 100)
+    return str(whole) + "." + str(tenth) + "s"
+  p = parts(ms)
+  if p["h"] == 0:
+    return str(p["m"]) + "m" + pad2(p["s"]) + "s"
+  return str(p["h"]) + "h" + pad2(p["m"]) + "m"
+
+def rate(count, ms):
+  # Whole units per second, for a count over a span: 0 when the span is 0
+  # rather than a division by zero in the middle of a report.
+  if ms <= 0:
+    return 0
+  return int(count * 1000 / ms)
