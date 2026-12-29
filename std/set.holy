@@ -1,0 +1,77 @@
+# Set helpers. A set is a Dict used as one: the members are its keys and every
+# value is true, which is the only way to build one in a language whose only
+# container with a fast membership test is a Dict. Members follow the Dict key
+# rule, so a set holds Strs or Ints and never a Bool (true would alias 1).
+# Everything that changes a set returns a new one.
+import std.list
+
+def from_list(xs):
+  # A set of the members of xs. A repeated member appears once.
+  out = {}
+  for x in xs:
+    out[x] = true
+  return out
+
+def to_list(s):
+  # The members in order, which is the language's comparison order: defined for
+  # a set of Strs or a set of Ints, and not for a set that mixes them.
+  return std.list.sort(keys(s))
+
+def has_member(s, x):
+  return has(s, x)
+
+def size(s):
+  return len(s)
+
+def is_empty(s):
+  return len(s) == 0
+
+def add(s, x):
+  # A copy with x in it. The argument is untouched.
+  out = {}
+  for k in keys(s):
+    out[k] = true
+  out[x] = true
+  return out
+
+def remove(s, x):
+  # A copy without x, or a copy of s when x was not a member.
+  out = {}
+  for k in keys(s):
+    if k != x:
+      out[k] = true
+  return out
+
+def union(a, b):
+  out = {}
+  for k in keys(a):
+    out[k] = true
+  for k in keys(b):
+    out[k] = true
+  return out
+
+def intersect(a, b):
+  out = {}
+  for k in keys(a):
+    if has(b, k):
+      out[k] = true
+  return out
+
+def difference(a, b):
+  # The members of a that b does not have.
+  out = {}
+  for k in keys(a):
+    if not has(b, k):
+      out[k] = true
+  return out
+
+def subset(a, b):
+  # True when every member of a is a member of b.
+  for k in keys(a):
+    if not has(b, k):
+      return false
+  return true
+
+def equals(a, b):
+  # Same members, whatever order they were added in.
+  return len(a) == len(b) and subset(a, b)
