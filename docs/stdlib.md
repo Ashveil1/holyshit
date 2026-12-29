@@ -296,6 +296,30 @@ print std.time.rate(250, 2000)
 
 The executable evidence is tests/test_std_time.py: 75 cases on all seven
 routes, the reference IR executor included, since the module is pure.
+## std.set - sets over Dicts
+
+The only container with a fast membership test is a Dict, so a set is a Dict
+whose keys are the members and whose values are `true`. Members follow the Dict
+key rule: a set holds Strs or Ints, and a Bool is refused because `true` would
+alias the Int member `1`. Everything that changes a set returns a new one.
+
+| Function | What it does |
+|---|---|
+| `from_list(xs)` | a set of the members of `xs`, each one once |
+| `to_list(s)` | the members in order |
+| `has_member(s, x)` | whether `x` is in `s` |
+| `size(s)` / `is_empty(s)` | how many members / whether there are none |
+| `add(s, x)` / `remove(s, x)` | a copy with `x` in it / without it |
+| `union(a, b)` | every member of either |
+| `intersect(a, b)` | the members of both |
+| `difference(a, b)` | the members of `a` that `b` does not have |
+| `subset(a, b)` / `equals(a, b)` | every member of `a` is in `b` / same members, any order |
+
+`to_list` sorts, so it is defined for a set of Strs or a set of Ints and has no
+defined order for a set that mixes the two, the same limit `std.map` states for
+`sorted_keys`. The executable evidence is tests/test_std_set.py: 65 cases on all
+seven routes, the reference IR executor included, since the module is pure, plus
+the Bool-member refusal.
 
 ## std.json - JSON files
 
