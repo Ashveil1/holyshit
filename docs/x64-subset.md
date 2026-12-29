@@ -80,3 +80,26 @@ interp through its recursion limit, native through a SIGSEGV handler, x64
 through a SIGSEGV handler (rt_sigaction + sigaltstack at _start; zero
 per-call cost, compares rsp against 7MB of used stack; a smaller `ulimit -s`
 still segfaults)
+
+## Reading the emitted code
+
+`HS_DUMP_ASM=<path>` writes a listing of what the emitter produced: one line per
+assembler call, with the byte offset it landed at, and a comment at each
+function boundary naming the function and the file it came from.
+
+```
+$ HS_DUMP_ASM=/tmp/prog.asm hs run prog.holy --backend x64
+$ grep -n "function js_encode" /tmp/prog.asm
+0000ed65  ; function js_encode in <json>.holy
+0000ed65  label('hsF_12')
+0000ed65  push_r('rbp')
+...
+```
+
+It exists because a defect in the emitted code is otherwise invisible from the
+outside. The trace printer once read a call-site slot that no emission filled,
+and finding the emission that should have filled it meant probing the program's
+behaviour; the listing answers that in one grep. Two properties make it safe to
+use: it changes nothing that is emitted (the same program builds byte-identical
+images with and without the variable, which the test asserts), and it is off
+unless the variable is set.

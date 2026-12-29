@@ -41,6 +41,10 @@ class Asm:
             raise ValueError(f"dup label {name}")
         self.labels[name] = len(self.code)
 
+    def comment(self, text):
+        """A note for the listing; nothing is emitted. See x64.TracedAsm."""
+        return None
+
     def _rel32(self, label):
         self.fixups.append((len(self.code), label, "rel32"))
         self.code += b"\0\0\0\0"
@@ -979,6 +983,58 @@ def link_elf(code, data=b"", entry_off=0, ro_extra=None):
     img = pack(text, bytes(data), entry_off, lo)
     return img, {"text_vaddr": lo["text_vaddr"], "data_vaddr": lo["data_vaddr"],
                  "entry": lo["text_vaddr"] + entry_off}
+
+
+# ---------- listing wrapper ----------
+class TracedAsm:
+    """Asm that records every emitted instruction as text.
+
+    Set HS_DUMP_ASM=<path> and the build writes a listing: the byte offset, the
+    assembler call and its arguments, in the order the compiler made them. A
+    codegen defect is otherwise invisible from the outside - the trace printer
+    once read a call-site slot that no emission filled, and finding which
+    emission should have filled it meant guessing at the instruction stream
+    from program behaviour. Labels and data labels appear too, at the offset
+    they were defined, so a jump target can be read back.
+
+    A wrapper rather than a mode inside Asm: the emitter has one method per
+    instruction and adding a record step to each of them is a change to every
+    instruction the compiler can emit.
+    """
+
+    def __init__(self, inner, out):
+        object.__setattr__(self, "_inner", inner)
+        object.__setattr__(self, "_out", out)
+
+    def __getattr__(self, name):
+        inner = object.__getattribute__(self, "_inner")
+        value = getattr(inner, name)
+        if not callable(value):
+            return value
+        out = object.__getattribute__(self, "_out")
+
+        def traced(*args, **kwargs):
+            result = value(*args, **kwargs)
+            shown = [_brief(a) for a in args] + ["%s=%s" % (k, _brief(v)) for k, v in kwargs.items()]
+            out.write("%08x  %s(%s)\n" % (inner.pos(), name, ", ".join(shown)))
+            return result
+
+        return traced
+
+    def comment(self, text):
+        out = object.__getattribute__(self, "_out")
+        inner = object.__getattribute__(self, "_inner")
+        out.write("%08x  ; %s\n" % (inner.pos(), text))
+
+    def __setattr__(self, name, value):
+        setattr(object.__getattribute__(self, "_inner"), name, value)
+
+
+def _brief(value, limit=48):
+    text = repr(value)
+    if len(text) > limit:
+        return text[:limit - 3] + "..."
+    return text
 
 
 # ---------- 32-bit emitter (boot trampoline only) ----------

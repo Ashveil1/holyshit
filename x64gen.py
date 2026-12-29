@@ -15,11 +15,12 @@ Values are tagged with the low 2 bits (see TAG_* below):
   3 = File{fd,flags,path}, 4 = Dict{len,cap,buf} (buf = key,value pairs).
   GC: bump-only arena (grows, never frees) -- documented.
 """
+import os as _os
 import sys
 
 import interp
 from interp import HSErr
-from x64 import Asm
+from x64 import Asm, TracedAsm
 
 SUBSET_ERR = "x64 backend subset"
 
@@ -35,7 +36,16 @@ class Gen:
         # Bytes arms below are not emitted at all: their images stay
         # byte-identical to the pre-Bytes emitter (seed, kernels, oracles).
         self.uses_bytes = False
-        self.a = Asm()
+        # HS_DUMP_ASM=<path> writes a listing of the emitted instructions; see
+        # x64.TracedAsm. Off unless the variable is set, so a default build is
+        # byte-identical to one made before the listing existed.
+        dump_path = _os.environ.get("HS_DUMP_ASM")
+        if dump_path:
+            self._asm_dump = open(dump_path, "w", buffering=1)
+            self.a = TracedAsm(Asm(), self._asm_dump)
+        else:
+            self._asm_dump = None
+            self.a = Asm()
         self.modules = []
         self.mod_by_path = {}
         self.funcs = []  # (node, fscope, label)
@@ -4734,6 +4744,7 @@ class Gen:
         overwrites an older one and the trace still shows what is near.
         """
         a = self.a
+        a.comment("function " + str(name) + " in " + str(fname))
         lab_skip = self.new_tmp("cs")
         a.mov_rm_rip("rax", "cs_depth_")
         a.cmp_ri32("rax", Gen.CS_RING)
@@ -4773,6 +4784,7 @@ class Gen:
     def emit_func(self, label, node, fscope, mod):
         a = self.a
         a.label(label)
+        a.comment("function " + str(node.get("name")) + " in " + str(self.cs_file(mod)))
         a.push_r("rbp")
         a.mov_rr("rbp", "rsp")
         # the frame goes on before anything else can raise: a contract or a
