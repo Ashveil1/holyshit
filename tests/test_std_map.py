@@ -103,6 +103,17 @@ for d in STRDICTS:
     text += 'append(results, std.map.items(std.map.invert(' + json.dumps(d) + ')))\n'
 for values in COUNTED:
     text += 'append(results, std.map.items(std.map.counts(' + json.dumps(values) + ')))\n'
+# Int keys cannot ride in the JSON corpus above - json.dumps would write the key
+# 1 as the Str "1" - so they are checked in the program, where the literal keeps
+# its type on every route.
+text += 'if std.map.invert({"a": 1}) != {1: "a"}:\n'
+text += '  raise "std.map.invert Int key mismatch"\n'
+text += 'if std.map.items(std.map.invert({"a": 1})) != [[1, "a"]]:\n'
+text += '  raise "std.map.invert Int key items mismatch"\n'
+text += 'if std.map.invert({"a": 1, "b": "y"}) != {1: "a", "y": "b"}:\n'
+text += '  raise "std.map.invert mixed key mismatch"\n'
+text += 'if std.map.counts([1, 2, 1]) != {1: 2, 2: 1}:\n'
+text += '  raise "std.map.counts Int key mismatch"\n'
 text += 'expected = ' + json.dumps(want) + '\n'
 text += ('for i in range(len(expected)):\n'
          '  if results[i] != expected[i]:\n'
@@ -111,8 +122,10 @@ text += ('for i in range(len(expected)):\n'
          'print len(results)\n')
 
 RAISE_CASES = [
-    ('std.map.invert({"a": 1})',
-     'std.map.invert: the value for a is not a Str, and a Dict key has to be'),
+    # A Dict key is a Str or an Int. invert does not repeat that check - the
+    # language cannot ask a value's type - so the refusal is the runtime's own.
+    ('std.map.invert({"a": true})', 'dict key must be Str or Int'),
+    ('std.map.invert({"a": [1]})', 'dict key must be Str or Int'),
 ]
 
 

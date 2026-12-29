@@ -67,21 +67,23 @@ def pick(d, wanted):
   return out
 
 def invert(d):
-  # Keys and values swapped. Values have to be Str, and the check is explicit:
-  # the runtime takes a non-Str key on assignment without saying so (inverting
-  # {"a": 1} gives a Dict with an Int key), and a Dict like that is not one the
-  # rest of the language - json, equality, these helpers - can use. The Str test
-  # is str(v) == v, which is true for a Str and false for every other type.
+  # Keys and values swapped. A Dict key is a Str or an Int, so a value has to be
+  # one of those to become a key, and the runtime is the one that says so: it
+  # refuses a Bool, a Float, a List or null with "dict key must be Str or Int"
+  # rather than taking one quietly. No check is repeated here, because a module
+  # has no type predicate to check with: type_name is a private hook of the
+  # runtime's <json> module and does not resolve anywhere else (docs/
+  # x64-subset.md), and str(v) == v separates a Str from everything else but
+  # not an Int from a Float. A guard that cannot see that difference would
+  # refuse the Int keys the runtime accepts.
   out = {}
   for k in keys(d):
-    v = d[k]
-    if str(v) != v:
-      raise "std.map.invert: the value for " + k + " is not a Str, and a Dict key has to be"
-    out[v] = k
+    out[d[k]] = k
   return out
 
 def counts(values):
-  # How many times each value appears, as a Dict of value to count.
+  # How many times each value appears, as a Dict of value to count. Values
+  # become keys, so they follow the same rule as invert's.
   out = {}
   for v in values:
     out[v] = get_or(out, v, 0) + 1
