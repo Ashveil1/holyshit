@@ -36,6 +36,7 @@ class Gen:
         # byte-identical to the pre-Bytes emitter (seed, kernels, oracles).
         self.uses_bytes = False
         self.a = Asm()
+        self._emit_json = False  # emitting code that belongs to <json>
         self.modules = []
         self.mod_by_path = {}
         self.funcs = []  # (node, fscope, label)
@@ -4524,7 +4525,16 @@ class Gen:
     # a handler is live). Conventions: hs_raise_raw(ptr,len,line),
     # hs_raise_msg(Str,line). Callers hold values in rax/rcx unless noted.
     def raise_static(self, msg, ln):
-        """Raise a static message + line."""
+        """Raise a static message + line.
+
+        A raise compiled inside the private <json> module carries no line: the
+        line there is a position in runtime/json.holy, which the user did not
+        write and cannot open, and printing it in the header made the AST route
+        disagree with the IR route, which has no line for the same failure. The
+        frames still name the module and the line inside it.
+        """
+        if self._emit_json:
+            ln = 0
         a = self.a
         lab = self.rstr(msg)
         a.lea_rip("rdi", lab)
@@ -4779,6 +4789,8 @@ class Gen:
 
     def emit_func(self, label, node, fscope, mod):
         a = self.a
+        was_json = self._emit_json
+        self._emit_json = (mod or {}).get("name") == "<json>"
         a.label(label)
         a.push_r("rbp")
         a.mov_rr("rbp", "rsp")
@@ -4799,6 +4811,7 @@ class Gen:
         a.mov_ri64("rax", Gen.HS_NULL)
         self.contract_return(node, fscope, mod, node["line"])
         self._curfn = None
+        self._emit_json = was_json
         self.cs_pop()
         a.mov_rr("rsp", "rbp")
         a.pop_r("rbp")
