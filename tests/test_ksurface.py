@@ -16,6 +16,7 @@ def monitor_command(monitor,line):
         sock.recv(4096);sock.sendall((line+'\n').encode());time.sleep(.2)
     finally:
         sock.close()
+FRAME=[0,0]
 def screendump(monitor,path,deadline_seconds=5):
     monitor_command(monitor,'screendump '+str(path))
     deadline=time.monotonic()+deadline_seconds
@@ -23,10 +24,18 @@ def screendump(monitor,path,deadline_seconds=5):
     with path.open('rb') as f:
         assert f.readline().strip()==b'P6';dims=f.readline()
         while dims.startswith(b'#'):dims=f.readline()
-        assert dims.strip()==b'640 480';assert f.readline().strip()==b'255';pixels=f.read()
-    assert len(pixels)==640*480*3
+        # The mode is the firmware's, not ours: the kernel no longer demands
+        # 640x480 in its multiboot2 header, so read the size we were given
+        # instead of asserting the one this gate used to force.
+        w,h=(int(v) for v in dims.split())
+        assert w>=640 and h>=480,'screendump smaller than the GUI minimum: %dx%d'%(w,h)
+        assert f.readline().strip()==b'255';pixels=f.read()
+    assert len(pixels)==w*h*3,'screendump %d bytes for %dx%d'%(len(pixels),w,h)
+    FRAME[0]=w;FRAME[1]=h
     return pixels
-def pixel(pixels,x,y):return tuple(pixels[(y*640+x)*3:(y*640+x)*3+3])
+def pixel(pixels,x,y):
+    w=FRAME[0]
+    return tuple(pixels[(y*w+x)*3:(y*w+x)*3+3])
 with tempfile.TemporaryDirectory() as temp:
     d=Path(temp);tree=d/'iso';(tree/'boot/grub').mkdir(parents=True)
     source=ROOT/'kernel/ksurface_demo.holy';image=tree/'boot/kernel.elf'
@@ -46,11 +55,22 @@ with tempfile.TemporaryDirectory() as temp:
     try:
         deadline=time.monotonic()+45
         while time.monotonic()<deadline:
-            if serial.exists() and 'SURFACE READY 640 480 4 307200' in serial.read_text(errors='replace'):break
+            if serial.exists() and 'SURFACE READY' in serial.read_text(errors='replace'):break
             if p.poll() is not None:p.alive(serial.read_text(errors='replace') if serial.exists() else '')
             time.sleep(.1)
         text=serial.read_text(errors='replace') if serial.exists() else ''
-        assert 'SURFACE READY 640 480 4 307200' in text,'no surface ready serial marker: '+text[-400:]
+        # The mode comes from the firmware, not from us: the kernel no longer
+        # demands 640x480 in its multiboot2 header, so the gate reads the mode
+        # it actually got and checks the flush covered the whole surface.
+        import re as _re
+        _m = _re.search(r'SURFACE READY (\d+) (\d+) (\d+) (\d+)', text)
+        assert _m, 'no surface ready serial marker: '+text[-400:]
+        _w, _h, _bpp, _n = (int(g) for g in _m.groups())
+        assert _w >= 640 and _h >= 480, 'surface smaller than the GUI minimum: %dx%d' % (_w, _h)
+        assert _bpp in (3, 4), 'unexpected bytes per pixel: %d' % _bpp
+        # flush reports pixels touched, not bytes: a full flush covers the
+        # whole surface exactly once.
+        assert _n == _w * _h, 'full flush covered %d pixels, expected %d' % (_n, _w * _h)
         first=screendump(monitor,d/'one.ppm')
         # Base scene: background and the panel pixel the second flush will cover.
         assert pixel(first,0,0)==(22,50,79),pixel(first,0,0)

@@ -5244,6 +5244,16 @@ class Gen:
         if self.freestanding:
             self.a.label("oom_")
             self.a.code += b"out of memory\0"
+            self.a.label("oomw_")
+            self.a.code += b"oom want \0"
+            self.a.label("ooml_")
+            self.a.code += b" left \0"
+            self.a.label("oomn_")
+            self.a.code += b"\n\0"
+            # " at " and the arena pointer: which arena died, and how far it
+            # had walked, so an OOM names its arena as well as its byte count.
+            self.a.label("ooma_")
+            self.a.code += b" at \0"
             self.a.label("excrip_")
             self.a.code += b" rip="
             self.a.label("exccs_")
@@ -5961,10 +5971,33 @@ class Gen:
             a.pop_r(r)
         a.iretq()
         a.label(lab_msdata)
+        # Drain the whole controller FIFO on this one interrupt. IRQ12 is an
+        # edge on the slave PIC and does not refire for bytes already sitting
+        # in the output buffer, so reading a single byte per interrupt leaves
+        # the rest to be read during the *next* interrupt, mixed in with a new
+        # packet: the phase counter then assembles a delta out of the wrong
+        # bytes and the pointer jumps or stops moving. A burst of packets
+        # (QEMU delivers them back to back) is exactly the case that hits it.
+        # Status bit 5 says the byte came from the aux port, so a keyboard
+        # byte still waiting for IRQ1 is left alone for IRQ1. The count bound
+        # keeps a controller that keeps reporting data from spinning here.
+        a.mov_ri32("r9", 32)
+        lab_msdrain = self.new_tmp("msdrain")
+        a.label(lab_msdrain)
+        a.mov_ri16("dx", 0x64)
+        a.in_al_dx()
+        a.mov_rr("r10", "rax")
+        a.and_ri32("r10", 0x21)
+        a.cmp_ri32("r10", 0x21)
+        lab_msdrain_end = self.new_tmp("msdrainend")
+        a.jcc("ne", lab_msdrain_end)
         a.mov_ri16("dx", 0x60)
         a.in_al_dx()
         a.and_ri32("rax", 0xFF)
         a.call("ms_byte")
+        a.sub_ri32("r9", 1)
+        a.jcc("ne", lab_msdrain)
+        a.label(lab_msdrain_end)
         a.mov_ri32("rax", 0x20)
         a.mov_ri16("dx", 0xA0)
         a.out_dx_al()  # EOI slave
@@ -7165,8 +7198,13 @@ class Gen:
         a.cmp_rr("rax", "rdx")
         lab_fit = self.new_tmp("ba")
         a.jcc("be", lab_fit)
-        a.lea_rip("rsi", "oom_")
-        a.call("k_puts_cstr")
+        # Name the arena and both numbers: the request that did not fit and
+        # what was left. A bare "out of memory" cannot tell a leak from one
+        # oversized allocation, and this is the only place that knows.
+        a.mov_rm("rdi", "rbp", -8)
+        a.mov_rr("rsi", "rdx")
+        a.sub_rr("rsi", "rcx")
+        a.call("k_oom_")
         a.call("k_halt")
         a.label(lab_fit)
         a.lea_rip("rdx", "bump_ptr_")
@@ -7174,6 +7212,36 @@ class Gen:
         a.mov_rr("rax", "rcx")
         a.mov_rr("rsp", "rbp")
         a.pop_r("rbp")
+        a.ret()
+        # k_oom_: rdi = bytes wanted, rsi = bytes left in the bump arena.
+        # Prints "oom want N left M" to serial before the halt. print_int
+        # reads its argument at [rsp+8], so the value is pushed, not passed.
+        a.label("k_oom_")
+        a.push_r("rbx")
+        a.push_r("rsi")
+        a.push_r("rdi")
+        a.lea_rip("rsi", "oomw_")
+        a.call("k_puts_cstr")
+        a.pop_r("rax")
+        a.push_r("rax")
+        a.call("print_int")
+        a.add_ri32("rsp", 8)
+        a.lea_rip("rsi", "ooml_")
+        a.call("k_puts_cstr")
+        a.pop_r("rax")
+        a.push_r("rax")
+        a.call("print_int")
+        a.add_ri32("rsp", 8)
+        a.lea_rip("rsi", "ooma_")
+        a.call("k_puts_cstr")
+        a.lea_rip("rax", "bump_ptr_")
+        a.mov_rm("rax", "rax", 0)
+        a.push_r("rax")
+        a.call("print_int")
+        a.add_ri32("rsp", 8)
+        a.lea_rip("rsi", "oomn_")
+        a.call("k_puts_cstr")
+        a.pop_r("rbx")
         a.ret()
         # k_puts_cstr: rsi = NUL-terminated cstr -> serial; clobbers rax rcx rdx
         a.label("k_puts_cstr")
@@ -13241,7 +13309,7 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
     HDR = 52 + 2 * 32
     mb2 = _st.pack("<IIII", 0xE85250D6, 0, 48, (-(0xE85250D6 + 48)) & 0xFFFFFFFF)
     # Optional direct framebuffer request; legacy MB1/QEMU boot is unchanged.
-    mb2 += _st.pack("<HHIIII", 5, 1, 20, 640, 480, 32) + b"\0" * 4
+    mb2 += _st.pack("<HHIIII", 5, 0, 20, 0, 0, 0) + b"\0" * 4
     mb2 += _st.pack("<HHI", 0, 0, 8)
     mb1 = _st.pack("<III", 0x1BADB002, 0, (-0x1BADB002) & 0xFFFFFFFF)
     off = HDR

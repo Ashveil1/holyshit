@@ -139,6 +139,52 @@ rejection, empty text, drawing errors, allocation cleanup, and a ring-3 app
 using text/present syscalls. An independent raster oracle checks all 3072
 pixels for lowercase, newlines, fallback glyphs and clipping on both kernels.
 
+## Window titles (103)
+
+`SYS_WIN_TITLE=103(wid,address,length)` sets the text the desktop chrome
+draws in a window's title bar. It uses the same canonical, present and
+user-permission span check as `SYS_WIN_TEXT`; an unreadable span returns
+-14, an unknown window -22, and a span longer than 64 bytes -22 rather
+than a silent cut. An empty span clears the title and still needs a valid
+span start.
+
+Two bounds hold on either side of the syscall. The compositor stores at
+most `kcomp.TITLE_MAX` (48) bytes, so a kernel-side caller cannot grow the
+copy past the bar, and `kcomp.win_title` returns the number of bytes it
+kept. The chrome then clips what it draws to the room between the traffic
+lights and the right edge, ending a shortened title with two dots. A title
+is therefore bounded twice: at the syscall and at the store.
+
+Titles are byte text like the rest of the GUI, not Unicode: lowercase
+folds to uppercase and an unsupported byte draws the fallback glyph.
+
+## One frame at a time (104)
+
+`SYS_WIN_TICK=104` takes no arguments. It pumps pending pointer and key
+input, presents the scene, and returns the next queued key as
+`wid * 256 + code`, or 0 when none is waiting. It never blocks.
+
+Without it an app's only way to wait for input is `SYS_WIN_KEY_ANY`, which
+sleeps up to 400 ticks and therefore repaints about once every four
+seconds. A desktop needs the opposite: a frame per call, with input
+applied on the next one. Keys are served by the same rotation and the same
+per-window FIFO as 99, so mixing the two does not duplicate or reorder
+input. Returns -19 without a bound frame target.
+
+## Sleeping between frames (105)
+
+`SYS_WIN_WAIT=105(limit)` pumps input, presents anything damaged, and
+returns at once if there is work; otherwise it halts the CPU until the next
+interrupt and re-checks, up to `limit` timer ticks. It returns the next
+queued key like 104, or 0. Without a bound a caller could sleep forever, so
+the limit is clamped to 1..200 and an app with nothing to wait for still
+gets its frame back.
+
+`halt_once` is `sti; hlt; cli`: interrupts are enabled only for the halt,
+which is what stops a wakeup that arrives between the two from being lost.
+Every pass re-checks the wake conditions after returning, so an early
+wakeup costs one loop rather than a missed frame.
+
 ## Bootable session
 
 `docs/gui-session.md` describes the single-app GRUB/ring-3 scratchpad.
