@@ -1,0 +1,74 @@
+# Directory listing and walking. Built on ls(), which returns the names in a
+# directory, sorted, so everything here is deterministic without a sort of its
+# own. There is no stat(): a path is a directory when ls() can list it, and that
+# is also why a symlink to a directory is followed like a directory - the
+# language cannot yet tell the two apart - so every walk is bounded by a depth
+# cap rather than trusting the tree to be a tree.
+MAX_DEPTH = 32
+
+def entries(path):
+  # Names directly in path, sorted by ls(). A path that is not a directory
+  # raises, which is what the caller wants to hear about.
+  return ls(path)
+
+def is_dir(path):
+  try:
+    ls(path)
+    return true
+  except:
+    return false
+
+def files(path):
+  # The names in path that are not directories, sorted.
+  out = []
+  for name in ls(path):
+    if not is_dir(path + "/" + name):
+      append(out, name)
+  return out
+
+def dirs(path):
+  # The names in path that are directories, sorted.
+  out = []
+  for name in ls(path):
+    if is_dir(path + "/" + name):
+      append(out, name)
+  return out
+
+def walk(root):
+  # Every file under root, as paths relative to root, sorted. Directories are
+  # not included: a caller that wants them wants dirs() at each level, and
+  # mixing the two in one list makes the result ambiguous about what "every
+  # path" means.
+  return walk_at(root, "", 0)
+
+def walk_at(root, rel, depth):
+  out = []
+  if depth > MAX_DEPTH:
+    raise "std.dir.walk: deeper than " + str(MAX_DEPTH) + " levels at " + rel
+  base = root if rel == "" else root + "/" + rel
+  for name in ls(base):
+    child = name if rel == "" else rel + "/" + name
+    if is_dir(base + "/" + name):
+      for p in walk_at(root, child, depth + 1):
+        append(out, p)
+    else:
+      append(out, child)
+  return out
+
+def walk_suffix(root, suffix):
+  # Every file under root whose name ends with suffix, relative and sorted. The
+  # shape the tree keeps reaching for when it shells out to find.
+  out = []
+  for p in walk(root):
+    if len(p) >= len(suffix) and p[len(p) - len(suffix):] == suffix:
+      append(out, p)
+  return out
+
+def find(root, name):
+  # The relative paths of every file under root whose name is exactly name.
+  out = []
+  for p in walk(root):
+    parts = split(p, "/")
+    if parts[len(parts) - 1] == name:
+      append(out, p)
+  return out

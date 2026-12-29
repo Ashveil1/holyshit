@@ -200,6 +200,36 @@ print std.math.gcd(12, 18)
 # => 6
 ```
 
+## std.dir - directory listings and walks
+
+The language lists a directory with `ls(path)` and nothing else: no stat, no
+recursive walk, no suffix match. These are the helpers for that, all built on
+`ls` and all returning sorted lists so two runs agree.
+
+| Function | What it does |
+|---|---|
+| `entries(path)` | every name in `path`, sorted (`ls` itself) |
+| `files(path)` / `dirs(path)` | the names that are files / directories |
+| `is_dir(path)` | true when `ls` can list it |
+| `walk(root)` | every file under `root`, paths relative to it, sorted |
+| `walk_suffix(root, suffix)` | the files under `root` whose name ends with `suffix` |
+| `find(root, name)` | the files under `root` whose name is exactly `name` |
+
+There is no `stat`, so a path is a directory exactly when `ls` can list it, and
+a symlink to a directory is followed like a directory. A walk is therefore
+bounded at 32 levels (`MAX_DEPTH`) and raises rather than following a cycle
+forever.
+
+The IR runtime has no filesystem builtins at all, so a program that lists
+directories runs on the interpreter, the native seed, both x64 backends and the
+gcc route, but not on the reference IR executor.
+
+The executable evidence for all of it is tests/test_std_dir.py, which builds a
+real tree (nesting, an empty directory, a dotfile, one non-ASCII name, a chain
+deeper than the cap) and checks every function against os.walk on every route
+that has a filesystem.
+
+
 ## std.json - JSON files
 
 | Function | What it does |
