@@ -24,12 +24,26 @@ FORMS = {'H':[17,17,17,31,17,17,17], 'I':[31,4,4,4,4,4,31],
          'A':[14,17,17,31,17,17,17]}
 
 
+def fb_any(kernel_name):
+    """Does this kernel ask for a free framebuffer mode?
+
+    One rule, shared with the ISO build (scripts/kernel-fb-any.sh), so the
+    Python kernel below and the one the packaging script builds cannot drift
+    apart on the multiboot2 tag.
+    """
+    out = subprocess.run(['sh', str(ROOT/'scripts/kernel-fb-any.sh'), kernel_name],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    return out == 'fb-any'
+
+
 def boot(d, ir_backend, desktop=False, disk=False, uefi=False):
     tree = d/'tree'; (tree/'boot/grub').mkdir(parents=True)
     user = d/'uunote'; kernel = tree/'boot/kernel.elf'
+    kname = 'kguidisk' if disk else 'kgui'
     with contextlib.redirect_stdout(io.StringIO()):
         assert build_x64(str(ROOT/('kernel/uudesk.holy' if desktop else 'kernel/uunote.holy')), str(user)) == 0
-        assert build_xkernel(str(ROOT/('kernel/kguidisk.holy' if disk else 'kernel/kgui.holy')), str(kernel), ir_backend=ir_backend) == 0
+        assert build_xkernel(str(ROOT/('kernel/%s.holy' % kname)), str(kernel),
+                             ir_backend=ir_backend, fb_any=fb_any(kname)) == 0
     if ir_backend:
         # Test the actual user-facing packaging entry point, not a lookalike.
         subprocess.run([str(ROOT/'scripts/build-gui-iso.sh'), str(d/'gui.iso')]+(['desktop-disk' if disk else 'desktop'] if desktop else ['scratchpad'])+(['uefi'] if uefi else []),

@@ -33,10 +33,12 @@ if [ "$APP" = shell ] || [ "$APP" = shell-usb ] || [ "$APP" = shell-disk ] || [ 
 else
   "$WORK/compiler" "$ROOT/kernel/$SOURCE.holy" "$WORK/stage/bin/uunote"
 fi
-# fb-any: the desktop lays itself out from whatever mode GRUB hands it, so it
-  # asks for an optional framebuffer request instead of the console's required
-  # 640x480x32.
-  "$ROOT/scripts/build-kernel-native.sh" "$ROOT/kernel/$KERNEL.holy" "$WORK/tree/boot/kernel.elf" fb-any
+# Which kernels ask for a free framebuffer mode is one rule, in
+# scripts/kernel-fb-any.sh, shared with the test that rebuilds this kernel and
+# compares it byte for byte. The console and xkernel kernels must keep the
+# required 640x480x32 tag; only the desktop lays itself out from any mode.
+FB_ANY=$(sh "$ROOT/scripts/kernel-fb-any.sh" "$KERNEL")
+"$ROOT/scripts/build-kernel-native.sh" "$ROOT/kernel/$KERNEL.holy" "$WORK/tree/boot/kernel.elf" $FB_ANY
 python3 "$ROOT/scripts/mkramdisk.py" "$WORK/stage" "$WORK/tree/boot/ramdisk.krfs"
 cat > "$WORK/tree/boot/grub/grub.cfg" <<'GRUB'
 set timeout=0
