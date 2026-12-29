@@ -257,10 +257,15 @@ def main():
     if t - last_tick >= 100:
       last_tick = t
       secs = secs + 1
-    if secs % 2 == 0:
-      fill(wb, 18, 190, 256, 12, 0x2a6fdb)
-    else:
-      fill(wb, 18, 190, 256, 12, 0x8a4f9e)
+      # Draw the stripe only when the second really changes. Filling and
+      # damaging it on every loop iteration made an idle desktop present about
+      # sixty times a second, and every present allocates its damage list on a
+      # bump heap with no collector: the kernel arena filled after a minute of
+      # doing nothing and the desktop halted.
+      if secs % 2 == 0:
+        fill(wb, 18, 190, 256, 12, 0x2a6fdb)
+      else:
+        fill(wb, 18, 190, 256, 12, 0x8a4f9e)
     ev = sc(SYS_WIN_WAIT, 20, 0, 0, 0, 0, 0)
     if ev != 0:
       code = ev & 255

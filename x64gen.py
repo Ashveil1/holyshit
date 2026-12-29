@@ -5250,6 +5250,10 @@ class Gen:
             self.a.code += b" left \0"
             self.a.label("oomn_")
             self.a.code += b"\n\0"
+            # " at " and the arena pointer: which arena died, and how far it
+            # had walked, so an OOM names its arena as well as its byte count.
+            self.a.label("ooma_")
+            self.a.code += b" at \0"
             self.a.label("excrip_")
             self.a.code += b" rip="
             self.a.label("exccs_")
@@ -7225,6 +7229,13 @@ class Gen:
         a.lea_rip("rsi", "ooml_")
         a.call("k_puts_cstr")
         a.pop_r("rax")
+        a.push_r("rax")
+        a.call("print_int")
+        a.add_ri32("rsp", 8)
+        a.lea_rip("rsi", "ooma_")
+        a.call("k_puts_cstr")
+        a.lea_rip("rax", "bump_ptr_")
+        a.mov_rm("rax", "rax", 0)
         a.push_r("rax")
         a.call("print_int")
         a.add_ri32("rsp", 8)
