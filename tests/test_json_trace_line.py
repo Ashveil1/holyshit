@@ -21,6 +21,7 @@ wrong; a route that prints a wrong one fails.
 """
 import io
 import contextlib
+import re
 import os
 import platform
 import shutil
@@ -51,9 +52,19 @@ def main_line(stderr):
     return None
 
 
+def header_line(stderr):
+    first = stderr.splitlines()[0] if stderr else ''
+    m = re.match(r'^error: .* at line (\d+)$', first)
+    return int(m.group(1)) if m else None
+
+
+headers = {}
+
+
 def check(label, r):
     assert r.returncode == 70, (label, r.returncode, r.stdout[-400:], r.stderr[-600:])
     assert any(m in r.stderr for m in MESSAGES), (label, r.stderr[-600:])
+    headers[label] = header_line(r.stderr)
     line = main_line(r.stderr)
     if line is None:
         print('ok trace line', label, 'no <main> frame to check', flush=True)
@@ -86,4 +97,10 @@ with tempfile.TemporaryDirectory(prefix='hs-traceline-') as tmp:
     finally:
         if old is None: os.environ.pop('HSPATH', None)
         else: os.environ['HSPATH'] = old
-print('2/2 trace-line routes; <main> position is the caller line where printed')
+# The two routes used to disagree here: the AST path printed the module's own
+# line in the header ("at line 117" for a one-line program) where the IR path
+# printed none. A position in runtime/json.holy is not the user's line, so the
+# header carries none on either route and the frames name the module.
+assert len(set(headers.values())) == 1, headers
+print('2/2 trace-line routes; header line %r on both; <main> position is the caller line'
+      % (list(headers.values())[0],))
