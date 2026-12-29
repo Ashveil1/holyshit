@@ -213,6 +213,14 @@ def js_chunks(v, depth, parts):
     append(parts, "]")
     return null
   if t == "Dict":
+    # Keys are checked before any value is encoded, which is the order interp
+    # and the hs interpreter use: a Dict with one bad key and one bad value
+    # reports the key. Without this pass the encoder called byte_len on the
+    # key and the compiled routes failed with "byte_len wants byte_len(s)"
+    # from inside js_quote instead of the documented message.
+    for k in v:
+      if type_name(k) != "Str":
+        return "json_str needs Str keys"
     append(parts, "{")
     first = true
     for k in v:
