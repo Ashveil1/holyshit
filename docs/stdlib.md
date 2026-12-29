@@ -263,6 +263,63 @@ mixing the two has no defined order. The executable evidence is
 tests/test_std_map.py, 75 corpus cases on all seven routes including the reference IR
 executor, which this module can use because it never touches the filesystem, plus the
 Int-key and refusal checks in the same program.
+## std.time - durations
+
+The language has one clock, `ticks()`, which counts milliseconds and nothing
+else: no wall clock, no dates. So this is a toolkit for a span of milliseconds -
+splitting it, rebuilding it, printing it - which is what a log line or a
+benchmark needs and every program was writing for itself.
+
+| Function | What it does |
+|---|---|
+| `humanize(ms)` | the shortest form that still says what the span is: `850ms`, `1.2s`, `3m04s`, `2h05m`; a negative span gets a leading `-` |
+| `parts(ms)` | `{"h": .., "m": .., "s": .., "ms": ..}`, the magnitude of the span split into units |
+| `from_parts(h, m, s, ms)` | the same span back as milliseconds |
+| `seconds(ms)` | whole seconds, truncated towards zero: `999` is 0, `-1234` is -1 |
+| `rate(count, ms)` | whole units per second, and 0 for a zero span instead of a division by zero in the middle of a report |
+
+Nothing here calls `ticks()` itself, not even a `since(start)` wrapper: the
+ast-x64 backend has no `ticks` in its builtin subset, so a module that mentions
+it anywhere cannot be compiled for that route at all. Measure your own span
+with `ticks() - start` where `ticks` exists.
+
+```hs
+import std.time
+
+print std.time.humanize(1234)
+print std.time.humanize(184000)
+print std.time.rate(250, 2000)
+# => 1.2s
+# => 3m04s
+# => 125
+```
+
+The executable evidence is tests/test_std_time.py: 75 cases on all seven
+routes, the reference IR executor included, since the module is pure.
+## std.set - sets over Dicts
+
+The only container with a fast membership test is a Dict, so a set is a Dict
+whose keys are the members and whose values are `true`. Members follow the Dict
+key rule: a set holds Strs or Ints, and a Bool is refused because `true` would
+alias the Int member `1`. Everything that changes a set returns a new one.
+
+| Function | What it does |
+|---|---|
+| `from_list(xs)` | a set of the members of `xs`, each one once |
+| `to_list(s)` | the members in order |
+| `has_member(s, x)` | whether `x` is in `s` |
+| `size(s)` / `is_empty(s)` | how many members / whether there are none |
+| `add(s, x)` / `remove(s, x)` | a copy with `x` in it / without it |
+| `union(a, b)` | every member of either |
+| `intersect(a, b)` | the members of both |
+| `difference(a, b)` | the members of `a` that `b` does not have |
+| `subset(a, b)` / `equals(a, b)` | every member of `a` is in `b` / same members, any order |
+
+`to_list` sorts, so it is defined for a set of Strs or a set of Ints and has no
+defined order for a set that mixes the two, the same limit `std.map` states for
+`sorted_keys`. The executable evidence is tests/test_std_set.py: 65 cases on all
+seven routes, the reference IR executor included, since the module is pure, plus
+the Bool-member refusal.
 
 ## std.json - JSON files
 
