@@ -68,7 +68,8 @@ def present(r):
   c = r[0]
   s = c[4]
   d = c[13]
-  if len(d) == 0:
+  n = c[17]
+  if n == 0:
     # Nothing moved: no compose, no flush, no pixels.
     return 0
   # Each damaged rect costs a full scene compose, so a long list is slower
@@ -76,37 +77,35 @@ def present(r):
   # with a couple of dozen small rects take twelve seconds; 8 keeps the
   # cursor-move case (two rects) on the cheap path and sends anything bulkier
   # straight to a single full repaint.
-  if len(d) > 8:
+  if n > 8:
     # Too much has changed to be worth tracking: repaint the whole scene.
     ksurface.clip_full(s)
     ksurface.rect(s, 0, 0, s[0], s[1], r[7])
     kcomp.compose(c)
     written = ksurface.flush(s, r[6])
-    c[13] = []
+    c[17] = 0
     return written
   # The pointer is part of every repaint. A damaged rectangle that overlaps
   # it would otherwise erase the glyph and leave a hole until the pointer
   # moves again, which is what a clipped compose does when it redraws a title
   # bar under the cursor.
-  append(d, c[2] - 1)
-  append(d, c[3] - 1)
-  append(d, c[2] + 8 * kchrome.SCALE)
-  append(d, c[3] + 8 * kchrome.SCALE)
+  kcomp.dmg_add(c, c[2] - 1, c[3] - 1, c[2] + 8 * kchrome.SCALE, c[3] + 8 * kchrome.SCALE)
+  n = c[17]
   written = 0
   i = 0
-  while i < len(d):
-    x0 = d[i]
-    y0 = d[i + 1]
-    x1 = d[i + 2]
-    y1 = d[i + 3]
+  while i < n:
+    x0 = d[i * 4]
+    y0 = d[i * 4 + 1]
+    x1 = d[i * 4 + 2]
+    y1 = d[i * 4 + 3]
     # Clip, repaint the region from the background up, and flush only it.
     ksurface.set_clip(s, x0, y0, x1, y1)
     ksurface.rect(s, x0, y0, x1 - x0, y1 - y0, r[7])
     kcomp.compose(c)
     written = written + ksurface.flush(s, r[6])
-    i = i + 4
+    i = i + 1
   ksurface.clip_full(s)
-  c[13] = []
+  c[17] = 0
   return written
 
 def qfind(r, wid):
@@ -481,7 +480,7 @@ def sys_wait(limit):
     if moved > 0:
       present(sys_router)
       return 0
-    if len(sys_router[0][13]) > 0:
+    if sys_router[0][17] > 0:
       present(sys_router)
       return 0
     if ticks() >= t0 + limit:

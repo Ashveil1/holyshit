@@ -25,23 +25,57 @@ TITLE_DIM = 0x555a66
 def create(surface):
   # c[10] is the shell flag and c[11] the title-bar height. A flat scene
   # keeps the original six-pixel strip; the shell sets its own bar.
-  # c[13] is the damage list: flat x0 y0 x1 y1 rects the compositor has
-  # itself invalidated. It starts as the whole surface so the first present
-  # draws everything, and present() clears it after flushing.
+  # c[13] is the damage store: a fixed flat array of x0 y0 x1 y1 rects the
+  # compositor has itself invalidated, with its count in c[17]. It is
+  # allocated once, here, and present() resets the count rather than the
+  # buffer: a growing list allocated on every present and the kernel arena
+  # has no collector, which is what killed a running desktop after a minute.
+  # It starts as the whole surface so the first present draws everything.
   # c[14] is the last dock tile pressed, -1 for none: the compositor records
   # the press and the app reads it through SYS_DOCK_LAST to decide what opens.
   # c[15] is the window being resized, -1 for none, next to c[6] for a drag.
   # c[16] is set when an app draws into a window surface: present() must
   # compose then even with no scene damage, or the drawing sits in the
   # window's back buffer and never reaches the screen.
-  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, [0, 0, surface[0], surface[1]], -1, -1, 0]
+  # The damage store is a fixed flat array with an explicit count in c[17].
+  # Appending to a growing list here allocated a fresh buffer on every
+  # present, and the kernel arena has no collector, so a running desktop died
+  # of exhaustion after about a minute. It starts as the whole surface so the
+  # first present draws everything; present() resets the count, never the
+  # buffer.
+  dmg = []
+  i = 0
+  while i < 128:
+    append(dmg, 0)
+    i = i + 1
+  dmg[2] = surface[0]
+  dmg[3] = surface[1]
+  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, dmg, -1, -1, 0, 1]
+
+def dmg_add(c, x0, y0, x1, y1):
+  # Append one rect to the fixed damage store without allocating. A full
+  # store collapses to the whole surface: a wrong full repaint is slow, a
+  # missed region is a stale pixel nobody can explain.
+  d = c[13]
+  n = c[17]
+  if n >= 32:
+    d[0] = 0
+    d[1] = 0
+    d[2] = c[4][0]
+    d[3] = c[4][1]
+    c[17] = 1
+    return
+  b = n * 4
+  d[b] = x0
+  d[b + 1] = y0
+  d[b + 2] = x1
+  d[b + 3] = y1
+  c[17] = n + 1
 
 def damage(c, x0, y0, x1, y1):
   # The compositor owns this, not the app: every state change that moves
-  # pixels records its own region. When the list gets long it collapses to
-  # the whole surface, because a wrong full repaint is slow and a missed
-  # region is a stale pixel nobody can explain.
-  d = c[13]
+  # pixels records its own region, in the fixed store, so a running desktop
+  # allocates nothing per frame.
   if x0 < 0:
     x0 = 0
   if y0 < 0:
@@ -52,13 +86,7 @@ def damage(c, x0, y0, x1, y1):
     y1 = c[4][1]
   if x1 <= x0 or y1 <= y0:
     return
-  if len(d) >= 32:
-    c[13] = [0, 0, c[4][0], c[4][1]]
-    return
-  append(d, x0)
-  append(d, y0)
-  append(d, x1)
-  append(d, y1)
+  dmg_add(c, x0, y0, x1, y1)
 
 def damage_window(c, w):
   # Frames are drawn with a shadow that reaches a few pixels past the
@@ -67,7 +95,11 @@ def damage_window(c, w):
   damage(c, w[1] - 6, w[2] - 6, w[1] + w[3] + 6, w[2] + w[4] + 6)
 
 def damage_all(c):
-  c[13] = [0, 0, c[4][0], c[4][1]]
+  c[13][0] = 0
+  c[13][1] = 0
+  c[13][2] = c[4][0]
+  c[13][3] = c[4][1]
+  c[17] = 1
 
 def shell(c, on):
   # Opt in to the desktop layer drawn by kshell: wallpaper, menu bar, dock,
