@@ -103,7 +103,7 @@ No `//` division (use `/`, which yields Float). No `0..5` (use `range(5)`).
 | Bool | `true`, `false` | falsy: `false null 0 "" [] {}` |
 | Null | `null` | |
 | List | `[1, "a"]` | mixed types ok; `append` adds at end |
-| Dict | `{"k": 1}` | keys must be Str; reading a missing key = error |
+| Dict | `{"k": 1}` | keys are Str or Int, never Bool (`true` would alias `1`); reading a missing key = error; `json_str` needs Str keys |
 | Func | `def`, `lambda x: expr` | first-class: store in vars / pass as arguments |
 
 ## Operators
