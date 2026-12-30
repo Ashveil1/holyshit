@@ -42,7 +42,11 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
         def h(c): assert not cmd('human-monitor-command',{'command-line':c})
         cursor=[0,0]
         def move(x,y):
-            h('mouse_move '+str(x-cursor[0])+' '+str(cursor[1]-y));cursor[:]=[x,y];time.sleep(.15)
+            # The guest pointer starts at the frame origin and QMP deltas are in
+            # screen coordinates: positive dy is down. The old code inverted y,
+            # which put every click at its mirror image - click(48,170) landed on
+            # the top bar, so the window never took focus and no key arrived.
+            h('mouse_move '+str(x-cursor[0])+' '+str(y-cursor[1]));cursor[:]=[x,y];time.sleep(.15)
         def click(x,y):
             move(x,y);h('mouse_button 1');time.sleep(.1);h('mouse_button 0');time.sleep(.15)
         def count():return len(re.findall(r'DESKTOP\s+(EDIT|OPEN|CLOSE)\s+',out()))
