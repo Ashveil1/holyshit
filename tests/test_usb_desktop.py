@@ -13,7 +13,7 @@ import contextlib, hashlib, io, json, os, re, shutil, socket, subprocess, sys, t
 import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_gui_session import qemu, BG, INK, WHITE, CARET, FORMS
+from test_gui_session import qemu, BG, INK, WHITE, CARET, FORMS, fb_any
 FORMS['B'] = [30, 17, 17, 30, 17, 17, 30]
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -27,7 +27,10 @@ def boot(d, ir_backend, uefi=False):
     user = d/'uunote'; kernel = tree/'boot/kernel.elf'
     with contextlib.redirect_stdout(io.StringIO()):
         assert build_x64(str(ROOT/'kernel/uudesk.holy'), str(user)) == 0
-        assert build_xkernel(str(ROOT/'kernel/kguiusb.holy'), str(kernel), ir_backend=ir_backend) == 0
+        # Same request as the packaging script makes for this kernel, or the
+        # ISO's kernel and this reference build differ by the framebuffer tag.
+        assert build_xkernel(str(ROOT/'kernel/kguiusb.holy'), str(kernel),
+                             ir_backend=ir_backend, fb_any=fb_any('kguiusb')) == 0
     if ir_backend:
         # The real packaging entry point with the USB desktop app mode.
         subprocess.run([str(ROOT/'scripts/build-gui-iso.sh'), str(d/'gui.iso'), 'desktop-usb'] + (['uefi'] if uefi else []),
