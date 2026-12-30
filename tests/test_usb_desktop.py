@@ -93,15 +93,21 @@ def run(d, iso, firmware=None, firmware_vars=None):
             before = count(); h('sendkey '+k)
             if changed: wait_for(lambda: count() == before+1, 'key '+k)
             else: time.sleep(.2)
+        # The desktop asks for a free framebuffer mode; the layout stays at
+        # fixed coordinates, so only the stride follows the frame size.
+        frame = {'w': 640, 'h': 480}
         def snap(name):
             path = d/(name+'.ppm'); h('screendump '+str(path))
             with path.open('rb') as im:
                 assert im.readline().strip() == b'P6'; dims = im.readline()
                 while dims.startswith(b'#'): dims = im.readline()
-                assert dims.strip() == b'640 480'; assert im.readline().strip() == b'255'
-                data = im.read(); assert len(data) == 640*480*3
+                w, hgt = map(int, dims.split())
+                assert w >= 640 and hgt >= 480, (dims,)
+                assert im.readline().strip() == b'255'
+                data = im.read(); assert len(data) == w*hgt*3
+            frame['w'], frame['h'] = w, hgt
             return data
-        def pixel(im, x, y): return im[(y*640+x)*3:(y*640+x)*3+3]
+        def pixel(im, x, y): return im[(y*frame['w']+x)*3:(y*frame['w']+x)*3+3]
         def field(im, text, x, y):
             want = bytearray(WHITE*(416*56))
             row_index = 0; column = 0
@@ -124,7 +130,7 @@ def run(d, iso, firmware=None, firmware_vars=None):
             for row in range(14):
                 for col in range(10):
                     at = ((8+caret_pos[0]*16+row)*416+4+caret_pos[1]*12+col)*3; want[at:at+3] = CARET
-            got = b''.join(im[((y+60+dy)*640+x+12)*3:((y+60+dy)*640+x+428)*3] for dy in range(56))
+            got = b''.join(im[((y+60+dy)*frame['w']+x+12)*3:((y+60+dy)*frame['w']+x+428)*3] for dy in range(56))
             assert got == want, ('field mismatch', text[:5], len(text), x, y)
         def field_wait(name, text, x, y):
             # Serial EDIT/CLOSE lines precede the redraw they describe, so a
