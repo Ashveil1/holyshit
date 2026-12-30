@@ -40,19 +40,24 @@ def run(d,iso,disk,phase):
         def h(text):assert not cmd('human-monitor-command',{'command-line':text})
         pointer=[0,0]
         def click(x,y):
-            h('mouse_move '+str(x-pointer[0])+' '+str(pointer[1]-y));pointer[:]=[x,y];time.sleep(.12)
+            # Screen coordinates: positive dy is down, as in test_gui_session.
+            h('mouse_move '+str(x-pointer[0])+' '+str(y-pointer[1]));pointer[:]=[x,y];time.sleep(.12)
             h('mouse_button 1');time.sleep(.08);h('mouse_button 0');time.sleep(.12)
         def key(text):
             before=out();h('sendkey '+text)
             wait(lambda:len(out())>len(before),'key '+text)
+        frame={'w':640,'h':480}
         def snap(name):
             dest=d/(name+'.ppm');h('screendump '+str(dest))
             with dest.open('rb') as image:
-                assert image.readline().strip()==b'P6';assert image.readline().strip()==b'640 480';assert image.readline().strip()==b'255'
-                data=image.read();assert len(data)==640*480*3
+                assert image.readline().strip()==b'P6';dims=image.readline()
+                w,hgt=map(int,dims.split());assert w>=640 and hgt>=480,(dims,)
+                assert image.readline().strip()==b'255'
+                data=image.read();assert len(data)==w*hgt*3
+            frame['w'],frame['h']=w,hgt
             return data
         def footer(image):
-            return b''.join(image[((132+122+dy)*640+36)*3:((132+122+dy)*640+452)*3] for dy in range(20))
+            return b''.join(image[((132+122+dy)*frame['w']+36)*3:((132+122+dy)*frame['w']+452)*3] for dy in range(20))
         def field(text,x,y):
             image=snap('phase'+str(phase)+'-field'+str(x));want=bytearray(WHITE*(416*56));row=col=0
             for ch in text:
@@ -67,7 +72,7 @@ def run(d,iso,disk,phase):
             for dy in range(14):
                 for dx in range(10):
                     at=((8+row*16+dy)*416+4+col*12+dx)*3;want[at:at+3]=CARET
-            got=b''.join(image[((y+60+dy)*640+x+12)*3:((y+60+dy)*640+x+428)*3] for dy in range(56))
+            got=b''.join(image[((y+60+dy)*frame['w']+x+12)*3:((y+60+dy)*frame['w']+x+428)*3] for dy in range(56))
             assert got==want,(phase,text,x,y)
         if phase==0:
             click(48,170)

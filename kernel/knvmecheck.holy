@@ -11,7 +11,7 @@ def expect(label, got, want):
     fails = fails + 1
 def pattern(lba, offset):
   if offset < 6:
-    return lba >> (offset * 8) & 255
+    return lba >> offset * 8 & 255
   return (lba * 17 + offset * 7 + int(offset / 251) * 31) & 255
 def verify(lba, count):
   if not knvme.read(lba, count):

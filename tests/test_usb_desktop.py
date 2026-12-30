@@ -13,7 +13,7 @@ import contextlib, hashlib, io, json, os, re, shutil, socket, subprocess, sys, t
 import qemu_launch as ql
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_gui_session import qemu, BG, INK, WHITE, CARET, FORMS
+from test_gui_session import qemu, BG, INK, WHITE, CARET, FORMS, fb_any
 FORMS['B'] = [30, 17, 17, 30, 17, 17, 30]
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -27,7 +27,10 @@ def boot(d, ir_backend, uefi=False):
     user = d/'uunote'; kernel = tree/'boot/kernel.elf'
     with contextlib.redirect_stdout(io.StringIO()):
         assert build_x64(str(ROOT/'kernel/uudesk.holy'), str(user)) == 0
-        assert build_xkernel(str(ROOT/'kernel/kguiusb.holy'), str(kernel), ir_backend=ir_backend) == 0
+        # Same request as the packaging script makes for this kernel, or the
+        # ISO's kernel and this reference build differ by the framebuffer tag.
+        assert build_xkernel(str(ROOT/'kernel/kguiusb.holy'), str(kernel),
+                             ir_backend=ir_backend, fb_any=fb_any('kguiusb')) == 0
     if ir_backend:
         # The real packaging entry point with the USB desktop app mode.
         subprocess.run([str(ROOT/'scripts/build-gui-iso.sh'), str(d/'gui.iso'), 'desktop-usb'] + (['uefi'] if uefi else []),
@@ -85,7 +88,9 @@ def run(d, iso, firmware=None, firmware_vars=None):
         def h(c): assert not cmd('human-monitor-command', {'command-line': c})
         cursor = [0, 0]
         def move(x, y):
-            h('mouse_move '+str(x-cursor[0])+' '+str(cursor[1]-y)); cursor[:] = [x, y]; time.sleep(.15)
+            # Screen coordinates: positive dy is down. The old code inverted y,
+            # so every click landed at its mirror image and never hit the note.
+            h('mouse_move '+str(x-cursor[0])+' '+str(y-cursor[1])); cursor[:] = [x, y]; time.sleep(.15)
         def click(x, y):
             move(x, y); h('mouse_button 1'); time.sleep(.1); h('mouse_button 0'); time.sleep(.15)
         def count(): return len(re.findall(r'DESKTOP\s+(EDIT|OPEN|CLOSE)\s+', out()))
@@ -93,15 +98,21 @@ def run(d, iso, firmware=None, firmware_vars=None):
             before = count(); h('sendkey '+k)
             if changed: wait_for(lambda: count() == before+1, 'key '+k)
             else: time.sleep(.2)
+        # The desktop asks for a free framebuffer mode; the layout stays at
+        # fixed coordinates, so only the stride follows the frame size.
+        frame = {'w': 640, 'h': 480}
         def snap(name):
             path = d/(name+'.ppm'); h('screendump '+str(path))
             with path.open('rb') as im:
                 assert im.readline().strip() == b'P6'; dims = im.readline()
                 while dims.startswith(b'#'): dims = im.readline()
-                assert dims.strip() == b'640 480'; assert im.readline().strip() == b'255'
-                data = im.read(); assert len(data) == 640*480*3
+                w, hgt = map(int, dims.split())
+                assert w >= 640 and hgt >= 480, (dims,)
+                assert im.readline().strip() == b'255'
+                data = im.read(); assert len(data) == w*hgt*3
+            frame['w'], frame['h'] = w, hgt
             return data
-        def pixel(im, x, y): return im[(y*640+x)*3:(y*640+x)*3+3]
+        def pixel(im, x, y): return im[(y*frame['w']+x)*3:(y*frame['w']+x)*3+3]
         def field(im, text, x, y):
             want = bytearray(WHITE*(416*56))
             row_index = 0; column = 0
@@ -124,7 +135,7 @@ def run(d, iso, firmware=None, firmware_vars=None):
             for row in range(14):
                 for col in range(10):
                     at = ((8+caret_pos[0]*16+row)*416+4+caret_pos[1]*12+col)*3; want[at:at+3] = CARET
-            got = b''.join(im[((y+60+dy)*640+x+12)*3:((y+60+dy)*640+x+428)*3] for dy in range(56))
+            got = b''.join(im[((y+60+dy)*frame['w']+x+12)*3:((y+60+dy)*frame['w']+x+428)*3] for dy in range(56))
             assert got == want, ('field mismatch', text[:5], len(text), x, y)
         def field_wait(name, text, x, y):
             # Serial EDIT/CLOSE lines precede the redraw they describe, so a

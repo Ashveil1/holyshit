@@ -13270,7 +13270,7 @@ SEL_UCODE = 0x20
 SEL_TSS = 0x28
 
 
-def build_xkernel(prog_path, out_path, ir_backend=True):
+def build_xkernel(prog_path, out_path, ir_backend=True, fb_any=False):
     import os as _os
     import struct as _st
     from x64 import Asm32, link_elf32
@@ -13308,8 +13308,16 @@ def build_xkernel(prog_path, out_path, ir_backend=True):
     # ---- layout (file offset == vaddr offset from KBASE) ----
     HDR = 52 + 2 * 32
     mb2 = _st.pack("<IIII", 0xE85250D6, 0, 48, (-(0xE85250D6 + 48)) & 0xFFFFFFFF)
-    # Optional direct framebuffer request; legacy MB1/QEMU boot is unchanged.
-    mb2 += _st.pack("<HHIIII", 5, 0, 20, 0, 0, 0) + b"\0" * 4
+    # Required 640x480x32 by default: the console and xkernel layouts are
+    # fixed coordinates and must ask for the mode they were drawn for. A
+    # program that lays itself out from whatever mode it is given (the
+    # desktop) asks for an optional request instead, and the caller says so
+    # with fb_any - the same request klink makes for the native build when
+    # the driver is given fb-any, so the two paths agree byte for byte.
+    if fb_any:
+        mb2 += _st.pack("<HHIIII", 5, 0, 20, 0, 0, 0) + b"\0" * 4
+    else:
+        mb2 += _st.pack("<HHIIII", 5, 1, 20, 640, 480, 32) + b"\0" * 4
     mb2 += _st.pack("<HHI", 0, 0, 8)
     mb1 = _st.pack("<III", 0x1BADB002, 0, (-0x1BADB002) & 0xFFFFFFFF)
     off = HDR

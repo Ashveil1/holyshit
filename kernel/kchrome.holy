@@ -5,14 +5,12 @@
 # kcomp.shell(c, true), so the existing flat scenes stay byte-identical.
 import ksurface
 import kfont
-
 # Wallpaper: three-stop vertical gradient. A single top-to-bottom ramp put
 # the floor of the screen at near-black, which on a 1080p panel is most of
 # what you see; the mid stop keeps depth without going flat.
 WALL_TOP = 0x2b3757
 WALL_MID = 0x1a2236
 WALL_BOT = 0x101728
-
 # Chrome geometry. The bar is the full-width strip along the top; the dock
 # floats with a margin so the wallpaper shows around it.
 BAR_H = 20
@@ -20,29 +18,24 @@ DOCK_H = 52
 DOCK_MARGIN = 10
 TILE = 36
 TILE_GAP = 8
-
 INK = 0xe8ecf4
 INK_DIM = 0x9aa4b4
 FRAME = 0x0a0d14
 TITLE_ON = 0x2c3648
 TITLE_OFF = 0x222a38
-
 # Material edges. At 640x480 a window is a couple of hundred pixels wide, so
 # the whole sense of "raised panel" has to come from one-pixel rules: a light
 # top rim where the light would land, a dark base where it would not, and a
 # hairline inside the body so the chrome and the content do not blend.
 EDGE_LIGHT = 0x5c6c94
 EDGE_DEEP = 0x05070a
-
 # Chrome scale. A desktop drawn for 640x480 is a postage stamp on a 1920x1080
 # panel, so every metric below is multiplied by this, derived from the height
 # the firmware actually handed us: 1 at 480, 2 at 960, 3 at 1440, clamped at
 # both ends so a small mode still gets a usable minimum and a huge one does
 # not turn the chrome into wallpaper.
 SCALE = 1
-
 DIGITS = "0123456789"
-
 def ui_scale(height):
   s = int(height / 480)
   if s < 1:
@@ -50,7 +43,6 @@ def ui_scale(height):
   if s > 3:
     s = 3
   return s
-
 def set_scale(v):
   global SCALE
   if v < 1:
@@ -59,14 +51,11 @@ def set_scale(v):
     v = 3
   SCALE = v
   return SCALE
-
 CLOSE_DOT = 0xe2685c
 MIN_DOT = 0xd9a441
 ZOOM_DOT = 0x5fb85f
-
 def channel(color, shift):
   return color >> shift & 255
-
 def mix(a, b, num, den):
   # Integer blend of two RGB24 colors, num/den of the way from a to b.
   r = int((channel(a, 16) * (den - num) + channel(b, 16) * num) / den)
@@ -74,16 +63,13 @@ def mix(a, b, num, den):
   bl = int((channel(a, 0) * (den - num) + channel(b, 0) * num) / den)
   # Every bitwise operator shares one precedence level and is left
   # associative here, so the shifts need their own parentheses.
-  return (r << 16) | (g << 8) | bl
-
+  return r << 16 | (g << 8) | bl
 def shade(color, num, den):
   # Darken toward black; used for the window shadow, which has no alpha.
   return mix(0, color, num, den)
-
 def lighten(color, num):
   # A glass pane over the wallpaper: the wall color lifted toward white.
   return mix(color, 0xffffff, num, 100)
-
 def wall_color(y, height):
   if height < 1:
     height = 1
@@ -100,7 +86,6 @@ def wall_color(y, height):
   if span < 1:
     return WALL_BOT
   return mix(WALL_MID, WALL_BOT, int((y - mid) * 100 / span), 100)
-
 def background(s, height):
   # Horizontal bands: one rect per eight rows is enough for a smooth ramp
   # at 480 rows and keeps the dirty list tiny.
@@ -111,7 +96,6 @@ def background(s, height):
       band = height - y
     ksurface.rect(s, 0, y, s[0], band, wall_color(y + int(band / 2), height))
     y = y + band
-
 def isqrt(n):
   # Small integer square root by stepping; radii here are single digits.
   if n <= 0:
@@ -120,7 +104,6 @@ def isqrt(n):
   while (r + 1) * (r + 1) <= n:
     r = r + 1
   return r
-
 def inset_at(row, height, radius):
   # Horizontal inset of a rounded rectangle's edge at one row.
   if radius <= 0:
@@ -137,13 +120,11 @@ def inset_at(row, height, radius):
   if span < 0:
     span = 0
   return radius - isqrt(span)
-
 def edge_row(s, x, y, w, h, radius, row, color):
   # One pixel row that follows a rounded rectangle's edge, so a rim on a
   # rounded window does not poke out at the corners.
   inset = inset_at(row, h, radius)
   ksurface.rect(s, x + inset, y + row, w - inset * 2, 1, color)
-
 def rounded(s, x, y, width, height, radius, color):
   # Only the rows the corners actually touch need their own inset; the
   # middle is one rectangle. A window frame is 200-odd rows tall and the
@@ -168,7 +149,6 @@ def rounded(s, x, y, width, height, radius, color):
     inset = inset_at(row, height, radius)
     ksurface.rect(s, x + inset, y + row, width - inset * 2, 1, color)
     row = row + 1
-
 def glyph_row(s, x, y, mask, color, scale):
   # One 5-pixel font row straight into the back buffer, clipped.
   buf = s[2]
@@ -177,7 +157,7 @@ def glyph_row(s, x, y, mask, color, scale):
   unsafe:
     I64 col = 0
     while col < 5:
-      if (mask & (1 << (4 - col))) != 0:
+      if mask & (1 << (4 - col)) != 0:
         I64 dx = 0
         while dx < scale:
           I64 px = x + col * scale + dx
@@ -191,11 +171,9 @@ def glyph_row(s, x, y, mask, color, scale):
           dx = dx + 1
       col = col + 1
   ksurface.mark(s, x, y, x + 5 * scale, y + scale)
-
 def text_address(text):
   unsafe:
     return as_int(as_ptr(text)) + 16
-
 def text(s, x, y, body, color, scale):
   # Byte-oriented 5x7 text at scale 1..4, transparent background.
   if byte_len(body) == 0 or scale < 1 or scale > 4:
@@ -216,16 +194,13 @@ def text(s, x, y, body, color, scale):
         row = row + 1
       x = x + 6 * scale
     index = index + 1
-
 def text_width(body, scale):
   return byte_len(body) * 6 * scale
-
 def centered(s, x, y, width, body, color, scale):
   room = width - text_width(body, scale)
   if room < 0:
     room = 0
   text(s, x + int(room / 2), y, body, color, scale)
-
 def window_shadow(s, w, height):
   # Two offset rounded rects, each darker than the wallpaper it covers, so
   # a window reads as lifted without an alpha channel.
@@ -238,7 +213,6 @@ def window_shadow(s, w, height):
   rounded(s, x + 4 * SCALE, y + 6 * SCALE, ww, hh, 14 * SCALE, shade(wall_color(y + 6, height), 86, 100))
   rounded(s, x + 2 * SCALE, y + 3 * SCALE, ww, hh, 12 * SCALE, shade(wall_color(y + 3, height), 66, 100))
   rounded(s, x + 1 * SCALE, y + 1 * SCALE, ww, hh, 11 * SCALE, shade(wall_color(y + 1, height), 42, 100))
-
 def traffic_lights(s, x, y):
   dot = 0
   while dot < 3:
@@ -254,7 +228,6 @@ def traffic_lights(s, x, y):
       ksurface.rect(s, cx + inset, y + row, 8 * SCALE - inset * 2, 1, color)
       row = row + 1
     dot = dot + 1
-
 def dot_at(w, th, x, y):
   # Which traffic light holds this point, or -1: 0 red (close), 1 yellow,
   # 2 green. Geometry follows traffic_lights exactly, so the dot a press
@@ -270,7 +243,6 @@ def dot_at(w, th, x, y):
       return dot
     dot = dot + 1
   return -1
-
 def window_frame(s, c, w, th, height):
   # Frame, title bar and traffic lights. The body is drawn by kcomp; the
   # 1px side and bottom edges are drawn after it by window_edges.
@@ -307,7 +279,6 @@ def window_frame(s, c, w, th, height):
     if ts > 3:
       ts = 3
     centered(s, x + 20 * SCALE, y + int(th / 2) - 7 * SCALE, ww - 40 * SCALE, shown, INK, ts)
-
 def grip(s, w):
   # Three short rules in the bottom-right corner: the corner a window is
   # resized from, drawn rather than implied. They sit on the body, so they
@@ -320,7 +291,6 @@ def grip(s, w):
   while i < 3:
     ksurface.rect(s, x - i * 4 * SCALE, y - i * 4 * SCALE, (1 + i) * 3 * SCALE, 1 * SCALE, col)
     i = i + 1
-
 def grip_at(w, x, y):
   # The bottom-right square the grip is drawn in, or false.
   gx = w[1] + w[3] - 14 * SCALE
@@ -328,7 +298,6 @@ def grip_at(w, x, y):
   if x < gx or y < gy:
     return false
   return x < w[1] + w[3] and y < w[2] + w[4]
-
 def window_edges(s, w, th):
   # The body is blitted full width, so the frame's side and bottom edges
   # and its rounded bottom corners are restored on top of it.
@@ -350,7 +319,6 @@ def window_edges(s, w, th):
     ksurface.rect(s, x, y + hh - 10 * SCALE + row, inset, 1, FRAME)
     ksurface.rect(s, x + ww - inset, y + hh - 10 * SCALE + row, inset, 1, FRAME)
     row = row + 1
-
 def dims(n):
   # Kernel-side decimal, no string builtin: four digits is all a mode needs.
   if n < 0:
@@ -362,7 +330,6 @@ def dims(n):
   if n < 1000:
     return DIGITS[int(n / 100)] + DIGITS[int(n / 10) % 10] + DIGITS[n % 10]
   return DIGITS[int(n / 1000)] + DIGITS[int(n / 100) % 10] + DIGITS[int(n / 10) % 10] + DIGITS[n % 10]
-
 def menu_bar(s, height):
   bar = BAR_H * SCALE
   wall = wall_color(int(bar / 2), height)
@@ -380,7 +347,6 @@ def menu_bar(s, height):
   # real panel it is the first thing that says whether the layout matched.
   label = dims(s[0]) + " x " + dims(s[1])
   text(s, s[0] - 16 * SCALE - text_width(label, SCALE), 6 * SCALE, label, 0x2b3444, SCALE)
-
 def tile(s, x, y, color, letter):
   side = TILE * SCALE
   rounded(s, x, y, side, side, 9 * SCALE, color)
@@ -391,16 +357,12 @@ def tile(s, x, y, color, letter):
   if ts > 3:
     ts = 3
   text(s, x + 13 * SCALE, y + 11 * SCALE, letter, INK, ts)
-
 def dock_width():
   return 5 * TILE * SCALE + 4 * TILE_GAP * SCALE + 24 * SCALE
-
 def dock_left(s):
   return int((s[0] - dock_width()) / 2)
-
 def dock_top(height):
   return height - DOCK_H * SCALE - DOCK_MARGIN * SCALE
-
 def tile_name(i):
   # The letter drawn on a tile is the first letter of the window it opens,
   # and the tile opens the window whose title is exactly that name.
@@ -415,7 +377,6 @@ def tile_name(i):
   if i == 4:
     return "SYSTEM"
   return ""
-
 def tile_target(wins, i):
   # Window id the tile opens, or -1 when no window with that name is open.
   name = tile_name(i)
@@ -427,7 +388,6 @@ def tile_target(wins, i):
       return wins[j][0]
     j = j + 1
   return -1
-
 def tile_at(s, x, y):
   # Which dock tile holds this point, or -1. The dock owns its tiles, so
   # the compositor asks rather than repeating the geometry.
@@ -442,7 +402,6 @@ def tile_at(s, x, y):
       return i
     i = i + 1
   return -1
-
 def dock(s, height, pressed, wins):
   tiles = 5
   width = dock_width()

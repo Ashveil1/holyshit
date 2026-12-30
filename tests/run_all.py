@@ -166,6 +166,9 @@ HOST_X86_ONLY = {
     "test_console_buffer.py": "runs the x64 backend and the pinned seed, so it "
                               "executes x86-64 binaries; on another host its 120s "
                               "leg times out before it can say so",
+    "test_hosted_seed.py": "runs the pinned seed and the Python-free bootstrap that "
+                           "executes it: the seed is an x86-64 ELF, so off x86-64 "
+                           "there is nothing to audit",
 }
 
 

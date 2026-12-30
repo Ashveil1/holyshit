@@ -35,39 +35,29 @@ secs = 0
 # answer to content taller than its window: the window shows less of the
 # document, the document keeps all of it.
 scroll = 0
-
 def sc(nr, a1, a2, a3, a4, a5, a6):
   return scall(nr, a1, a2, a3, a4, a5, a6)
-
 def address(body):
   unsafe:
     return as_int(as_ptr(body)) + 16
-
 def label(wid, x, y, body, color):
   # Scale 2 is packed into the style argument: RGB24 plus 1 << 24.
   return sc(SYS_WIN_TEXT, wid, x, y, address(body), byte_len(body), color + (1 << 24) * UI)
-
 def title(wid, body):
   return sc(SYS_WIN_TITLE, wid, address(body), byte_len(body), 0, 0, 0)
-
 def say(body):
   # user-mode console write: the app's own timeline, not the kernel's
   return sc(SYS_WRITE, 1, address(body), byte_len(body), 0, 0, 0)
-
 def present():
   return sc(SYS_WIN_PRESENT, 0, 0, 0, 0, 0, 0)
-
 def open_window(x, y, width, height, color):
   return sc(SYS_WIN_CREATE, x, y, width, height, color, 0)
-
 def fill(wid, x, y, width, height, color):
   return sc(SYS_WIN_FILL, wid, x, y, width, height, color)
-
 def card(wid, x, y, width, height, color):
   # A raised panel inside a window body: fill, then a bright top edge.
   fill(wid, x, y, width, height, color)
   fill(wid, x, y, width, 2, 0xffffff)
-
 def para(wid, x, y, body, color, inner):
   # Wrap on spaces to the inner width in pixels, one line at a time.
   columns = int(inner / (COL * UI))
@@ -89,7 +79,6 @@ def para(wid, x, y, body, color, inner):
     label(wid, x, row, line, color)
     row = row + LINE
   return row
-
 def body_size(wid):
   # The window's body as it is now, so a redraw wraps to the window it is in
   # instead of to the size it had when the app started. 0,0 when the window
@@ -98,7 +87,6 @@ def body_size(wid):
   ww = int(dim / 65536)
   bh = dim - ww * 65536
   return [ww, bh]
-
 def notes(wid):
   sz = body_size(wid)
   ww = sz[0]
@@ -120,7 +108,6 @@ def notes(wid):
   y = para(wid, 28 * UI, y + 28 * UI, "UP AND DOWN ARROWS SCROLL THIS NOTE.", 0x2a3444, inner - 20 * UI)
   card(wid, 18 * UI, y + 20 * UI, inner, 58 * UI, 0xe8edf5)
   y = para(wid, 28 * UI, y + 28 * UI, "THE WINDOW SHOWS LESS OF IT, NEVER DROPS IT.", 0x2a3444, inner - 20 * UI)
-
 def panel(wid):
   sz = body_size(wid)
   ww = sz[0]
@@ -138,7 +125,6 @@ def panel(wid):
   label(wid, 18 * UI, 84 * UI, "INPUT    PS/2 MOUSE", 0x3a4453)
   card(wid, 18 * UI, 116 * UI, 256 * UI, 56 * UI, 0xeef1f6)
   y = para(wid, 28 * UI, 124 * UI, "ESC CLOSES. DRAG A TITLE BAR TO MOVE.", 0x2a3444, 236 * UI)
-
 def open_notes(sw, sh, ui):
   # Open the notes window and draw it. The dock reopens through here too, so
   # a window that comes back is the same window it was before it closed.
@@ -148,7 +134,6 @@ def open_notes(sw, sh, ui):
   title(a, "NOTES")
   notes(a)
   return a
-
 def open_system(sw, sh, ui):
   w = 292 * ui
   h = 232 * ui
@@ -166,7 +151,6 @@ def open_system(sw, sh, ui):
   title(b, "SYSTEM")
   panel(b)
   return b
-
 def main():
   say("APP start\n")
   # Lay out for the screen we actually got: on a 1080p panel a 300 px window
@@ -229,7 +213,7 @@ def main():
       inner = sz[0] - 36 * UI
       if inner < 60 * UI:
         inner = 60 * UI
-      bar = 20 * UI + (secs % 20) * 6 * UI
+      bar = 20 * UI + secs % 20 * 6 * UI
       if bar > inner:
         bar = inner
       fill(wb, 18 * UI, 104 * UI, inner, 8 * UI, 0xeef1f6)
@@ -283,5 +267,4 @@ def main():
           scroll = scroll + step
         notes(wa)
   return 0
-
 main()

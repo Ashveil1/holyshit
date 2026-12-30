@@ -42,7 +42,11 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
         def h(c): assert not cmd('human-monitor-command',{'command-line':c})
         cursor=[0,0]
         def move(x,y):
-            h('mouse_move '+str(x-cursor[0])+' '+str(cursor[1]-y));cursor[:]=[x,y];time.sleep(.15)
+            # The guest pointer starts at the frame origin and QMP deltas are in
+            # screen coordinates: positive dy is down. The old code inverted y,
+            # which put every click at its mirror image - click(48,170) landed on
+            # the top bar, so the window never took focus and no key arrived.
+            h('mouse_move '+str(x-cursor[0])+' '+str(y-cursor[1]));cursor[:]=[x,y];time.sleep(.15)
         def click(x,y):
             move(x,y);h('mouse_button 1');time.sleep(.1);h('mouse_button 0');time.sleep(.15)
         def count():return len(re.findall(r'DESKTOP\s+(EDIT|OPEN|CLOSE)\s+',out()))
@@ -50,15 +54,24 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
             before=count();h('sendkey '+k)
             if changed:wait_for(lambda:count()==before+1,'key '+k)
             else:time.sleep(.2)
+        # The desktop asks for a free framebuffer mode, so the frame size is
+        # whatever GRUB gave it. The layout itself is at fixed coordinates
+        # (the chrome scale is 1 below 960 rows), so the checks below keep
+        # their coordinates and only the stride and the frame scans follow the
+        # size the kernel actually drew.
+        frame={'w':640,'h':480}
         def snap(name):
             path=d/(name+'.ppm');h('screendump '+str(path))
             with path.open('rb') as im:
                 assert im.readline().strip()==b'P6';dims=im.readline()
                 while dims.startswith(b'#'):dims=im.readline()
-                assert dims.strip()==b'640 480';assert im.readline().strip()==b'255'
-                data=im.read();assert len(data)==640*480*3
+                w,hgt=map(int,dims.split())
+                assert w>=640 and hgt>=480,(dims,)
+                assert im.readline().strip()==b'255'
+                data=im.read();assert len(data)==w*hgt*3
+            frame['w'],frame['h']=w,hgt
             return data
-        def pixel(im,x,y):return im[(y*640+x)*3:(y*640+x)*3+3]
+        def pixel(im,x,y):return im[(y*frame['w']+x)*3:(y*frame['w']+x)*3+3]
         def field(im,text,x,y,caret=None):
             want=bytearray(WHITE*(416*56))
             row_index=0; column=0
@@ -82,7 +95,7 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
             for row in range(14):
                 for col in range(10):
                     at=((8+caret_pos[0]*16+row)*416+4+caret_pos[1]*12+col)*3;want[at:at+3]=CARET
-            got=b''.join(im[((y+60+dy)*640+x+12)*3:((y+60+dy)*640+x+428)*3] for dy in range(56))
+            got=b''.join(im[((y+60+dy)*frame['w']+x+12)*3:((y+60+dy)*frame['w']+x+428)*3] for dy in range(56))
             assert got==want,('field mismatch',text[:5],len(text),x,y)
         initial=snap('initial');field(initial,'',24,132);field(initial,'',176,308)
         click(48,170);key('h');key('i')
@@ -160,8 +173,8 @@ def run(d, disk=None, firmware=None, firmware_vars=None):
         wait_for(lambda:re.search(r'GUI SESSION STOPPED\s+0\s+0\s+0\s+0',out()),'complete session exit')
         assert re.search(r'GUI SESSION STOPPED\s+0\s+0\s+0\s+0',out()),out()
         closed=snap('closed')
-        for y in range(480):
-            for x in range(640):
+        for y in range(frame['h']):
+            for x in range(frame['w']):
                 if 60<=x<67 and 50<=y<57:continue
                 assert pixel(closed,x,y)==BG,('stale exit pixel',x,y)
     finally:

@@ -33,7 +33,8 @@ def check(d,firmware,variables):
     disk=d/'untouched.img';data=b'NOT A KVOL DISK'+bytes(1024*1024-15);disk.write_bytes(data)
     run(d,disk,firmware,scratch)
     out=(d/'serial').read_text(errors='replace')
-    assert 'GUI KERNEL READY 640 480' in out and 'GUI VOLUME' not in out,out
+    ready=re.search(r'GUI KERNEL READY (\d+) (\d+)',out)
+    assert ready and int(ready.group(1))>=640 and int(ready.group(2))>=480 and 'GUI VOLUME' not in out,out
     module=re.search(r'GUI MODULE\s+(\d+)\s+(\d+)',out);assert module,out
     start,end=map(int,module.groups())
     # Allocation placement can change with GRUB/OVMF versions. The parser
