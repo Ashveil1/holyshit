@@ -77,7 +77,10 @@ def run(kern, srd, d, seconds=45):
                 break
             if stage == 0 and 'key-stage1' in out:
                 # Screen (10,15): body of window 1. Focus then type.
-                inject(sock, ['mouse_move 10 -15', 'mouse_button 1',
+                # QMP mouse_move is screen-positive in y, so 15 down is +15;
+                # sending -15 moved the pointer up out of the window and the
+                # press focused nothing.
+                inject(sock, ['mouse_move 10 15', 'mouse_button 1',
                               'mouse_button 0', 'sendkey a', 'sendkey up',
                               'sendkey ret'])
                 stage = 1
