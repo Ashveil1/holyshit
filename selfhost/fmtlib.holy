@@ -2,7 +2,8 @@
 # selects fmt_program_c comment rules. Uses selfhost/parselib.holy for the AST.
 import parselib
 
-BIN_PREC = {"or": 1, "and": 2, "==": 3, "!=": 3, "<": 3, ">": 3, "<=": 3, ">=": 3, "+": 4, "-": 4, "*": 5, "/": 5, "%": 5, "<<": 6, ">>": 6, "&": 6, "|": 6, "^": 6}
+BIN_PREC = {"or": 1, "and": 2, "==": 3, "!=": 3, "<": 3, ">": 3, "<=": 3, ">=": 3, "+": 4, "-": 4, "<<": 5, ">>": 5, "&": 5, "|": 5, "^": 5, "*": 6, "/": 6, "%": 6}
+CMP_OPS = ["==", "!=", "<", ">", "<=", ">="]
 LAM = {}
 
 # Optional source-comment state; structural formatting remains the default.
@@ -114,6 +115,18 @@ def atom(e, level):
     return "(" + s + ")"
   return s
 
+def is_cmp(e):
+  t = e["t"]
+  if t == "bin":
+    if contains(CMP_OPS, e["op"]):
+      return true
+    return false
+  if t == "call" and has(e, "inop"):
+    return true
+  if t == "not" and has(e, "notin"):
+    return true
+  return false
+
 def side(e, parent, sd, op):
   # A right operand at equal precedence keeps its parentheses unless the
   # operator is both associative and trap-free, which here is only &, | and ^.
@@ -124,6 +137,11 @@ def side(e, parent, sd, op):
   # decision. Same rule as fmt.py's _side, which this mirrors.
   c = prec(e)
   if c < parent:
+    return "(" + fmt_expr(e) + ")"
+  # Comparisons are not a chain here: `a < b != c` is not `(a < b) != c`, so a
+  # comparison used as a comparison's operand keeps its parentheses on either
+  # side. Same rule as fmt.py's _side, which this mirrors.
+  if contains(CMP_OPS, op) and is_cmp(e):
     return "(" + fmt_expr(e) + ")"
   if c == parent and sd == "r" and not (op == e["op"] and contains(["&", "|", "^"], op)):
     return "(" + fmt_expr(e) + ")"
