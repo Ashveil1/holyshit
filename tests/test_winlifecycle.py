@@ -17,9 +17,13 @@ qemu = ql.binary()
 if not qemu:
     ql.skip_or_fail('window lifecycle')
 
-# QMP deltas are screen-negated in y. The app creates its window at
-# (30,5,30,25): motion to (35,20) lands in the body, then press+release.
-EVENTS = [((35, -20), None), (None, 1), (None, 0)]
+# The app creates its window at (30,5,30,25). The router takes PS/2 dy as
+# positive up and screen y as growing down, so a QMP rel y of +20 moves the
+# pointer *down* to (35,20), inside the body; the injection used to send -20
+# because the router had the sign backwards. The contract this test pins is
+# "a press inside the window is delivered to its app", not which sign the
+# router used to have.
+EVENTS = [((35, 20), None), (None, 1), (None, 0)]
 EXPECTED = [(0, 5, 15), (1, 5, 15), (0, 5, 15)]
 
 
