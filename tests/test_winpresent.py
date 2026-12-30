@@ -86,7 +86,8 @@ for ir_backend in (True, False):
                 p.alive(out)
                 time.sleep(.05)
             assert 'winpresent-done\n' in out, (backend, out[-1500:])
-            assert '\nfails 0\n' in out, (backend, out[:4500], out[-1500:])
+            fails = [l for l in out.split('\n') if l.startswith('FAIL')]
+            assert '\nfails 0\n' in out, (backend, fails)
             tokens = out.split()
             assert 'present-result 3072' in ' '.join(tokens), out[-1500:]
             assert 'close-result 0' in ' '.join(tokens), out[-1500:]
@@ -104,7 +105,11 @@ for ir_backend in (True, False):
                     rgb = bytes(channel for color in got for channel in
                                 (color >> 16 & 255, color >> 8 & 255, color & 255))
                     Path(os.environ['HS_TEST_PRESENT_IMAGES'] + str(stage) + '.ppm').write_bytes(b'P6\n64 48\n255\n' + rgb)
-            assert out.count('\nok ') + out.startswith('ok ') == 46, out[-1500:]
+            # The kernel is the authority on how many assertions it makes; a
+            # count copied here goes stale the first time a pin is added.
+            want = (ROOT / 'kernel/kwinprtest.holy').read_text(encoding='utf-8').count('expect(') - 1
+            got = out.count('\nok ') + out.startswith('ok ')
+            assert got == want, (backend, got, want, fails)
         finally:
             p.stop()
     print(f'ok winpresent RGB24/32 policy pins + 9216 present/close/exit pixels ({backend})')
