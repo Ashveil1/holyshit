@@ -88,7 +88,9 @@ def run(d, iso, firmware=None, firmware_vars=None):
         def h(c): assert not cmd('human-monitor-command', {'command-line': c})
         cursor = [0, 0]
         def move(x, y):
-            h('mouse_move '+str(x-cursor[0])+' '+str(cursor[1]-y)); cursor[:] = [x, y]; time.sleep(.15)
+            # Screen coordinates: positive dy is down. The old code inverted y,
+            # so every click landed at its mirror image and never hit the note.
+            h('mouse_move '+str(x-cursor[0])+' '+str(y-cursor[1])); cursor[:] = [x, y]; time.sleep(.15)
         def click(x, y):
             move(x, y); h('mouse_button 1'); time.sleep(.1); h('mouse_button 0'); time.sleep(.15)
         def count(): return len(re.findall(r'DESKTOP\s+(EDIT|OPEN|CLOSE)\s+', out()))

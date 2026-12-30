@@ -40,7 +40,8 @@ def run(d,iso,disk,phase):
         def h(text):assert not cmd('human-monitor-command',{'command-line':text})
         pointer=[0,0]
         def click(x,y):
-            h('mouse_move '+str(x-pointer[0])+' '+str(pointer[1]-y));pointer[:]=[x,y];time.sleep(.12)
+            # Screen coordinates: positive dy is down, as in test_gui_session.
+            h('mouse_move '+str(x-pointer[0])+' '+str(y-pointer[1]));pointer[:]=[x,y];time.sleep(.12)
             h('mouse_button 1');time.sleep(.08);h('mouse_button 0');time.sleep(.12)
         def key(text):
             before=out();h('sendkey '+text)
