@@ -39,9 +39,15 @@ for ir_backend in (True, False):
             out = serial.read_text(errors='replace')
             assert 'KCOMP TEST DONE 0' in out, f'kcomp gate failures ({backend}):\n{out}'
             oks = out.count('\nok ') + (1 if out.startswith('ok ') else 0)
-            assert oks == 68, f'expected 68 ok lines ({backend}), got {oks}:\n{out}'
+            # The kernel is the authority on how many assertions it makes: every
+            # `expect(` in kcomptest.holy prints one ok line, and the definition
+            # of expect itself is the one occurrence that prints nothing. A count
+            # copied into this file goes stale the first time an assertion is
+            # added, which is what a hardcoded 68 did.
+            expected = (ROOT / 'kernel/kcomptest.holy').read_text(encoding='utf-8').count('expect(') - 1
+            assert oks == expected, f'expected {expected} ok lines ({backend}), got {oks}:\n{out}'
             total += 1
-            print(f'ok kcomp 68/68 registry, focus, drag and pixel assertions ({backend})')
+            print(f'ok kcomp {oks}/{expected} registry, focus, drag and pixel assertions ({backend})')
         finally:
             p.stop()
 print(f'{total}/2 kcomp gates (IR and AST)')

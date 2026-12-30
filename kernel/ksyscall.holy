@@ -79,11 +79,18 @@ SYS_DOCK_LAST = 108
 # thing every app that animates needs and none of them can reach without this.
 SYS_TICKS = 109
 quiet = 0
-# additive, 103: memory facts, one per selector, so the shell can report what
+# additive, 110: memory facts, one per selector, so the shell can report what
 # the allocator holds without a struct crossing the boundary. These are the
 # pool's numbers, not the machine's: see the trial's pmm line for what the pool
 # leaves out.
-SYS_MEM = 103
+#
+# It was 103 until the desktop lane claimed 103 for SYS_WIN_TITLE. Two numbers
+# cannot both be 103: dispatch() tests SYS_WIN_TITLE first, so every `mem` call
+# was answered by the title setter with -22 and the trial reported "mem: no
+# allocator" while the pool was healthy. SYS_MEM moves to the first number
+# after the desktop block (103-109) instead of renumbering the lane's shipped
+# ABI.
+SYS_MEM = 110
 # user pages live in PML4 slot 1 and up, so a user address space can be built
 # without ever touching the kernel half (PML4[0])
 USER_BIAS = 0x80000000000
