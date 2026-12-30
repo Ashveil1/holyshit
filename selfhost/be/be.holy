@@ -4258,7 +4258,7 @@ class Gen:
     asm.pop_r("rax")
   def emit_func(self, label, node, fscope, mod):
     was_json = self._emit_json
-    self._emit_json = pyrt.py_get(mod or {}, "name", null) == "<json>"
+    self._emit_json = self.in_json(fscope)
     asm.label(label)
     asm.push_r("rbp")
     asm.mov_rr("rbp", "rsp")

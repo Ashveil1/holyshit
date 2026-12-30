@@ -4790,7 +4790,7 @@ class Gen:
     def emit_func(self, label, node, fscope, mod):
         a = self.a
         was_json = self._emit_json
-        self._emit_json = (mod or {}).get("name") == "<json>"
+        self._emit_json = self.in_json(fscope)
         a.label(label)
         a.push_r("rbp")
         a.mov_rr("rbp", "rsp")
