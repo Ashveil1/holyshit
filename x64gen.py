@@ -2508,7 +2508,7 @@ class Gen:
             cur = cur.parent
         return False
 
-    def call_js_entry(self, lab, argreg="rax", ln=0):
+    def call_js_entry(self, lab, argreg, ln):
         """Call a runtime/json.holy entry point with one argument.
 
         Layout matches ev_user_call: a Func pointer slot, then the argument
@@ -2579,7 +2579,7 @@ class Gen:
             # path on the stack, payload on top: encode the payload, then
             # write the text out with the same sequence write_text uses
             a.pop_r("rax")
-            self.call_js_entry(self.js_label("js_encode", ln), ln=ln)
+            self.call_js_entry(self.js_label("js_encode", ln), "rax", ln)
             self.js_finish(lab_ok, ln)
             a.push_r("rax")                # the JSON text
             a.mov_rm("rdi", "rsp", 8)      # the path
@@ -2613,15 +2613,15 @@ class Gen:
             # every decode then died with "len of File".
             a.pop_r("rax")                 # the content
             a.add_ri32("rsp", 16)          # drop the File and path slots
-            self.call_js_entry(self.js_label("js_decode", ln), ln=ln)
+            self.call_js_entry(self.js_label("js_decode", ln), "rax", ln)
             self.js_finish(lab_ok, ln, parse=True)
             return
         a.pop_r("rax")
         if name == "json_parse":
-            self.call_js_entry(self.js_label("js_decode", ln), ln=ln)
+            self.call_js_entry(self.js_label("js_decode", ln), "rax", ln)
             self.js_finish(lab_ok, ln, parse=True)
             return
-        self.call_js_entry(self.js_label("js_encode", ln), ln=ln)
+        self.call_js_entry(self.js_label("js_encode", ln), "rax", ln)
         self.js_finish(lab_ok, ln)
         return
 

@@ -3363,7 +3363,7 @@ class GenIR(Gen):
             a.label(lab_go)
         if name == "json_save":
             a.pop_r("rax")
-            self.call_js_entry(self._js_entry("js_encode", ln), ln=ln)
+            self.call_js_entry(self._js_entry("js_encode", ln), "rax", ln)
             self._js_finish(dest, ln, fr)
             a.push_r("rax")
             a.mov_rm("rdi", "rsp", 8)
@@ -3397,15 +3397,15 @@ class GenIR(Gen):
             # after dropping a slot handed js_decode the closed File.
             a.pop_r("rax")
             a.add_ri32("rsp", 16)
-            self.call_js_entry(self._js_entry("js_decode", ln), ln=ln)
+            self.call_js_entry(self._js_entry("js_decode", ln), "rax", ln)
             self._js_finish(dest, ln, fr, parse=True)
             return
         a.pop_r("rax")
         if name == "json_parse":
-            self.call_js_entry(self._js_entry("js_decode", ln), ln=ln)
+            self.call_js_entry(self._js_entry("js_decode", ln), "rax", ln)
             self._js_finish(dest, ln, fr, parse=True)
             return
-        self.call_js_entry(self._js_entry("js_encode", ln), ln=ln)
+        self.call_js_entry(self._js_entry("js_encode", ln), "rax", ln)
         self._js_finish(dest, ln, fr)
         return
 
