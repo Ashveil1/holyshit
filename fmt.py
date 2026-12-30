@@ -14,13 +14,25 @@ import sys
 import interp
 from interp import HSErr
 
+# Expression levels used by the printer. Everything below a binary operator is
+# in _BIN_PREC; these sit above all of them, so a unary operand or an atom never
+# loses the parentheses that keep its own grouping.
+PREC_NOT = 7
+PREC_UNARY = 8
+PREC_ATOM = 9
+
 _BIN_PREC = {
     "or": 1, "and": 2,
     "==": 3, "!=": 3, "<": 3, ">": 3, "<=": 3, ">=": 3,
     "+": 4, "-": 4,
-    "*": 5, "/": 5, "%": 5,
-    # bitwise binds tighter than +- and looser than */ (same as interp)
-    "<<": 6, ">>": 6, "&": 6, "|": 6, "^": 6,
+    # The bitwise group is one level, left-associative, tighter than +- and
+    # looser than */. Measured on the interpreter: 1 << 2 * 3 is 64 (* over
+    # <<), 1 << 1 + 1 is 3 (<< over +), 6 << 1 & 3 is 0 and 1 & 6 << 1 is 0
+    # (one level, left to right), 6 & 3 | 1 is 3 and 4 | 1 & 2 is 0 (same),
+    # 1 | 2 ^ 3 is 0 and 4 ^ 1 & 2 is 0 (same). Putting this group above */
+    # was the bug: it made `(1 << 24) * UI` print as `1 << 24 * UI`.
+    "<<": 5, ">>": 5, "&": 5, "|": 5, "^": 5,
+    "*": 6, "/": 6, "%": 6,
 }
 
 
@@ -28,18 +40,18 @@ def _prec(e):
     if e["t"] == "var" and e["name"] in _LAM:
         return 0  # a lambda extends as far right as possible: parenthesize as an operand
     if e["t"] == "bin":
-        return 9 if e.get("fs") is not None else _BIN_PREC[e["op"]]
+        return PREC_ATOM if e.get("fs") is not None else _BIN_PREC[e["op"]]
     if e["t"] == "not":
-        return 3 if e.get("notin") else 7
+        return 3 if e.get("notin") else PREC_NOT
     if e["t"] == "call" and e.get("inop"):
         return 3
     if e["t"] == "index" and e.get("tern"):
         return 0  # ternary binds loosest: parenthesize as an operand
     if e["t"] == "neg":
-        return 8
+        return PREC_UNARY
     if e["t"] == "unot":
-        return 8
-    return 9  # atoms, calls, index, ...
+        return PREC_UNARY
+    return PREC_ATOM  # atoms, calls, index, ...
 
 
 def esc(s):
@@ -96,16 +108,16 @@ def fmt_expr(e):
     if t == "dict":
         return "{" + ", ".join(f"{fmt_expr(k)}: {fmt_expr(v)}" for k, v in e["pairs"]) + "}"
     if t == "neg":
-        return "-" + _atom(e["val"], 8)
+        return "-" + _atom(e["val"], PREC_UNARY)
     if t == "not" and e.get("notin"):
         c = e["val"]
         l = _side(c["args"][1], 3, "l", "in")
         r = _side(c["args"][0], 3, "r", "in")
         return f"{l} not in {r}"
     if t == "not":
-        return "not " + _atom(e["val"], 7)
+        return "not " + _atom(e["val"], PREC_NOT)
     if t == "unot":
-        return "~" + _atom(e["val"], 8)
+        return "~" + _atom(e["val"], PREC_UNARY)
     if t == "bin" and e.get("fs") is not None:
         out = []
         for q in e["fs"]:
@@ -170,9 +182,27 @@ def _atom(e, level):
     return s
 
 
+_CMP_OPS = frozenset(["==", "!=", "<", ">", "<=", ">="])
+
+
+def _is_comparison(e):
+    if not isinstance(e, dict):
+        return False
+    if e.get("t") == "bin" and e.get("op") in _CMP_OPS:
+        return True
+    if e.get("t") == "call" and e.get("inop"):
+        return True
+    return e.get("t") == "not" and bool(e.get("notin"))
+
+
 def _side(e, parent, side, op):
     c = _prec(e)
     if c < parent:
+        return f"({fmt_expr(e)})"
+    # Comparisons are not a chain here: `a < b != c` is not `(a < b) != c`, so a
+    # comparison used as a comparison's operand keeps its parentheses on either
+    # side. This is what `(result < 0) != (right < 0)` needed.
+    if op in _CMP_OPS and _is_comparison(e):
         return f"({fmt_expr(e)})"
     # A right operand at equal precedence keeps its parentheses unless the
     # operator is both associative and trap-free, which here is only &, | and ^.
@@ -182,7 +212,7 @@ def _side(e, parent, side, op):
     # a + (b + c) is not safe to flatten (a=MAX, b=1, c=-1 returns MAX as
     # written and traps flattened). Dropping those parentheses changes which
     # programs die, so it is never a formatting decision.
-    if c == parent and side == "r" and not (op == e["op"] and op in ("&", "|", "^")):
+    if c == parent and side == "r" and not (op == e.get("op") and op in ("&", "|", "^")):
         return f"({fmt_expr(e)})"
     return fmt_expr(e)
 

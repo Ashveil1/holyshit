@@ -12,14 +12,12 @@ import kuser
 import ksyscall
 import kvol
 top = false
-
 def run_shell(disk):
   # Same session with the desktop layer on: wallpaper, menu bar, dock and
   # drawn window frames instead of a flat background.
   global top
   top = true
   return run(disk)
-
 def run(disk):
   if kpmm.init() <= 0:
     raise "GUI PMM init failed"
@@ -35,7 +33,7 @@ def run(disk):
   # The heap holds the scene surface plus the compositor's window surfaces,
   # so it scales with the mode. A fixed 4 MB was enough for 640x480 and not
   # for the 800x600 a native-mode boot now hands us.
-  need = int((frame[2] * frame[3] * 4 * 2) / 4096) + 1024
+  need = int(frame[2] * frame[3] * 4 * 2 / 4096) + 1024
   if not kheap.init(need):
     raise "GUI heap init failed"
   scene = ksurface.create(frame[2], frame[3])

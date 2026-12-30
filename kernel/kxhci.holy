@@ -229,7 +229,7 @@ def evt_take():
       evt_c = 0
     else:
       evt_c = 1
-  wr32(rtreg + 0x18, evtring + (evt_i * 16) | 8)
+  wr32(rtreg + 0x18, evtring + evt_i * 16 | 8)
   if type == 33:
     return 1
   if type == 32:

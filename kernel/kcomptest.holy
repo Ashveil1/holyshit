@@ -9,9 +9,7 @@ import kheap
 import ksurface
 import kcomp
 import kchrome
-
 fails = 0
-
 def expect(label, got, want):
   global fails
   if got == want:
@@ -19,16 +17,13 @@ def expect(label, got, want):
     return
   print "FAIL", label, got, want
   fails = fails + 1
-
 def peek8(addr):
   unsafe:
     return load8(as_ptr(addr))
-
 expect("boot info found", kmb.usable(), true)
 expect("pmm ready", kpmm.init() > 0, true)
 expect("heap init", kheap.init(64), true)
 expect("heap ready", kheap.ready(), true)
-
 mock = kheap.malloc(64 * 48 * 4)
 expect("mock allocated", mock != 0, true)
 i = 0
@@ -37,7 +32,6 @@ while i < 64 * 48 * 4:
     store8(as_ptr(mock + i), 0)
   i = i + 1
 frame = [mock, 256, 64, 48, 4, 2, 1, 0]
-
 c = kcomp.create(ksurface.create(64, 48))
 expect("first id is 1", c[0], 1)
 expect("empty hit test", kcomp.hit_test(c, 10, 10), -1)
@@ -70,7 +64,6 @@ expect("cursor clamp moved", kcomp.cursor_move(c, -5, 999), true)
 expect("cursor clamped x", c[2], 0)
 expect("cursor clamped y", c[3], 47)
 expect("cursor still", kcomp.cursor_move(c, 0, 47), false)
-
 # Fresh scene for pixel checks: w1 0x112233 at (0,0,20,20) under w2
 # 0x445566 at (10,10,20,20), cursor at (50,30) clear of both.
 kcomp.win_add(c, 10, 10, 20, 20, 0x445566)
@@ -95,14 +88,12 @@ expect("cursor fill red", peek8(base + 2), 0xff)
 expect("cursor fill green", peek8(base + 1), 0xff)
 base = mock + 30 * 256 + 50 * 4
 expect("cursor outline red", peek8(base + 2), 0)
-
 # Raising changes occlusion on the next compose.
 kcomp.win_raise(c, 1)
 kcomp.compose(c)
 ksurface.flush(c[4], frame)
 base = mock + 15 * 256 + 15 * 4
 expect("overlap red after raise", peek8(base + 2), 0x11)
-
 # B3: focus, raise-on-press, title-bar drag with clamping, and focus
 # colors, driven by synthetic packed pointer events on a fresh scene.
 def ev(btn, edx, edy):
@@ -111,7 +102,6 @@ def ev(btn, edx, edy):
   # where positive dy is up, so y is flipped here - the same flip the
   # compositor and the routing layer apply, in one place for the test.
   return btn + (edx + 512) << 3 + (512 - edy) << 13
-
 c2 = kcomp.create(ksurface.create(64, 48))
 kcomp.win_add(c2, 10, 10, 20, 20, 0x112233)
 kcomp.win_add(c2, 40, 20, 20, 20, 0x445566)
@@ -138,7 +128,6 @@ expect("body press focuses", c2[5], 2)
 expect("body press raises", c2[1][1][0], 2)
 expect("body press starts no drag", c2[6], -1)
 kcomp.handle_event(c2, ev(0, 0, 0))
-
 mock2 = kheap.malloc(64 * 48 * 4)
 expect("mock2 allocated", mock2 != 0, true)
 i = 0
@@ -158,7 +147,6 @@ base = mock2 + 38 * 256 + 55 * 4
 expect("focused body red", peek8(base + 2), 0x44)
 base = mock2 + 10 * 256 + 10 * 4
 expect("unfocused body red", peek8(base + 2), 0x11)
-
 expect("remove focused clears focus", kcomp.win_remove(c2, 2), true)
 expect("focus cleared", c2[5], -1)
 short = [9, 50, 0, 8, 4, 0]
@@ -186,14 +174,13 @@ expect("dock tile 4", kchrome.tile_at(screen, 408, 444), 4)
 expect("dock gap between tiles", kchrome.tile_at(screen, 254, 444), -1)
 expect("dock margin above tiles", kchrome.tile_at(screen, 320, 420), -1)
 expect("off the dock", kchrome.tile_at(screen, 320, 300), -1)
-
 # The routing layer, not the compositor: a pointer press and a drag have to
 # travel kwinroute.handle -> kcomp.handle_event -> in_title -> win_move. A
 # test that calls win_move directly would miss a signature error in exactly
 # that chain, which is how one shipped.
 import kwinroute
 def pointer(buttons, dx, dy):
-  return buttons + ((dx + 512) << 3) + ((dy + 512) << 13)
+  return buttons + (dx + 512) << 3 + (dy + 512) << 13
 c3 = kcomp.create(ksurface.create(64, 48))
 rc = kwinroute.create(c3)
 wr = kcomp.win_add(c3, 10, 0, 30, 30, 0x112233)
@@ -207,5 +194,4 @@ kwinroute.handle(rc, pointer(1, 5, 0))
 expect("held press drags the window right", c3[1][0][1], 15)
 kwinroute.handle(rc, pointer(0, 0, 0))
 expect("release ends the drag", c3[6], -1)
-
 print "KCOMP TEST DONE", fails

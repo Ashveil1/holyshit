@@ -86,6 +86,52 @@ if bad:
 else:
     print("ok   repo canonical form")
 
+# Formatting must never change meaning: parse(fmt(x)) must equal parse(x) for
+# every source in the repo. Layout moves; the tree cannot. This is the check
+# that catches the printer dropping parentheses that were not redundant, which
+# is how `(1 << 24) * UI` once became `1 << 24 * UI`.
+total += 1
+
+
+def _tree(x):
+    if isinstance(x, dict):
+        return {k: _tree(v) for k, v in sorted(x.items())
+                if k not in ("line", "col", "raw")}
+    if isinstance(x, (list, tuple)):
+        return [_tree(v) for v in x]
+    return x
+
+
+drift = []
+for sub in ("examples", "std", "tests", "tests/x64", "kernel", "selfhost"):
+    d = os.path.join(ROOT, sub)
+    if not os.path.isdir(d):
+        continue
+    for path in sorted(glob.glob(os.path.join(d, "**", "*.holy"), recursive=True)):
+        if path.endswith(".formatted.holy"):
+            continue
+        with open(path, encoding="utf-8") as f:
+            src = f.read()
+        try:
+            interp.reset_parse_state()
+            before = _tree(interp.parse_program(src, raw=True))
+            interp.reset_parse_state()
+            out = _fmt.fmt_program(interp.parse_program(src, raw=True))
+            interp.reset_parse_state()
+            after = _tree(interp.parse_program(out, raw=True))
+        except interp.HSErr:
+            continue  # syntax-error fixtures are exempt
+        except RecursionError:
+            drift.append(os.path.relpath(path, ROOT))
+            continue
+        if before != after:
+            drift.append(os.path.relpath(path, ROOT))
+if drift:
+    print(f"FAIL round trip changes meaning: {', '.join(drift)}")
+    fails += 1
+else:
+    print("ok   round trip keeps every source's tree")
+
 # --check must agree with is_canonical, including odd argument order
 total += 1
 import tempfile

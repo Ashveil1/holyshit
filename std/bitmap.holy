@@ -8,22 +8,22 @@
 def bit_get(base, i):
   unsafe:
     I64 b = load8(as_ptr(base) + i / 8)
-    return b >> (i % 8) & 1
+    return b >> i % 8 & 1
 def bit_set(base, i):
   unsafe:
     Ptr p = as_ptr(base) + i / 8
     I64 b = load8(p)
-    store8(p, b | (1 << (i % 8)))
+    store8(p, b | (1 << i % 8))
 def bit_clear(base, i):
   unsafe:
     Ptr p = as_ptr(base) + i / 8
     I64 b = load8(p)
-    store8(p, b & ~(1 << (i % 8)))
+    store8(p, b & ~(1 << i % 8))
 def bit_toggle(base, i):
   unsafe:
     Ptr p = as_ptr(base) + i / 8
     I64 b = load8(p)
-    store8(p, b ^ (1 << (i % 8)))
+    store8(p, b ^ (1 << i % 8))
 def bit_reserve(base, start, count):
   i = start
   stop = start + count
