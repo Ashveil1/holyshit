@@ -1,8 +1,14 @@
 import kpci
 import kxhci
+# Each step prints before and after the call it makes, so a hang names the
+# call it is in instead of leaving the log with the first line and nothing
+# else. A probe that only prints its result cannot be told apart from one
+# that never ran the next line.
 print "P6B START"
 kpci.init()
+print "P6B A pci-init-done"
 idx = kpci.find(6966, 13)
+print "P6B B find", idx
 a = kxhci.init(idx, 6, 2)
 print "mouse", a
 b = kxhci.init(idx, 5, 1)

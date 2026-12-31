@@ -319,6 +319,7 @@ def control(bmreq, req, val, idx, length, direction):
   poison("xHCI control timeout")
   return -1
 def init(index, number, want):
+  print "P6B init enter", index, number, want
   global attempted, active, controller, xbar, opreg, dbreg, rtreg, port
   global portsc, csize, slotid, arena, dcbaa, cmdring, evtring, erst, ictx
   global dctx, ep0ring, hidring, databuf, snaps, kind, iface, hid_dci
