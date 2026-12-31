@@ -1,3 +1,7 @@
+# Minimise: a window can be taken off the screen without being destroyed.
+# The properties that matter are the ones a user would notice if they broke -
+# a minimised window is not hit-tested, it is not composed, and it comes back
+# with its contents when its tile is pressed.
 import kmb
 import kpmm
 import kheap
@@ -39,6 +43,7 @@ expect("minimised", kcomp.win_hide(c, wid), true)
 expect("not hit-tested once minimised", kcomp.hit_test(c, 15, 26), -1)
 expect("focus cleared by minimise", c[5], -1)
 expect("minimising twice is a no-op", kcomp.win_hide(c, wid), false)
+# Clear the frame and recompose: a minimised window must leave nothing behind.
 i = 0
 while i < 64 * 48 * 4:
   unsafe:

@@ -14,9 +14,7 @@ import kcomp
 import kinput
 import ksurface
 import kchrome
-
 QUEUE_MAX = 64
-
 # State: [compositor, wids, queues, created, key_wids, key_queues,
 #         optional kernel-owned framebuffer, desktop RGB24];
 # queues[i] holds pointer events for
@@ -28,15 +26,12 @@ sys_router = null
 usb_pointer_fn = null
 usb_key_fn = null
 usb_only = false
-
 def create(c):
   return [c, [], [], [], [], [], null, 0]
-
 def bind(r):
   global sys_router
   sys_router = r
   return true
-
 def bind_frame(r, frame, background):
   # Only the kernel provides this descriptor. Ring 3 never supplies a
   # framebuffer address; match the scene to a mapped RGB24/32 target.
@@ -61,7 +56,6 @@ def bind_frame(r, frame, background):
   r[6] = frame
   r[7] = background
   return true
-
 def present(r):
   if r[6] == null:
     return -19
@@ -114,7 +108,6 @@ def present(r):
   ksurface.clip_full(s)
   c[17] = 0
   return written
-
 def qfind(r, wid):
   i = 0
   while i < len(r[1]):
@@ -122,7 +115,6 @@ def qfind(r, wid):
       return i
     i = i + 1
   return -1
-
 def enqueue(r, wid, pev):
   i = qfind(r, wid)
   if i < 0:
@@ -133,7 +125,6 @@ def enqueue(r, wid, pev):
     return false
   append(r[2][i], pev)
   return true
-
 def drain(r, wid):
   i = qfind(r, wid)
   if i < 0 or len(r[2][i]) == 0:
@@ -146,7 +137,6 @@ def drain(r, wid):
     j = j + 1
   r[2][i] = out
   return pev
-
 def handle(r, ev):
   # One packed kinput event: compositor chrome first, then route the
   # remainder to the window under the post-move cursor.
@@ -178,7 +168,12 @@ def handle(r, ev):
       i = kcomp.win_find(c, h)
       if kcomp.in_title(c, c[1][i], px, py):
         chrome = true
+  was_focus = c[5]
   out = kcomp.handle_event(c, ev)
+  if c[5] != was_focus:
+    # The bar names the front app, so a focus change is a bar change. Damaging
+    # the strip is cheap and it is the only region that can differ.
+    kcomp.damage(c, 0, 0, s[0], kchrome.BAR_H * kchrome.SCALE + 1)
   if not chrome and not was_drag:
     h = kcomp.hit_test(c, c[2], c[3])
     if h >= 0:
@@ -186,14 +181,12 @@ def handle(r, ev):
       w = c[1][i]
       enqueue(r, h, b + (c[2] - w[1] + 1) << 3 + (c[3] - w[2] + 1) << 14)
   return out
-
 def wbuttons(pev):
   return pev & 7
 def wrx(pev):
   return pev >> 3 & 2047 - 1
 def wry(pev):
   return pev >> 14 & 2047 - 1
-
 def qdrop(r, wid):
   i = qfind(r, wid)
   if i < 0:
@@ -209,7 +202,6 @@ def qdrop(r, wid):
   r[1] = ws
   r[2] = qs
   return true
-
 def sys_create(x, y, w, h, color):
   # SYS_WIN_CREATE: a compositor window owned by the calling program,
   # with an implicit event queue. Returns the window id, -1 with no
@@ -223,22 +215,18 @@ def sys_create(x, y, w, h, color):
   wid = kcomp.win_add(sys_router[0], x, y, w, h, color)
   append(sys_router[3], wid)
   return wid
-
 def sys_fill(wid, x, y, width, height, color):
   if sys_router == null:
     return -22
   return kcomp.win_fill(sys_router[0], wid, x, y, width, height, color)
-
 def sys_text(wid, x, y, text, color):
   if sys_router == null:
     return -22
   return kcomp.win_text(sys_router[0], wid, x, y, text, color)
-
 def sys_text_scaled(wid, x, y, text, color, scale):
   if sys_router == null:
     return -22
   return kcomp.win_text_scaled(sys_router[0], wid, x, y, text, color, scale)
-
 def sys_title(wid, body):
   # SYS_WIN_TITLE: the compositor keeps its own copy of the text.
   if sys_router == null:
@@ -247,7 +235,6 @@ def sys_title(wid, body):
   if kept < 0:
     return -22
   return kept
-
 def sys_close(wid):
   # SYS_WIN_CLOSE: remove the window and drop its queue; 0 ok, -22 bad id.
   if sys_router == null:
@@ -268,7 +255,6 @@ def sys_close(wid):
   if sys_router[6] != null:
     present(sys_router)
   return 0
-
 def sys_close_all():
   # sys_exit hook: close every window the dying program created.
   if sys_router == null:
@@ -288,7 +274,6 @@ def sys_close_all():
     else:
       sys_close(wid)
   return true
-
 def key_find(r, wid):
   i = 0
   while i < len(r[4]):
@@ -296,7 +281,6 @@ def key_find(r, wid):
       return i
     i = i + 1
   return -1
-
 def handle_key(r, code):
   # ASCII plus navigation128..135, as readkey_event spells them.
   # Focus is click-driven; no focus (or stale focus) drops input.
@@ -314,7 +298,6 @@ def handle_key(r, code):
     return false
   append(r[5][i], code)
   return true
-
 def key_drain(r, wid):
   i = key_find(r, wid)
   if i < 0 or len(r[5][i]) == 0:
@@ -327,7 +310,6 @@ def key_drain(r, wid):
     j = j + 1
   r[5][i] = out
   return code
-
 def key_any(r):
   # Preserve recipient identity and each queue's FIFO across focus changes.
   # Rotate a served queue to the end so a busy window cannot starve peers.
@@ -349,7 +331,6 @@ def key_any(r):
       return wid * 256 + code
     i = i + 1
   return 0
-
 def key_drop(r, wid):
   ws = []
   qs = []
@@ -361,7 +342,6 @@ def key_drop(r, wid):
     i = i + 1
   r[4] = ws
   r[5] = qs
-
 def pump(r):
   # Both wait paths service both FIFOs. Pointer batches run first so a
   # pending click updates focus before pending keyboard input is routed.
@@ -404,7 +384,6 @@ def pump(r):
       handle_key(r, code)
       n = n + 1
   return moved
-
 def sys_read(wid):
   # SYS_WIN_EVENT_READ: bounded ring-0 wait, 0 on empty/no router.
   if sys_router == null:
@@ -420,7 +399,6 @@ def sys_read(wid):
       return out
     if ticks() >= t0 + 400:
       return 0
-
 def sys_key_read(wid):
   # SYS_WIN_KEY_READ: oldest focused-window key, 0 on empty/bad window.
   # The same bounded wait as pointer reads keeps IRQ1 and IRQ12 alive.
@@ -439,7 +417,6 @@ def sys_key_read(wid):
       return out
     if ticks() >= t0 + 400:
       return 0
-
 def sys_present():
   # SYS_WIN_PRESENT: no user pointers. Process input before composing so
   # pending pointer focus/drag changes are visible in the presented scene.
@@ -450,7 +427,6 @@ def sys_present():
   irq_on()
   pump(sys_router)
   return present(sys_router)
-
 def sys_tick():
   # SYS_WIN_TICK: pump, present, and hand back one queued key without
   # waiting. A frame loop calls this and gets input latency of one frame
@@ -463,7 +439,6 @@ def sys_tick():
   pump(sys_router)
   present(sys_router)
   return key_any(sys_router)
-
 def sys_wait(limit):
   # SYS_WIN_WAIT: sleep until input arrives or the tick budget runs out.
   # Each pass re-checks the conditions after waking, so an interrupt that
@@ -493,7 +468,6 @@ def sys_wait(limit):
     if ticks() >= t0 + limit:
       return 0
     halt_once()
-
 def sys_screen():
   # SYS_SCREEN: framebuffer width in the high 16 bits, height in the low 16.
   # 0 when nothing is bound, so a caller can fall back instead of drawing off
@@ -502,7 +476,6 @@ def sys_screen():
     return 0
   s = sys_router[0][4]
   return s[0] * 65536 + s[1]
-
 def sys_size(wid):
   # SYS_WIN_SIZE: width in the high 16 bits, height in the low 16, and 0 when
   # the window is gone, which is how an app learns its window was closed.
@@ -513,7 +486,6 @@ def sys_size(wid):
     return 0
   w = sys_router[0][1][i]
   return w[3] * 65536 + w[4]
-
 def sys_dock_last():
   # SYS_DOCK_LAST: the tile index of the last dock press, or -1. The read
   # clears it, so one press opens one window.
@@ -523,14 +495,12 @@ def sys_dock_last():
   t = c[14]
   c[14] = -1
   return t
-
 def sys_ticks():
   # SYS_TICKS: the kernel's tick count. 0 with no router bound, like the other
   # queries, so a caller can tell "no desktop" from "tick zero".
   if sys_router == null:
     return 0
   return ticks()
-
 def sys_key_any():
   # SYS_WIN_KEY_ANY: 0 on timeout/no router; else wid*256 + key code.
   if sys_router == null:

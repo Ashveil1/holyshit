@@ -1,3 +1,7 @@
+# Menu-bar clock: the formatting and the source under it. The drawing is
+# proved by the captures, but the arithmetic is worth pinning: an off-by-one
+# in the minute rollover or a missing zero pad is a clock that lies twice a
+# day and once an hour.
 import kmb
 import kpmm
 import kheap
