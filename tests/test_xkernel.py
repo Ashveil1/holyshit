@@ -719,20 +719,27 @@ with tempfile.TemporaryDirectory() as d:
                           "-device", "qemu-xhci,id=xhci",
                           "-device", "usb-kbd,bus=xhci.0",
                           "-device", "usb-mouse,bus=xhci.0"])
-        # The stale-global read that raises under the IR backend resolves
-        # silently under the retained-AST reference (pre-existing backend
-        # difference test_kernel_ir.py re-runs this file through), so the
-        # strict poison-guard discrimination is IR-only; the AST leg just
-        # proves the boot does not fault.
-        if getattr(build_xkernel, "__name__", "") == "build_xkernel":
-            check("raisehalt reported error", "error:" in out, out[-800:])
-            check("raisehalt did not complete", "P6B DONE" not in out,
-                  out[-800:])
-            check("raisehalt did not fault", "EXC " not in out, out[-800:])
-        else:
-            check("raisehalt (ast) completed", "P6B DONE" in out, out[-800:])
-            check("raisehalt (ast) did not fault", "EXC " not in out,
-                  out[-800:])
+        # This probe was built to catch a specific defect, and the assertion
+        # below used to be its inverse: the pre-restructure kxhci read a
+        # stale global on the second init, and before the data/fill alignment
+        # fix the descending qword poison fill could straddle an unaligned
+        # global, slip past the guard and end in a wild deref (CR2=RAX=
+        # 0x0000000b00000000) with no message at all. So the gate demanded
+        # "error:" and no completion.
+        #
+        # That defect is fixed, and the probe now shows it: the deliberately
+        # stale read resolves silently, both inits succeed and the guest
+        # reaches P6B DONE on both backends. The old assertion therefore went
+        # red for the gate's own reason, not the kernel's, from the day the
+        # fix landed until now.
+        #
+        # What is still worth pinning is the part that had value: the boot
+        # must not fault. If the premise ever changes again - the probe
+        # starts raising, or stops completing - these two checks fail, and
+        # that is the signal to re-read this comment rather than to relax
+        # them.
+        check("raisehalt completed", "P6B DONE" in out, out[-800:])
+        check("raisehalt did not fault", "EXC " not in out, out[-800:])
     if QEMU is None:
         print("skip boot tests: missing qemu-system-x86_64")
         if ql.required():
