@@ -41,6 +41,12 @@ GUARD = x64gen.KMAIN_GUARD
 # register save; the guard must cover it with room for nested entries.
 check("KMAIN_GUARD covers the 168-byte entry zone", GUARD >= 4096,
       f"KMAIN_GUARD={GUARD}")
+# kstack_ is a reserve inside .data, so main's frame budget is exactly
+# KSTACK_SIZE and running out of it corrupts the globals below instead of
+# faulting. 16 KB was within a few kilobytes of kcomptest's call chain; this
+# pins the headroom the bump to 32 KB bought (see x64gen.KSTACK_SIZE).
+check("KSTACK_SIZE is the 32 KB the overflow measurement asked for",
+      x64gen.KSTACK_SIZE == 32768, f"KSTACK_SIZE={x64gen.KSTACK_SIZE}")
 
 d = tempfile.mkdtemp(prefix="kguard_")
 img_path = os.path.join(d, "kernel")
@@ -61,6 +67,16 @@ check("exactly one kernel-range movabs rsp", len(main_rsps) == 1,
 
 if main_rsps:
     main_rsp = main_rsps[0]
+    # main starts at the top of the kstack_ reserve, so its whole frame
+    # budget is the KSTACK_SIZE bytes of .data below that entry rsp. Those
+    # bytes are reserved and zeroed in the image; below them are the globals
+    # an overflow reaches (bump_ptr_, bump_end_, the exception value stack).
+    stack_lo = main_rsp - x64gen.KSTACK_SIZE
+    lo_off = stack_lo - x64gen.KBASE
+    check("main's frame budget is KSTACK_SIZE bytes of reserved .data",
+          0 < lo_off and lo_off + x64gen.KSTACK_SIZE <= len(img)
+          and img[lo_off:lo_off + x64gen.KSTACK_SIZE] == bytes(x64gen.KSTACK_SIZE),
+          f"lo_off={lo_off} image={len(img)} KSTACK_SIZE={x64gen.KSTACK_SIZE}")
     rsp0 = main_rsp + GUARD
     # the TSS starts [0:4]=0, [4:8]=RSP0 low 32 bits, [8:64]=0 (the I/O
     # bitmap offset at 66:68 is set, so don't match past 64)
