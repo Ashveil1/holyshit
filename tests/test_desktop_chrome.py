@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Desktop chrome session: minimise, restore, close, reopen, and a clock that moves.
+
+Builds the shell desktop (kguitop kernel, uutop app) into a GRUB ISO, boots it
+under QEMU and drives the real pointer over QMP. Every step is proved from the
+guest's own pixels, so a click that lands nowhere fails its step instead of
+passing it - which is the only way a session check earns its keep next to the
+kernel gates.
+
+Needs: qemu-system-x86_64, grub-mkrescue (or HS_TEST_GRUB_DIR pointing at the
+grub modules), and the repo's own scripts/mkramdisk.py. Nothing outside the
+tree.
+
+PASS means every step printed ok and the process exited 0: the note's body
+pixel is wallpaper after the yellow light and after the red light, back after
+the dock tile, and the menu bar differs 65 s later with nothing touched.
+
+Usage: test_desktop_chrome.py [--quick]   (--quick skips the 65 s clock step)
+"""
+import contextlib, io, json, os, socket, subprocess, sys, tempfile, time
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'tests'))
+import qemu_launch as ql
+from x64gen import build_x64, build_xkernel
+qemu = ql.binary()
+ql.skip_or_fail('desktop chrome')
+os.environ.setdefault('HSPATH', f'{ROOT}:{ROOT}/kernel')
+
+WALL = (35, 45, 72)      # wallpaper where the note's body sits, from the frame
+SAMPLE = (100, 150)      # inside the NOTES body
+RED = (24, 46, 32, 54)
+YELLOW = (36, 46, 44, 54)
+TILE_N = (382, 550, 418, 586)
+QUICK = '--quick' in sys.argv
+
+
+def build(d):
+    stage = d / 'stage'; (stage / 'bin').mkdir(parents=True)
+    tree = d / 'tree'; (tree / 'boot/grub').mkdir(parents=True)
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert build_x64(str(ROOT / 'kernel/uutop.holy'), str(stage / 'bin/uunote')) == 0
+        assert build_xkernel(str(ROOT / 'kernel/kguitop.holy'), str(tree / 'boot/kernel.elf'),
+                             fb_any=True) == 0
+    subprocess.run([sys.executable, str(ROOT / 'scripts/mkramdisk.py'), str(stage),
+                    str(tree / 'boot/ramdisk.krfs')], check=True, capture_output=True)
+    (tree / 'boot/grub/grub.cfg').write_text(
+        'set timeout=0\nset default=0\ninsmod all_video\nset gfxmode=auto\n'
+        'set gfxpayload=keep\nterminal_output gfxterm\n'
+        'menuentry hs {\n multiboot2 /boot/kernel.elf\n module2 /boot/ramdisk.krfs\n boot\n}\n')
+    cmd = ['grub-mkrescue']
+    if os.environ.get('HS_TEST_GRUB_DIR'):
+        cmd += ['-d', os.environ['HS_TEST_GRUB_DIR']]
+    subprocess.run(cmd + ['-o', str(d / 'gui.iso'), str(tree)], check=True, capture_output=True)
+    return d / 'gui.iso'
+
+
+def ppm(path):
+    data = Path(path).read_bytes()
+    parts = data.split(b'\n', 3)
+    w, h = parts[1].split()
+    return int(w), int(h), parts[3]
+
+
+def main():
+    fails = 0
+    def check(label, ok, detail=''):
+        nonlocal fails
+        if ok:
+            print('ok', label, detail)
+        else:
+            fails += 1
+            print('FAIL', label, detail)
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        iso = build(d)
+        serial = d / 'serial'; qmp = d / 'qmp'
+        p = ql.launch(['-cdrom', str(iso), '-boot', 'd', '-m', '256M', '-nic', 'none',
+                       '-display', 'none', '-serial', 'file:' + str(serial),
+                       '-qmp', 'unix:' + str(qmp) + ',server=on,wait=off'],
+                      serial=serial, stderr=d / 'qemu.stderr', label=str(d / 'chrome'))
+        s = None
+        try:
+            end = time.monotonic() + 60
+            while time.monotonic() < end:
+                if serial.exists() and 'APP windows open' in serial.read_text(errors='replace'):
+                    break
+                p.alive()
+                time.sleep(0.05)
+            else:
+                raise AssertionError('desktop never reported its windows open')
+            time.sleep(1.5)
+            s = socket.socket(socket.AF_UNIX); s.settimeout(20); s.connect(str(qmp))
+            f = s.makefile('rwb', buffering=0); json.loads(f.readline())
+            def cmd(name, args=None):
+                req = {'execute': name}
+                if args is not None:
+                    req['arguments'] = args
+                f.write(json.dumps(req).encode() + b'\r\n')
+                while True:
+                    r = json.loads(f.readline())
+                    if 'return' in r:
+                        return r['return']
+            cmd('qmp_capabilities')
+            def hmp(line):
+                cmd('human-monitor-command', {'command-line': line})
+            cur = [0, 0]
+            def click(rect):
+                x = (rect[0] + rect[2]) // 2; y = (rect[1] + rect[3]) // 2
+                hmp('mouse_move %d %d' % (x - cur[0], y - cur[1])); cur[0], cur[1] = x, y
+                time.sleep(0.2); hmp('mouse_button 1'); time.sleep(0.15)
+                hmp('mouse_button 0'); time.sleep(0.9)
+            def shot(name):
+                path = d / (name + '.ppm')
+                hmp('screendump ' + str(path)); time.sleep(0.4)
+                return ppm(path)
+            def pixel(img, xy):
+                w, hgt, rgb = img
+                off = (xy[1] * w + xy[0]) * 3
+                return tuple(rgb[off:off + 3])
+            note = pixel(shot('open'), SAMPLE)
+            check('note open at the sample point', note != WALL, str(note))
+            click(YELLOW)
+            check('yellow light minimises', pixel(shot('min'), SAMPLE) == WALL)
+            click(TILE_N)
+            check('dock tile restores', pixel(shot('restored'), SAMPLE) == note)
+            click(RED)
+            check('red light closes', pixel(shot('closed'), SAMPLE) == WALL)
+            click(TILE_N)
+            check('tile reopens', pixel(shot('reopened'), SAMPLE) == note)
+            if QUICK:
+                print('skip menu-bar clock (--quick)')
+            else:
+                w, hgt, b0 = shot('clock0')
+                time.sleep(65)
+                w2, h2, b1 = shot('clock1')
+                check('menu-bar clock moved', b0[:w * 24 * 3] != b1[:w2 * 24 * 3])
+        finally:
+            if s is not None:
+                s.close()
+            p.stop()
+    print('DESKTOP CHROME', 'PASS' if fails == 0 else 'FAIL %d' % fails)
+    return 1 if fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

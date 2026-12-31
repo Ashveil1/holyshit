@@ -1,0 +1,68 @@
+# CMOS RTC: wall-clock seconds since midnight.
+#
+# The ticks counter is monotonic but says nothing about what time it is; a
+# menu-bar clock needs both, so this reads the one wall clock the machine has
+# and the caller adds elapsed ticks to it. The RTC is read through the CMOS
+# index/data ports with the update-in-progress dance: the chip latches its
+# registers once a second, and a read that straddles that latch can return a
+# mix of the old and new second (23:59:59 -> 00:00:00 read as 23:00:00), so a
+# value is only accepted when the flag was clear before and after.
+RTC_SEC = 0
+RTC_MIN = 2
+RTC_HOUR = 4
+RTC_STATUS_A = 10
+RTC_STATUS_B = 11
+UIP = 128
+BCD = 4
+H24 = 2
+PM = 128
+
+def raw(reg):
+  ioport_out(112, reg, 1)
+  return ioport_in(113, 1)
+
+def bcd(v):
+  return (v >> 4) * 10 + (v & 15)
+
+def settling():
+  # True when the chip is not mid-update. Bounded, so a chip that never
+  # clears the flag fails the read instead of hanging the caller.
+  i = 0
+  ok = false
+  while i < 100000:
+    if (raw(RTC_STATUS_A) & UIP) == 0:
+      ok = true
+      i = 100000
+    else:
+      i = i + 1
+  return ok
+
+def seconds():
+  # Seconds since local midnight, or -1 when the chip could not be read
+  # cleanly. -1 is a value a caller can test; a wrong time is not.
+  tries = 0
+  out = -1
+  while out < 0 and tries < 8:
+    if settling():
+      status = raw(RTC_STATUS_B)
+      s = raw(RTC_SEC)
+      m = raw(RTC_MIN)
+      h = raw(RTC_HOUR)
+      if settling():
+        pm = false
+        if (status & H24) == 0:
+          pm = (h & PM) != 0
+          h = h & 127
+        if (status & BCD) == 0:
+          s = bcd(s)
+          m = bcd(m)
+          h = bcd(h)
+        if (status & H24) == 0:
+          if pm and h != 12:
+            h = h + 12
+          if not pm and h == 12:
+            h = 0
+        if s < 60 and m < 60 and h < 24:
+          out = h * 3600 + m * 60 + s
+    tries = tries + 1
+  return out

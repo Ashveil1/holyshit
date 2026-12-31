@@ -1,0 +1,33 @@
+# Menu-bar clock: the formatting and the source under it. The drawing is
+# proved by the captures, but the arithmetic is worth pinning: an off-by-one
+# in the minute rollover or a missing zero pad is a clock that lies twice a
+# day and once an hour.
+import kmb
+import kpmm
+import kheap
+import kchrome
+import ksurface
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("heap init", kheap.init(64), true)
+expect("midnight", kchrome.clock_text(0), "00:00")
+expect("zero pad", kchrome.clock_text(9 * 3600 + 5 * 60), "09:05")
+expect("last minute of the day", kchrome.clock_text(86340), "23:59")
+expect("wraps at a day", kchrome.clock_text(86400), "00:00")
+expect("wraps past a day", kchrome.clock_text(86400 + 3720), "01:02")
+expect("no time, no text", kchrome.clock_text(-1), "")
+secs = kchrome.clock_seconds()
+expect("clock source live", secs >= 0, true)
+expect("clock source in range", secs < 86400, true)
+r = kchrome.clock_rect([800, 600, 0, 0, [], 0, 0, 800, 600])
+expect("clock region inside the bar", r[0] > 0 and r[2] <= 800, true)
+expect("clock region has width", r[2] - r[0] > 20, true)
+print "CLOCK TEST DONE", fails
