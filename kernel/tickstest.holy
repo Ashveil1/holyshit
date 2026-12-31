@@ -1,9 +1,3 @@
-# Ticks: the monotonic counter behind SYS_TICKS. The property that matters is
-# not a particular number - the rate is the PIT's, and a guest under load may
-# see it late - but that the count never goes backwards and that it advances
-# between two reads with work between them. Both are pinned here through the
-# same function the syscall calls, with a router bound so the syscall layer
-# answers instead of returning its "no desktop" zero.
 import kmb
 import kpmm
 import kheap
@@ -21,9 +15,6 @@ def expect(label, got, want):
 expect("boot info found", kmb.usable(), true)
 expect("pmm ready", kpmm.init() > 0, true)
 expect("heap init", kheap.init(64), true)
-# The counter is driven by the timer IRQ, so the test has to let interrupts in
-# first; a kernel that never enables them sees a permanent zero and would pass
-# a naive "does not go backwards" check while measuring nothing.
 irq_on()
 s = ksurface.create(64, 48)
 c = kcomp.create(s)
@@ -32,15 +23,12 @@ expect("router bound", kwinroute.bind(r), true)
 expect("no desktop, no tick", kwinroute.sys_ticks() >= 0, true)
 t0 = kwinroute.sys_ticks()
 expect("tick count is live", t0 > 0, true)
-# Advance: spin until the counter moves. Bounded, so a stopped timer fails the
-# test instead of hanging the gate.
 i = 0
 t1 = t0
 while t1 == t0 and i < 4000000:
   t1 = kwinroute.sys_ticks()
   i = i + 1
 expect("advances between two reads", t1 > t0, true)
-# Monotonic over a long run: every read is >= the one before it.
 i = 0
 prev = t1
 back = 0

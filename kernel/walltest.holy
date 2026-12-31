@@ -1,8 +1,3 @@
-# Wall clock: SYS_WALL is the CMOS RTC's seconds since midnight. The property
-# that matters is that it is a real time of day and that it moves at the same
-# rate as the tick counter, not that it equals any particular second - the
-# host's clock is not the guest's business and a test pinned to a literal
-# would fail on the next machine.
 import kmb
 import kpmm
 import kheap
@@ -20,8 +15,6 @@ expect("pmm ready", kpmm.init() > 0, true)
 t1 = ksyscall.dispatch(110, 0, 0, 0, 0, 0, 0)
 expect("rtc readable", t1 >= 0, true)
 expect("time of day in range", t1 < 86400, true)
-# One second of ticks later the wall clock has moved by one second. Ticks run
-# at 100 Hz, so this waits 100 of them and then reads again.
 u = ticks()
 i = 0
 while ticks() - u < 100 and i < 400000000:
@@ -29,13 +22,9 @@ while ticks() - u < 100 and i < 400000000:
 t2 = ksyscall.dispatch(110, 0, 0, 0, 0, 0, 0)
 expect("rtc still readable", t2 >= 0, true)
 d = t2 - t1
-# A read either side of midnight runs backwards by a whole day; that is the
-# one case where a decrease is correct, so it is allowed explicitly rather
-# than by widening the tolerance.
 if d < -80000:
   d = d + 86400
 expect("advanced about one second", d >= 1 and d <= 3, true)
-# Ten more reads must never jump: a clock that teleports is a broken latch.
 i = 0
 prev = t2
 bad = 0

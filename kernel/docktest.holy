@@ -1,6 +1,3 @@
-# Dock running state: a tile whose app is running carries a dot, and a
-# minimised app's dot is smaller. Counted in pixels rather than described,
-# because the whole point of the dot is that a still frame can be read.
 import kmb
 import kpmm
 import kheap
