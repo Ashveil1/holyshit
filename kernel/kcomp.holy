@@ -56,8 +56,45 @@ def dmg_add(c, x0, y0, x1, y1):
   # Append one rect to the fixed damage store without allocating. A full
   # store collapses to the whole surface: a wrong full repaint is slow, a
   # missed region is a stale pixel nobody can explain.
+  #
+  # Containment is resolved here, before the append: a rect already inside a
+  # stored one adds nothing, and a rect that covers a stored one replaces it.
+  # Without that, the first present (whole surface) plus the pointer rect
+  # flushed the same pixels twice and the written count stopped meaning
+  # "pixels on screen", which is what the window tests pin.
   d = c[13]
+  # Clamp here as well as in damage(): present() adds the pointer rect
+  # directly, and a cursor near an edge would otherwise damage pixels outside
+  # the surface - written past the end of the buffer, and counted as if they
+  # were on screen.
+  if x0 < 0:
+    x0 = 0
+  if y0 < 0:
+    y0 = 0
+  if x1 > c[4][0]:
+    x1 = c[4][0]
+  if y1 > c[4][1]:
+    y1 = c[4][1]
+  if x1 <= x0 or y1 <= y0:
+    return
   n = c[17]
+  i = 0
+  while i < n:
+    b = i * 4
+    if d[b] <= x0 and d[b + 1] <= y0 and d[b + 2] >= x1 and d[b + 3] >= y1:
+      return
+    if x0 <= d[b] and y0 <= d[b + 1] and x1 >= d[b + 2] and y1 >= d[b + 3]:
+      # The new rect swallows this one: move the last rect into its slot and
+      # re-test the slot rather than advancing, so the swap cannot hide a
+      # second containment.
+      n = n - 1
+      d[b] = d[n * 4]
+      d[b + 1] = d[n * 4 + 1]
+      d[b + 2] = d[n * 4 + 2]
+      d[b + 3] = d[n * 4 + 3]
+      c[17] = n
+    else:
+      i = i + 1
   if n >= 32:
     d[0] = 0
     d[1] = 0
