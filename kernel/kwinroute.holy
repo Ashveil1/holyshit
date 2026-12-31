@@ -68,6 +68,13 @@ def present(r):
   c = r[0]
   s = c[4]
   d = c[13]
+  # The clock is the one part of the scene that changes with no input at all,
+  # so it damages its own region once a minute, here, where every frame
+  # already passes through.
+  if c[10] == 1:
+    if kchrome.clock_due():
+      cr = kchrome.clock_rect(s)
+      kcomp.damage(c, cr[0], cr[1], cr[2], cr[3])
   n = c[17]
   if n == 0:
     # Nothing moved: no compose, no flush, no pixels.

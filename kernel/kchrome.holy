@@ -5,6 +5,7 @@
 # kcomp.shell(c, true), so the existing flat scenes stay byte-identical.
 import ksurface
 import kfont
+import krtc
 # Wallpaper: three-stop vertical gradient. A single top-to-bottom ramp put
 # the floor of the screen at near-black, which on a 1080p panel is most of
 # what you see; the mid stop keeps depth without going flat.
@@ -330,6 +331,59 @@ def dims(n):
   if n < 1000:
     return DIGITS[int(n / 100)] + DIGITS[int(n / 10) % 10] + DIGITS[n % 10]
   return DIGITS[int(n / 1000)] + DIGITS[int(n / 100) % 10] + DIGITS[int(n / 10) % 10] + DIGITS[n % 10]
+# Menu-bar clock. The RTC is read once - it has one-second granularity and
+# costs two port transactions - and the display is advanced from the tick
+# counter at 100 Hz, so the clock is right at boot and stays right without
+# re-reading the chip. CLOCK_OFFSET is where a caller's timezone belongs: the
+# machine's RTC is UTC, and the shell must not pretend otherwise by reading a
+# local time that is not there.
+CLOCK_OFFSET = 0
+clock_wall = -1
+clock_tick = 0
+clock_minute = -1
+
+def pad2(n):
+  if n < 10:
+    return "0" + DIGITS[n]
+  return dims(n)
+
+def clock_seconds():
+  global clock_wall, clock_tick
+  if clock_wall < 0:
+    w = krtc.seconds()
+    if w < 0:
+      return -1
+    clock_wall = w
+    clock_tick = ticks()
+  return clock_wall + CLOCK_OFFSET + int((ticks() - clock_tick) / 100)
+
+def clock_text(secs):
+  if secs < 0:
+    return ""
+  h = int(secs / 3600) % 24
+  m = int(secs / 60) % 60
+  return pad2(h) + ":" + pad2(m)
+
+def clock_due():
+  # True once per displayed minute: the bar shows hours and minutes, so that
+  # is the only moment its pixels change, and that is the only time anything
+  # needs to be damaged.
+  global clock_minute
+  secs = clock_seconds()
+  if secs < 0:
+    return false
+  m = int(secs / 60)
+  if m == clock_minute:
+    return false
+  clock_minute = m
+  return true
+
+def clock_rect(s):
+  # The region the clock occupies, from the same geometry menu_bar draws with:
+  # five glyphs wide, one glyph row tall, ending 16 units in from the right.
+  w = text_width("00:00", SCALE)
+  return [s[0] - 16 * SCALE - w, 5 * SCALE, s[0] - 16 * SCALE + 1, 14 * SCALE]
+
 def menu_bar(s, height):
   bar = BAR_H * SCALE
   wall = wall_color(int(bar / 2), height)
@@ -345,7 +399,12 @@ def menu_bar(s, height):
   text(s, 30 * SCALE, 6 * SCALE, "holyshit", INK, SCALE)
   # The mode readout is the mode we were actually given, not a constant: on a
   # real panel it is the first thing that says whether the layout matched.
-  label = dims(s[0]) + " x " + dims(s[1])
+  # The clock sits where the mode readout used to be. The mode is still worth
+  # showing when the RTC cannot be read at all, so that is the fallback rather
+  # than an empty bar.
+  label = clock_text(clock_seconds())
+  if byte_len(label) == 0:
+    label = dims(s[0]) + " x " + dims(s[1])
   text(s, s[0] - 16 * SCALE - text_width(label, SCALE), 6 * SCALE, label, 0x2b3444, SCALE)
 def tile(s, x, y, color, letter):
   side = TILE * SCALE
