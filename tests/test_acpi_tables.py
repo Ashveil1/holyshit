@@ -32,8 +32,16 @@ def boot(image, d):
         end = time.monotonic() + 60
         while time.monotonic() < end:
             text = serial.read_text(errors='replace') if serial.exists() else ''
+            # Wait for the line to finish, not just to start. The guest
+            # writes "acpitest bad ... bad=54445352" to a serial file and the
+            # reader can see the marker while the line is still being
+            # written, which is how this gate once failed with a truncated
+            # "bad=544" against the expected "bad=54445352": a prefix of the
+            # right answer, read a few milliseconds too early.
             if 'acpitest bad' in text:
-                return text
+                tail = text[text.index('acpitest bad'):]
+                if '\n' in tail:
+                    return text
             p.alive(text)
             time.sleep(.05)
         raise AssertionError(('no acpitest lines', (serial.read_text(errors='replace') if serial.exists() else '')[-1500:]))
