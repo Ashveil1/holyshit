@@ -11,6 +11,28 @@ from x64gen import build_xkernel
 qemu = ql.binary()
 ql.skip_or_fail('kcomp')
 os.environ.setdefault('HSPATH', f'{ROOT}:{ROOT}/kernel')
+
+# The guest reports its own failures on the serial line: a runtime abort
+# ("error: unknown variable ...", the kernel's arena line, a type error) and
+# a raised message both end the boot without reaching KCOMP TEST DONE. Those
+# used to surface only as "timeout waiting for KCOMP TEST DONE" after the
+# full 60 s, which is indistinguishable from a slow guest and says nothing
+# about what broke: #672 landed with a kernel that aborted on an unbound
+# global, and the gate could only call it slow. Fail on the guest's own line
+# instead, at the moment it appears.
+ABORT_MARKERS = ('error: ', 'oom want ', 'panic: ', 'type error')
+
+def aborted(text):
+    for line in text.splitlines():
+        if line.startswith(ABORT_MARKERS) or ' oom want ' in line:
+            return line.strip()
+    return None
+
+# Floor, not an exact count: an exact number turns every added assertion into
+# a red gate, and a permanently red gate is how an abort rode in behind it.
+# Raise this when kcomptest gains assertions; the actual count is printed so
+# drift is visible.
+MIN_OK = 87
 total = 0
 for ir_backend in (True, False):
     backend = 'ir' if ir_backend else 'ast'
@@ -26,9 +48,15 @@ for ir_backend in (True, False):
                       serial=serial, label=str(d / 'kcomp'))
         try:
             deadline = time.monotonic() + 60
+            text = ''
             while time.monotonic() < deadline:
-                if serial.exists() and 'KCOMP TEST DONE' in serial.read_text(errors='replace'):
+                text = serial.read_text(errors='replace') if serial.exists() else ''
+                if 'KCOMP TEST DONE' in text:
                     break
+                why = aborted(text)
+                if why:
+                    raise AssertionError(
+                        f'kcomp aborted ({backend}) after {text.count(chr(10) + "ok ")} ok lines: {why}\n{text}')
                 if p.poll() is not None:
                     raise AssertionError(f'QEMU exited before KCOMP TEST DONE ({backend})\n  %s'
                                          % p.why())
@@ -37,11 +65,13 @@ for ir_backend in (True, False):
                 raise AssertionError(f'timeout waiting for KCOMP TEST DONE ({backend})')
             time.sleep(0.5)
             out = serial.read_text(errors='replace')
+            why = aborted(out)
+            assert not why, f'kcomp aborted ({backend}) after {out.count(chr(10) + "ok ")} ok lines: {why}\n{out}'
             assert 'KCOMP TEST DONE 0' in out, f'kcomp gate failures ({backend}):\n{out}'
             oks = out.count('\nok ') + (1 if out.startswith('ok ') else 0)
-            assert oks == 68, f'expected 68 ok lines ({backend}), got {oks}:\n{out}'
+            assert oks >= MIN_OK, f'expected at least {MIN_OK} ok lines ({backend}), got {oks}:\n{out}'
             total += 1
-            print(f'ok kcomp 68/68 registry, focus, drag and pixel assertions ({backend})')
+            print(f'ok kcomp {oks} ok lines, registry, focus, drag and pixel assertions ({backend})')
         finally:
             p.stop()
 print(f'{total}/2 kcomp gates (IR and AST)')
