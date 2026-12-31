@@ -308,7 +308,14 @@ with tempfile.TemporaryDirectory() as d:
     rc = build_xkernel(os.path.join(ROOT, "kernel", "kcomptest.holy"), kc)
     check("kcomptest build clean", rc == 0)
     if rc == 0 and QEMU is not None:
-        out = boot(kc, timeout=10)
+        # 45 rather than 10: since #672's damage merge the compositor's
+        # present() stays under its own fast-path threshold and composes the
+        # scene once per damaged rect instead of collapsing to one full
+        # repaint, so this kernel needs more wall-clock than it used to. This
+        # is a budget for the boot, not a claim about correctness: if KCOMP
+        # TEST DONE 0 still does not appear at 45 seconds, the extra time is
+        # not the explanation and the merge has a real defect.
+        out = boot(kc, timeout=45)
         check("kcomp finished", "KCOMP TEST DONE" in out, out[-800:])
         check("kcomp did not fault", "EXC " not in out, out[-800:])
         check("kcomp all assertions pass", "KCOMP TEST DONE 0" in out, out[-800:])
