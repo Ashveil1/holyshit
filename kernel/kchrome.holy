@@ -436,6 +436,18 @@ def tile_name(i):
   if i == 4:
     return "SYSTEM"
   return ""
+def win_by_id(wins, wid):
+  # Index of the window with this id in the z-order list, or -1. The dock owns
+  # the tile geometry and the compositor owns the window list, so this is the
+  # one lookup the dock needs to ask "is that app running, and is it on
+  # screen".
+  i = 0
+  while i < len(wins):
+    if wins[i][0] == wid:
+      return i
+    i = i + 1
+  return -1
+
 def tile_target(wins, i):
   # Window id the tile opens, or -1 when no window with that name is open.
   name = tile_name(i)
@@ -492,6 +504,22 @@ def dock(s, height, pressed, wins):
       # A tile whose window is not open is drawn dimmed, so the dock does not
       # offer five buttons when only some of them can do anything.
       color = shade(color, 52, 100)
+    target = tile_target(wins, i)
+    if target >= 0:
+      wi = win_by_id(wins, target)
+      if wi >= 0:
+        tx = x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE
+        dy = y + 8 * SCALE + TILE * SCALE + 3 * SCALE
+        dw = 4 * SCALE
+        if wins[wi][8] == true:
+          # Minimised: the app is still running, so the dot stays, but it is
+          # drawn smaller - the difference between "on screen" and "open".
+          dw = 2 * SCALE
+          dx = tx + int((TILE - 2) * SCALE / 2)
+          ksurface.rect(s, dx, dy, dw, 2 * SCALE, INK)
+        else:
+          dx = tx + int((TILE - 4) * SCALE / 2)
+          ksurface.rect(s, dx, dy, dw, 2 * SCALE, INK)
     if i == pressed:
       # Pressed: the tile sinks two pixels and darkens, which is visible in
       # a still frame without any animation.
