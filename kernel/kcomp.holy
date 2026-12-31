@@ -143,6 +143,10 @@ def shell(c, on):
     c[10] = 0
     c[11] = TITLE_H
   return c[10]
+# How many pixels of a window must stay on screen when it is moved: enough to
+# see it is there and to put the pointer on it. The title bar is taller than
+# this, so a window is always grabbable by its bar.
+GRAB = 48
 TITLE_MAX = 48
 def win_title(c, wid, body):
   # A title is the first thing a caller hands over without measuring it, so
@@ -324,10 +328,30 @@ def win_move(c, wid, nx, ny):
   i = win_find(c, wid)
   if i < 0:
     return false
-  damage_window(c, c[1][i])
-  c[1][i][1] = nx
-  c[1][i][2] = ny
-  damage_window(c, c[1][i])
+  w = c[1][i]
+  s = c[4]
+  th = title_h(c, w)
+  # Keep the window reachable. The title bar is what you grab, so it has to
+  # stay on screen: vertically the whole bar stays inside, and horizontally
+  # GRAB pixels of the window do. A window dragged fully past an edge cannot
+  # be dragged back, because the part you grab is the part that left - and the
+  # dock tile only focuses it, it does not move it home.
+  lowx = GRAB - w[3]
+  if lowx > 0:
+    lowx = 0
+  highx = s[0] - GRAB
+  if nx < lowx:
+    nx = lowx
+  if nx > highx:
+    nx = highx
+  if ny < 0:
+    ny = 0
+  if ny > s[1] - th:
+    ny = s[1] - th
+  damage_window(c, w)
+  w[1] = nx
+  w[2] = ny
+  damage_window(c, w)
   return true
 def hit_test(c, x, y):
   # Topmost (last in z-order) window containing the point; edges are
