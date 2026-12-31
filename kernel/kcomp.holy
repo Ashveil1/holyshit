@@ -288,6 +288,21 @@ def win_show(c, wid):
   damage_window(c, w)
   damage_dock(c)
   return true
+def focus_top(c):
+  # Hand focus to the topmost window that is on screen. Called when the window
+  # that had focus leaves - closed or minimised - so the desktop does not end
+  # up with nothing focused while a window is still there in front of you.
+  i = len(c[1]) - 1
+  while i >= 0:
+    w = c[1][i]
+    if w[8] != true:
+      c[5] = w[0]
+      damage_window(c, w)
+      damage_dock(c)
+      return w[0]
+    i = i - 1
+  c[5] = -1
+  return -1
 def win_raise(c, wid):
   i = win_find(c, wid)
   if i < 0:
