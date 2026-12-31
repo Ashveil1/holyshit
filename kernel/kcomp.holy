@@ -183,7 +183,7 @@ def win_add(c, x, y, width, height, color):
     raise "window needs positive size"
   wid = c[0]
   c[0] = wid + 1
-  append(c[1], [wid, x, y, width, height, color, null, ""])
+  append(c[1], [wid, x, y, width, height, color, null, "", false])
   damage(c, x - 6, y - 6, x + width + 6, y + height + 6)
   damage_dock(c)
   return wid
@@ -269,6 +269,43 @@ def win_remove(c, wid):
   damage_dock(c)
   return true
 
+def win_hide(c, wid):
+  # Minimise. The window keeps its place in the z-order, its contents and its
+  # id, but it is not composed, not hit-tested and not focused, so a press
+  # where it used to be lands on whatever is underneath. The dock tile that
+  # names it restores it, which is the only way back - the same rule as the
+  # red light: one outcome per control.
+  i = win_find(c, wid)
+  if i < 0:
+    return false
+  w = c[1][i]
+  if w[8] == true:
+    return false
+  w[8] = true
+  damage_window(c, w)
+  if c[5] == wid:
+    c[5] = -1
+  if c[6] == wid:
+    c[6] = -1
+  damage_dock(c)
+  return true
+
+def win_show(c, wid):
+  # Restore a minimised window: unhide, raise, focus, and damage the frame so
+  # the pixels come back in the same present.
+  i = win_find(c, wid)
+  if i < 0:
+    return false
+  w = c[1][i]
+  if w[8] != true:
+    return false
+  w[8] = false
+  win_raise(c, wid)
+  c[5] = wid
+  damage_window(c, w)
+  damage_dock(c)
+  return true
+
 def win_raise(c, wid):
   i = win_find(c, wid)
   if i < 0:
@@ -303,8 +340,9 @@ def hit_test(c, x, y):
   i = len(c[1]) - 1
   while i >= 0:
     w = c[1][i]
-    if x >= w[1] and x < w[1] + w[3] and y >= w[2] and y < w[2] + w[4]:
-      return w[0]
+    if w[8] != true:
+      if x >= w[1] and x < w[1] + w[3] and y >= w[2] and y < w[2] + w[4]:
+        return w[0]
     i = i - 1
   return -1
 
@@ -350,6 +388,12 @@ def handle_event(c, ev):
         # changes nothing, and neither does one whose window already has
         # focus: there is no second behaviour to guess at.
         target = kchrome.tile_target(c[1], tile)
+        if target >= 0:
+          ti = win_find(c, target)
+          if ti >= 0 and c[1][ti][8] == true:
+            win_show(c, target)
+            c[9] = b
+            return c[5]
         if target >= 0 and target != c[5]:
           if c[5] >= 0:
             old = win_find(c, c[5])
@@ -370,6 +414,12 @@ def handle_event(c, ev):
           c[15] = hit
           c[9] = b
           return c[5]
+        if kchrome.dot_at(c[1][i], title_h(c, c[1][i]), c[2], c[3]) == 1:
+          # The yellow light minimises: the window goes away without being
+          # destroyed, and its dock tile brings it back.
+          win_hide(c, hit)
+          c[9] = b
+          return -1
         if kchrome.dot_at(c[1][i], title_h(c, c[1][i]), c[2], c[3]) == 0:
           # The red light closes the window: the same outcome as the app's
           # own ESC path, done by the compositor, so the app's next present
@@ -601,22 +651,23 @@ def compose(c):
   while i < len(c[1]):
     w = c[1][i]
     th = title_h(c, w)
-    if clip_hit(s, w[1] - 8, w[2] - 8, w[3] + 16, w[4] + 16):
-      if c[10] == 1:
-        kchrome.window_frame(s, c, w, th, s[1])
-      else:
-        tcol = TITLE_DIM
-        if w[0] == c[5]:
-          tcol = TITLE_FOCUS
-        ksurface.rect(s, w[1], w[2], w[3], th, tcol)
-      if w[4] > th:
-        if w[6] == null:
-          ksurface.rect(s, w[1], w[2] + th, w[3], w[4] - th, w[5])
+    if w[8] != true:
+      if clip_hit(s, w[1] - 8, w[2] - 8, w[3] + 16, w[4] + 16):
+        if c[10] == 1:
+          kchrome.window_frame(s, c, w, th, s[1])
         else:
-          ksurface.blit(s, w[6], w[1], w[2] + th)
-      if c[10] == 1:
-        kchrome.window_edges(s, w, th)
-        kchrome.grip(s, w)
+          tcol = TITLE_DIM
+          if w[0] == c[5]:
+            tcol = TITLE_FOCUS
+          ksurface.rect(s, w[1], w[2], w[3], th, tcol)
+        if w[4] > th:
+          if w[6] == null:
+            ksurface.rect(s, w[1], w[2] + th, w[3], w[4] - th, w[5])
+          else:
+            ksurface.blit(s, w[6], w[1], w[2] + th)
+        if c[10] == 1:
+          kchrome.window_edges(s, w, th)
+          kchrome.grip(s, w)
     i = i + 1
   if c[10] == 1:
     if clip_hit(s, 0, 0, s[0], kchrome.BAR_H * kchrome.SCALE + 1):
