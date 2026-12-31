@@ -337,6 +337,12 @@ def dims(n):
 # re-reading the chip. CLOCK_OFFSET is where a caller's timezone belongs: the
 # machine's RTC is UTC, and the shell must not pretend otherwise by reading a
 # local time that is not there.
+# Ticks come from the PIT at 100 Hz: x64gen programs channel 0, mode 3 with a
+# divisor of 11932 out of 1193182 Hz, and the rate was measured on the guest at
+# 100.0 ticks per second rather than taken from the comment. Named once, here
+# and in the app, for the reason uutop learned: a bare literal in two files
+# drifts silently the day the divisor changes.
+TICK_HZ = 100
 CLOCK_OFFSET = 0
 clock_wall = -1
 clock_tick = 0
@@ -355,7 +361,7 @@ def clock_seconds():
       return -1
     clock_wall = w
     clock_tick = ticks()
-  return clock_wall + CLOCK_OFFSET + int((ticks() - clock_tick) / 100)
+  return clock_wall + CLOCK_OFFSET + int((ticks() - clock_tick) / TICK_HZ)
 
 def clock_text(secs):
   if secs < 0:
