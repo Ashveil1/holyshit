@@ -6,7 +6,9 @@ import parselib
 # program laying itself out from any mode sets this to true before linking.
 parselib.P["fb_any"] = false
 BASE = 1048576
-STACK = 16384
+# Mirrors x64gen.KSTACK_SIZE: both linkers must reserve the same stack or
+# tests/test_klink.py's byte comparison fails.
+STACK = 32768
 # main-frame guard: kstack_ is reserved STACK + GUARD and main starts at
 # stack_top - GUARD, so the ring-3 entry zone (CPU frame + stub save,
 # [stack_top-168, stack_top]) never overlaps hs_kernel_main's frame.

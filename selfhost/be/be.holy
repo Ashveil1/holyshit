@@ -12126,7 +12126,7 @@ def build_x64_ast(prog_path, out_path):
   pyrt.py_print(["ok: x64 -> " + str(out_path) + " (" + str(len(img)) + " bytes, no gcc)"])
   return 0
 KBASE = 1048576
-KSTACK_SIZE = 16384
+KSTACK_SIZE = 32768
 KMAIN_GUARD = 4096
 KTABLE_PAGES = 3
 SEL_KCODE = 8

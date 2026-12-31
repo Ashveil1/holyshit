@@ -5351,7 +5351,7 @@ class Gen:
             # the final file size is known (the memory manager reserves it)
             self.a.data_label("imageend_")
             self.a.data_qword(0)
-            # main stack: 16KB of .data, so it can never collide with
+            # main stack: 32KB of .data, so it can never collide with
             # page tables or with bootloader data placed after the image
             # (multiboot structs, cmdlines, initrd). stack_top points past it.
             self.reserve("kstack_", KSTACK_SIZE + KMAIN_GUARD)
@@ -13243,7 +13243,17 @@ def build_x64_ast(prog_path, out_path):
 
 # ---------- freestanding kernel link ----------
 KBASE = 0x100000
-KSTACK_SIZE = 16384
+# 32 KB, not 16 KB. kstack_ is a reserve inside .data, so an overflow does
+# not fault: it writes small integers over the globals that follow it
+# (bump_ptr_, bump_end_, the exception value stack, sched_*) and reports
+# itself as an unbound global or an exhausted arena. kcomptest's call chain
+# used nearly the whole 16 KB, and #672 added two locals to dmg_add and
+# pushed it over. Measured on kernel/kcomptest.holy: red at 16384, green at
+# 24576, 32768 and 262144; the previous master afe3670 was green at 16384
+# but already red at 12288, so the edge was close before #672. This is
+# headroom, not a fix: it moves the cliff and does not report the next
+# overflow.
+KSTACK_SIZE = 32768
 # main's frame must stay clear of the ring-3 entry zone: every exception or
 # IRQ taken from ring 3 makes the CPU push its frame at RSP0 (= stack_top)
 # and the stub then saves 15 registers, so entries write
