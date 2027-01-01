@@ -75,10 +75,11 @@ SYS_WIN_SIZE = 107
 # additive, 108: the last dock tile pressed, or -1, cleared by the read. The
 # dock is the launcher: the app decides what a tile opens, not the compositor.
 SYS_DOCK_LAST = 108
-# additive, 110: wall-clock seconds since midnight from the CMOS RTC, or -1
+# additive, 111: wall-clock seconds since midnight from the CMOS RTC, or -1
 # when the chip could not be read cleanly. Ticks give elapsed time; this gives
-# the time of day, and a clock needs both.
-SYS_WALL = 110
+# the time of day, and a clock needs both. It is 111 because 110 is SYS_MEM,
+# below, and dispatch() tests this one first.
+SYS_WALL = 111
 # additive, 109: the timer tick count, so an app can time its own redraws.
 # ticks is a kernel builtin and an app cannot call it; a clock is the one
 # thing every app that animates needs and none of them can reach without this.
