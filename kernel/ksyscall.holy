@@ -13,6 +13,7 @@ import kmb
 import kpmm
 import kvfs
 import kvol
+import krtc
 SYS_READ = 0
 SYS_WRITE = 1
 SYS_OPEN = 2
@@ -74,6 +75,18 @@ SYS_WIN_SIZE = 107
 # additive, 108: the last dock tile pressed, or -1, cleared by the read. The
 # dock is the launcher: the app decides what a tile opens, not the compositor.
 SYS_DOCK_LAST = 108
+# additive, 111: wall-clock seconds since midnight from the CMOS RTC, or -1
+# when the chip could not be read cleanly. Ticks give elapsed time; this gives
+# the time of day, and a clock needs both. It is 111 because 110 is SYS_MEM,
+# below, and dispatch() tests this one first.
+SYS_WALL = 111
+# additive, 112: an app asking for its own window to be a different size,
+# as w*65536 + h. Returns the size the window actually got, packed the same
+# way SYS_WIN_SIZE packs it, or 0 when the request was refused: the window is
+# gone, the pointer is dragging or resizing it, or it is already that size.
+# A size the surface cannot hold is reduced to one that fits and the reduced
+# size comes back, so an app lays out for what it got, not what it asked.
+SYS_WIN_RESIZE = 112
 # additive, 109: the timer tick count, so an app can time its own redraws.
 # ticks is a kernel builtin and an app cannot call it; a clock is the one
 # thing every app that animates needs and none of them can reach without this.
@@ -624,10 +637,14 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return kwinroute.sys_screen()
   if nr == SYS_WIN_SIZE:
     return kwinroute.sys_size(a1)
+  if nr == SYS_WIN_RESIZE:
+    return kwinroute.sys_resize(a1, a2, a3)
   if nr == SYS_DOCK_LAST:
     return kwinroute.sys_dock_last()
   if nr == SYS_TICKS:
     return kwinroute.sys_ticks()
+  if nr == SYS_WALL:
+    return krtc.seconds()
   if nr == SYS_WIN_KEY_ANY:
     return kwinroute.sys_key_any()
   if nr == SYS_LASTEXIT:

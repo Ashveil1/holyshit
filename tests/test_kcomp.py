@@ -11,6 +11,20 @@ from x64gen import build_xkernel
 qemu = ql.binary()
 ql.skip_or_fail('kcomp')
 os.environ.setdefault('HSPATH', f'{ROOT}:{ROOT}/kernel')
+
+# The guest reports its own failures on the serial line: a runtime abort
+# ("error: unknown variable ...", the kernel's arena line, a type error) ends
+# the boot without reaching KCOMP TEST DONE. Those used to surface only as
+# "timeout waiting for KCOMP TEST DONE" after the full 60 s, which is
+# indistinguishable from a slow guest and says nothing about what broke.
+ABORT_MARKERS = ('error: ', 'oom want ', 'panic: ', 'type error')
+
+def aborted(text):
+    for line in text.splitlines():
+        if line.startswith(ABORT_MARKERS) or ' oom want ' in line:
+            return line.strip()
+    return None
+
 total = 0
 for ir_backend in (True, False):
     backend = 'ir' if ir_backend else 'ast'
@@ -27,8 +41,14 @@ for ir_backend in (True, False):
         try:
             deadline = time.monotonic() + 60
             while time.monotonic() < deadline:
-                if serial.exists() and 'KCOMP TEST DONE' in serial.read_text(errors='replace'):
+                text = serial.read_text(errors='replace') if serial.exists() else ''
+                if 'KCOMP TEST DONE' in text:
                     break
+                why = aborted(text)
+                if why:
+                    raise AssertionError(
+                        f'kcomp aborted ({backend}) after '
+                        f'{text.count(chr(10) + "ok ")} ok lines: {why}\n{text}')
                 if p.poll() is not None:
                     raise AssertionError(f'QEMU exited before KCOMP TEST DONE ({backend})\n  %s'
                                          % p.why())
@@ -37,6 +57,8 @@ for ir_backend in (True, False):
                 raise AssertionError(f'timeout waiting for KCOMP TEST DONE ({backend})')
             time.sleep(0.5)
             out = serial.read_text(errors='replace')
+            why = aborted(out)
+            assert not why, f'kcomp aborted ({backend}) after {out.count(chr(10) + "ok ")} ok lines: {why}\n{out}'
             assert 'KCOMP TEST DONE 0' in out, f'kcomp gate failures ({backend}):\n{out}'
             oks = out.count('\nok ') + (1 if out.startswith('ok ') else 0)
             # The kernel is the authority on how many assertions it makes: every

@@ -5,6 +5,7 @@
 # kcomp.shell(c, true), so the existing flat scenes stay byte-identical.
 import ksurface
 import kfont
+import krtc
 # Wallpaper: three-stop vertical gradient. A single top-to-bottom ramp put
 # the floor of the screen at near-black, which on a 1080p panel is most of
 # what you see; the mid stop keeps depth without going flat.
@@ -19,6 +20,9 @@ DOCK_MARGIN = 10
 TILE = 36
 TILE_GAP = 8
 INK = 0xe8ecf4
+# Menu panel: light surface with dark ink, the one place in the chrome that is
+# not dark, so a menu reads as something laid over the desktop.
+PANEL = 0xf2f4f8
 INK_DIM = 0x9aa4b4
 FRAME = 0x0a0d14
 TITLE_ON = 0x2c3648
@@ -330,7 +334,64 @@ def dims(n):
   if n < 1000:
     return DIGITS[int(n / 100)] + DIGITS[int(n / 10) % 10] + DIGITS[n % 10]
   return DIGITS[int(n / 1000)] + DIGITS[int(n / 100) % 10] + DIGITS[int(n / 10) % 10] + DIGITS[n % 10]
-def menu_bar(s, height):
+# Menu-bar clock. The RTC is read once - it has one-second granularity and
+# costs two port transactions - and the display is advanced from the tick
+# counter at 100 Hz, so the clock is right at boot and stays right without
+# re-reading the chip. CLOCK_OFFSET is where a caller's timezone belongs: the
+# machine's RTC is UTC, and the shell must not pretend otherwise by reading a
+# local time that is not there.
+# Ticks come from the PIT at 100 Hz: x64gen programs channel 0, mode 3 with a
+# divisor of 11932 out of 1193182 Hz, and the rate was measured on the guest at
+# 100.0 ticks per second rather than taken from the comment. Named once, here
+# and in the app, for the reason uutop learned: a bare literal in two files
+# drifts silently the day the divisor changes.
+TICK_HZ = 100
+CLOCK_OFFSET = 0
+clock_wall = -1
+clock_tick = 0
+clock_minute = -1
+def pad2(n):
+  if n < 10:
+    return "0" + DIGITS[n]
+  return dims(n)
+def clock_seconds():
+  global clock_wall, clock_tick
+  if clock_wall < 0:
+    w = krtc.seconds()
+    if w < 0:
+      return -1
+    clock_wall = w
+    clock_tick = ticks()
+  return clock_wall + CLOCK_OFFSET + int((ticks() - clock_tick) / TICK_HZ)
+def clock_text(secs):
+  if secs < 0:
+    return ""
+  h = int(secs / 3600) % 24
+  m = int(secs / 60) % 60
+  return pad2(h) + ":" + pad2(m)
+def clock_due():
+  # True once per displayed minute: the bar shows hours and minutes, so that
+  # is the only moment its pixels change, and that is the only time anything
+  # needs to be damaged.
+  global clock_minute
+  secs = clock_seconds()
+  if secs < 0:
+    return false
+  m = int(secs / 60)
+  if m == clock_minute:
+    return false
+  clock_minute = m
+  return true
+def clock_rect(s):
+  # The region the clock occupies, from the same geometry menu_bar draws with:
+  # five glyphs wide, one glyph row tall, ending 16 units in from the right.
+  w = text_width("00:00", SCALE)
+  return [s[0] - 16 * SCALE - w, 5 * SCALE, s[0] - 16 * SCALE + 1, 14 * SCALE]
+def menu_bar(s, height, app):
+  # app is the front window's title, or "" for none. macOS puts the front
+  # app's name in the bar for the same reason the title bar is bright on the
+  # focused window: the bar is the one place that always says what you are
+  # talking to.
   bar = BAR_H * SCALE
   wall = wall_color(int(bar / 2), height)
   ksurface.rect(s, 0, 0, s[0], bar, lighten(wall, 18))
@@ -343,10 +404,52 @@ def menu_bar(s, height):
   edge_row(s, 10 * SCALE, 4 * SCALE, 12 * SCALE, 12 * SCALE, 3 * SCALE, 0, lighten(0x5b8cf0, 40))
   ksurface.rect(s, 13 * SCALE, 9 * SCALE, 6 * SCALE, 2 * SCALE, lighten(0x5b8cf0, 70))
   text(s, 30 * SCALE, 6 * SCALE, "holyshit", INK, SCALE)
+  if byte_len(app) > 0:
+    text(s, 30 * SCALE + text_width("holyshit", SCALE) + 14 * SCALE, 6 * SCALE, app, INK_DIM, SCALE)
   # The mode readout is the mode we were actually given, not a constant: on a
   # real panel it is the first thing that says whether the layout matched.
-  label = dims(s[0]) + " x " + dims(s[1])
+  # The clock sits where the mode readout used to be. The mode is still worth
+  # showing when the RTC cannot be read at all, so that is the fallback rather
+  # than an empty bar.
+  label = clock_text(clock_seconds())
+  if byte_len(label) == 0:
+    label = dims(s[0]) + " x " + dims(s[1])
   text(s, s[0] - 16 * SCALE - text_width(label, SCALE), 6 * SCALE, label, 0x2b3444, SCALE)
+# The system menu: the mark in the bar opens a short list of actions the
+# compositor can actually perform. Items that would do nothing are not listed,
+# because a menu that lies is worse than no menu.
+MENU_X = 8
+MENU_W = 168
+MENU_ITEM_H = 22
+MENU_PAD = 6
+def menu_top():
+  return BAR_H * SCALE + 2 * SCALE
+def menu_height():
+  return MENU_PAD * 2 + MENU_ITEM_H * 2
+def menu_rect(s):
+  return [MENU_X * SCALE, menu_top(), MENU_X * SCALE + MENU_W * SCALE, menu_top() + menu_height() * SCALE]
+def menu_item_at(s, x, y):
+  # Which item holds this point, or -1. The panel's own geometry, so the item
+  # a press lands on is the item drawn there.
+  r = menu_rect(s)
+  if x < r[0] or x >= r[2] or y < r[1] or y >= r[3]:
+    return -1
+  rel = y - r[1] - MENU_PAD * SCALE
+  if rel < 0:
+    return -1
+  i = int(rel / (MENU_ITEM_H * SCALE))
+  if i < 0 or i > 1:
+    return -1
+  return i
+def menu(s):
+  r = menu_rect(s)
+  rounded(s, r[0], r[1], r[2] - r[0], r[3] - r[1], 8 * SCALE, PANEL)
+  edge_row(s, r[0], r[1], r[2] - r[0], r[3] - r[1], 8 * SCALE, 0, EDGE_LIGHT)
+  text(s, r[0] + 12 * SCALE, r[1] + MENU_PAD * SCALE + 6 * SCALE, "Close window", 0x2b3444, SCALE)
+  text(s, r[0] + 12 * SCALE, r[1] + (MENU_PAD + MENU_ITEM_H) * SCALE + 6 * SCALE, "Minimise", 0x2b3444, SCALE)
+def mark_at(s, x, y):
+  # The mark tile in the bar is the menu's handle.
+  return x >= 8 * SCALE and x < 24 * SCALE and y >= 2 * SCALE and y < BAR_H * SCALE
 def tile(s, x, y, color, letter):
   side = TILE * SCALE
   rounded(s, x, y, side, side, 9 * SCALE, color)
@@ -377,6 +480,17 @@ def tile_name(i):
   if i == 4:
     return "SYSTEM"
   return ""
+def win_by_id(wins, wid):
+  # Index of the window with this id in the z-order list, or -1. The dock owns
+  # the tile geometry and the compositor owns the window list, so this is the
+  # one lookup the dock needs to ask "is that app running, and is it on
+  # screen".
+  i = 0
+  while i < len(wins):
+    if wins[i][0] == wid:
+      return i
+    i = i + 1
+  return -1
 def tile_target(wins, i):
   # Window id the tile opens, or -1 when no window with that name is open.
   name = tile_name(i)
@@ -388,6 +502,19 @@ def tile_target(wins, i):
       return wins[j][0]
     j = j + 1
   return -1
+hover_tile = -1
+def hover_due(s, x, y):
+  # True when the tile under the pointer changed, so the caller knows the dock
+  # needs repainting. The dock is the one part of the scene that reacts to the
+  # pointer without a press.
+  global hover_tile
+  t = tile_at(s, x, y)
+  if t == hover_tile:
+    return false
+  hover_tile = t
+  return true
+def hover_now():
+  return hover_tile
 def tile_at(s, x, y):
   # Which dock tile holds this point, or -1. The dock owns its tiles, so
   # the compositor asks rather than repeating the geometry.
@@ -433,10 +560,34 @@ def dock(s, height, pressed, wins):
       # A tile whose window is not open is drawn dimmed, so the dock does not
       # offer five buttons when only some of them can do anything.
       color = shade(color, 52, 100)
+    target = tile_target(wins, i)
+    if target >= 0:
+      wi = win_by_id(wins, target)
+      if wi >= 0:
+        tx = x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE
+        dy = y + 8 * SCALE + TILE * SCALE + 3 * SCALE
+        dw = 4 * SCALE
+        if wins[wi][8] == true:
+          # Minimised: the app is still running, so the dot stays, but it is
+          # drawn smaller - the difference between "on screen" and "open".
+          dw = 2 * SCALE
+          dx = tx + int((TILE - 2) * SCALE / 2)
+          ksurface.rect(s, dx, dy, dw, 2 * SCALE, INK)
+        else:
+          dx = tx + int((TILE - 4) * SCALE / 2)
+          ksurface.rect(s, dx, dy, dw, 2 * SCALE, INK)
+    if i == hover_now() and i != pressed:
+      # Hover: the tile lifts two pixels and brightens, the way a dock tile
+      # does when the pointer is on it. Two pixels is visible in a still frame
+      # and costs nothing to draw.
+      color = lighten(color, 18)
     if i == pressed:
       # Pressed: the tile sinks two pixels and darkens, which is visible in
       # a still frame without any animation.
       tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 10 * SCALE, shade(color, 65, 100), letter)
     else:
-      tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 8 * SCALE, color, letter)
+      if i == hover_now():
+        tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 6 * SCALE, color, letter)
+      else:
+        tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 8 * SCALE, color, letter)
     i = i + 1

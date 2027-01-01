@@ -1,0 +1,42 @@
+# Window reachability: a window cannot be moved so far past an edge that its
+# title bar is gone. The bar is what you grab to move it, so a window that
+# leaves it behind can never be brought back - the dock tile focuses it but
+# does not move it home.
+import kmb
+import kpmm
+import kheap
+import ksurface
+import kcomp
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("heap init", kheap.init(64), true)
+s = ksurface.create(200, 120)
+c = kcomp.create(s)
+w = kcomp.win_add(c, 20, 20, 60, 40, 0x112233)
+expect("moved inside the surface", kcomp.win_move(c, w, 40, 30), true)
+expect("position kept", c[1][0][1] + c[1][0][2], 70)
+kcomp.win_move(c, w, 10000, 30)
+expect("right edge keeps it reachable", c[1][0][1], 200 - kcomp.GRAB)
+kcomp.win_move(c, w, -10000, 30)
+expect("left edge keeps it reachable", c[1][0][1], kcomp.GRAB - 60)
+kcomp.win_move(c, w, 40, 10000)
+expect("bottom edge keeps the title bar on screen", c[1][0][2], 120 - kcomp.title_h(c, c[1][0]))
+kcomp.win_move(c, w, 40, -10000)
+expect("top edge is the screen edge", c[1][0][2], 0)
+# The bar of a window pushed to the bottom-right corner is still on screen and
+# still hit-testable, which is the property all of the above exists for.
+kcomp.win_move(c, w, 10000, 10000)
+bx = c[1][0][1] + 4
+by = c[1][0][2] + 2
+expect("bar corner is on screen", bx < 200 and by < 120, true)
+expect("bar corner is hittable", kcomp.hit_test(c, bx, by), w)
+expect("bar corner is a title hit", kcomp.in_title(c, c[1][0], bx, by), true)
+print "MOVE TEST DONE", fails

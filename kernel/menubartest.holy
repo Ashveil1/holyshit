@@ -1,0 +1,40 @@
+# Menu bar: the front app's name sits after the project mark, and drawing it
+# must not disturb the clock at the other end of the bar. Counted in pixels,
+# because "the name is in the bar" is a claim about the frame.
+import kmb
+import kpmm
+import kheap
+import ksurface
+import kchrome
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+def dim(s, x, y, w, h):
+  n = 0
+  j = 0
+  while j < h:
+    i = 0
+    while i < w:
+      if ksurface.sample(s, x + i, y + j) == kchrome.INK_DIM:
+        n = n + 1
+      i = i + 1
+    j = j + 1
+  return n
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("heap init", kheap.init(1024), true)
+s = ksurface.create(800, 600)
+x = 30 * kchrome.SCALE + kchrome.text_width("holyshit", kchrome.SCALE) + 14 * kchrome.SCALE
+y = 6 * kchrome.SCALE
+kchrome.menu_bar(s, 600, "")
+expect("no name, no glyphs", dim(s, x, y, 60 * kchrome.SCALE, 7 * kchrome.SCALE), 0)
+clock_before = ksurface.sample(s, 800 - 20, 8)
+kchrome.menu_bar(s, 600, "SYSTEM")
+expect("name drawn after the mark", dim(s, x, y, 60 * kchrome.SCALE, 7 * kchrome.SCALE) > 20, true)
+expect("clock undisturbed by the name", ksurface.sample(s, 800 - 20, 8), clock_before)
+print "MENUBAR TEST DONE", fails
