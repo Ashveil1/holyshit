@@ -24,7 +24,13 @@ def expect(label, got, want):
   fails = fails + 1
 
 def ev(btn, edx, edy):
-  return btn + (edx + 512) << 3 + (edy + 512) << 13
+  # Deltas are in screen coordinates: edy positive is down the screen. kinput
+  # carries the PS/2 sign, which is positive up, and both the compositor and
+  # the router subtract it, so a screen-space test packs the negation. The
+  # QMP half of this gate speaks screen coordinates too, and the two halves
+  # used to disagree about the sign: these pins were written when the kernel
+  # added the delta.
+  return btn + (edx + 512) << 3 + (512 - edy) << 13
 
 expect("boot info found", kmb.usable(), true)
 expect("pmm ready", kpmm.init() > 0, true)
@@ -41,9 +47,15 @@ r0 = kwinroute.create(c0)
 expect("empty queue drains 0", kwinroute.drain(r0, 1), 0)
 kwinroute.handle(r0, ev(0, 5, 7))
 pev = kwinroute.drain(r0, 1)
+# The routed value is the cursor's position inside the window, so the pin is
+# taken from the compositor's own cursor and window instead of a constant: a
+# constant here would encode whichever y sign the author had in mind, which is
+# exactly how this pin and the QMP half came to disagree. What the ring-0
+# section proves is that a body event is routed window-relative and a chrome
+# event is not; the absolute screen position is pinned by the QMP half.
 expect("motion routed buttons", kwinroute.wbuttons(pev), 0)
-expect("motion routed rx", kwinroute.wrx(pev), 5)
-expect("motion routed ry", kwinroute.wry(pev), 7)
+expect("motion routed rx", kwinroute.wrx(pev), c0[2] - c0[1][0][1])
+expect("motion routed ry", kwinroute.wry(pev), c0[3] - c0[1][0][2])
 expect("queue empty after drain", kwinroute.drain(r0, 1), 0)
 kwinroute.handle(r0, ev(1, -4, -6))
 expect("title press starts drag", c0[6], 1)
@@ -57,8 +69,8 @@ expect("release after drag not routed", kwinroute.drain(r0, 1), 0)
 kwinroute.handle(r0, ev(1, 2, 5))
 pev = kwinroute.drain(r0, 1)
 expect("body press routed buttons", kwinroute.wbuttons(pev), 1)
-expect("body press routed rx", kwinroute.wrx(pev), 3)
-expect("body press routed ry", kwinroute.wry(pev), 6)
+expect("body press routed rx", kwinroute.wrx(pev), c0[2] - c0[1][0][1])
+expect("body press routed ry", kwinroute.wry(pev), c0[3] - c0[1][0][2])
 
 # Live scene: window 1 at (20,10,40,30), fed by real PS/2 traffic.
 c = kcomp.create(ksurface.create(64, 48))

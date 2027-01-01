@@ -18,7 +18,7 @@ SYS_MKDIR = 83
 SYS_UNLINK = 87
 SYS_SYNC = 74
 SYS_LASTEXIT = 101
-SYS_MEM = 103
+SYS_MEM = 110
 SYS_QUIET = 102
 # a copy or removal walks at most this many directory levels below its
 # start, so the recursion stays shallow (the runtime stack is 16 KiB, no

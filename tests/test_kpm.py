@@ -52,9 +52,15 @@ for ir_backend in (True,):
             print('ran', backend, flush=True)
             assert 'KPM TEST DONE 0' in out, f'kpm gate failures ({backend}):\n{out}'
             oks = out.count('\nok ') + (1 if out.startswith('ok ') else 0)
-            assert oks == 11, f'expected 11 ok lines ({backend}), got {oks}:\n{out}'
+            # The kernel is the authority on how many assertions it makes: every
+            # `expect(` in kpmtest.holy prints one ok line, and the definition of
+            # expect itself is the one occurrence that prints nothing. A count
+            # copied into this file goes stale the first time an assertion is
+            # added, which is what a hardcoded 11 did.
+            expected = (ROOT / 'kernel/kpmtest.holy').read_text(encoding='utf-8').count('expect(') - 1
+            assert oks == expected, f'expected {expected} ok lines ({backend}), got {oks}:\n{out}'
             total += 1
-            print(f'ok kpm 11/11 hint walk, exhaustion, reuse, wrap and resume ({backend})')
+            print(f'ok kpm {oks}/{expected} hint walk, exhaustion, reuse, wrap and resume ({backend})')
         finally:
             p.stop()
 print(f'{total}/1 kpm gate (IR)')
