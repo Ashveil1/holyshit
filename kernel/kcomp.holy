@@ -170,9 +170,45 @@ def win_find(c, wid):
       return i
     i = i + 1
   return -1
+def clamp_pos(c, x, y, width, height):
+  # Where a window of this size may sit on this scene: what you grab has to
+  # stay grabbable, so the title bar stays on screen vertically and GRAB
+  # pixels of the window do horizontally. GRAB is bounded by the window and
+  # the scene as well, because a window narrower than GRAB can never show GRAB
+  # pixels and a scene narrower than GRAB has no room for the rule at all - in
+  # both cases the unbounded form leaves an empty interval and puts the window
+  # off screen, which is the opposite of what the rule is for. SYS_WIN_CREATE
+  # takes any w >= 1, so this is a real size, not a test fixture.
+  s = c[4]
+  th = c[11]
+  if height < th:
+    th = height
+  if th > s[1]:
+    th = s[1]
+  grab = GRAB
+  if grab > width:
+    grab = width
+  if grab > s[0]:
+    grab = s[0]
+  lowx = grab - width
+  if lowx > 0:
+    lowx = 0
+  highx = s[0] - grab
+  if x < lowx:
+    x = lowx
+  if x > highx:
+    x = highx
+  if y < 0:
+    y = 0
+  if y > s[1] - th:
+    y = s[1] - th
+  return [x, y]
 def win_add(c, x, y, width, height, color):
   if width < 1 or height < 1:
     raise "window needs positive size"
+  p = clamp_pos(c, x, y, width, height)
+  x = p[0]
+  y = p[1]
   wid = c[0]
   c[0] = wid + 1
   append(c[1], [wid, x, y, width, height, color, null, "", false])
@@ -329,25 +365,14 @@ def win_move(c, wid, nx, ny):
   if i < 0:
     return false
   w = c[1][i]
-  s = c[4]
-  th = title_h(c, w)
   # Keep the window reachable. The title bar is what you grab, so it has to
   # stay on screen: vertically the whole bar stays inside, and horizontally
   # GRAB pixels of the window do. A window dragged fully past an edge cannot
   # be dragged back, because the part you grab is the part that left - and the
   # dock tile only focuses it, it does not move it home.
-  lowx = GRAB - w[3]
-  if lowx > 0:
-    lowx = 0
-  highx = s[0] - GRAB
-  if nx < lowx:
-    nx = lowx
-  if nx > highx:
-    nx = highx
-  if ny < 0:
-    ny = 0
-  if ny > s[1] - th:
-    ny = s[1] - th
+  p = clamp_pos(c, nx, ny, w[3], w[4])
+  nx = p[0]
+  ny = p[1]
   damage_window(c, w)
   w[1] = nx
   w[2] = ny
