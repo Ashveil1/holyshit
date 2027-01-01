@@ -45,7 +45,9 @@ expect("the body surface is the body's size", w[6][1], 200 - kcomp.title_h(c, w)
 kcomp.win_resize_request(c, wid, 260, 180)
 expect("a resize of a drawn window recreates the surface", w[6][0], 260)
 expect("at the new body height", w[6][1], 180 - kcomp.title_h(c, w))
-expect("the same size again is not a change", kcomp.win_resize_request(c, wid, 300, 200), 0)
+# The probe above left the window at 260x180, so "the same size again" means
+# 260x180; asking for 300x200 here is a real resize and returns a packed size.
+expect("the same size again is not a change", kcomp.win_resize_request(c, wid, 260, 180), 0)
 expect("below the minimum is clamped, not refused", kcomp.win_resize_request(c, wid, 10, 10), 120 * kchrome.SCALE * 65536 + 80 * kchrome.SCALE)
 expect("and the frame is at the minimum", w[3], 120 * kchrome.SCALE)
 big = kcomp.win_resize_request(c, wid, 5000, 5000)
