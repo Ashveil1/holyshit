@@ -80,6 +80,13 @@ SYS_DOCK_LAST = 108
 # the time of day, and a clock needs both. It is 111 because 110 is SYS_MEM,
 # below, and dispatch() tests this one first.
 SYS_WALL = 111
+# additive, 112: an app asking for its own window to be a different size,
+# as w*65536 + h. Returns the size the window actually got, packed the same
+# way SYS_WIN_SIZE packs it, or 0 when the request was refused: the window is
+# gone, the pointer is dragging or resizing it, or it is already that size.
+# A size the surface cannot hold is reduced to one that fits and the reduced
+# size comes back, so an app lays out for what it got, not what it asked.
+SYS_WIN_RESIZE = 112
 # additive, 109: the timer tick count, so an app can time its own redraws.
 # ticks is a kernel builtin and an app cannot call it; a clock is the one
 # thing every app that animates needs and none of them can reach without this.
@@ -630,6 +637,8 @@ def dispatch(nr, a1, a2, a3, a4, a5, a6):
     return kwinroute.sys_screen()
   if nr == SYS_WIN_SIZE:
     return kwinroute.sys_size(a1)
+  if nr == SYS_WIN_RESIZE:
+    return kwinroute.sys_resize(a1, a2, a3)
   if nr == SYS_DOCK_LAST:
     return kwinroute.sys_dock_last()
   if nr == SYS_TICKS:

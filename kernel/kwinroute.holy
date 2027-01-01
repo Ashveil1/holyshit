@@ -500,6 +500,12 @@ def sys_size(wid):
     return 0
   w = sys_router[0][1][i]
   return w[3] * 65536 + w[4]
+def sys_resize(wid, ww, hh):
+  # SYS_WIN_RESIZE: the app's request reaches the compositor's refusal rules
+  # and nothing else, so there is one place that decides what a size may be.
+  if sys_router == null:
+    return 0
+  return kcomp.win_resize_request(sys_router[0], wid, ww, hh)
 def sys_dock_last():
   # SYS_DOCK_LAST: the tile index of the last dock press, or -1. The read
   # clears it, so one press opens one window.

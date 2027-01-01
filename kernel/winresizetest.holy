@@ -1,0 +1,61 @@
+# Window resize: the frame and the surface change together, an app asking for
+# a size it cannot have gets the size that fits instead of a raise, and the
+# gestures the pointer owns are refused rather than fought.
+import kmb
+import kpmm
+import kheap
+import ksurface
+import kchrome
+import kcomp
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("heap init", kheap.init(2048), true)
+s = ksurface.create(800, 600)
+c = kcomp.create(s)
+wid = kcomp.win_add(c, 20, 40, 200, 150, 0xffffff)
+expect("one window", wid, 1)
+w = c[1][0]
+expect("it starts at its asked size", w[3], 200)
+expect("its surface starts with it", w[6][0], 200)
+expect("an unknown window is refused", kcomp.win_resize_request(c, 99, 300, 200), 0)
+expect("a real size is applied", kcomp.win_resize_request(c, wid, 300, 200), 300 * 65536 + 200)
+expect("the frame followed", w[3], 300)
+expect("the height followed", w[4], 200)
+expect("the surface was recreated at the new width", w[6][0], 300)
+expect("the surface was recreated at the new body height", w[6][1], 200 - kcomp.title_h(c, w))
+expect("the same size again is not a change", kcomp.win_resize_request(c, wid, 300, 200), 0)
+expect("below the minimum is clamped, not refused", kcomp.win_resize_request(c, wid, 10, 10), 120 * kchrome.SCALE * 65536 + 80 * kchrome.SCALE)
+expect("and the frame is at the minimum", w[3], 120 * kchrome.SCALE)
+big = kcomp.win_resize_request(c, wid, 5000, 5000)
+expect("a size the surface cannot hold is reduced, not refused", big > 0, true)
+expect("the reduced window still fits the screen", w[3] <= 800, true)
+expect("the reduced window still fits the height", w[4] <= 600, true)
+expect("the reduced window is inside the heap cap", w[3] * w[4] <= 800 * 600 / 2, true)
+expect("the reduced size is what came back", big, w[3] * 65536 + w[4])
+c[6] = wid
+expect("a resize while the pointer drags it is refused", kcomp.win_resize_request(c, wid, 400, 300), 0)
+expect("and the frame did not move", w[3], big / 65536)
+c[6] = -1
+c[15] = wid
+expect("a resize while the pointer resizes it is refused", kcomp.win_resize_request(c, wid, 400, 300), 0)
+c[15] = -1
+kcomp.win_resize(c, wid, 200, 150)
+expect("zoom grows the window", kcomp.win_zoom(c, wid), true)
+z = kcomp.zoom_rect(s)
+expect("zoom goes to the zoom target", w[3], z[2])
+expect("zoom keeps the window where the user put it", w[1], 20)
+expect("a second zoom restores the size", kcomp.win_zoom(c, wid), true)
+expect("the restored width is the one it had", w[3], 200)
+expect("the restored height is the one it had", w[4], 150)
+expect("the restored surface matches the frame", w[6][0], 200)
+expect("a window that never resizes still moves", kcomp.win_move(c, wid, 60, 80), true)
+expect("and keeps its size through the move", w[3], 200)
+print "WINRESIZE TEST DONE", fails
