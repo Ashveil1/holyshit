@@ -17,16 +17,19 @@ def expect(label, got, want):
   fails = fails + 1
 expect("boot info found", kmb.usable(), true)
 expect("pmm ready", kpmm.init() > 0, true)
-t1 = ksyscall.dispatch(110, 0, 0, 0, 0, 0, 0)
+t1 = ksyscall.dispatch(ksyscall.SYS_WALL, 0, 0, 0, 0, 0, 0)
 expect("rtc readable", t1 >= 0, true)
 expect("time of day in range", t1 < 86400, true)
 # One second of ticks later the wall clock has moved by one second. Ticks run
-# at 100 Hz, so this waits 100 of them and then reads again.
+# at 100 Hz, so this waits 100 of them and then reads again. The number comes
+# from ksyscall, never a literal: SYS_WALL moved from 110 to 111 and a guest
+# that hardcoded 110 went on reading SYS_MEM, which never moves, so this gate
+# reported the clock frozen instead of the constant stale.
 u = ticks()
 i = 0
 while ticks() - u < 100 and i < 400000000:
   i = i + 1
-t2 = ksyscall.dispatch(110, 0, 0, 0, 0, 0, 0)
+t2 = ksyscall.dispatch(ksyscall.SYS_WALL, 0, 0, 0, 0, 0, 0)
 expect("rtc still readable", t2 >= 0, true)
 d = t2 - t1
 # A read either side of midnight runs backwards by a whole day; that is the
@@ -40,7 +43,7 @@ i = 0
 prev = t2
 bad = 0
 while i < 10:
-  v = ksyscall.dispatch(110, 0, 0, 0, 0, 0, 0)
+  v = ksyscall.dispatch(ksyscall.SYS_WALL, 0, 0, 0, 0, 0, 0)
   if v < 0:
     bad = bad + 1
   if v >= 0 and prev >= 0 and v - prev > 5 and v - prev < 80000:

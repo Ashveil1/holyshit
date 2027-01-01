@@ -9,7 +9,13 @@ wall clock is tested first, so every `mem` call returned the time of day and no
 clock test could see it.
 
 Also checks that every SYS_* constant is actually reached by dispatch(), so a
-number is not defined and then forgotten."""
+number is not defined and then forgotten.
+
+And that no guest passes a numeric literal to dispatch(). SYS_WALL moving from
+110 to 111 caught one: kernel/walltest.holy called dispatch(110) and after the
+renumber it was reading SYS_MEM, which never changes, so the wall gate reported
+a frozen clock instead of a stale constant - a failure three steps from its
+cause."""
 from pathlib import Path
 import re
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +33,17 @@ def constants(text):
     return out
 
 
+def literal_dispatches():
+    """A dispatch() call whose number is written out instead of named."""
+    bad = []
+    for path in sorted((ROOT / 'kernel').glob('*.holy')):
+        for line_no, line in enumerate(path.read_text().splitlines(), 1):
+            m = re.search(r'dispatch\(\s*(\d+)\b', line)
+            if m:
+                bad.append(f'{path.name}:{line_no} dispatch({m.group(1)})')
+    return bad
+
+
 def main():
     text = SOURCE.read_text()
     consts = constants(text)
@@ -40,8 +57,12 @@ def main():
     missing = [name for name, _ in consts
                if name not in NOT_DISPATCHED and f'nr == {name}' not in text]
     assert not missing, 'defined but never dispatched: ' + ', '.join(sorted(missing))
+    literals = literal_dispatches()
+    assert not literals, ('a dispatch() call hardcodes its number instead of '
+                          'naming the constant, so a renumber silently leaves it '
+                          'calling another syscall: ' + '; '.join(literals))
     print(f'ok {len(consts)} syscalls, {len(by_number)} distinct numbers, '
-          f'every one dispatched')
+          f'every one dispatched, every call names its constant')
 
 
 if __name__ == '__main__':
