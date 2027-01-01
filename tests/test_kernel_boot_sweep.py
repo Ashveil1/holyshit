@@ -39,7 +39,16 @@ TEST_KERNEL = 'test'
 # a module or an injected device. Each entry says what it needs and which suite
 # provides it, so the exclusion is a statement about the kernel, not a way to
 # make the sweep green.
-NEEDS_A_HARNESS = {}
+NEEDS_A_HARNESS = {
+    'kmousetest.holy': 'test_mouse_syscalls.py boots it with /bin/uumouse in a ramdisk',
+    'kushtest.holy': 'test_klink.py boots it with the shell ELF in a ramdisk',
+    'kwinetest.holy': 'test_winevents.py boots it with a ring-3 app in a ramdisk',
+    'kwinktest.holy': 'test_winkeys.py boots it with a ring-3 app in a ramdisk',
+    'kwinprtest.holy': 'test_winpresent.py boots it with a ring-3 app in a ramdisk',
+    'kwinptest.holy': 'test_winpaint.py boots it with /bin/uupaint in a ramdisk',
+    'kwinscaletest.holy': 'test_winscale.py boots it with a ring-3 app in a ramdisk',
+    'kwinttest.holy': 'test_wintext.py boots it with a ring-3 app in a ramdisk',
+}
 # How long a guest gets to say something, and how long it gets after its first
 # word to abort. Both are generous: a kernel that takes a second to reach its
 # first print is normal, and a sweep that fails on a slow runner is a sweep
