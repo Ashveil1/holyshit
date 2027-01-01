@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Every kernel image boots: the sweep that closes "compiled but never booted".
+"""Every test kernel boots: the sweep that closes "compiled but never booted".
 
-A kernel/*.holy that only a build touches has had its syntax checked and
-nothing else. Four failures in one day came from exactly that: a wall test that
+A kernel that only a build touches has had its syntax checked and nothing else. Four failures in one day came from exactly that: a wall test that
 read the wrong syscall after a renumber, a compositor clamp that put windows off
 screen, a menu whose labels were invisible in a composed frame, and a resize
 suite that indexed a null body surface. Every one of them built cleanly, and
 every one of them needed a boot to say so.
 
-So this suite boots them all, on one backend, and asserts the little that a
-boot can assert without inventing a contract per kernel: the image builds, the
-guest writes something, and nothing it writes is an abort marker. It does not
-judge what the guest said - each kernel's own suite does that - it only refuses
-to let a kernel sit unrun.
+So this suite boots every kernel/*test*.holy, on one backend, and asserts the
+little that a boot can assert without inventing a contract per kernel: the
+image builds, the guest writes something, and nothing it writes is an abort
+marker. It does not judge what the guest said - each kernel's own suite does
+that - it only refuses to let a test kernel sit unrun.
+
+The set is the *test* kernels on purpose. The rest of kernel/ is libraries
+(kchrome, kcomp, kheap, kmb: no entry point, nothing to print), demos that need
+a Multiboot2 framebuffer or a GUI module, and the uu* ring-3 programs that a
+suite links into a ramdisk. Booting those says nothing about whether they work,
+and a sweep that fails on them teaches people to ignore it.
 
 Failures name the kernel and the line it aborted on, because a sweep that says
 "one of 124 failed" is a sweep the next person re-runs instead of reading.
@@ -28,29 +33,25 @@ ql.skip_or_fail('kernel boot sweep')
 os.environ.setdefault('HSPATH', f'{ROOT}:{ROOT}/kernel')
 
 ABORT_MARKERS = ('error: ', 'oom want ', 'panic: ', 'type error')
-# Ring-3 programs, not kernel images: a suite links each into a ramdisk and
-# boots it from there, so there is nothing to boot here and nothing this sweep
-# could say about them.
-NOT_A_KERNEL = ('uu',)
+# The test kernels: the ones written to run on their own, assert, and print.
+TEST_KERNEL = 'test'
+# A test kernel that cannot boot from -kernel alone because it needs a ramdisk,
+# a module or an injected device. Each entry says what it needs and which suite
+# provides it, so the exclusion is a statement about the kernel, not a way to
+# make the sweep green.
+NEEDS_A_HARNESS = {}
 # How long a guest gets to say something, and how long it gets after its first
 # word to abort. Both are generous: a kernel that takes a second to reach its
 # first print is normal, and a sweep that fails on a slow runner is a sweep
 # someone turns off.
-SAY_SOMETHING = 20.0
+SAY_SOMETHING = 12.0
 SETTLE = 0.4
-# Kernels that cannot boot from -kernel alone because they are built to run
-# from a ramdisk a suite assembles. Listed by name with the suite that owns
-# them, so an entry that stops being needed is visible rather than inherited.
-NEEDS_RAMDISK = {}
+
 
 
 def kernels():
-    out = []
-    for path in sorted((ROOT / 'kernel').glob('*.holy')):
-        if path.name.startswith(NOT_A_KERNEL):
-            continue
-        out.append(path)
-    return out
+    return [p for p in sorted((ROOT / 'kernel').glob('*.holy'))
+            if TEST_KERNEL in p.name]
 
 
 def aborted(text):
@@ -107,9 +108,9 @@ def boot(path, work):
 def main():
     names = kernels()
     assert names, 'no kernel/*.holy found, which is not a green sweep'
-    missing = sorted(n for n in NEEDS_RAMDISK if not (ROOT / 'kernel' / n).is_file())
-    assert not missing, 'NEEDS_RAMDISK names that are not on disk: %s' % ', '.join(missing)
-    todo = [p for p in names if p.name not in NEEDS_RAMDISK]
+    missing = sorted(n for n in NEEDS_A_HARNESS if not (ROOT / 'kernel' / n).is_file())
+    assert not missing, 'NEEDS_A_HARNESS names that are not on disk: %s' % ', '.join(missing)
+    todo = [p for p in names if p.name not in NEEDS_A_HARNESS]
     failures = []
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
@@ -121,11 +122,10 @@ def main():
         raise AssertionError(
             'these kernels did not boot cleanly (each one built, so only a boot '
             'could say this):\n  ' + '\n  '.join(failures))
-    print('ok %d kernel images boot on one backend, each naming no abort marker'
+    print('ok %d test kernels boot on one backend, each naming no abort marker'
           % len(todo))
-    if NEEDS_RAMDISK:
-        print('skip %d kernel(s) that a suite boots from its own ramdisk: %s'
-              % (len(NEEDS_RAMDISK), ', '.join(sorted(NEEDS_RAMDISK))))
+    for name in sorted(NEEDS_A_HARNESS):
+        print('skip %s: needs a harness (%s)' % (name, NEEDS_A_HARNESS[name]))
 
 
 if __name__ == '__main__':
