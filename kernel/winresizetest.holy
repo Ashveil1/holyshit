@@ -1,6 +1,13 @@
 # Window resize: the frame and the surface change together, an app asking for
 # a size it cannot have gets the size that fits instead of a raise, and the
 # gestures the pointer owns are refused rather than fought.
+#
+# The body surface is lazy - win_add leaves it null and the first fill or the
+# first resize allocates it - so the state right after create is null, not a
+# surface of the asked size. Pinned here so the two facts cannot drift: this
+# suite asserted a surface at create and aborted with "cannot index Null".
+# The packed size unpacks with int(): `/` is float division here, so
+# big / 65536 is 428.0085 and comparing it to the integer 428 never matches.
 import kmb
 import kpmm
 import kheap
@@ -24,7 +31,7 @@ wid = kcomp.win_add(c, 20, 40, 200, 150, 0xffffff)
 expect("one window", wid, 1)
 w = c[1][0]
 expect("it starts at its asked size", w[3], 200)
-expect("its surface starts with it", w[6][0], 200)
+expect("its body surface is lazy until something draws", w[6], null)
 expect("an unknown window is refused", kcomp.win_resize_request(c, 99, 300, 200), 0)
 expect("a real size is applied", kcomp.win_resize_request(c, wid, 300, 200), 300 * 65536 + 200)
 expect("the frame followed", w[3], 300)
@@ -42,7 +49,7 @@ expect("the reduced window is inside the heap cap", w[3] * w[4] <= 800 * 600 / 2
 expect("the reduced size is what came back", big, w[3] * 65536 + w[4])
 c[6] = wid
 expect("a resize while the pointer drags it is refused", kcomp.win_resize_request(c, wid, 400, 300), 0)
-expect("and the frame did not move", w[3], big / 65536)
+expect("and the frame did not move", w[3], int(big / 65536))
 c[6] = -1
 c[15] = wid
 expect("a resize while the pointer resizes it is refused", kcomp.win_resize_request(c, wid, 400, 300), 0)
