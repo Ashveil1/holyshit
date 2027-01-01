@@ -464,6 +464,19 @@ def tile_target(wins, i):
       return wins[j][0]
     j = j + 1
   return -1
+hover_tile = -1
+def hover_due(s, x, y):
+  # True when the tile under the pointer changed, so the caller knows the dock
+  # needs repainting. The dock is the one part of the scene that reacts to the
+  # pointer without a press.
+  global hover_tile
+  t = tile_at(s, x, y)
+  if t == hover_tile:
+    return false
+  hover_tile = t
+  return true
+def hover_now():
+  return hover_tile
 def tile_at(s, x, y):
   # Which dock tile holds this point, or -1. The dock owns its tiles, so
   # the compositor asks rather than repeating the geometry.
@@ -525,10 +538,18 @@ def dock(s, height, pressed, wins):
         else:
           dx = tx + int((TILE - 4) * SCALE / 2)
           ksurface.rect(s, dx, dy, dw, 2 * SCALE, INK)
+    if i == hover_now() and i != pressed:
+      # Hover: the tile lifts two pixels and brightens, the way a dock tile
+      # does when the pointer is on it. Two pixels is visible in a still frame
+      # and costs nothing to draw.
+      color = lighten(color, 18)
     if i == pressed:
       # Pressed: the tile sinks two pixels and darkens, which is visible in
       # a still frame without any animation.
       tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 10 * SCALE, shade(color, 65, 100), letter)
     else:
-      tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 8 * SCALE, color, letter)
+      if i == hover_now():
+        tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 6 * SCALE, color, letter)
+      else:
+        tile(s, x + 12 * SCALE + i * (TILE + TILE_GAP) * SCALE, y + 8 * SCALE, color, letter)
     i = i + 1

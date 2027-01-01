@@ -1,0 +1,36 @@
+# Dock hover: the tile under the pointer lifts two pixels and brightens, and
+# the dock repaints only when the tile under the pointer actually changes.
+import kmb
+import kpmm
+import kheap
+import ksurface
+import kchrome
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("heap init", kheap.init(1024), true)
+s = ksurface.create(800, 600)
+wins = []
+x0 = kchrome.dock_left(s) + 12 * kchrome.SCALE + 2 * (kchrome.TILE + kchrome.TILE_GAP) * kchrome.SCALE
+top = kchrome.dock_top(600) + 8 * kchrome.SCALE
+kchrome.dock(s, 600, -1, wins)
+plain_top = ksurface.sample(s, x0 + 18, top - 1)
+plain_body = ksurface.sample(s, x0 + 18, top + 18)
+expect("hover starts on no tile", kchrome.hover_now(), -1)
+expect("pointer on a tile changes it", kchrome.hover_due(s, x0 + 18, top + 18), true)
+expect("same tile again is not a change", kchrome.hover_due(s, x0 + 20, top + 20), false)
+kchrome.dock(s, 600, -1, wins)
+hover_top = ksurface.sample(s, x0 + 18, top - 1)
+hover_body = ksurface.sample(s, x0 + 18, top + 18)
+expect("that row was background before", plain_top == hover_top, false)
+expect("hovered tile is brighter", hover_body != plain_body, true)
+expect("pointer off the dock changes it", kchrome.hover_due(s, 5, 5), true)
+expect("and the hover is gone", kchrome.hover_now(), -1)
+print "HOVER TEST DONE", fails

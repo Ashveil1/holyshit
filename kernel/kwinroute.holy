@@ -66,6 +66,10 @@ def present(r):
   # so it damages its own region once a minute, here, where every frame
   # already passes through.
   if c[10] == 1:
+    if kchrome.hover_due(s, c[2], c[3]):
+      # The pointer moved on or off a dock tile: that tile's pixels change, so
+      # the dock strip is damaged. Cheap, and it is the only region affected.
+      kcomp.damage(c, kchrome.dock_left(s), kchrome.dock_top(s[1]), kchrome.dock_width(), kchrome.DOCK_H * kchrome.SCALE)
     if kchrome.clock_due():
       cr = kchrome.clock_rect(s)
       kcomp.damage(c, cr[0], cr[1], cr[2], cr[3])
