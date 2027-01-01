@@ -20,6 +20,9 @@ DOCK_MARGIN = 10
 TILE = 36
 TILE_GAP = 8
 INK = 0xe8ecf4
+# Menu panel: light surface with dark ink, the one place in the chrome that is
+# not dark, so a menu reads as something laid over the desktop.
+PANEL = 0xf2f4f8
 INK_DIM = 0x9aa4b4
 FRAME = 0x0a0d14
 TITLE_ON = 0x2c3648
@@ -412,6 +415,41 @@ def menu_bar(s, height, app):
   if byte_len(label) == 0:
     label = dims(s[0]) + " x " + dims(s[1])
   text(s, s[0] - 16 * SCALE - text_width(label, SCALE), 6 * SCALE, label, 0x2b3444, SCALE)
+# The system menu: the mark in the bar opens a short list of actions the
+# compositor can actually perform. Items that would do nothing are not listed,
+# because a menu that lies is worse than no menu.
+MENU_X = 8
+MENU_W = 168
+MENU_ITEM_H = 22
+MENU_PAD = 6
+def menu_top():
+  return BAR_H * SCALE + 2 * SCALE
+def menu_height():
+  return MENU_PAD * 2 + MENU_ITEM_H * 2
+def menu_rect(s):
+  return [MENU_X * SCALE, menu_top(), MENU_X * SCALE + MENU_W * SCALE, menu_top() + menu_height() * SCALE]
+def menu_item_at(s, x, y):
+  # Which item holds this point, or -1. The panel's own geometry, so the item
+  # a press lands on is the item drawn there.
+  r = menu_rect(s)
+  if x < r[0] or x >= r[2] or y < r[1] or y >= r[3]:
+    return -1
+  rel = y - r[1] - MENU_PAD * SCALE
+  if rel < 0:
+    return -1
+  i = int(rel / (MENU_ITEM_H * SCALE))
+  if i < 0 or i > 1:
+    return -1
+  return i
+def menu(s):
+  r = menu_rect(s)
+  rounded(s, r[0], r[1], r[2] - r[0], r[3] - r[1], 8 * SCALE, PANEL)
+  edge_row(s, r[0], r[1], r[2] - r[0], r[3] - r[1], 8 * SCALE, 0, EDGE_LIGHT)
+  text(s, r[0] + 12 * SCALE, r[1] + MENU_PAD * SCALE + 6 * SCALE, "Close window", 0x2b3444, SCALE)
+  text(s, r[0] + 12 * SCALE, r[1] + (MENU_PAD + MENU_ITEM_H) * SCALE + 6 * SCALE, "Minimise", 0x2b3444, SCALE)
+def mark_at(s, x, y):
+  # The mark tile in the bar is the menu's handle.
+  return x >= 8 * SCALE and x < 24 * SCALE and y >= 2 * SCALE and y < BAR_H * SCALE
 def tile(s, x, y, color, letter):
   side = TILE * SCALE
   rounded(s, x, y, side, side, 9 * SCALE, color)

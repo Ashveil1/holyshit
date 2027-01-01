@@ -47,7 +47,7 @@ def create(surface):
     i = i + 1
   dmg[2] = surface[0]
   dmg[3] = surface[1]
-  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, dmg, -1, -1, 0, 1]
+  return [1, [], 0, 0, surface, -1, -1, 0, 0, 0, 0, TITLE_H, -1, dmg, -1, -1, 0, 1, 0]
 def dmg_add(c, x0, y0, x1, y1):
   # Append one rect to the fixed damage store without allocating. A full
   # store collapses to the whole surface: a wrong full repaint is slow, a
@@ -389,6 +389,9 @@ def hit_test(c, x, y):
         return w[0]
     i = i - 1
   return -1
+def damage_menu(c, r):
+  # The panel and a margin for its edges, so closing it leaves nothing behind.
+  damage(c, r[0] - 2, r[1] - 2, r[2] + 2, r[3] + 2)
 def damage_tile(c, tile):
   # The dock tile the press state changed on, from the chrome's own
   # geometry so the two cannot drift apart.
@@ -417,6 +420,30 @@ def handle_event(c, ev):
   cursor_move(c, c[2] + dx, c[3] - dy)
   if down and not was_down:
     if c[10] == 1:
+      if kchrome.mark_at(c[4], c[2], c[3]):
+        # The mark opens the menu; pressing it again closes it.
+        if c[18] == 1:
+          c[18] = 0
+        else:
+          c[18] = 1
+        mr = kchrome.menu_rect(c[4])
+        damage_menu(c, mr)
+        c[9] = b
+        return c[5]
+      if c[18] == 1:
+        # An open menu owns the press: an item runs, anything else closes it.
+        item = kchrome.menu_item_at(c[4], c[2], c[3])
+        c[18] = 0
+        mr = kchrome.menu_rect(c[4])
+        damage_menu(c, mr)
+        if item == 0:
+          if c[5] >= 0:
+            win_remove(c, c[5])
+        if item == 1:
+          if c[5] >= 0:
+            win_hide(c, c[5])
+        c[9] = b
+        return c[5]
       # A press on a dock tile is the dock's, not the desktop's: the tile
       # shows pressed and the focused window keeps focus.
       tile = kchrome.tile_at(c[4], c[2], c[3])
@@ -720,6 +747,11 @@ def compose(c):
   # be missing entirely: the damage bookkeeping moved the cursor and marked
   # the right pixels, but compose never drew it, so a mouse move changed
   # nothing on screen and the desktop felt dead.
+  if c[10] == 1:
+    if c[18] == 1:
+      mr = kchrome.menu_rect(s)
+      if clip_hit(s, mr[0], mr[1], mr[2] - mr[0], mr[3] - mr[1]):
+        kchrome.menu(s)
   draw_cursor(s, c[2], c[3])
   dy = 0
   while dy < 7:
