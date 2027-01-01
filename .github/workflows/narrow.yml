@@ -1,0 +1,30 @@
+name: narrow
+# THROWAWAY DIAGNOSTIC, never merged: does lazy-body-surface pass its own suite
+# on this head, before it costs a three-hour gate.
+on:
+  workflow_dispatch:
+  push:
+    branches: [diag-lazy-body]
+
+jobs:
+  narrow:
+    runs-on: ubuntu-latest
+    env:
+      HS_CI: '1'
+      HS_TEST_GRUB_DIR: /usr/lib/grub/i386-pc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y gcc libgc-dev zlib1g-dev qemu-system-x86 qemu-user grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools ovmf
+      - run: command -v qemu-system-x86_64 && qemu-system-x86_64 --version | head -1
+      - run: mkdir -p /tmp/opencode
+      - name: resize and the compositor suites
+        run: |
+          rc=0
+          for t in test_winresize test_winpaint test_winpresent test_kcomp test_menutest test_minimise; do
+            echo "=== $t ==="
+            python3 "tests/$t.py" || rc=1
+          done
+          exit $rc

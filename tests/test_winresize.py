@@ -19,7 +19,7 @@ ql.skip_or_fail('menu')
 os.environ.setdefault('HSPATH', f'{ROOT}:{ROOT}/kernel')
 
 ABORT_MARKERS = ('error: ', 'oom want ', 'panic: ', 'type error')
-MIN_OK = 24
+MIN_OK = 30
 
 
 def aborted(text):
