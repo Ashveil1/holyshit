@@ -1,0 +1,27 @@
+name: narrow
+# THROWAWAY while the sweep is being written: runs only the new suite so a
+# wrong exclusion costs three minutes, not three hours. Removed before the
+# branch is gated and merged.
+on:
+  workflow_dispatch:
+  push:
+    branches: [boot-sweep]
+
+jobs:
+  narrow:
+    runs-on: ubuntu-latest
+    env:
+      HS_CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y gcc libgc-dev zlib1g-dev qemu-system-x86 qemu-user
+      - run: command -v qemu-system-x86_64 && qemu-system-x86_64 --version | head -1
+      - run: mkdir -p /tmp/opencode
+      - name: the sweep
+        run: |
+          start=$(date +%s)
+          python3 tests/test_kernel_boot_sweep.py
+          echo "sweep took $(( $(date +%s) - start ))s"
