@@ -692,9 +692,15 @@ def compose(c):
             tcol = TITLE_FOCUS
           ksurface.rect(s, w[1], w[2], w[3], th, tcol)
         if w[4] > th:
-          if w[6] == null:
-            ksurface.rect(s, w[1], w[2] + th, w[3], w[4] - th, w[5])
-          else:
+          # The body is painted before any content goes on top. A window's
+          # content is the app's own surface and the frame can be a different
+          # size from it - a resize the app has not followed yet, or a frame
+          # grown by the chrome - so the part the content does not cover is
+          # letterboxed in the body colour. Without this it keeps whatever was
+          # on screen there, which reads as a smear and is not a defined
+          # behaviour at all.
+          ksurface.rect(s, w[1], w[2] + th, w[3], w[4] - th, w[5])
+          if w[6] != null:
             ksurface.blit(s, w[6], w[1], w[2] + th)
         if c[10] == 1:
           kchrome.window_edges(s, w, th)
