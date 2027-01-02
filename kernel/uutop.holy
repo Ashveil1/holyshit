@@ -14,6 +14,10 @@ SYS_WIN_WAIT = 105
 SYS_WIN_TITLE = 103
 SYS_SCREEN = 106
 SYS_WIN_SIZE = 107
+# An app asking for its own window's size. The compositor answers with the size
+# the window actually got, packed the way SYS_WIN_SIZE packs it, or 0 when it
+# refused - so the app lays out for what it got rather than for what it asked.
+SYS_WIN_RESIZE = 112
 SYS_DOCK_LAST = 108
 SYS_TICKS = 109
 SYS_WRITE = 1
@@ -90,6 +94,18 @@ def para(wid, x, y, body, color, inner):
     label(wid, x, row, line, color)
     row = row + LINE
   return row
+def want(wid, w, h):
+  # Ask the compositor for this window's size and take the answer as the truth.
+  # A window is created at a provisional size and then asks for the size the app
+  # actually wants, because the compositor is the one that knows what fits: it
+  # clamps to the screen and to the heap. What comes back is what the body is.
+  return sc(SYS_WIN_RESIZE, wid, w, h, 0, 0, 0)
+def clamp(v, lo, hi):
+  if v < lo:
+    return lo
+  if v > hi:
+    return hi
+  return v
 def body_size(wid):
   # The window's body as it is now, so a redraw wraps to the window it is in
   # instead of to the size it had when the app started. 0,0 when the window
@@ -134,20 +150,43 @@ def panel(wid):
   label(wid, 18 * UI, 44 * UI, "RENDER   SOFTWARE", 0x3a4453)
   label(wid, 18 * UI, 64 * UI, "SCENE    FULL REPAINT", 0x3a4453)
   label(wid, 18 * UI, 84 * UI, "INPUT    PS/2 MOUSE", 0x3a4453)
-  card(wid, 18 * UI, 116 * UI, 256 * UI, 56 * UI, 0xeef1f6)
+  card(wid, 18 * UI, 116 * UI, inner, 56 * UI, 0xeef1f6)
   y = para(wid, 28 * UI, 124 * UI, "ESC CLOSES. DRAG A TITLE BAR TO MOVE.", 0x2a3444, 236 * UI)
+def notes_size(sw, sh, ui):
+  # The size this app wants for its note: a share of the screen it is on, held
+  # between a floor it stays readable at and a ceiling it stops growing at, so
+  # the same app looks deliberate on a 640-wide panel and on a 1920-wide one.
+  w = clamp(int(sw * 40 / 100), 300 * ui, 520 * ui)
+  h = clamp(int(sh * 50 / 100), 260 * ui, 420 * ui)
+  return [w, h]
 def open_notes(sw, sh, ui):
-  # Open the notes window and draw it. The dock reopens through here too, so
-  # a window that comes back is the same window it was before it closed.
-  a = open_window(20 * ui, 44 * ui, 300 * ui, 260 * ui, 0xf4f6fa)
+  # Open the notes window and draw it. The dock reopens through here too, so a
+  # window that comes back is the same window it was before it closed - and it
+  # comes back at the size the app asks for, not at whatever it last was.
+  #
+  # It is created small and then asks for its real size through SYS_WIN_RESIZE.
+  # That is the path an app has to be able to take: the compositor is the one
+  # that knows what fits, so the app asks and then lays out for the answer.
+  a = open_window(20 * ui, 44 * ui, 240 * ui, 200 * ui, 0xf4f6fa)
   if a < 0:
     return -1
   title(a, "NOTES")
+  want_size = notes_size(sw, sh, ui)
+  want(a, want_size[0], want_size[1])
   notes(a)
   return a
+def system_size(sw, sh, ui):
+  # The SYSTEM window asks for a size of its own, computed separately from the
+  # note's: a narrower share of the screen and a shorter one. Two windows in one
+  # app asking for two different sizes is what makes the size a property of the
+  # window rather than a number the app happens to have.
+  w = clamp(int(sw * 32 / 100), 300 * ui, 460 * ui)
+  h = clamp(int(sh * 42 / 100), 240 * ui, 380 * ui)
+  return [w, h]
 def open_system(sw, sh, ui):
-  w = 292 * ui
-  h = 232 * ui
+  want_size = system_size(sw, sh, ui)
+  w = want_size[0]
+  h = want_size[1]
   bx = sw - w - 20 * ui
   if bx < 20 * ui:
     bx = 20 * ui
@@ -156,10 +195,11 @@ def open_system(sw, sh, ui):
     by = sh - 40 * ui - h
   if by < 44 * ui:
     by = 44 * ui
-  b = open_window(bx, by, w, h, 0xffffff)
+  b = open_window(bx, by, 240 * ui, 200 * ui, 0xffffff)
   if b < 0:
     return -1
   title(b, "SYSTEM")
+  want(b, want_size[0], want_size[1])
   panel(b)
   return b
 def main():
@@ -258,10 +298,13 @@ def main():
       # sixty times a second, and every present allocates its damage list on a
       # bump heap with no collector: the kernel arena filled after a minute of
       # doing nothing and the desktop halted.
+      bw = body_size(wb)[0] - 36 * UI
+      if bw < 60 * UI:
+        bw = 60 * UI
       if tone % 2 == 0:
-        fill(wb, 18, 190, 256, 12, 0x2a6fdb)
+        fill(wb, 18, 190, bw, 12, 0x2a6fdb)
       else:
-        fill(wb, 18, 190, 256, 12, 0x8a4f9e)
+        fill(wb, 18, 190, bw, 12, 0x8a4f9e)
     ev = sc(SYS_WIN_WAIT, 20, 0, 0, 0, 0, 0)
     if ev != 0:
       code = ev & 255
