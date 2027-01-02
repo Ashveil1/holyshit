@@ -77,6 +77,37 @@ if main_rsps:
           0 < lo_off and lo_off + x64gen.KSTACK_SIZE <= len(img)
           and img[lo_off:lo_off + x64gen.KSTACK_SIZE] == bytes(x64gen.KSTACK_SIZE),
           f"lo_off={lo_off} image={len(img)} KSTACK_SIZE={x64gen.KSTACK_SIZE}")
+    # The guard page sits immediately below the stack, so an overflow reaches
+    # it before it reaches any global; k_guard_check_ compares its top word.
+    guard_lo = stack_lo - x64gen.KSTACK_GUARD
+    g_off = guard_lo - x64gen.KBASE
+    pat = bytes([0x47, 0x54, 0x53, 0x4B]) * (x64gen.KSTACK_GUARD // 4)
+    check("the guard page is the KSTACK_GUARD bytes below the stack",
+          img[g_off:g_off + x64gen.KSTACK_GUARD] == pat, f"g_off={g_off}")
+    check("both guard reports are in the image",
+          b"main stack guard smashed" in img
+          and b"syscall stack guard smashed" in img)
+    # The routine's first instruction loads kguard_: that is its address, and
+    # every path that can see the damage must call it.
+    leas = []
+    i = img.find(b"\x48\x8d\x05")
+    while i != -1:
+        d = struct.unpack("<i", img[i + 3:i + 7])[0]
+        leas.append((i, x64gen.KBASE + i + 7 + d))
+        i = img.find(b"\x48\x8d\x05", i + 1)
+    entry = [o for o, target in leas if target == guard_lo]
+    check("the guard check loads kguard_ first", len(entry) == 1, f"{entry}")
+    if entry:
+        gaddr = x64gen.KBASE + entry[0]
+        calls = 0
+        i = img.find(b"\xe8")
+        while i != -1:
+            d = struct.unpack("<i", img[i + 1:i + 5])[0]
+            if x64gen.KBASE + i + 5 + d == gaddr:
+                calls += 1
+            i = img.find(b"\xe8", i + 1)
+        check("the exception, arena, error and tick paths all call it",
+              calls >= 4, f"{calls} call sites")
     rsp0 = main_rsp + GUARD
     # the TSS starts [0:4]=0, [4:8]=RSP0 low 32 bits, [8:64]=0 (the I/O
     # bitmap offset at 66:68 is set, so don't match past 64)

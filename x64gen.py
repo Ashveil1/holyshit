@@ -5254,6 +5254,13 @@ class Gen:
             # had walked, so an OOM names its arena as well as its byte count.
             self.a.label("ooma_")
             self.a.code += b" at \0"
+            # guard reports: they name the stack that overflowed, because the
+            # line this replaces ("oom want N left M", "unknown variable")
+            # names a symptom three globals away from the cause
+            self.a.label("kgmain_")
+            self.a.code += b"panic: kernel stack overflow (main stack guard smashed)\n\0"
+            self.a.label("kgsys_")
+            self.a.code += b"panic: kernel stack overflow (syscall stack guard smashed)\n\0"
             self.a.label("excrip_")
             self.a.code += b" rip="
             self.a.label("exccs_")
@@ -5354,11 +5361,19 @@ class Gen:
             # main stack: 32KB of .data, so it can never collide with
             # page tables or with bootloader data placed after the image
             # (multiboot structs, cmdlines, initrd). stack_top points past it.
+            # guard immediately below the stack: an overflow reaches these
+            # words before it reaches any global
+            self.a.data_label("kguard_")
+            self.a.data_bytes(bytes([0x47, 0x54, 0x53, 0x4B])
+                              * (KSTACK_GUARD // 4))
             self.reserve("kstack_", KSTACK_SIZE + KMAIN_GUARD)
             # dedicated syscall stack (see emit_syscall_runtime): the stub
             # runs handlers here instead of trusting the user rsp, so deep
             # handler call chains can never overflow a user stack that is
             # nearly full on entry
+            self.a.data_label("scguard_")
+            self.a.data_bytes(bytes([0x47, 0x54, 0x53, 0x4B])
+                              * (KSTACK_GUARD // 4))
             self.reserve("scstack_", KSTACK_SIZE)
             # IDT (48 gates) + IDTR filled by build_xkernel
             self.reserve("idt_", 48 * 16)
@@ -5445,6 +5460,10 @@ class Gen:
         ERRCODE = {8, 10, 11, 12, 13, 14, 17, 21, 29, 30}
         # common exception entry: rdi = vector (all GPRs already pushed)
         a.label("k_exc")
+        # A fault taken on a smashed stack is usually the overflow's second
+        # victim (a garbage rip from a clobbered return address), so ask the
+        # guard first and let it name the cause instead of the symptom.
+        a.call("k_guard_check_")
         # Record the raw fault facts before anything below clobbers them:
         # the containment branch reads them after the diagnostics, and the
         # .holy side reads them (via user_fault_take) after the resume.
@@ -5562,6 +5581,9 @@ class Gen:
         # themselves around queue mutations; everything the handler touches
         # is read-only otherwise.
         a.push_r("rax")  # stash live rax (stack always valid on entry)
+        # A silent overflow is caught within a tick instead of at the next
+        # victim: the check costs two loads and a compare.
+        a.call("k_guard_check_")
         a.inc_mrip("ticks_")
         a.inc_mrip("sched_depth_")
         a.mov_rm_rip("rax", "sched_depth_")
@@ -6914,10 +6936,43 @@ class Gen:
         a.mov_rm("rsi", "rbp", -24)
         a.jmp("hs_raise_msg")
 
+    def emit_kstack_guard(self):
+        # k_guard_check_: both stacks are reserves inside .data with nothing
+        # below them, so a frame that runs off the bottom writes the globals
+        # that follow. Each stack has a page of KSTACK_GUARD_WORD immediately
+        # below its bottom; this compares the top word of each and, on a
+        # mismatch, names the stack that overflowed and halts. Called from
+        # k_exc, k_oom_, the fatal-error line and the timer tick.
+        a = self.a
+        a.label("k_guard_check_")
+        self.emit_kstack_guard_one("kguard_", "kgmain_")
+        self.emit_kstack_guard_one("scguard_", "kgsys_")
+        a.ret()
+
+    def emit_kstack_guard_one(self, glab, msg):
+        # One guard page: the word at its top is the first one an overflow
+        # writes, so comparing it is enough and costs two instructions. The
+        # pattern repeats, so the upper dword is the same word.
+        a = self.a
+        a.lea_rip("rax", glab)
+        a.mov_rm("rax", "rax", KSTACK_GUARD - 8)
+        a.shr_ri8("rax", 32)
+        a.cmp_ri32("rax", KSTACK_GUARD_WORD)
+        ok = self.new_tmp("kg")
+        a.jcc("e", ok)
+        a.lea_rip("rsi", msg)
+        a.call("k_puts_cstr")
+        a.call("k_halt")
+        a.label(ok)
+
     def emit_fatal_line(self):
         a = self.a
         # hs_fatal_msgline(rdi=ptr, rsi=len, rdx=line): `error: msg at line N`.
         a.label("hs_fatal_msgline")
+        if self.freestanding:
+            # "unknown variable" on a smashed stack is the overflow, not a
+            # missing global: name it before the message prints.
+            a.call("k_guard_check_")
         a.push_r("rbp")
         a.mov_rr("rbp", "rsp")
         a.sub_ri32("rsp", 32)
@@ -7177,6 +7232,7 @@ class Gen:
         a.label(lab_h)
         a.hlt()
         a.jmp(lab_h)
+        self.emit_kstack_guard()
         # x_malloc: rdi = bytes -> fixed bump heap; halts on exhaustion
         a.label("x_malloc")
         a.push_r("rbp")
@@ -7217,6 +7273,9 @@ class Gen:
         # Prints "oom want N left M" to serial before the halt. print_int
         # reads its argument at [rsp+8], so the value is pushed, not passed.
         a.label("k_oom_")
+        # An arena that reports itself exhausted while the stack guard is
+        # smashed is reporting a stack overflow: check before the numbers.
+        a.call("k_guard_check_")
         a.push_r("rbx")
         a.push_r("rsi")
         a.push_r("rdi")
@@ -13270,6 +13329,16 @@ KSTACK_SIZE = 32768
 # that shrinks main's stack budget and deep chains underflow into the
 # .data below kstack_ - bump_ptr_, sched_*, imageend_.)
 KMAIN_GUARD = 4096
+# Guard below the stacks. kstack_ and scstack_ are reserves inside .data, so
+# nothing stops a frame that runs off the bottom from writing the globals that
+# follow: an overflow used to surface as an unbound global, as an arena that
+# was out of memory, or as a fault at a garbage rip. A page of a fixed pattern
+# sits between those globals and each stack's bottom, and k_guard_check_
+# compares its top word wherever the damage would otherwise speak as
+# something else. A guard, not a fault: the page is mapped like the rest of
+# .data, so the check is what names the overflow.
+KSTACK_GUARD = 4096
+KSTACK_GUARD_WORD = 0x4B535447      # "KSTG", repeated: any write here is a bug
 KTABLE_PAGES = 3
 # GDT selectors the kernel loads at boot (ring 3 gets the same descriptors
 # with RPL 3, so enter_user switches CS/SS to ...|3)
