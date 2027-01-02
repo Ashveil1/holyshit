@@ -144,11 +144,19 @@ def main():
             # The system menu: the mark opens a panel, its rows act on the
             # focused window, and the panel leaves nothing behind when it
             # closes. Every step is read off the guest's own pixels.
-            _z = pixel(shot('premenu'), ZOOM_SAMPLE); print('diag premenu ZOOM_SAMPLE', ZOOM_SAMPLE, _z, 'SAMPLE', pixel(shot('premenu'), SAMPLE), 'screen', shot('premenu')[:2]); check('wallpaper where the zoom will reach', _z == WALL, str(_z))
+            _img = shot('premenu'); _z = pixel(_img, ZOOM_SAMPLE)
+            print('diag premenu screen', _img[:2], 'WALL', WALL)
+            for _pt in [(100,150),(400,200),(400,470),(300,400),(760,560),(400,60),(700,200),(700,400),(20,50)]:
+                print('diag grid', _pt, pixel(_img, _pt))
+            check('wallpaper where the zoom will reach', _z == WALL, str(_z))
             click(MARK)
             check('the mark opens the panel', pixel(shot('menu-open'), MENU_SAMPLE) == PANEL)
             click(MENU_MINIMISE)
-            _m = pixel(shot('menu-min'), SAMPLE); print('diag menu-min SAMPLE', SAMPLE, _m, 'at 400,200', pixel(shot('menu-min'), (400,200)), 'at 700,200', pixel(shot('menu-min'), (700,200)), 'at 100,300', pixel(shot('menu-min'), (100,300))); check('the panel minimises the focused window', _m == WALL, str(_m))
+            _img2 = shot('menu-min'); _m = pixel(_img2, SAMPLE)
+            print('diag menu-min grid')
+            for _pt in [(100,150),(400,200),(400,470),(760,560),(700,200),(700,400)]:
+                print('diag grid2', _pt, pixel(_img2, _pt))
+            check('the panel minimises the focused window', _m == WALL, str(_m))
             check('and the panel is gone', pixel(shot('menu-min2'), MENU_SAMPLE) != PANEL)
             click(TILE_N)
             check('the tile brings it back after the menu', pixel(shot('menu-restored'), SAMPLE) == note)
