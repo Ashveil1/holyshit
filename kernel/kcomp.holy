@@ -211,6 +211,10 @@ def win_add(c, x, y, width, height, color):
   y = p[1]
   wid = c[0]
   c[0] = wid + 1
+  # w[6] is the body surface, and it is lazy: null until something draws into
+  # the window, and still null through a resize that never had one. Every path
+  # that touches a window has to hold that, or it allocates a surface for a
+  # window that has nothing to put in it.
   # w[9] and w[10] are the size a zoomed window goes back to, 0 when the
   # window is not zoomed. Keeping them in the record means zoom survives a
   # move and needs no second table.
@@ -268,12 +272,18 @@ def win_resize(c, wid, ww, hh):
   if w[3] == ww and w[4] == hh:
     return false
   damage_window(c, w)
-  if w[6] != null:
+  lazy = w[6] == null
+  if lazy == false:
     ksurface.destroy(w[6])
   w[3] = ww
   w[4] = hh
-  w[6] = ksurface.create(ww, hh - title_h(c, w))
-  ksurface.rect(w[6], 0, 0, ww, hh - title_h(c, w), w[5])
+  # The body surface exists only after something draws into it. win_add leaves
+  # it null, and a resize keeps that promise: a window that has never drawn has
+  # nothing to preserve, so allocating a fresh surface here would be exactly the
+  # surface nobody asked for. The first fill allocates it at the current size.
+  if lazy == false:
+    w[6] = ksurface.create(ww, hh - title_h(c, w))
+    ksurface.rect(w[6], 0, 0, ww, hh - title_h(c, w), w[5])
   damage_window(c, w)
   return true
 def win_resize_request(c, wid, ww, hh):
