@@ -45,6 +45,11 @@ PANEL = (242, 244, 248)  # kchrome PANEL 0xf2f4f8
 # A point that is wallpaper until the window is zoomed: the green light grows
 # the window from its own corner to the zoom target, which reaches x 768.
 ZOOM_SAMPLE = (400, 200)
+# The notes title bar, right of the three lights: clicking it focuses the
+# notes window without moving it. This desktop opens two windows, and the
+# SYSTEM window is created last, so it holds focus until something says
+# otherwise.
+NOTE_TITLE = (200, 47, 240, 49)
 QUICK = '--quick' in sys.argv
 
 
@@ -144,7 +149,18 @@ def main():
             # The system menu: the mark opens a panel, its rows act on the
             # focused window, and the panel leaves nothing behind when it
             # closes. Every step is read off the guest's own pixels.
-            check('wallpaper where the zoom will reach', pixel(shot('premenu'), ZOOM_SAMPLE) == WALL)
+            # The wallpaper is a vertical gradient, so WALL is the colour at the
+            # one point it was sampled from, not at this one. The zoom sample
+            # point is read against itself instead, which is the stronger claim
+            # anyway: this spot is bare desktop before the zoom, the zoom covers
+            # it, and the second press uncovers it again.
+            pre = pixel(shot('premenu'), ZOOM_SAMPLE)
+            check('wallpaper where the zoom will reach', pre != note and pre != PANEL, str(pre))
+            # The menu acts on the focused window, and this desktop has two: the
+            # SYSTEM window is created last, so it holds focus until the notes
+            # window is clicked. Focusing the notes is what the next row is
+            # about - the panel minimises the window you were last in.
+            click(NOTE_TITLE)
             click(MARK)
             check('the mark opens the panel', pixel(shot('menu-open'), MENU_SAMPLE) == PANEL)
             click(MENU_MINIMISE)
@@ -162,9 +178,9 @@ def main():
             # was. A frame that resized without its surface would leave the old
             # wallpaper there, which is exactly the smear this step is for.
             click(GREEN)
-            check('the green light zooms the window', pixel(shot('zoomed'), ZOOM_SAMPLE) != WALL)
+            check('the green light zooms the window', pixel(shot('zoomed'), ZOOM_SAMPLE) != pre)
             click(GREEN)
-            check('a second press restores the size', pixel(shot('unzoomed'), ZOOM_SAMPLE) == WALL)
+            check('a second press restores the size', pixel(shot('unzoomed'), ZOOM_SAMPLE) == pre)
             if QUICK:
                 print('skip menu-bar clock (--quick)')
             else:
