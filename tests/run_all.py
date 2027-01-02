@@ -60,7 +60,7 @@ QUICK_SKIP = ("test_netguard.py", "test_keycode_native.py", "test_console_fixed.
 # decision, so adding one is deliberate; tests/test_qemu_launch.py checks the
 # two lists never overlap, and tests/test_compositing_oracles.py fails if one
 # of the compositing oracles is ever pinned back into QUICK_SKIP.
-QUICK_QEMU = ("test_winpaint.py", "test_winpresent.py")
+QUICK_QEMU = ("test_kernel_boot_sweep.py", "test_winpaint.py", "test_winpresent.py")
 
 # Suites are discovered from this directory instead of being listed by hand:
 # a new tests/test_*.py joins the gate with no edit to a shared file, so two
