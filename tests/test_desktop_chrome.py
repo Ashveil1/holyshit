@@ -45,6 +45,11 @@ PANEL = (242, 244, 248)  # kchrome PANEL 0xf2f4f8
 # A point that is wallpaper until the window is zoomed: the green light grows
 # the window from its own corner to the zoom target, which reaches x 768.
 ZOOM_SAMPLE = (400, 200)
+# The notes title bar, right of the three lights: clicking it focuses the
+# notes window without moving it. This desktop opens two windows, and the
+# SYSTEM window is created last, so it holds focus until something says
+# otherwise.
+NOTE_TITLE = (200, 47, 240, 49)
 QUICK = '--quick' in sys.argv
 
 
@@ -144,19 +149,22 @@ def main():
             # The system menu: the mark opens a panel, its rows act on the
             # focused window, and the panel leaves nothing behind when it
             # closes. Every step is read off the guest's own pixels.
-            _img = shot('premenu'); _z = pixel(_img, ZOOM_SAMPLE)
-            print('diag premenu screen', _img[:2], 'WALL', WALL)
-            for _pt in [(100,150),(400,200),(400,470),(300,400),(760,560),(400,60),(700,200),(700,400),(20,50)]:
-                print('diag grid', _pt, pixel(_img, _pt))
-            check('wallpaper where the zoom will reach', _z == WALL, str(_z))
+            # The wallpaper is a vertical gradient, so WALL is the colour at the
+            # one point it was sampled from, not at this one. The zoom sample
+            # point is read against itself instead, which is the stronger claim
+            # anyway: this spot is bare desktop before the zoom, the zoom covers
+            # it, and the second press uncovers it again.
+            pre = pixel(shot('premenu'), ZOOM_SAMPLE)
+            check('wallpaper where the zoom will reach', pre != note and pre != PANEL, str(pre))
+            # The menu acts on the focused window, and this desktop has two: the
+            # SYSTEM window is created last, so it holds focus until the notes
+            # window is clicked. Focusing the notes is what the next row is
+            # about - the panel minimises the window you were last in.
+            click(NOTE_TITLE)
             click(MARK)
             check('the mark opens the panel', pixel(shot('menu-open'), MENU_SAMPLE) == PANEL)
             click(MENU_MINIMISE)
-            _img2 = shot('menu-min'); _m = pixel(_img2, SAMPLE)
-            print('diag menu-min grid')
-            for _pt in [(100,150),(400,200),(400,470),(760,560),(700,200),(700,400)]:
-                print('diag grid2', _pt, pixel(_img2, _pt))
-            check('the panel minimises the focused window', _m == WALL, str(_m))
+            check('the panel minimises the focused window', pixel(shot('menu-min'), SAMPLE) == WALL)
             check('and the panel is gone', pixel(shot('menu-min2'), MENU_SAMPLE) != PANEL)
             click(TILE_N)
             check('the tile brings it back after the menu', pixel(shot('menu-restored'), SAMPLE) == note)
@@ -170,9 +178,9 @@ def main():
             # was. A frame that resized without its surface would leave the old
             # wallpaper there, which is exactly the smear this step is for.
             click(GREEN)
-            check('the green light zooms the window', pixel(shot('zoomed'), ZOOM_SAMPLE) != WALL)
+            check('the green light zooms the window', pixel(shot('zoomed'), ZOOM_SAMPLE) != pre)
             click(GREEN)
-            _u = pixel(shot('unzoomed'), ZOOM_SAMPLE); print('diag unzoomed ZOOM_SAMPLE', ZOOM_SAMPLE, _u); check('a second press restores the size', _u == WALL, str(_u))
+            check('a second press restores the size', pixel(shot('unzoomed'), ZOOM_SAMPLE) == pre)
             if QUICK:
                 print('skip menu-bar clock (--quick)')
             else:
