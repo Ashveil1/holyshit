@@ -99,7 +99,11 @@ for ir_backend in (True, False):
             assert len(got) == 3072, (backend, len(got))
             bad = [(i%64,i//64,a,b) for i,(a,b) in enumerate(zip(got,want)) if a != b]
             assert not bad, (backend,bad[:20])
-            assert out.count('\nok ') + out.startswith('ok ') == 38, out[:3000]
+            # The kernel is the authority on how many assertions it makes; a
+            # count copied here goes stale the first time a pin is added.
+            want = (ROOT / 'kernel/kwinttest.holy').read_text(encoding='utf-8').count('expect(') - 1
+            got = out.count('\nok ') + out.startswith('ok ')
+            assert got == want, (backend, got, want)
             if os.environ.get('HS_TEST_TEXT_IMAGE'):
                 rgb = bytes(ch for color in got for ch in (color>>16&255,color>>8&255,color&255))
                 Path(os.environ['HS_TEST_TEXT_IMAGE']).write_bytes(b'P6\n64 48\n255\n'+rgb)

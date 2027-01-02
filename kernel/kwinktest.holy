@@ -36,7 +36,12 @@ w2 = kwinroute.sys_create(34, 2, 25, 30, 0x882244)
 expect("no focus drops key", kwinroute.handle_key(r0, 97), false)
 expect("unfocused queue empty", kwinroute.key_drain(r0, w1), 0)
 # Click the body of window 1, then move without clicking over window 2.
-kwinroute.handle(r0, 1 + (10 + 512) << 3 + (15 + 512) << 13)
+# Events below are packed with screen deltas: y positive is down the screen.
+# kinput carries the PS/2 sign, which is positive up, and the compositor and
+# the router both subtract it, so a press 15 rows down packs 512 - 15. These
+# pins were written when the kernel added the delta, which put every press at
+# y=0 and left nothing focused.
+kwinroute.handle(r0, 1 + (10 + 512) << 3 + (512 - 15) << 13)
 kwinroute.handle(r0, 0 + (30 + 512) << 3 + (0 + 512) << 13)
 expect("hover does not change focus", c0[5], w1)
 expect("focused ascii accepted", kwinroute.handle_key(r0, 97), true)
@@ -85,7 +90,7 @@ expect("stale focus drops key", kwinroute.handle_key(r0, 99), false)
 c0[5] = w1
 # Desktop press clears focus; its subsequent key must be dropped.
 kwinroute.handle(r0, 0 + (0 + 512) << 3 + (0 + 512) << 13)
-kwinroute.handle(r0, 1 + (23 + 512) << 3 + (-30 + 512) << 13)
+kwinroute.handle(r0, 1 + (23 + 512) << 3 + (512 + 30) << 13)
 expect("desktop clears focus", c0[5], -1)
 expect("desktop key dropped", kwinroute.handle_key(r0, 100), false)
 expect("pointer queue independent", kwinroute.drain(r0, w1) != 0, true)

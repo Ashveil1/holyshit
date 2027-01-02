@@ -1,0 +1,45 @@
+# Dock running state: a tile whose app is running carries a dot, and a
+# minimised app's dot is smaller. Counted in pixels rather than described,
+# because the whole point of the dot is that a still frame can be read.
+import kmb
+import kpmm
+import kheap
+import ksurface
+import kchrome
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+def ink_count(s, x, y, w, h):
+  n = 0
+  j = 0
+  while j < h:
+    i = 0
+    while i < w:
+      if ksurface.sample(s, x + i, y + j) == kchrome.INK:
+        n = n + 1
+      i = i + 1
+    j = j + 1
+  return n
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("heap init", kheap.init(1024), true)
+s = ksurface.create(800, 600)
+wins = [[1, 10, 10, 20, 20, 0x112233, null, "NOTES", false]]
+x0 = kchrome.dock_left(s) + 12 * kchrome.SCALE + 2 * (kchrome.TILE + kchrome.TILE_GAP) * kchrome.SCALE
+dx = x0 + int((kchrome.TILE - 4) * kchrome.SCALE / 2)
+dy = kchrome.dock_top(600) + 8 * kchrome.SCALE + kchrome.TILE * kchrome.SCALE + 3 * kchrome.SCALE
+kchrome.dock(s, 600, -1, wins)
+expect("running dot is eight pixels", ink_count(s, dx, dy, 4 * kchrome.SCALE, 2 * kchrome.SCALE), 8)
+expect("no dot on an empty tile", ink_count(s, x0 - 2 * (kchrome.TILE + kchrome.TILE_GAP) * kchrome.SCALE, dy, 4 * kchrome.SCALE, 2 * kchrome.SCALE), 0)
+wins[0][8] = true
+kchrome.dock(s, 600, -1, wins)
+dxm = x0 + int((kchrome.TILE - 2) * kchrome.SCALE / 2)
+expect("minimised dot is four pixels", ink_count(s, dxm, dy, 2 * kchrome.SCALE, 2 * kchrome.SCALE), 4)
+expect("window lookup by id", kchrome.win_by_id(wins, 1), 0)
+expect("missing window", kchrome.win_by_id(wins, 9), -1)
+print "DOCK TEST DONE", fails

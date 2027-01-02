@@ -17,10 +17,14 @@ qemu = ql.binary()
 if not qemu:
     ql.skip_or_fail('window events')
 
-# QMP deltas are screen-negated in y (+dy is up); cursor targets below are
-# in screen coords. Window starts at (20,10,40,30), title rows 10..15.
-EVENTS = [((25, -15), None), ((10, 4), None), (None, 1), ((5, -2), None),
-          (None, 0), ((10, -20), None), (None, 1), (None, 0)]
+# QMP mouse_move carries screen deltas: +dy moves the pointer down, and QEMU
+# turns that into the PS/2 packet the kernel subtracts. Sending the PS/2 sign
+# here (the negation) moved the pointer the wrong way - up out of the window,
+# so nothing was routed and the drag never started. Same correction the GUI
+# lane made in test_winlifecycle. Cursor targets below are screen coords.
+# Window starts at (20,10,40,30), title rows 10..15.
+EVENTS = [((25, 15), None), ((10, -4), None), (None, 1), ((5, 2), None),
+          (None, 0), ((10, 20), None), (None, 1), (None, 0)]
 # routed (buttons, rx, ry): motion into the body, motion over the title,
 # post-drag motion, body press, release. The title press and the drag
 # itself are chrome and must NOT arrive.

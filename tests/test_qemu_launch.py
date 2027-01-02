@@ -251,6 +251,16 @@ def main():
             quick = run_all.split('QUICK_SKIP = (', 1)[1].split(')', 1)[0]
             quick_skip = set(__import__('re').findall(r'"([^"]+\.py)"', quick))
             assert quick_skip, 'could not read QUICK_SKIP from run_all.py'
+            # QUICK_QEMU is the deliberate exception: a cheap QEMU suite that
+            # runs in the every-PR gate on purpose, because a suite that no
+            # pull request runs is a suite that is already broken. The two
+            # lists must not overlap - a name in both is a contradiction, not
+            # a preference.
+            cheap = run_all.split('QUICK_QEMU = (', 1)[1].split(')', 1)[0]
+            quick_qemu = set(__import__('re').findall(r'"([^"]+\.py)"', cheap))
+            both = quick_skip & quick_qemu
+            assert not both, ('in both QUICK_SKIP and QUICK_QEMU: %s'
+                              % ', '.join(sorted(both)))
             ci = (here.parent/'.github/workflows/ci.yml').read_text()
             jobs = __import__('re').split(r'\n  (?=[a-z][a-z-]*:\n)', ci)
             def job_env(name):
@@ -268,7 +278,8 @@ def main():
             import ast
             offenders = []
             for f in sorted(here.glob('test_*.py')):
-                if f.name == 'test_qemu_launch.py' or f.name in quick_skip:
+                if (f.name == 'test_qemu_launch.py' or f.name in quick_skip
+                        or f.name in quick_qemu):
                     continue
                 tree = ast.parse(f.read_text())
                 if not any(isinstance(n, (ast.Import, ast.ImportFrom)) and
@@ -280,8 +291,9 @@ def main():
                         offenders.append(f.name)
             assert not offenders, (
                 'these suites require QEMU at module level (ql.skip_or_fail) but '
-                'are not in QUICK_SKIP, so the every-PR gate either skips them '
-                'or boots them there: %s' % ', '.join(offenders))
+                'are in neither QUICK_SKIP nor QUICK_QEMU, so the every-PR gate '
+                'either skips them or boots them by accident: %s'
+                % ', '.join(offenders))
             checks += 1
 
             # 8. no launch() call passes the binary as its first argument.

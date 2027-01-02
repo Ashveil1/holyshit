@@ -1,0 +1,48 @@
+# A frame bigger than its content: the uncovered part of the body is the body
+# colour, not whatever was on screen there before. This is the rule that stops
+# a resize from smearing, and it has to hold without the app doing anything.
+import kmb
+import kpmm
+import kheap
+import ksurface
+import kcomp
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+def peek8(addr):
+  unsafe:
+    return load8(as_ptr(addr))
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("heap init", kheap.init(1024), true)
+mock = kheap.malloc(80 * 60 * 4)
+i = 0
+while i < 80 * 60 * 4:
+  unsafe:
+    store8(as_ptr(mock + i), 0x7f)
+  i = i + 1
+frame = [mock, 320, 80, 60, 4, 2, 1, 0]
+s = ksurface.create(80, 60)
+c = kcomp.create(s)
+w = kcomp.win_add(c, 4, 4, 40, 30, 0x112233)
+# Model the mismatch directly: a frame 60x40 whose content surface is 20x10,
+# which is what a resize looks like before the app has followed it.
+c[1][0][3] = 60
+c[1][0][4] = 40
+small = ksurface.create(20, 10)
+ksurface.rect(small, 0, 0, 20, 10, 0x445566)
+c[1][0][6] = small
+kcomp.compose(c)
+ksurface.flush(c[4], frame)
+th = kcomp.title_h(c, c[1][0])
+expect("title bar above the content", th > 0, true)
+expect("content pixel", peek8(mock + (4 + th + 2) * 320 + (4 + 2) * 4 + 2), 0x44)
+# beyond the content, inside the grown body: body colour, not the 0x7f the
+# frame was primed with
+expect("letterboxed, not smeared", peek8(mock + (4 + 30) * 320 + (4 + 30) * 4 + 2), 0x11)
+print "LETTERBOX TEST DONE", fails

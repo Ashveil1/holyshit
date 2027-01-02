@@ -1,0 +1,63 @@
+# Minimise: a window can be taken off the screen without being destroyed.
+# The properties that matter are the ones a user would notice if they broke -
+# a minimised window is not hit-tested, it is not composed, and it comes back
+# with its contents when its tile is pressed.
+import kmb
+import kpmm
+import kheap
+import ksurface
+import kcomp
+fails = 0
+def expect(label, got, want):
+  global fails
+  if got == want:
+    print "ok", label
+    return
+  print "FAIL", label, got, want
+  fails = fails + 1
+def peek8(addr):
+  unsafe:
+    return load8(as_ptr(addr))
+expect("boot info found", kmb.usable(), true)
+expect("pmm ready", kpmm.init() > 0, true)
+expect("heap init", kheap.init(64), true)
+mock = kheap.malloc(64 * 48 * 4)
+i = 0
+while i < 64 * 48 * 4:
+  unsafe:
+    store8(as_ptr(mock + i), 0)
+  i = i + 1
+frame = [mock, 256, 64, 48, 4, 2, 1, 0]
+s = ksurface.create(64, 48)
+c = kcomp.create(s)
+wid = kcomp.win_add(c, 10, 10, 20, 20, 0x112233)
+expect("window added", wid, 1)
+kcomp.compose(c)
+ksurface.flush(c[4], frame)
+base = mock + 26 * 256 + 15 * 4
+expect("body drawn", peek8(base + 2), 0x11)
+expect("hit before minimise", kcomp.hit_test(c, 15, 26), wid)
+c[5] = wid
+expect("focused", c[5], wid)
+expect("minimised", kcomp.win_hide(c, wid), true)
+expect("not hit-tested once minimised", kcomp.hit_test(c, 15, 26), -1)
+expect("focus cleared by minimise", c[5], -1)
+expect("minimising twice is a no-op", kcomp.win_hide(c, wid), false)
+# Clear the frame and recompose: a minimised window must leave nothing behind.
+i = 0
+while i < 64 * 48 * 4:
+  unsafe:
+    store8(as_ptr(mock + i), 0)
+  i = i + 1
+kcomp.compose(c)
+ksurface.flush(c[4], frame)
+expect("nothing composed where it was", peek8(base + 2), 0)
+expect("restored", kcomp.win_show(c, wid), true)
+expect("hit after restore", kcomp.hit_test(c, 15, 26), wid)
+expect("focus after restore", c[5], wid)
+kcomp.compose(c)
+ksurface.flush(c[4], frame)
+expect("body back", peek8(base + 2), 0x11)
+expect("restoring twice is a no-op", kcomp.win_show(c, wid), false)
+expect("window still exists", len(c[1]), 1)
+print "MINIM TEST DONE", fails

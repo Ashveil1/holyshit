@@ -27,10 +27,21 @@ wb = -1
 # Last size seen for each window, so a resize is noticed once per change.
 sza = 0
 szb = 0
+# The timer runs at 100 Hz: PIT ch0 mode 3 with divisor 11932 of 1193182 Hz
+# (the timer setup in x64gen.py), and the GUI lane measured 100.0 ticks/second
+# on the guest. One second is that rate, named once, because an element that
+# carries its own idea of it drifts silently - this file had 1280 in one
+# element, which is 12.8 seconds, and 100 in another.
+TICK_HZ = 100
+ONE_SEC = TICK_HZ
 # A live value in the SYSTEM window: it advances with no input and no resize,
 # which is the case that proves an app drawing in place reaches the screen.
+# Each element keeps its own last tick: one element's update resetting the
+# other's window is why the bar element never fired at all.
 last_tick = 0
 secs = 0
+stripe_tick = 0
+tone = 0
 # How far the notes content is scrolled up, in pixels. Scrolling is the
 # answer to content taller than its window: the window shows less of the
 # document, the document keeps all of it.
@@ -162,6 +173,8 @@ def main():
   global szb
   global last_tick
   global secs
+  global stripe_tick
+  global tone
   global scroll
   dim = sc(SYS_SCREEN, 0, 0, 0, 0, 0, 0)
   sw = int(dim / 65536)
@@ -201,12 +214,11 @@ def main():
       szb = sb
       panel(wb)
     # One second of ticks, then the bar moves: an app drawing in place with
-    # its geometry untouched, which is the caret case.
-    # ticks run at about 1280 per second on this guest, measured, not assumed:
-    # 100 ticks is 13 repaints a second, which is enough to pin a core once
-    # each repaint costs a compose. One second is what this element needs.
+    # its geometry untouched, which is the caret case. One second is the
+    # budget - repainting faster pins a core once each repaint costs a
+    # compose.
     t = sc(SYS_TICKS, 0, 0, 0, 0, 0, 0)
-    if t - last_tick >= 1280:
+    if t - last_tick >= ONE_SEC:
       last_tick = t
       secs = secs + 1
       sz = body_size(wb)
@@ -238,15 +250,15 @@ def main():
     # so a frame that differs proves an app's in-place drawing reaches the
     # screen - the caret case, in one line of paint.
     t = sc(SYS_TICKS, 0, 0, 0, 0, 0, 0)
-    if t - last_tick >= 100:
-      last_tick = t
-      secs = secs + 1
+    if t - stripe_tick >= ONE_SEC:
+      stripe_tick = t
+      tone = tone + 1
       # Draw the stripe only when the second really changes. Filling and
       # damaging it on every loop iteration made an idle desktop present about
       # sixty times a second, and every present allocates its damage list on a
       # bump heap with no collector: the kernel arena filled after a minute of
       # doing nothing and the desktop halted.
-      if secs % 2 == 0:
+      if tone % 2 == 0:
         fill(wb, 18, 190, 256, 12, 0x2a6fdb)
       else:
         fill(wb, 18, 190, 256, 12, 0x8a4f9e)

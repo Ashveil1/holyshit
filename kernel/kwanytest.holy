@@ -46,7 +46,7 @@ c[5] = b
 kwinroute.handle_key(r, 102)
 expect("old per-window syscall can drain", kwinroute.sys_key_read(b), 102)
 kwinroute.handle_key(r, 103)
-expect("new syscall dispatch returns identity", ksyscall.dispatch(99, 0, 0, 0, 0, 0, 0), b * 256 + 103)
+expect("new syscall dispatch returns identity", ksyscall.dispatch(ksyscall.SYS_WIN_KEY_ANY, 0, 0, 0, 0, 0, 0), b * 256 + 103)
 c[0] = 9007199254740991
 last = kwinroute.sys_create(0, 0, 1, 1, 0)
 expect("maximum packed window id", last, 9007199254740991)
